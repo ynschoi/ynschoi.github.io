@@ -343,6 +343,7 @@ body{background-image:var(--grain,none)}
 .shr .in{display:grid;gap:12px;justify-items:center;width:min(420px,100%)}
 .shr img{width:100%;max-height:72vh;object-fit:contain;border-radius:14px;box-shadow:0 12px 34px rgba(40,50,45,.18);background:#fbfaf7}
 .shr .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#vidCv,#vidV{width:auto;max-width:100%;height:min(72vh,640px);aspect-ratio:9/16;border-radius:14px;box-shadow:0 12px 34px rgba(40,50,45,.18);background:#fbfaf7}
 .shr p{margin:0;font-size:12px;color:var(--muted);text-align:center}
 .pk text{font:600 8px var(--body);fill:var(--muted);paint-order:stroke;stroke:#fff;stroke-width:2.5px;pointer-events:none}
 .stk{cursor:grab;touch-action:none}
@@ -445,7 +446,7 @@ footer{font-size:12px;color:var(--muted)}
 <div class="wrap">
   <div class="lcol">
   <span id="cnt" hidden></span>
-  <div class="cvwrap"><div class="cvbar"><span class="cvl"><button type="button" class="fmtov" id="fontTog" aria-label="글씨체 바꾸기">폰트 1</button></span><span class="cvact"><button type="button" class="fmtov kk" id="cvKakao" aria-label="카카오톡으로 내 지도 공유">카톡 공유</button><button type="button" class="fmtov" id="cvSave" aria-label="이미지 저장">사진 저장</button><button type="button" class="fmtov" id="cvShare" aria-label="링크 공유">링크 공유</button></span></div><div class="cardview"><canvas id="cardImg" role="img" aria-label="나의 명산 지도 카드"></canvas><span id="cardBusy" class="tip" hidden>그리는 중…</span></div><div class="cvbot"><span class="cvlb">정상석</span><button type="button" class="fmtov" id="cbReset">원위치</button><button type="button" class="fmtov" id="cbAuto">잘 보이게</button><span class="cvlb" style="margin-left:auto">크기</span><span class="cbsz" id="cbSz" role="group" aria-label="정상석 크기"></span></div></div>
+  <div class="cvwrap"><div class="cvbar"><span class="cvl"><button type="button" class="fmtov" id="fontTog" aria-label="글씨체 바꾸기">폰트 1</button><button type="button" class="fmtov" id="cvVideo" aria-label="다녀온 순서대로 영상 만들기">영상</button></span><span class="cvact"><button type="button" class="fmtov kk" id="cvKakao" aria-label="카카오톡으로 내 지도 공유">카톡 공유</button><button type="button" class="fmtov" id="cvSave" aria-label="이미지 저장">사진 저장</button><button type="button" class="fmtov" id="cvShare" aria-label="링크 공유">링크 공유</button></span></div><div class="cardview"><canvas id="cardImg" role="img" aria-label="나의 명산 지도 카드"></canvas><span id="cardBusy" class="tip" hidden>그리는 중…</span></div><div class="cvbot"><span class="cvlb">정상석</span><button type="button" class="fmtov" id="cbReset">원위치</button><button type="button" class="fmtov" id="cbAuto">잘 보이게</button><span class="cvlb" style="margin-left:auto">크기</span><span class="cbsz" id="cbSz" role="group" aria-label="정상석 크기"></span></div></div>
   <div id="linkBox" class="linkbox" hidden><input id="linkIn" class="search" readonly aria-label="공유 링크"><span class="tip" id="linkMsg"></span></div>
 
   <div id="island" class="island" hidden></div>
@@ -601,6 +602,14 @@ footer{font-size:12px;color:var(--muted)}
   </figure>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
+<div class="shr" id="vidM" hidden>
+  <div class="in">
+    <canvas id="vidCv" width="1080" height="1920" aria-label="만드는 중인 영상"></canvas>
+    <video id="vidV" playsinline muted loop hidden></video>
+    <p id="vidMsg">영상 만드는 중…</p>
+    <div class="row"><button type="button" class="btn share" id="vidSave" hidden>영상 저장</button><button type="button" class="btn" id="vidX">닫기</button></div>
+  </div>
+</div>
 <div class="shr" id="kkM" hidden>
   <div class="in">
     <img id="kkImg" alt="카톡으로 보낼 내 지도 이미지">
@@ -2035,6 +2044,53 @@ document.getElementById("bkIn").addEventListener("change",async e=>{ const f=e.t
     gc("backup-load"); bkMsg.textContent=`정상석 ${ns.length}장을 불러왔어요. 새로고침할게요…`; setTimeout(()=>location.reload(),700);
   }catch(err){ bkMsg.textContent="명산 지도 백업 파일이 아니거나 망가진 파일이에요."; } });
 document.getElementById("mvGo").onclick=()=>document.getElementById("bkIn").click();
+// 영상 만들기: 다녀온 날짜 순서대로 지도에 정상석이 하나씩 붙는 9:16 영상. 버튼을 누를 때만 그리고, 폰 브라우저의 녹화 기능을 씀 (추가 라이브러리 없음)
+const VID_MIME=(()=>{ try{ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream) return ""; for(const t of ["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"]) if(MediaRecorder.isTypeSupported(t)) return t; }catch(_){} return ""; })();
+(()=>{ const btn=document.getElementById("cvVideo"), M=document.getElementById("vidM"), cv=document.getElementById("vidCv"), V=document.getElementById("vidV"), msg=document.getElementById("vidMsg"), sv=document.getElementById("vidSave");
+  if(!VID_MIME){ btn.hidden=true; return; }
+  let busy=false, stop=false, blob=null, url=null;
+  const ext=()=>VID_MIME.startsWith("video/mp4")?"mp4":"webm";
+  const close=()=>{ stop=true; M.hidden=true; V.pause(); };
+  document.getElementById("vidX").onclick=close;
+  sv.onclick=async()=>{ if(!blob) return; gc("video-save"); const fname="my-100-summits."+ext(), file=new File([blob],fname,{type:blob.type});
+    try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); msg.textContent="저장했어요. 인스타 스토리에 올려보세요."; return; } }catch(err){ if(err&&err.name==="AbortError") return; }
+    const a=document.createElement("a"); a.href=url; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); msg.textContent="저장했어요. 인스타 스토리에 올려보세요."; };
+  btn.onclick=async()=>{ if(busy) return; const FULLPH=PH, ord=Object.keys(FULLPH).map(Number).filter(n=>FULLPH[n]);
+    if(!ord.length){ toast("정상석 사진을 올리면 영상을 만들 수 있어요"); return; }
+    ord.sort((a,b)=>(FULLPH[a].d||"9999").localeCompare(FULLPH[b].d||"9999")||a-b); // 날짜순, 날짜 없는 건 맨 뒤
+    gc("video-make"); busy=true; stop=false; blob=null; if(url){ URL.revokeObjectURL(url); url=null; }
+    cv.hidden=false; V.hidden=true; sv.hidden=true; msg.textContent="영상 만드는 중…"; M.hidden=false;
+    const x=cv.getContext("2d"), keepQ=window.__shareQ; let rec=null;
+    try{
+      await cardIdle(); window.__shareQ=1;
+      BASE=await makeShare(); await relayout(); // 다 붙은 최종 카드 (자리·크기 기준)
+      const card=document.getElementById("cardImg"), fin=document.createElement("canvas"); fin.width=card.width; fin.height=card.height; fin.getContext("2d").drawImage(card,0,0);
+      const geo={}; (window.__cardGeo.stk||[]).forEach(b=>{ geo[b.n]=b; });
+      const N=ord.length, per=Math.max(.25,Math.min(.8,12/N))*1000, pop=Math.min(350,per*.7), grp=Math.ceil(N/20); // 몇 좌든 12초 안팎
+      const sub=k=>{ const o={}; ord.slice(0,k).forEach(n=>{ o[n]=FULLPH[n]; }); return o; };
+      const base=async k=>{ PH=sub(k); try{ return await makeShare(); } finally{ PH=FULLPH; } };
+      const chrome=B=>{ x.setTransform(1,0,0,1,0,0); const G={txt:[],stk:[],deco:[]}; Object.keys(B.TXT||{}).forEach(k=>drawTxt(x,B,k,txtPos(B,k),G));
+        const T="✎ 나도 만들기  ynschoi.github.io/BAC100  ·  @youngs.00"; x.textAlign="center"; x.textBaseline="middle"; x.font=`400 ${28*1.1}px "YoonManse","Pretendard",sans-serif`; x.lineJoin="round"; x.strokeStyle="rgba(251,250,245,.9)"; x.lineWidth=5; x.strokeText(T,540,B.FOOTY); x.fillStyle="#6f6e58"; x.fillText(T,540,B.FOOTY); x.textAlign="left"; x.textBaseline="alphabetic"; };
+      const stk=(n,sc,sh)=>{ const b=geo[n], c=IMGC[n]; if(!b||!c||!c.im) return; x.save(); x.translate(b.cx,b.cy); x.rotate(b.rot); x.scale(sc,sc); if(sh){ x.shadowColor="rgba(0,0,0,.22)"; x.shadowBlur=14; x.shadowOffsetY=8; } x.drawImage(c.im,-b.w/2,-b.h/2,b.w,b.h); x.restore(); };
+      const frame=(B,k,t)=>{ x.setTransform(1,0,0,1,0,0); x.drawImage(B.c,0,0,1080,1920); for(let i=0;i<k-1;i++) stk(ord[i],1,false);
+        if(k>0){ const e=Math.min(1,t/pop), sc=e<.6?e/.6*1.15:1.15-.15*(e-.6)/.4; if(sc>0) stk(ord[k-1],sc,e<1); } chrome(B); };
+      const play=ms=>new Promise(r=>{ const t0=performance.now(); const f=now=>{ if(stop) return r(); const t=now-t0; drawFn(t); if(t>=ms) return r(); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      let drawFn=()=>{}, B=await base(0); frame(B,0,0);
+      const chunks=[]; rec=new MediaRecorder(cv.captureStream(30),{mimeType:VID_MIME,videoBitsPerSecond:6e6}); rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+      const done=new Promise(r=>{ rec.onstop=r; }); rec.start();
+      drawFn=t=>frame(B,0,t); await play(700); // 빈 지도 잠깐
+      for(let k=1;k<=N&&!stop;k++){ msg.textContent=`영상 만드는 중… ${k} / ${N}`;
+        if(k%grp===0||k===N){ B=await base(k); } // 숫자·도별 칸 갱신 (100좌면 20번만)
+        drawFn=t=>frame(B,k,t); await play(per); }
+      if(!stop){ drawFn=t=>{ frame(B,N,pop); x.globalAlpha=Math.min(1,t/400); x.drawImage(fin,0,0,1080,1920); x.globalAlpha=1; }; await play(2200); } // 마지막은 꾸미기까지 다 붙은 지도
+      rec.stop(); await done;
+      if(stop) return;
+      blob=new Blob(chunks,{type:VID_MIME.split(";")[0]}); url=URL.createObjectURL(blob); window.__vidBlob=blob;
+      V.src=url; cv.hidden=true; V.hidden=false; V.play().catch(()=>{}); sv.hidden=false; msg.textContent=`${N}좌 영상이 만들어졌어요.`;
+    }catch(e){ msg.textContent="영상을 만들지 못했어요. 다시 시도해 주세요."; gc("video-fail"); try{ if(rec&&rec.state!=="inactive") rec.stop(); }catch(_){} }
+    finally{ PH=FULLPH; window.__shareQ=keepQ; MAPCACHE=null; busy=false; renderCard(); }
+  };
+})();
 drawPeaks(); drawStickers(); renderList(); updateCount(); setView(FULL.slice());
 (async()=>{ try{ const old=ls.get("bac100-myphotos",null); if(old){ for(const k in old) await IDB.put(k,old[k]); try{localStorage.removeItem("bac100-myphotos")}catch(e){} }
   const got=await IDB.all(); if(Object.keys(got).length){ Object.assign(PH,got); drawStickers(); renderList(); updateCount(); } }catch(e){}
