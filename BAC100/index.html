@@ -2067,23 +2067,36 @@ const VID_MIME=(()=>{ try{ if(!window.MediaRecorder||!HTMLCanvasElement.prototyp
       BASE=await makeShare(); await relayout(); // 다 붙은 최종 카드 (자리·크기 기준)
       const card=document.getElementById("cardImg"), fin=document.createElement("canvas"); fin.width=card.width; fin.height=card.height; fin.getContext("2d").drawImage(card,0,0);
       const geo={}; (window.__cardGeo.stk||[]).forEach(b=>{ geo[b.n]=b; });
-      const N=ord.length, per=Math.max(.25,Math.min(.8,12/N))*1000, pop=Math.min(350,per*.7), grp=Math.ceil(N/20); // 몇 좌든 12초 안팎
-      const sub=k=>{ const o={}; ord.slice(0,k).forEach(n=>{ o[n]=FULLPH[n]; }); return o; };
-      const base=async k=>{ PH=sub(k); try{ return await makeShare(); } finally{ PH=FULLPH; } };
-      const chrome=B=>{ x.setTransform(1,0,0,1,0,0); const G={txt:[],stk:[],deco:[]}; Object.keys(B.TXT||{}).forEach(k=>drawTxt(x,B,k,txtPos(B,k),G));
-        const T="✎ 나도 만들기  ynschoi.github.io/BAC100  ·  @youngs.00"; x.textAlign="center"; x.textBaseline="middle"; x.font=`400 ${28*1.1}px "YoonManse","Pretendard",sans-serif`; x.lineJoin="round"; x.strokeStyle="rgba(251,250,245,.9)"; x.lineWidth=5; x.strokeText(T,540,B.FOOTY); x.fillStyle="#6f6e58"; x.fillText(T,540,B.FOOTY); x.textAlign="left"; x.textBaseline="alphabetic"; };
-      const stk=(n,sc,sh)=>{ const b=geo[n], c=IMGC[n]; if(!b||!c||!c.im) return; x.save(); x.translate(b.cx,b.cy); x.rotate(b.rot); x.scale(sc,sc); if(sh){ x.shadowColor="rgba(0,0,0,.22)"; x.shadowBlur=14; x.shadowOffsetY=8; } x.drawImage(c.im,-b.w/2,-b.h/2,b.w,b.h); x.restore(); };
-      const frame=(B,k,t)=>{ x.setTransform(1,0,0,1,0,0); x.drawImage(B.c,0,0,1080,1920); for(let i=0;i<k-1;i++) stk(ord[i],1,false);
-        if(k>0){ const e=Math.min(1,t/pop), sc=e<.6?e/.6*1.15:1.15-.15*(e-.6)/.4; if(sc>0) stk(ord[k-1],sc,e<1); } chrome(B); };
-      const play=ms=>new Promise(r=>{ const t0=performance.now(); const f=now=>{ if(stop) return r(); const t=now-t0; drawFn(t); if(t>=ms) return r(); requestAnimationFrame(f); }; requestAnimationFrame(f); });
-      let drawFn=()=>{}, B=await base(0); frame(B,0,0);
+      const N=ord.length, sub=k=>{ const o={}; ord.slice(0,k).forEach(n=>{ o[n]=FULLPH[n]; }); return o; };
+      // 숫자·도별 칸이 바뀌는 배경을 미리 그려 JPEG로 담아 둠 (100좌여도 21장, 메모리는 조금만)
+      const grp=Math.ceil(N/20), ks=[0]; for(let k=1;k<=N;k++) if(k%grp===0||k===N) ks.push(k);
+      const bases=[]; for(const k of ks){ if(stop) break; msg.textContent=`준비 중… ${bases.length+1} / ${ks.length}`; PH=sub(k); let Bk; try{ Bk=await makeShare(); }finally{ PH=FULLPH; }
+        bases.push({k,blob:await new Promise(r=>Bk.c.toBlob(r,"image/jpeg",.92)),bm:null}); }
+      BASE=await makeShare(); const FB=BASE; // 글자·아래 줄은 최종 카드 기준
+      const want=j=>{ const o=bases[j]; if(o&&!o.bm&&!o.p) o.p=createImageBitmap(o.blob).then(b=>{ o.bm=b; }); return o; };
+      const baseFor=k=>{ let j=0; while(j+1<bases.length&&bases[j+1].k<=k) j++; return j; };
+      // 시간표: 정상석이 앞의 것이 다 붙기 전에 이어서 스르륵 붙음 (몇 좌든 6초 안팎)
+      const GAP=Math.max(120,Math.min(420,6000/N)), A=520, T0=450, tEnd=T0+(N-1)*GAP+A, FADE=280, HOLD=700, OUT=450, LAST=1600, TOTAL=tEnd+HOLD+OUT+LAST;
+      const ease=u=>1-Math.pow(1-u,3);
+      const chrome=()=>{ x.setTransform(1,0,0,1,0,0); const G={txt:[],stk:[],deco:[]}; Object.keys(FB.TXT||{}).forEach(k=>drawTxt(x,FB,k,txtPos(FB,k),G));
+        const T="✎ 나도 만들기  ynschoi.github.io/BAC100  ·  @youngs.00"; x.textAlign="center"; x.textBaseline="middle"; x.font=`400 ${28*1.1}px "YoonManse","Pretendard",sans-serif`; x.lineJoin="round"; x.strokeStyle="rgba(251,250,245,.9)"; x.lineWidth=5; x.strokeText(T,540,FB.FOOTY); x.fillStyle="#6f6e58"; x.fillText(T,540,FB.FOOTY); x.textAlign="left"; x.textBaseline="alphabetic"; };
+      const stk=(n,u)=>{ const b=geo[n], c=IMGC[n]; if(!b||!c||!c.im||u<=0) return; const e=ease(Math.min(1,u)); x.save(); x.globalAlpha=Math.min(1,u*1.6); x.translate(b.cx,b.cy-26*(1-e)); x.rotate(b.rot*e); const sc=.72+.28*e; x.scale(sc,sc);
+        if(u<1){ x.shadowColor=`rgba(0,0,0,${.18*(1-e)})`; x.shadowBlur=16; x.shadowOffsetY=10*(1-e); } x.drawImage(c.im,-b.w/2,-b.h/2,b.w,b.h); x.restore(); };
+      let shown=0, from=0, swapAt=-1e9;
+      const frame=t=>{ x.setTransform(1,0,0,1,0,0); x.globalAlpha=1;
+        const landed=Math.max(0,Math.min(N,Math.floor((t-T0-A*.35)/GAP)+1)), j=baseFor(landed); // 정상석이 거의 앉으면 숫자·칸이 바뀜
+        if(j!==shown){ from=shown; shown=j; swapAt=t; want(j+1); }
+        const cur=want(shown), prv=bases[from], f=Math.min(1,(t-swapAt)/FADE);
+        if(prv&&prv.bm&&f<1){ x.drawImage(prv.bm,0,0,1080,1920); x.globalAlpha=cur.bm?ease(f):0; }
+        if(cur.bm) x.drawImage(cur.bm,0,0,1080,1920); else if(prv&&prv.bm) x.drawImage(prv.bm,0,0,1080,1920);
+        x.globalAlpha=1; for(let i=0;i<N;i++) stk(ord[i],(t-T0-i*GAP)/A); chrome();
+        const o=(t-tEnd-HOLD)/OUT; if(o>0){ x.globalAlpha=ease(Math.min(1,o)); x.drawImage(fin,0,0,1080,1920); x.globalAlpha=1; } // 마지막은 꾸미기까지 다 붙은 지도
+        msg.textContent=`영상 만드는 중… ${landed} / ${N}`; };
+      await want(0).p; want(1); if(bases[1]) await bases[1].p; frame(0);
       const chunks=[]; rec=new MediaRecorder(cv.captureStream(30),{mimeType:VID_MIME,videoBitsPerSecond:6e6}); rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
       const done=new Promise(r=>{ rec.onstop=r; }); rec.start();
-      drawFn=t=>frame(B,0,t); await play(700); // 빈 지도 잠깐
-      for(let k=1;k<=N&&!stop;k++){ msg.textContent=`영상 만드는 중… ${k} / ${N}`;
-        if(k%grp===0||k===N){ B=await base(k); } // 숫자·도별 칸 갱신 (100좌면 20번만)
-        drawFn=t=>frame(B,k,t); await play(per); }
-      if(!stop){ drawFn=t=>{ frame(B,N,pop); x.globalAlpha=Math.min(1,t/400); x.drawImage(fin,0,0,1080,1920); x.globalAlpha=1; }; await play(2200); } // 마지막은 꾸미기까지 다 붙은 지도
+      await new Promise(r=>{ const t0=performance.now(); const f=now=>{ if(stop) return r(); const t=now-t0; frame(Math.min(t,TOTAL)); if(t>=TOTAL) return r(); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      bases.forEach(o=>{ if(o.bm&&o.bm.close) o.bm.close(); });
       rec.stop(); await done;
       if(stop) return;
       blob=new Blob(chunks,{type:VID_MIME.split(";")[0]}); url=URL.createObjectURL(blob); window.__vidBlob=blob;
