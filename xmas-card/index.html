@@ -9,13 +9,13 @@
 <title>크리스마스 팝업카드</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
 <style>
-/* 레이아웃: 위에는 상자 속 입체 카드(무대), 아래에는 꾸미기 패널. 넓은 화면에서는 좌우 2단. */
+/* 레이아웃: 카드(무대 + 소품 고르기 + 메시지)가 주인공, 그 옆/아래에 배경·메시지 설정 패널. */
 :root{
   --bg-page:#f5f5f7; --bg-surface:#ffffff; --bg-soft:#ececf0;
   --text-primary:#1d1d1f; --text-secondary:#6e6e73;
   --border-light:#e5e5ea; --border-default:#d1d1d6;
   --action-blue:#0071e3; --on-action:#ffffff;
-  --card-green:#12402f; --card-ink:#fdf6e3; --card-gold:#e8c56a;
+  --card-green:#12402f; --card-ink:#fdf6e3; --card-gold:#e8c56a; --card-chip:rgba(255,255,255,.12);
   --font-stack:'Pretendard',-apple-system,BlinkMacSystemFont,'SF Pro Display','Apple SD Gothic Neo','Helvetica Neue',sans-serif;
   --font-hand:'Nanum Pen Script','Apple SD Gothic Neo',cursive;
   --radius-md:12px; --radius-lg:16px; --radius-xl:20px;
@@ -39,20 +39,26 @@ body{background:var(--bg-page);color:var(--text-primary);font-family:var(--font-
 @media (min-width:760px){.wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}.head{grid-column:1/-1}}
 .head h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .head p{margin:4px 0 0;color:var(--text-secondary)}
+button{font:inherit;color:inherit}
 
 /* ── 카드 ── */
-.card{background:var(--card-green);border-radius:var(--radius-xl);padding:14px 14px 18px;box-shadow:0 12px 32px rgba(0,0,0,.22);max-width:380px;width:100%;margin:0 auto;display:grid;gap:14px;
+.card{background:var(--card-green);color:var(--card-ink);border-radius:var(--radius-xl);padding:14px 14px 18px;box-shadow:0 12px 32px rgba(0,0,0,.22);max-width:380px;width:100%;margin:0 auto;display:grid;gap:12px;min-width:0;
   --sky1:#0b1437;--sky2:#2b4a8f;--mt:#3d5a9a;--wall1:#22367a;--wall2:#0d1738;--ceil:#0a1230;
-  --snowA:#f4f8ff;--snowB:#d3dff6;--snowC:#b7c8ea;--pine:#1f5a48;--pine2:#174537;--orb:#fff3c4;--star-o:1}
+  --snowA:#f4f8ff;--snowB:#d3dff6;--snowC:#b7c8ea;--snowD:#c5d3f0;--pine:#1f5a48;--pine2:#174537;--orb:#fff3c4;--star-o:1}
 .card[data-scene="dawn"]{--sky1:#4a3572;--sky2:#f2a48f;--mt:#7a5a94;--wall1:#6a4a88;--wall2:#33234d;--ceil:#2a1c40;
-  --snowA:#fff6f2;--snowB:#f3d9dc;--snowC:#dcbdd0;--pine:#2a5e55;--pine2:#1f4a45;--orb:#ffe2c2;--star-o:.5}
+  --snowA:#fff6f2;--snowB:#f3d9dc;--snowC:#dcbdd0;--snowD:#e8cbd6;--pine:#2a5e55;--pine2:#1f4a45;--orb:#ffe2c2;--star-o:.5}
 .card[data-scene="day"]{--sky1:#8fc1e8;--sky2:#e4f2fb;--mt:#a9c4dc;--wall1:#cfe2f1;--wall2:#9dbdd8;--ceil:#86a9c8;
-  --snowA:#ffffff;--snowB:#e6f0f8;--snowC:#cfe0ee;--pine:#2f7a55;--pine2:#235f43;--orb:#fffbe0;--star-o:0}
+  --snowA:#ffffff;--snowB:#e6f0f8;--snowC:#cfe0ee;--snowD:#dbe8f3;--pine:#2f7a55;--pine2:#235f43;--orb:#fffbe0;--star-o:0}
+
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card-chip);border-radius:9999px;padding:4px}
+.modes button{border:0;background:transparent;border-radius:9999px;padding:8px 12px;font-weight:600;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--card-ink);color:var(--card-green)}
+.card button:focus-visible{outline:2px solid var(--card-gold);outline-offset:2px}
 
 .stage{position:relative;width:100%;aspect-ratio:300/440;border-radius:14px;overflow:hidden;perspective:720px;perspective-origin:50% 45%;
   background:var(--wall2);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;--d:260px}
-.stage:focus-visible{outline:3px solid var(--card-gold);outline-offset:2px}
-.box{position:absolute;inset:0;transform-style:preserve-3d}
+.stage.edit{cursor:default}
+.box{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
 .wall{position:absolute}
 .wall.l,.wall.r{top:0;height:100%;width:var(--d)}
 .wall.l{left:0;transform-origin:0 50%;transform:rotateY(90deg);background:linear-gradient(90deg,var(--wall1),var(--wall2))}
@@ -62,26 +68,41 @@ body{background:var(--bg-page);color:var(--text-primary);font-family:var(--font-
 .wall.b{bottom:0;transform-origin:50% 100%;transform:rotateX(90deg);background:linear-gradient(0deg,var(--snowA),var(--snowC))}
 .layer{position:absolute;inset:0;transform-origin:50% 100%;pointer-events:none;
   transform:translateZ(calc(var(--d) * var(--z) * -1)) rotateX(var(--fold,0deg));
-  transition:transform .9s cubic-bezier(.2,.9,.25,1.12) calc(var(--i) * .13s),opacity .35s calc(var(--i) * .13s)}
+  transition:transform .9s cubic-bezier(.2,.9,.25,1.12) calc(var(--i) * .11s),opacity .35s calc(var(--i) * .11s)}
 .layer.hang{transform-origin:50% 0}
 .box.folded .layer{--fold:86deg;opacity:0;transition:none}
 .box.folded .layer.hang{--fold:-86deg}
-.layer svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.layer>svg.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.item{position:absolute;display:block;height:auto;overflow:visible;pointer-events:none;transform:translateX(-50%)}
+.item.wide{transform:none}
+.stage.edit .item{pointer-events:auto;cursor:grab;touch-action:none}
+.item.sel{outline:2px dashed var(--card-gold);outline-offset:3px;border-radius:4px}
 .flake{position:absolute;border-radius:50%;background:#fff;opacity:.9;animation:fall linear infinite}
 @keyframes fall{from{top:-4%}to{top:104%}}
 .twinkle{animation:tw 1.8s ease-in-out infinite}
 @keyframes tw{50%{opacity:.25}}
-.sway{animation:sw 4s ease-in-out infinite alternate}
+.sway{animation:sw 4s ease-in-out infinite alternate;transform-origin:12px 0}
 @keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-.hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;transition:opacity .6s}
+.hint{position:absolute;left:12px;right:12px;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:none;transition:opacity .5s}
+.hint.look{bottom:8px;font-size:11px}
+.hint.empty{top:40%;font-size:15px;font-weight:600;text-wrap:balance}
 .hint.gone{opacity:0}
 
-.msg{color:var(--card-ink);font-family:var(--font-hand);text-align:center;padding:0 8px;display:grid;gap:2px;min-width:0}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:0;background:var(--card-chip);border-radius:9999px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.gold{background:var(--card-gold);color:var(--card-green)}
+.chip:disabled{opacity:.35;cursor:default}
+.tip{margin:0;font-size:12px;opacity:.8}
+.palette{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.palette button{flex:0 0 auto;width:62px;border:0;background:var(--card-chip);border-radius:var(--radius-md);padding:8px 4px 6px;display:grid;gap:4px;justify-items:center;font-size:11px;font-weight:600;cursor:pointer}
+.palette svg{height:34px;width:46px;display:block}
+
+.msg{font-family:var(--font-hand);text-align:center;padding:4px 8px 0;display:grid;gap:2px;min-width:0}
 .msg .to{font-size:22px;color:var(--card-gold);overflow-wrap:anywhere}
 .msg .body{font-size:28px;line-height:1.2;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:balance}
 .msg .from{font-size:20px;opacity:.85;overflow-wrap:anywhere}
 
-/* ── 꾸미기 패널 ── */
+/* ── 설정 패널 ── */
 .panel{background:var(--bg-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:20px 24px;display:grid;gap:20px;min-width:0}
 .group{display:grid;gap:8px;border:0;padding:0;margin:0;min-width:0}
 .group>legend,.group>label.t{font-size:12px;font-weight:600;color:var(--text-secondary);padding:0;margin-bottom:8px}
@@ -97,8 +118,7 @@ input[type=text],textarea{width:100%;font:inherit;color:inherit;background:var(-
 textarea{resize:vertical;min-height:72px}
 input[type=text]:focus,textarea:focus{outline:0;border-color:var(--action-blue);box-shadow:0 0 0 3px rgba(0,113,227,.15)}
 .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-.btn{font:inherit;font-weight:600;border:0;border-radius:9999px;padding:12px 20px;background:var(--action-blue);color:var(--on-action);cursor:pointer}
-.btn.soft{background:var(--bg-soft);color:var(--text-primary)}
+.btn{font-weight:600;border:0;border-radius:9999px;padding:12px 20px;background:var(--bg-soft);color:var(--text-primary);cursor:pointer}
 .btn:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px}
 .note{font-size:12px;color:var(--text-secondary);margin:0}
 @media (prefers-reduced-motion:reduce){.flake,.twinkle,.sway{animation:none}.layer{transition:none}}
@@ -107,15 +127,36 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--action-blue);
 <div class="wrap">
   <header class="head">
     <h1>나만의 크리스마스 팝업카드</h1>
-    <p>카드를 좌우로 밀거나 휴대폰을 기울이면 상자 속 풍경이 입체로 움직여요.</p>
+    <p>빈 카드에 소품을 하나씩 놓아 꾸미고, 미리보기에서 입체로 들여다보세요.</p>
   </header>
 
   <div class="card" id="card" data-scene="night">
-    <div class="stage" id="stage" tabindex="0" role="img" aria-label="눈 내리는 마을과 크리스마스트리가 있는 입체 팝업카드">
-      <div class="box folded" id="box">
+    <div class="modes" role="group" aria-label="화면 전환">
+      <button type="button" id="modeEdit" aria-pressed="true">꾸미기</button>
+      <button type="button" id="modeView" aria-pressed="false">미리보기</button>
+    </div>
+    <div class="stage edit" id="stage" aria-label="입체 팝업카드">
+      <div class="box" id="box">
         <div class="wall l"></div><div class="wall r"></div><div class="wall t"></div><div class="wall b"></div>
       </div>
-      <div class="hint" id="hint">← 밀어서 들여다보기 →</div>
+      <div class="hint empty" id="emptyHint">아래에서 소품을 골라 놓거나<br>랜덤 배치를 눌러 보세요</div>
+      <div class="hint look gone" id="lookHint">← 밀어서 들여다보기 →</div>
+    </div>
+    <div id="editUi" style="display:grid;gap:10px;min-width:0">
+      <div class="tools">
+        <button type="button" class="chip gold" id="btnRandom">랜덤 배치</button>
+        <button type="button" class="chip" id="btnClear">전부 지우기</button>
+        <button type="button" class="chip" id="btnUndo" disabled>되돌리기</button>
+      </div>
+      <div class="palette" id="palette" aria-label="소품"></div>
+      <div class="tools" aria-label="고른 소품 다루기">
+        <button type="button" class="chip" id="tSmall" disabled>작게</button>
+        <button type="button" class="chip" id="tBig" disabled>크게</button>
+        <button type="button" class="chip" id="tBack" disabled>뒤로</button>
+        <button type="button" class="chip" id="tFront" disabled>앞으로</button>
+        <button type="button" class="chip" id="tDel" disabled>삭제</button>
+      </div>
+      <p class="tip" id="tip">소품을 끌어서 옮겨요. 위로 끌면 뒤로, 아래로 끌면 앞으로 가요.</p>
     </div>
     <div class="msg">
       <div class="to" id="outTo"></div>
@@ -125,26 +166,13 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--action-blue);
   </div>
 
   <form class="panel" id="panel" autocomplete="off">
-    <div class="group">
-      <button type="button" class="btn soft" id="tiltBtn">휴대폰 기울기로 보기</button>
-      <p class="note" id="tiltNote">동작 센서를 허용하면 손의 움직임을 따라 상자 속이 보여요.</p>
-    </div>
     <fieldset class="group">
       <legend>배경</legend>
       <div class="seg">
         <label><input type="radio" name="scene" id="scNight" value="night" checked><span><i style="background:#2b4a8f"></i>달밤</span></label>
         <label><input type="radio" name="scene" id="scDawn" value="dawn"><span><i style="background:#f2a48f"></i>새벽 노을</span></label>
         <label><input type="radio" name="scene" id="scDay" value="day"><span><i style="background:#cfe6f7"></i>눈 온 아침</span></label>
-      </div>
-    </fieldset>
-    <fieldset class="group">
-      <legend>등장하는 것들</legend>
-      <div class="seg">
-        <label><input type="checkbox" id="optSnowman" data-opt="snowman" checked><span>눈사람</span></label>
-        <label><input type="checkbox" id="optDeer" data-opt="deer" checked><span>사슴</span></label>
-        <label><input type="checkbox" id="optGift" data-opt="gift" checked><span>선물</span></label>
-        <label><input type="checkbox" id="optOrn" data-opt="orn" checked><span>매달린 장식</span></label>
-        <label><input type="checkbox" id="optSnow" data-opt="snow" checked><span>내리는 눈</span></label>
+        <label><input type="checkbox" id="optSnow" checked><span>눈 내리기</span></label>
       </div>
     </fieldset>
     <div class="row">
@@ -153,8 +181,11 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--action-blue);
     </div>
     <div class="group"><label class="t" for="inBody">메시지</label><textarea id="inBody" maxlength="80">메리 크리스마스!
 올겨울도 따뜻하게 보내요</textarea></div>
-    <button type="button" class="btn" id="replay">카드 다시 펼치기</button>
-    <p class="note">입력한 내용은 예시예요. 바꾸면 카드에 바로 반영되고, 이 브라우저에만 저장됩니다.</p>
+    <div class="group">
+      <button type="button" class="btn" id="tiltBtn">휴대폰 기울기로 보기</button>
+      <p class="note" id="tiltNote">미리보기에서 동작 센서를 허용하면 손의 움직임을 따라 상자 속이 보여요.</p>
+    </div>
+    <p class="note">메시지는 예시예요. 꾸민 카드와 글은 이 브라우저에만 저장됩니다.</p>
   </form>
 </div>
 
@@ -163,10 +194,17 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--action-blue);
   const $ = id => document.getElementById(id);
   const box = $('box'), stage = $('stage'), card = $('card');
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const P = 720, GZ = [.74, .5, .27, .07], HZ = [.62, .38, .14];
+  const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
+  let seed = 7; const srnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const R = (a, b) => a + Math.random() * (b - a);
+
+  // ── 땅: 깊이마다 완만한 눈 언덕. 소품은 이 선 위에 선다 ──
+  const GB = [322, 358, 396, 414], GA = [10, 9, 7, 5], GF = [5.2, 4.1, 3.3, 6.0], GP = [.6, 2.2, 4.0, 1.1], GC = ['--snowC', '--snowD', '--snowB', '--snowA'];
+  const ground = (k, x) => GB[k] + GA[k] * Math.sin(x * GF[k] + GP[k]);
+  const hill = k => { let d = `M0 440V${ground(k, 0).toFixed(1)}`; for (let i = 1; i <= 30; i++) d += `L${i * 10} ${ground(k, i / 30).toFixed(1)}`; return `<path d="${d}V440Z" style="fill:var(${GC[k]})"/>`; };
 
   // ── 그림 조각 ──
-  const fxs = []; let cur = 0; const at = n => (cur = n, ''); const put = t => (fxs[cur] = (fxs[cur] || '') + t, '');
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pine = (x, base, h, w) => {
     let s = `<rect x="${x - w * .05}" y="${base - h * .14}" width="${w * .1}" height="${h * .14}" fill="#6b4a33"/>`;
     for (let i = 0; i < 4; i++) {
@@ -177,108 +215,227 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--action-blue);
     return s;
   };
   const star = (cx, cy, r, fill) => {
-    let p = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .45 : r; p += `${cx + Math.cos(a) * rr},${cy + Math.sin(a) * rr} `; }
+    let p = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .45 : r; p += `${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)} `; }
     return `<polygon points="${p}" fill="${fill}"/>`;
   };
-  const house = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>
-    <polygon points="${x - 4},${y} ${x + w / 2},${y - h * .7} ${x + w + 4},${y}" style="fill:var(--snowA)"/>
-    ${put(`<rect x="${x + w * .58}" y="${y + h * .25}" width="${w * .26}" height="${h * .32}" fill="#ffd98a" class="twinkle" style="animation-duration:${(3 + rnd() * 3).toFixed(1)}s"/>`)}
-    <rect x="${x + w * .16}" y="${y + h * .45}" width="${w * .24}" height="${h * .55}" fill="#5a3a2a"/>`;
-  const hang = (x, len, kind, color, dur) => `<g class="sway" style="transform-origin:${x}px 0px;animation-duration:${dur}s">
-    <line x1="${x}" y1="0" x2="${x}" y2="${len}" stroke="#e8c56a" stroke-width="1"/>
-    ${kind === 'star' ? star(x, len + 9, 10, '#f6d365') : `<circle cx="${x}" cy="${len + 9}" r="9" fill="${color}"/><circle cx="${x - 3}" cy="${len + 6}" r="2.5" fill="#fff" opacity=".6"/><rect x="${x - 2.5}" y="${len - 2}" width="5" height="4" fill="#e8c56a"/>`}</g>`;
-
-  let stars = ''; for (let i = 0; i < 46; i++) stars += `<circle cx="${(rnd() * 300).toFixed(1)}" cy="${(rnd() * 200).toFixed(1)}" r="${(.5 + rnd() * 1.1).toFixed(1)}" fill="#fff" ${i % 5 ? '' : 'class="twinkle" style="animation-delay:' + (rnd() * 2).toFixed(1) + 's"'}/>`;
-
-  const bigTree = () => {
-    const x = 118, base = 364, h = 190, w = 118; let s = pine(x, base, h, w);
-    const cols = ['#e5484d', '#f6d365', '#5bb6ff', '#ff8fb1'];
-    [[-8, .3], [10, .42], [-20, .55], [4, .6], [24, .66], [-32, .78], [-6, .8], [20, .84], [40, .86]].forEach(([dx, t], i) => {
-      put(`<circle cx="${x + dx}" cy="${base - h + h * t}" r="3.6" fill="${cols[i % 4]}" class="twinkle" style="animation-delay:${(i * .23).toFixed(2)}s"/>`);
-    });
-    return s + star(x, base - h - 4, 12, '#f6d365');
+  const COLS = ['#e5484d', '#f6d365', '#5bb6ff', '#ff8fb1'], HOUSE = ['#b5524a', '#c98a4b', '#7d5a8c', '#4f7f8f'];
+  const ART = {
+    pine: { name: '소나무', w: 90, h: 240, s: .5, k: 2, draw: () => pine(45, 240, 240, 90) },
+    tree: { name: '트리', w: 118, h: 206, s: .8, k: 1, draw: () => {
+      let s = pine(59, 206, 190, 118);
+      [[-8, .3], [10, .42], [-20, .55], [4, .6], [24, .66], [-32, .78], [-6, .8], [20, .84], [40, .86]].forEach(([dx, t], i) => {
+        s += `<circle cx="${59 + dx}" cy="${16 + 190 * t}" r="3.6" fill="${COLS[i % 4]}" class="twinkle" style="animation-delay:${(i * .23).toFixed(2)}s"/>`;
+      });
+      return s + star(59, 12, 12, '#f6d365');
+    } },
+    house: { name: '집', w: 46, h: 46, s: 1, k: 0, draw: it => `<rect x="4" y="20" width="38" height="26" fill="${it.c || HOUSE[0]}"/>
+      <polygon points="0,20 23,2 46,20" style="fill:var(--snowA)"/><rect x="26" y="26" width="10" height="9" fill="#ffd98a" class="twinkle" style="animation-duration:4s"/><rect x="10" y="31" width="9" height="15" fill="#5a3a2a"/>` },
+    deer: { name: '사슴', w: 56, h: 72, s: 1, k: 1, draw: () => `<g transform="translate(22 32)" fill="#8a5a3c">
+      <ellipse cx="0" cy="14" rx="17" ry="9"/><rect x="-13" y="18" width="4" height="22"/><rect x="-5" y="18" width="4" height="22"/><rect x="5" y="18" width="4" height="22"/><rect x="11" y="18" width="4" height="22"/>
+      <polygon points="10,10 18,-10 24,-8 18,14"/><ellipse cx="24" cy="-12" rx="8" ry="5.5"/><circle cx="31" cy="-12" r="2" fill="#e5484d"/><circle cx="24" cy="-14" r="1.2" fill="#1d1d1f"/>
+      <path d="M20 -17 L16 -30 M17.5 -25 L11 -29 M23 -17 L26 -31 M25 -26 L31 -30" stroke="#6b4a33" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="-17" cy="10" rx="3" ry="4" fill="#fff"/></g>` },
+    snowman: { name: '눈사람', w: 42, h: 73, s: 1, k: 3, draw: () => `<g transform="translate(21 71)">
+      <circle cx="0" cy="-17" r="19" fill="#fff"/><circle cx="0" cy="-46" r="13" fill="#fff"/>
+      <rect x="-13" y="-39" width="26" height="6" rx="3" fill="#e5484d"/><rect x="5" y="-37" width="6" height="16" rx="2" fill="#c93a3f"/>
+      <rect x="-9" y="-70" width="18" height="13" fill="#1d1d1f"/><rect x="-14" y="-59" width="28" height="3.5" rx="1.5" fill="#1d1d1f"/>
+      <circle cx="-4.5" cy="-49" r="1.6" fill="#1d1d1f"/><circle cx="4.5" cy="-49" r="1.6" fill="#1d1d1f"/><polygon points="0,-46 12,-43 0,-42" fill="#f08a3c"/>
+      <circle cx="0" cy="-22" r="1.6" fill="#1d1d1f"/><circle cx="0" cy="-13" r="1.6" fill="#1d1d1f"/></g>` },
+    gift: { name: '선물', w: 68, h: 46, s: .8, k: 3, draw: () => `<g transform="translate(-50 -372)"><rect x="52" y="388" width="34" height="28" fill="#e5484d"/><rect x="66" y="388" width="6" height="28" fill="#f6d365"/><rect x="50" y="384" width="38" height="7" fill="#c93a3f"/>
+      <path d="M69 384 q-10 -12 -14 -3 q0 5 14 3 q10 -12 14 -3 q0 5 -14 3" fill="#f6d365"/>
+      <rect x="92" y="398" width="22" height="18" fill="#5bb6ff"/><rect x="101" y="398" width="4" height="18" fill="#fff"/><rect x="90" y="395" width="26" height="5" fill="#3d98e0"/></g>` },
+    ball: { name: '볼 장식', hang: 1, w: 24, s: 1, k: 1, draw: (it, L) => `<rect width="24" height="${L}" fill="transparent"/><g class="sway" style="animation-duration:${4 + (it.id % 5) * .3}s"><line x1="12" y1="0" x2="12" y2="${L - 21}" stroke="#e8c56a" stroke-width="1"/>
+      <rect x="9.5" y="${L - 23}" width="5" height="4" fill="#e8c56a"/><circle cx="12" cy="${L - 10}" r="9" fill="${it.c || COLS[0]}"/><circle cx="9" cy="${L - 13}" r="2.5" fill="#fff" opacity=".6"/></g>` },
+    star: { name: '별 장식', hang: 1, w: 24, s: 1, k: 1, draw: (it, L) => `<rect width="24" height="${L}" fill="transparent"/><g class="sway" style="animation-duration:${4.2 + (it.id % 5) * .3}s"><line x1="12" y1="0" x2="12" y2="${L - 20}" stroke="#e8c56a" stroke-width="1"/>${star(12, L - 11, 10.5, '#f6d365')}</g>` },
+    lights: { name: '전등 줄', wide: 1, w: 300, h: 56, s: 1, k: 1, draw: it => {
+      let s = `<rect width="300" height="56" fill="transparent"/><path d="M0 4 Q150 48 300 4" fill="none" stroke="#2b2b2b" stroke-width="1.4"/>`;
+      for (let i = 0; i < 9; i++) { const t = .08 + i * .105, x = 300 * t, y = 4 + 2 * t * (1 - t) * 44;
+        s += `<rect x="${x - 2}" y="${y}" width="4" height="4" fill="#2b2b2b"/><ellipse cx="${x}" cy="${y + 8.5}" rx="4" ry="5.5" fill="${COLS[(i + it.id) % 4]}" class="twinkle" style="animation-delay:${(i * .31).toFixed(2)}s"/>`; }
+      return s;
+    } }
   };
-  const deer = `<g data-opt="deer" transform="translate(222 322)" fill="#8a5a3c">
-    <ellipse cx="0" cy="14" rx="17" ry="9"/><rect x="-13" y="18" width="4" height="22"/><rect x="-5" y="18" width="4" height="22"/><rect x="5" y="18" width="4" height="22"/><rect x="11" y="18" width="4" height="22"/>
-    <polygon points="10,10 18,-10 24,-8 18,14"/><ellipse cx="24" cy="-12" rx="8" ry="5.5"/><circle cx="31" cy="-12" r="2" fill="#e5484d"/><circle cx="24" cy="-14" r="1.2" fill="#1d1d1f"/>
-    <path d="M20 -17 L16 -30 M17.5 -25 L11 -29 M23 -17 L26 -31 M25 -26 L31 -30" stroke="#6b4a33" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <ellipse cx="-17" cy="10" rx="3" ry="4" fill="#fff"/></g>`;
-  const snowman = `<g data-opt="snowman" transform="translate(212 408)">
-    <circle cx="0" cy="-17" r="19" fill="#fff"/><circle cx="0" cy="-46" r="13" fill="#fff"/>
-    <rect x="-13" y="-39" width="26" height="6" rx="3" fill="#e5484d"/><rect x="5" y="-37" width="6" height="16" rx="2" fill="#c93a3f"/>
-    <rect x="-9" y="-70" width="18" height="13" fill="#1d1d1f"/><rect x="-14" y="-59" width="28" height="3.5" rx="1.5" fill="#1d1d1f"/>
-    <circle cx="-4.5" cy="-49" r="1.6" fill="#1d1d1f"/><circle cx="4.5" cy="-49" r="1.6" fill="#1d1d1f"/><polygon points="0,-46 12,-43 0,-42" fill="#f08a3c"/>
-    <circle cx="0" cy="-22" r="1.6" fill="#1d1d1f"/><circle cx="0" cy="-13" r="1.6" fill="#1d1d1f"/></g>`;
-  const gift = `<g data-opt="gift"><rect x="52" y="388" width="34" height="28" fill="#e5484d"/><rect x="66" y="388" width="6" height="28" fill="#f6d365"/><rect x="50" y="384" width="38" height="7" fill="#c93a3f"/>
-    <path d="M69 384 q-10 -12 -14 -3 q0 5 14 3 q10 -12 14 -3 q0 5 -14 3" fill="#f6d365"/>
-    <rect x="92" y="398" width="22" height="18" fill="#5bb6ff"/><rect x="101" y="398" width="4" height="18" fill="#fff"/><rect x="90" y="395" width="26" height="5" fill="#3d98e0"/></g>`;
 
-  const layers = [
-    ['', 1, `${at(0)}<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
-      <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-      <rect width="300" height="440" fill="url(#sky)"/>${put('<g style="opacity:var(--star-o)">' + stars + '</g>')}
-      <circle cx="212" cy="92" r="58" fill="url(#glow)"/><circle cx="212" cy="92" r="25" style="fill:var(--orb)"/>
-      <path d="M0 440V300L55 232 100 288 150 214 205 290 250 246 300 300V440Z" style="fill:var(--mt)"/>
-      <path d="M55 232L72 254 60 250 52 260 42 248ZM150 214L168 242 156 236 148 248 136 234ZM250 246L262 262 252 258 244 266 240 256Z" style="fill:var(--snowA)"/>`],
-    ['', .74, `${at(1)}<path d="M0 336Q80 300 160 326T300 310V440H0Z" style="fill:var(--snowC)"/>${house(38, 296, 34, 26, '#b5524a')}${house(186, 290, 30, 24, '#c98a4b')}${house(236, 284, 38, 30, '#7d5a8c')}${pine(96, 322, 46, 26)}${pine(152, 318, 38, 22)}`],
-    ['hang', .6, `<g data-opt="orn">${hang(70, 70, 'star', '', 5)}${hang(170, 44, 'ball', '#5bb6ff', 4.2)}${hang(248, 96, 'ball', '#e5484d', 4.6)}</g>`],
-    ['', .5, `${at(3)}<path d="M0 368Q100 340 190 360T300 350V440H0Z" style="fill:var(--snowB)"/>${bigTree()}${deer}`],
-    ['', .27, `${at(4)}<path d="M0 400Q150 378 300 400V440H0Z" style="fill:var(--snowA)"/>${pine(26, 404, 270, 96)}${pine(276, 404, 236, 88)}${pine(66, 404, 96, 46)}`],
-    ['hang', .16, `<g data-opt="orn">${hang(118, 52, 'ball', '#f6d365', 3.8)}${hang(206, 30, 'star', '', 4.4)}</g>`],
-    ['', .07, `${at(6)}<path d="M0 418Q75 398 150 414T300 406V440H0Z" style="fill:var(--snowA)"/>${snowman}${gift}`]
-  ];
-  layers.forEach(([cls, z, inner], i) => {
-    const el = document.createElement('div');
-    el.className = 'layer ' + cls; el.style.setProperty('--z', z); el.style.setProperty('--i', i);
-    el.innerHTML = `<svg viewBox="0 0 300 440" preserveAspectRatio="none" aria-hidden="true">${inner}${fxs[i] || ''}</svg>`;
-    box.appendChild(el);
-  });
-  // 내리는 눈: 깊이가 다른 세 장
-  [.85, .42, .12].forEach((z, k) => {
-    const el = document.createElement('div');
-    el.className = 'layer'; el.dataset.opt = 'snow'; el.style.setProperty('--z', z); el.style.setProperty('--i', 7);
+  // ── 상자 겹 만들기 ──
+  let stars = ''; for (let i = 0; i < 46; i++) stars += `<circle cx="${(srnd() * 300).toFixed(1)}" cy="${(srnd() * 200).toFixed(1)}" r="${(.5 + srnd() * 1.1).toFixed(1)}" fill="#fff" ${i % 5 ? '' : 'class="twinkle" style="animation-delay:' + (srnd() * 2).toFixed(1) + 's"'}/>`;
+  const mkLayer = (cls, z, i, bg) => {
+    const el = document.createElement('div'); el.className = 'layer ' + cls; el.style.setProperty('--z', z); el.style.setProperty('--i', i);
+    if (bg) el.innerHTML = `<svg class="bg" viewBox="0 0 300 440" preserveAspectRatio="none" aria-hidden="true">${bg}</svg>`;
+    box.appendChild(el); return el;
+  };
+  mkLayer('', 1, 0, `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <rect width="300" height="440" fill="url(#sky)"/><g style="opacity:var(--star-o)">${stars}</g>
+    <circle cx="212" cy="92" r="58" fill="url(#glow)"/><circle cx="212" cy="92" r="25" style="fill:var(--orb)"/>
+    <path d="M0 440V300L55 232 100 288 150 214 205 290 250 246 300 300V440Z" style="fill:var(--mt)"/>
+    <path d="M55 232L72 254 60 250 52 260 42 248ZM150 214L168 242 156 236 148 248 136 234ZM250 246L262 262 252 258 244 266 240 256Z" style="fill:var(--snowA)"/>`);
+  const GL = [], HL = [];
+  GL[0] = mkLayer('', GZ[0], 1, hill(0)); HL[0] = mkLayer('hang', HZ[0], 2);
+  GL[1] = mkLayer('', GZ[1], 3, hill(1)); HL[1] = mkLayer('hang', HZ[1], 4);
+  GL[2] = mkLayer('', GZ[2], 5, hill(2)); HL[2] = mkLayer('hang', HZ[2], 6);
+  GL[3] = mkLayer('', GZ[3], 7, hill(3));
+  const snowLayers = [.85, .42, .12].map((z, k) => {
+    const el = mkLayer('', z, 8);
     for (let i = 0; i < 14; i++) {
-      const f = document.createElement('span'), s = 2 + k * 1.2 + rnd() * 2, d = 6 + rnd() * 6;
+      const f = document.createElement('span'), s = 2 + k * 1.2 + srnd() * 2, d = 6 + srnd() * 6;
       f.className = 'flake';
-      f.style.cssText = `left:${(rnd() * 100).toFixed(1)}%;width:${s}px;height:${s}px;animation-duration:${d.toFixed(1)}s;animation-delay:-${(rnd() * d).toFixed(1)}s`;
+      f.style.cssText = `left:${(srnd() * 100).toFixed(1)}%;width:${s}px;height:${s}px;animation-duration:${d.toFixed(1)}s;animation-delay:-${(srnd() * d).toFixed(1)}s`;
       el.appendChild(f);
     }
-    box.appendChild(el);
+    return el;
   });
-
-  // 상자 깊이를 무대 너비에 맞춘다
   const fit = () => stage.style.setProperty('--d', Math.round(stage.clientWidth * .85) + 'px');
   fit(); new ResizeObserver(fit).observe(stage);
 
-  // ── 펼치기 ──
-  const open = () => { box.classList.add('folded'); void box.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('folded'))); };
-  if (reduce) box.classList.remove('folded'); else setTimeout(open, 150);
-  $('replay').addEventListener('click', open);
+  // ── 저장 ──
+  const KEY = 'xmas-popup-card-v2';
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) {}
+  const save = () => { saved.items = items; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (_) {} };
+  let items = Array.isArray(saved.items) ? saved.items.filter(it => it && ART[it.t]).slice(0, 40) : [];
+  let nextId = items.reduce((m, it) => Math.max(m, it.id || 0), 0) + 1, sel = null, undo = null;
+  const els = new Map();
 
-  // ── 시점 이동: 드래그 · 마우스 · 기울기 · 대기 중 흔들림 ──
-  let tx = 0, ty = 0, cx = 0, cy = 0, last = -1e9, down = null, tilt = false, base = null;
-  const clamp = v => Math.max(-1, Math.min(1, v));
-  const touched = () => { last = performance.now(); $('hint').classList.add('gone'); };
+  // ── 소품 그리기 ──
+  const maxK = it => (ART[it.t].hang || ART[it.t].wide) ? 2 : 3;
+  function place(it) {
+    const a = ART[it.t]; let el = els.get(it.id);
+    if (!el) { el = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); el.classList.add('item'); el.dataset.id = it.id; el.setAttribute('aria-hidden', 'true'); els.set(it.id, el); }
+    it.k = clamp(it.k, 0, maxK(it));
+    const parent = (a.hang || a.wide ? HL : GL)[it.k];
+    if (el.parentNode !== parent) parent.appendChild(el);
+    if (a.wide) {
+      el.classList.add('wide'); el.setAttribute('viewBox', '0 0 300 56'); if (!el.firstChild) el.innerHTML = a.draw(it);
+      el.style.cssText = `left:0;width:100%;top:${(it.y * 100).toFixed(2)}%`;
+    } else if (a.hang) {
+      const L = Math.max(30, it.len / it.s); el.setAttribute('viewBox', `0 0 24 ${L.toFixed(1)}`); el.innerHTML = a.draw(it, L);
+      el.style.cssText = `top:0;left:${(it.x * 100).toFixed(2)}%;width:${(24 * it.s / 3).toFixed(2)}%`;
+    } else {
+      el.setAttribute('viewBox', `0 0 ${a.w} ${a.h}`); if (!el.firstChild) el.innerHTML = a.draw(it);
+      el.style.cssText = `left:${(it.x * 100).toFixed(2)}%;width:${(a.w * it.s / 3).toFixed(2)}%;bottom:${((440 - ground(it.k, it.x) - 3) / 4.4).toFixed(2)}%`;
+    }
+    el.classList.toggle('sel', sel === it.id);
+  }
+  function renderAll() {
+    els.forEach((el, id) => { if (!items.some(it => it.id === id)) { el.remove(); els.delete(id); } });
+    items.forEach(place); refreshUi();
+  }
+  function refreshUi() {
+    const it = items.find(i => i.id === sel), a = it && ART[it.t];
+    $('tSmall').disabled = $('tBig').disabled = !it || !!a.wide; $('tDel').disabled = !it;
+    $('tBack').disabled = !it || it.k <= 0; $('tFront').disabled = !it || it.k >= maxK(it);
+    $('btnUndo').disabled = !undo; $('btnClear').disabled = !items.length;
+    $('emptyHint').classList.toggle('gone', items.length > 0 || !editing);
+    $('tip').textContent = it ? `고른 소품: ${a.name}. 끌어서 옮기거나 아래 버튼으로 바꿔 보세요.` : '소품을 끌어서 옮겨요. 위로 끌면 뒤로, 아래로 끌면 앞으로 가요.';
+    els.forEach((el, id) => el.classList.toggle('sel', sel === id));
+  }
+  const snap = () => { undo = JSON.stringify(items); };
+  function add(t, o = {}) {
+    if (items.length >= 40) { $('tip').textContent = '소품은 40개까지 놓을 수 있어요. 하나를 지우고 다시 놓아 보세요.'; return null; }
+    const a = ART[t], it = Object.assign({ id: nextId++, t, k: a.k, x: R(.3, .7), s: a.s }, o);
+    if (a.hang && it.len == null) it.len = R(50, 110);
+    if (a.wide && it.y == null) it.y = .02;
+    if (t === 'house' && !it.c) it.c = HOUSE[Math.floor(R(0, 4))];
+    if (t === 'ball' && !it.c) it.c = COLS[Math.floor(R(0, 4))];
+    items.push(it); return it;
+  }
+
+  // ── 화면 전환 · 펼치기 ──
+  let editing = true, tx = 0, ty = 0, cx = 0, cy = 0, last = -1e9, down = null, drag = null, tilt = false, base = null;
+  const open = () => { if (reduce) return; box.classList.add('folded'); void box.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('folded'))); };
+  function setMode(e) {
+    if (editing === e) return; editing = e;
+    stage.classList.toggle('edit', e); $('editUi').hidden = !e;
+    $('modeEdit').setAttribute('aria-pressed', e); $('modeView').setAttribute('aria-pressed', !e);
+    if (e) { tx = ty = 0; $('lookHint').classList.add('gone'); } else { sel = null; last = -1e9; $('lookHint').classList.remove('gone'); open(); }
+    refreshUi();
+  }
+  $('modeEdit').addEventListener('click', () => setMode(true));
+  $('modeView').addEventListener('click', () => setMode(false));
+
+  // ── 소품 고르기 ──
+  Object.keys(ART).forEach(t => {
+    const a = ART[t], b = document.createElement('button'); b.type = 'button';
+    const vb = a.hang ? '0 0 24 52' : `0 0 ${a.w} ${a.h}`, demo = { id: 1, c: t === 'house' ? HOUSE[0] : COLS[0] };
+    b.innerHTML = `<svg viewBox="${vb}" aria-hidden="true">${a.hang ? a.draw(demo, 52) : a.draw(demo)}</svg><span></span>`;
+    b.lastChild.textContent = a.name;
+    b.addEventListener('click', () => { const it = add(t); if (it) { sel = it.id; renderAll(); save(); } });
+    $('palette').appendChild(b);
+  });
+
+  // ── 랜덤 배치: 뒤에는 마을, 가운데 트리, 양옆 앞쪽에 큰 소나무 ──
+  function randomize() {
+    snap(); items = []; sel = null;
+    const flip = Math.random() < .5, m = x => flip ? 1 - x : x;
+    const hs = Math.random() < .5 ? [.16, .5, .84] : [.22, .72];
+    hs.forEach(x => add('house', { k: 0, x: m(x + R(-.05, .05)), s: R(.95, 1.35) }));
+    add('pine', { k: 0, x: m(R(.32, .4)), s: R(.2, .28) }); add('pine', { k: 0, x: m(R(.6, .68)), s: R(.16, .24) });
+    const px = R(.34, .46); add('tree', { k: 1, x: m(px), s: R(.9, 1.1) });
+    add('deer', { k: 1, x: m(px + R(.3, .38)), s: R(.9, 1.1) });
+    add('pine', { k: 2, x: R(.06, .1), s: R(.95, 1.12) }); add('pine', { k: 2, x: R(.9, .94), s: R(.85, 1.02) });
+    if (Math.random() < .7) add('pine', { k: 2, x: m(R(.2, .26)), s: R(.38, .5) });
+    add('snowman', { k: 3, x: m(R(.66, .76)), s: R(.9, 1.05) }); add('gift', { k: 3, x: m(R(.22, .34)), s: R(.75, .95) });
+    add('lights', { k: 2, y: R(.01, .04) }); if (Math.random() < .5) add('lights', { k: 0, y: R(.03, .08) });
+    [[.2, 0], [.5, 1], [.8, 0], [.35, 2], [.68, 1]].slice(0, 3 + Math.floor(R(0, 3))).forEach(([x, k], i) => add(i % 2 ? 'ball' : 'star', { k, x: x + R(-.05, .05), len: R(40, 110) }));
+    renderAll(); save();
+  }
+  $('btnRandom').addEventListener('click', randomize);
+  $('btnClear').addEventListener('click', () => { snap(); items = []; sel = null; renderAll(); save(); });
+  $('btnUndo').addEventListener('click', () => { if (!undo) return; try { items = JSON.parse(undo); } catch (_) {} undo = null; sel = null; renderAll(); save(); });
+  const withSel = fn => () => { const it = items.find(i => i.id === sel); if (!it) return; snap(); fn(it); renderAll(); save(); };
+  $('tSmall').addEventListener('click', withSel(it => { it.s = clamp(it.s / 1.15, .15, 2.4); }));
+  $('tBig').addEventListener('click', withSel(it => { it.s = clamp(it.s * 1.15, .15, 2.4); }));
+  $('tBack').addEventListener('click', withSel(it => { it.k--; }));
+  $('tFront').addEventListener('click', withSel(it => { it.k++; }));
+  $('tDel').addEventListener('click', withSel(it => { items = items.filter(i => i !== it); sel = null; }));
+
+  // ── 시점과 끌기 ──
+  const geo = () => { const r = stage.getBoundingClientRect(), W = r.width, H = r.height; return { r, W, H, d: W * .85, ox: W * (.5 + cx * .46), oy: H * (.45 + cy * .34) }; };
+  const sc = (g, z) => P / (P + z * g.d);
+  const anchor = (it, g) => { // 소품 기준점의 화면 위치
+    const a = ART[it.t], s = sc(g, (a.hang || a.wide ? HZ : GZ)[it.k]);
+    const lx = a.wide ? g.W / 2 : it.x * g.W, ly = (a.wide ? it.y : (a.hang ? it.len : ground(it.k, it.x)) / 440) * g.H;
+    return { x: g.ox + (lx - g.ox) * s, y: g.oy + (ly - g.oy) * s };
+  };
+  const touched = () => { last = performance.now(); $('lookHint').classList.add('gone'); };
   stage.addEventListener('pointerdown', e => {
+    if (editing) {
+      const el = e.target.closest && e.target.closest('.item'), it = el && items.find(i => i.id === +el.dataset.id);
+      sel = it ? it.id : null; refreshUi();
+      if (it) { const g = geo(), p = anchor(it, g); drag = { it, dx: e.clientX - g.r.left - p.x, dy: e.clientY - g.r.top - p.y, moved: false }; try { stage.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); }
+      return;
+    }
     down = { x: e.clientX, tx }; touched();
   });
   stage.addEventListener('pointermove', e => {
-    const r = stage.getBoundingClientRect();
-    if (e.pointerType === 'mouse') { tx = clamp((e.clientX - r.left) / r.width * 2 - 1); ty = clamp((e.clientY - r.top) / r.height * 2 - 1); touched(); }
-    else if (down && !tilt) { tx = clamp(down.tx + (e.clientX - down.x) / r.width * 2.2); touched(); }
+    const g = geo();
+    if (editing) {
+      if (!drag) return;
+      const it = drag.it, a = ART[it.t], bx = e.clientX - g.r.left - drag.dx, by = e.clientY - g.r.top - drag.dy;
+      if (!drag.moved) { drag.moved = true; snap(); }
+      if (a.wide || a.hang) {
+        const s = sc(g, HZ[it.k]), ly = ((by - g.oy) / s + g.oy) / g.H;
+        if (a.wide) it.y = clamp(ly, 0, .6); else { it.x = clamp(((bx - g.ox) / s + g.ox) / g.W, .03, .97); it.len = clamp(ly * 440, 28, 300); }
+      } else {
+        let best = 0, bd = 1e9, bxn = it.x;
+        for (let k = 0; k < 4; k++) { const s = sc(g, GZ[k]), x = clamp(((bx - g.ox) / s + g.ox) / g.W, .02, .98), sy = g.oy + (ground(k, x) / 440 * g.H - g.oy) * s, dd = Math.abs(sy - by); if (dd < bd) { bd = dd; best = k; bxn = x; } }
+        it.k = best; it.x = bxn;
+      }
+      place(it); return;
+    }
+    if (e.pointerType === 'mouse') { tx = clamp((e.clientX - g.r.left) / g.W * 2 - 1); ty = clamp((e.clientY - g.r.top) / g.H * 2 - 1); touched(); }
+    else if (down && !tilt) { tx = clamp(down.tx + (e.clientX - down.x) / g.W * 2.2); touched(); }
   });
+  const endDrag = () => { if (drag) { if (drag.moved) save(); drag = null; refreshUi(); } };
   stage.addEventListener('pointerup', e => {
-    if (down && tilt && e.pointerType !== 'mouse') { const dx = e.clientX - down.x; if (Math.abs(dx) > 40) stepScene(dx < 0 ? 1 : -1); }
+    endDrag();
+    if (down && tilt && !editing && e.pointerType !== 'mouse') { const dx = e.clientX - down.x; if (Math.abs(dx) > 40) stepScene(dx < 0 ? 1 : -1); }
     down = null;
   });
-  ['pointercancel', 'pointerleave'].forEach(n => stage.addEventListener(n, () => { down = null; }));
-  stage.addEventListener('keydown', e => {
-    const k = { ArrowLeft: [-.25, 0], ArrowRight: [.25, 0], ArrowUp: [0, -.25], ArrowDown: [0, .25] }[e.key];
-    if (k) { tx = clamp(tx + k[0]); ty = clamp(ty + k[1]); touched(); e.preventDefault(); }
-  });
+  stage.addEventListener('pointercancel', () => { endDrag(); down = null; });
+  stage.addEventListener('pointerleave', () => { if (!drag) down = null; });
   window.addEventListener('deviceorientation', e => {
     if (e.gamma == null || e.beta == null) return;
-    if (!tilt) { tilt = true; $('tiltBtn').hidden = true; $('tiltNote').textContent = '기울기 켜짐 · 휴대폰을 기울여 들여다보고, 카드를 좌우로 밀면 배경이 바뀌어요.'; $('hint').textContent = '← 밀어서 다음 배경 →'; }
+    if (!tilt) { tilt = true; $('tiltBtn').hidden = true; $('tiltNote').textContent = '기울기 켜짐 · 미리보기에서 휴대폰을 기울여 들여다보고, 카드를 좌우로 밀면 배경이 바뀌어요.'; $('lookHint').textContent = '← 밀어서 다음 배경 →'; }
+    if (editing) return;
     if (!base) base = { g: e.gamma, b: e.beta };
     base.g += (e.gamma - base.g) * .003; base.b += (e.beta - base.b) * .003; // 잡는 자세가 바뀌면 천천히 다시 중심을 잡는다
     tx = clamp(-(e.gamma - base.g) / 20); ty = clamp((e.beta - base.b) / 20); touched();
@@ -290,19 +447,16 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--action-blue);
   });
   const tick = t => {
     let gx = tx, gy = ty;
-    if (t - last > 2500 && !reduce) { gx = Math.sin(t / 1700) * .7; gy = Math.cos(t / 2300) * .4; tx = gx; ty = gy; }
-    cx += (gx - cx) * .08; cy += (gy - cy) * .08;
+    if (editing) { gx = gy = 0; }
+    else if (t - last > 2500 && !reduce) { gx = Math.sin(t / 1700) * .7; gy = Math.cos(t / 2300) * .4; tx = gx; ty = gy; }
+    if (!drag) { cx += (gx - cx) * .08; cy += (gy - cy) * .08; }
     stage.style.perspectiveOrigin = `${50 + cx * 46}% ${45 + cy * 34}%`;
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 
-  // ── 꾸미기 ──
-  const KEY = 'xmas-popup-card-v1';
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (_) {} };
-  const text = [['inTo', 'outTo', 'to'], ['inBody', 'outBody', 'body'], ['inFrom', 'outFrom', 'from']];
-  text.forEach(([i, o, k]) => {
+  // ── 배경 · 메시지 ──
+  [['inTo', 'outTo', 'to'], ['inBody', 'outBody', 'body'], ['inFrom', 'outFrom', 'from']].forEach(([i, o, k]) => {
     if (typeof saved[k] === 'string') $(i).value = saved[k];
     const sync = () => { $(o).textContent = $(i).value; };
     $(i).addEventListener('input', () => { sync(); saved[k] = $(i).value; save(); }); sync();
@@ -317,12 +471,11 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--action-blue);
     if (r.checked) card.dataset.scene = r.value;
     r.addEventListener('change', () => { card.dataset.scene = r.value; saved.scene = r.value; save(); });
   });
-  document.querySelectorAll('#panel input[data-opt]').forEach(c => {
-    const k = c.dataset.opt;
-    if (saved[k] === false) c.checked = false;
-    const sync = () => box.querySelectorAll(`[data-opt="${k}"]`).forEach(el => c.checked ? el.removeAttribute('hidden') : el.setAttribute('hidden', ''));
-    c.addEventListener('change', () => { sync(); saved[k] = c.checked; save(); }); sync();
-  });
+  const snowBox = $('optSnow'); if (saved.snow === false) snowBox.checked = false;
+  const syncSnow = () => snowLayers.forEach(el => { el.hidden = !snowBox.checked; });
+  snowBox.addEventListener('change', () => { syncSnow(); saved.snow = snowBox.checked; save(); }); syncSnow();
+
+  renderAll();
 })();
 </script>
 </body>
