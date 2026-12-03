@@ -172,6 +172,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 #bubOpts.row button::before { content: none; }
 #bubOpts button:hover::before, #bubOpts button:focus-visible::before { opacity: 1; animation: bubBlink .9s steps(2) infinite; }
 #bubOpts.row button:hover, #bubOpts.row button:focus-visible { background: #ffe9a8; }
+#bubOpts .ico { width: 13.5px; height: 13.5px; vertical-align: -2px; margin-right: 6px; }
 #bubOpts button:disabled { color: #aaa; cursor: default; }
 #bubOpts button:focus-visible, #bubble:focus-visible { outline: 2px solid #ffcc33; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { #bubble b::after { animation: none; } }
@@ -1753,6 +1754,7 @@ const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 
 const LOCK = '<svg class="lock" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#555" d="M2 0h5v1H2zM1 1h1v3H1zM7 1h1v3H7z"/><path fill="#e2a400" d="M0 4h9v6H0z"/><path fill="#7a5200" d="M4 6h1v2H4z"/></svg>';
 /* the bubble talks like a dating-sim: before the first crossing it just invites her onto the bridge;
    after that it asks "다리 건널까?" 응 / 아니, and 아니 asks where to go next: 근처 · 멀리 · 아무데나 */
+const ICO = {yes: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1z"/></svg>',no: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM1 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1z"/></svg>',near: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h1v1h-1zM4 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1z"/></svg>',far: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM4 8h1v1h-1z"/></svg>',any: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM0 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1z"/></svg>'};
 let talk = "";      // "" → the place's own first line; "where" → 어디 갈까?
 const crossed = () => { try { return localStorage.getItem("crossed") === "1"; } catch (e) { return false; } };
 const nearList = () => { const w = choices("walk"); return w.length ? w : choices("leap").length ? choices("leap") : choices("float"); };
@@ -1766,13 +1768,13 @@ function drawTalk() {
   let mode = talk || (ENTER[here.id] ? (crossed() ? "ask" : "intro") : "locked");
   bub.classList.toggle("locked", mode === "locked"); bub.classList.toggle("choosing", mode !== "intro");
   opts.className = mode === "ask" ? "" : "row"; bub.setAttribute("role", mode === "intro" ? "button" : "group"); bub.tabIndex = mode === "intro" ? 0 : -1;
-  const mk = (label, fn, off) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.disabled = !!off;
+  const mk = (label, fn, off, ico) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = (ico ? ICO[ico] : "") + "<span></span>"; b.lastChild.textContent = label; b.disabled = !!off;
     b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); return b; };
   opts.replaceChildren();
   if (mode === "intro") { line.textContent = (L && L.line) || "다리를 건너볼까-!"; }
-  else if (mode === "ask") { line.textContent = "다리 건널까?"; opts.append(mk("1. 응", enterBridge), mk("2. 아니", () => { talk = "where"; drawTalk(); })); }
+  else if (mode === "ask") { line.textContent = "다리 건널까?"; opts.append(mk("응", enterBridge, false, "yes"), mk("아니", () => { talk = "where"; drawTalk(); }, false, "no")); }
   else { line.innerHTML = mode === "locked" ? LOCK + "아직 잠겨 있어요 · 어디 갈까?" : "어디 갈까?";
-    opts.append(mk("근처", () => goList(nearList()), !nearList().length), mk("멀리", () => goList(farList()), !farList().length), mk("아무데나", () => goList(choices("dice")), !choices("dice").length)); }
+    opts.append(mk("근처", () => goList(nearList()), !nearList().length, "near"), mk("멀리", () => goList(farList()), !farList().length, "far"), mk("아무데나", () => goList(choices("dice")), !choices("dice").length, "any")); }
   bub.style.animation = "none"; void bub.offsetWidth; bub.style.animation = "";
 }
 function syncPortal() {
