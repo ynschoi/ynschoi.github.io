@@ -160,6 +160,20 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 #bubble b { display: block; font-weight: 400; font-size: 14px; color: #3a3a3a; }
 #bubble b::after { content: " ▶"; font-size: 11px; color: #111; animation: bubBlink .9s steps(2) infinite; }      /* like a game dialog: tap to go on */
 @keyframes bubBlink { 50% { opacity: 0; } }
+/* dating-sim style choices under the line: a numbered list, a ▶ cursor on the one you point at */
+#bubble.choosing { cursor: default; padding-bottom: 6px; }
+#bubble.choosing b::after { content: none; }
+#bubOpts { display: none; margin-top: 8px; text-align: left; }
+#bubble.choosing #bubOpts { display: block; }
+#bubOpts.row { display: flex !important; gap: 6px; justify-content: center; }
+#bubOpts button { display: block; width: 100%; background: none; border: 0; padding: 4px 4px 4px 16px; position: relative; font: inherit; font-size: 13px; color: #111; text-align: left; cursor: pointer; word-spacing: .2em; }
+#bubOpts.row button { width: auto; border: 1.5px solid rgba(40,40,40,.8); background: rgba(255,255,255,.7); padding: 4px 8px 5px; font-size: 12px; }
+#bubOpts button::before { content: "▶"; position: absolute; left: 3px; font-size: 9px; top: 7px; opacity: 0; }
+#bubOpts.row button::before { content: none; }
+#bubOpts button:hover::before, #bubOpts button:focus-visible::before { opacity: 1; animation: bubBlink .9s steps(2) infinite; }
+#bubOpts.row button:hover, #bubOpts.row button:focus-visible { background: #ffe9a8; }
+#bubOpts button:disabled { color: #aaa; cursor: default; }
+#bubOpts button:focus-visible, #bubble:focus-visible { outline: 2px solid #ffcc33; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { #bubble b::after { animation: none; } }
 @keyframes bubIn { from { opacity: 0; transform: translate(-50%, -85%); } }
 #dim { position: absolute; inset: 0; z-index: 21; background: #05060f; opacity: 0; pointer-events: none; transition: opacity .55s ease; }
@@ -291,7 +305,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       <div class="atlasMap"><img src="tex/earth_1024.png" alt=""><div id="atlasPins"></div></div>
       <p class="atlasHelp">이름을 누르면 그곳으로 가요</p></div>
   </div>
-  <button id="bubble" type="button" hidden><small><svg viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 10h1v1h-1zM5 11h1v1h-1zM5 12h1v1h-1z"/><path fill="#e0312b" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#a81c1c" d="M7 4h1v1h-1zM8 3h1v1h-1zM7 5h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM5 6h1v1h-1zM8 4h1v1h-1z"/><path fill="#ff8a80" d="M4 2h1v1h-1zM3 3h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1z"/><path fill="#fff" d="M4 2h1v1h-1z"/></svg><span id="bubName">EL SALTILLO, SPAIN</span></small><b id="bubLine">다리를 건너볼까-!</b></button>
+  <div id="bubble" role="button" tabindex="0" hidden><small><svg viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 10h1v1h-1zM5 11h1v1h-1zM5 12h1v1h-1z"/><path fill="#e0312b" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#a81c1c" d="M7 4h1v1h-1zM8 3h1v1h-1zM7 5h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM5 6h1v1h-1zM8 4h1v1h-1z"/><path fill="#ff8a80" d="M4 2h1v1h-1zM3 3h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1z"/><path fill="#fff" d="M4 2h1v1h-1z"/></svg><span id="bubName">EL SALTILLO, SPAIN</span></small><b id="bubLine">다리를 건너볼까-!</b><div id="bubOpts"></div></div>
   <div class="trove" id="trove" hidden role="dialog" aria-modal="true" aria-label="말라가 보물상자 속">
     <div class="troveIn" id="troveIn"></div>
     <p class="troveHelp">손가락으로 밀어서 뒤적여 보세요 · 톡 누르면 뒷면</p>
@@ -1737,12 +1751,34 @@ function drawAtlas() {
 const PIN = '<svg class="pinI" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v6H5z"/><path fill="#e0312b" d="M4 0h3v1H4zM3 1h5v1H3zM2 2h7v4H2zM3 6h5v1H3z"/><path fill="#a81c1c" d="M7 4h1v2H7zM6 5h1v1H6z"/><path fill="#ff8a80" d="M4 2h1v1H4zM3 3h1v1H3z"/><path fill="#fff" d="M4 2h1v1H4z"/></svg>';
 const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까-!" } };
 const LOCK = '<svg class="lock" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#555" d="M2 0h5v1H2zM1 1h1v3H1zM7 1h1v3H7z"/><path fill="#e2a400" d="M0 4h9v6H0z"/><path fill="#7a5200" d="M4 6h1v2H4z"/></svg>';
+/* the bubble talks like a dating-sim: before the first crossing it just invites her onto the bridge;
+   after that it asks "다리 건널까?" 응 / 아니, and 아니 asks where to go next: 근처 · 멀리 · 아무데나 */
+let talk = "";      // "" → the place's own first line; "where" → 어디 갈까?
+const crossed = () => { try { return localStorage.getItem("crossed") === "1"; } catch (e) { return false; } };
+const nearList = () => { const w = choices("walk"); return w.length ? w : choices("leap").length ? choices("leap") : choices("float"); };
+const farList = () => { const f = choices("float"); return f.length ? f : choices("leap"); };
+function goList(list) { if (move || flight || entering || !list.length) return; hideInstant(); talk = "";
+  const t = list[Math.floor(Math.random() * list.length)];
+  goTo(t.id, countryOf(t) === countryOf(here) ? "walk" : degTo(t) < NEAR ? "leap" : "float"); }
+function drawTalk() {
+  const bub = $("bubble"), L = PLACE_LINE[here.id], opts = $("bubOpts"), line = $("bubLine");
+  $("bubName").textContent = (L && L.name) || (EN[here.id] || here.name).toUpperCase();
+  let mode = talk || (ENTER[here.id] ? (crossed() ? "ask" : "intro") : "locked");
+  bub.classList.toggle("locked", mode === "locked"); bub.classList.toggle("choosing", mode !== "intro");
+  opts.className = mode === "ask" ? "" : "row"; bub.setAttribute("role", mode === "intro" ? "button" : "group"); bub.tabIndex = mode === "intro" ? 0 : -1;
+  const mk = (label, fn, off) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.disabled = !!off;
+    b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); return b; };
+  opts.replaceChildren();
+  if (mode === "intro") { line.textContent = (L && L.line) || "다리를 건너볼까-!"; }
+  else if (mode === "ask") { line.textContent = "다리 건널까?"; opts.append(mk("1. 응", enterBridge), mk("2. 아니", () => { talk = "where"; drawTalk(); })); }
+  else { line.innerHTML = mode === "locked" ? LOCK + "아직 잠겨 있어요 · 어디 갈까?" : "어디 갈까?";
+    opts.append(mk("근처", () => goList(nearList()), !nearList().length), mk("멀리", () => goList(farList()), !farList().length), mk("아무데나", () => goList(choices("dice")), !choices("dice").length)); }
+  bub.style.animation = "none"; void bub.offsetWidth; bub.style.animation = "";
+}
 function syncPortal() {
   /* a speech bubble above her head: "다리를 건너볼까?" */
   { const show = !overview && !move && !flight && !entering && $("bridgeHost").hidden && !!char, bub = $("bubble");
-    if (show && bub.dataset.for !== here.id) { bub.dataset.for = here.id; const L = PLACE_LINE[here.id];
-      $("bubName").textContent = (L && L.name) || (EN[here.id] || here.name).toUpperCase();
-      bub.classList.toggle("locked", !L || !L.line); $("bubLine").innerHTML = L && L.line ? L.line : LOCK + "아직 잠겨 있어요"; }
+    if (show && bub.dataset.for !== here.id + talk) { bub.dataset.for = here.id + talk; drawTalk(); }
     if (show) { const p = anchor.getWorldPosition(new THREE.Vector3()), top = p.clone().addScaledVector(p.clone().normalize(), H * CHAR_SCALE * 1.4).project(camera);      // well clear of her cap
       bub.style.left = ((top.x + 1) / 2 * stage.clientWidth) + "px"; bub.style.top = ((1 - top.y) / 2 * stage.clientHeight + Math.sin(clock.elapsedTime * 2.4) * 3) + "px"; }
     if (show === bub.hidden) bub.hidden = !show; }
@@ -1767,9 +1803,11 @@ function leaveBridge() {
   const host = $("bridgeHost"), sky = $(skyFront); host.classList.remove("on");
   setTimeout(() => { host.hidden = true; }, 450);
   sky.style.transition = "transform .6s ease-out"; sky.style.transform = ""; $("app").classList.remove("entering"); act = "idle"; entering = false;
+  if (bridge) try { localStorage.setItem("crossed", "1"); } catch (e) {} talk = ""; $("bubble").dataset.for = "";      // from now on the bubble asks 응 / 아니
 }
 $("portal").addEventListener("click", enterBridge);
-$("bubble").addEventListener("click", () => { if (ENTER[here.id]) enterBridge(); else { const b = $("bubble"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); } });
+$("bubble").addEventListener("click", () => { if (!$("bubble").classList.contains("choosing")) enterBridge(); });
+$("bubble").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !$("bubble").classList.contains("choosing")) { e.preventDefault(); enterBridge(); } });
 
 // height under her is eased, so crossing block steps feels like a smooth slope instead of a jolt
 let groundSm = null;
