@@ -88,6 +88,18 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .globeBtn[aria-pressed="true"] .spr { filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,220,120,.8)); }
 .chest.wiggle:not(.isOpen) .sChest { animation: wiggle .45s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .spin .sGlobe, .spin .sCompass { animation: none; } .chest.isOpen .sChest { animation: none; } }
+/* ---- my character: a portrait at the top right; it opens colour swatches for hair, skin, top and bottom ---- */
+.meBtn { position: absolute; z-index: 6; right: max(14px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 12px); width: 56px; height: 56px; padding: 3px; background: #f6ead2; border: 3px solid #2b170c; box-shadow: 0 0 0 3px #8a5228, 3px 4px 0 3px rgba(0,0,0,.4); cursor: pointer; display: grid; place-items: center; }
+.meBtn img { width: 46px; height: 46px; object-fit: contain; object-position: center bottom; }
+.meBtn:focus-visible, .sw:focus-visible, .dressReset:focus-visible { outline: 3px solid #ffcc33; outline-offset: 2px; }
+.dress { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 78px); z-index: 25; padding: 0 12px; animation: troveIn .25s ease-out; }
+.dressCard { max-width: 520px; margin: 0 auto; background: #f3e2bd; border: 4px solid #2b170c; box-shadow: 0 0 0 4px #8a5228, 5px 6px 0 4px rgba(0,0,0,.4); padding: 10px 12px 12px; }
+.dRow { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; margin-top: 8px; font-family: "Galmuri11", monospace; font-size: 11px; color: #2b170c; }
+.dRow div { display: flex; flex-wrap: wrap; gap: 5px; }
+.sw { width: 28px; height: 28px; border: 2px solid #2b170c; cursor: pointer; padding: 0; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+.sw[aria-pressed="true"] { outline: 3px solid #ffcc33; outline-offset: 1px; }
+.sw.def { background: repeating-linear-gradient(45deg, #fffdf6 0 5px, #e8dcc0 5px 10px); }
+.dressReset { margin-top: 10px; width: 100%; height: 32px; border: 2px solid #2b170c; background: #fffdf6; font-family: "Galmuri11", monospace; font-size: 11px; color: #2b170c; cursor: pointer; }
 .globeBtn { position: absolute; left: max(18px, env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-50%); width: 66px; height: 66px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
 .globeBtn img { width: 62px; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)); transition: transform .15s; }
 .globeBtn[aria-pressed="true"] img { transform: translateY(2px) scale(.94); filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,220,120,.8)); }
@@ -284,6 +296,12 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       <button class="nav-btn px-box" id="nextTrip" type="button" aria-label="다음 여행지">›</button>
     </div>
   </nav>
+  <button class="meBtn" id="meBtn" type="button" aria-label="내 캐릭터 꾸미기"><img src="ui/me_face.png" alt=""></button>
+  <div class="dress" id="dress" hidden role="dialog" aria-modal="true" aria-label="내 캐릭터 꾸미기">
+    <div class="dressCard"><div class="atlasHead"><b>내 캐릭터</b><span>색을 골라 보세요</span><button class="atlasX" id="dressX" type="button">닫기</button></div>
+      <div id="dressRows"></div>
+      <button class="dressReset" id="dressReset" type="button">처음 색으로</button></div>
+  </div>
   <div class="atlas" id="atlas" hidden role="dialog" aria-modal="true" aria-label="다녀온 곳">
     <div class="atlasCard"><div class="atlasHead"><b>다녀온 곳</b><span id="atlasCount"></span><button class="atlasX" id="atlasX" type="button" aria-label="닫기">닫기</button></div>
       <div class="atlasMap"><img src="tex/earth_1024.png" alt=""><div id="atlasPins"></div></div>
@@ -1733,6 +1751,40 @@ function drawAtlas() {
   box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const id = b.dataset.id; setOverview(false); if (id !== here.id) { hideInstant(); goTo(id); } }));
 }
 const PIN = '<svg class="pinI" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v6H5z"/><path fill="#e0312b" d="M4 0h3v1H4zM3 1h5v1H3zM2 2h7v4H2zM3 6h5v1H3z"/><path fill="#a81c1c" d="M7 4h1v2H7zM6 5h1v1H6z"/><path fill="#ff8a80" d="M4 2h1v1H4zM3 3h1v1H3z"/><path fill="#fff" d="M4 2h1v1H4z"/></svg>';
+/* ---- recolouring: each part keeps its own shading and pattern, only the colour changes ---- */
+const PARTS = [
+  ["hair", "머리", /^(Hair|Boxing_hair|hair)/i, ["#2a1a12", "#6b3e22", "#b8742e", "#e3c06a", "#d8463c", "#3a3f8c", "#c97ab2"]],
+  ["skin", "피부", /^(Skin|Boxing_skin|Fashion_skin)/i, ["#ffe3cf", "#f6c7a2", "#d99b6c", "#a86c45", "#6e432a"]],
+  ["top", "상의", /^(Burgundy|Trek_shirt|Boxing_top|Fashion_fabric|Lime fabric|lace|sleevelace|Swimwear \| lime)/i, ["#7a2236", "#2f5bd3", "#2f8a4a", "#f2c230", "#f4f0e6", "#1d1d24", "#e56aa0"]],
+  ["bottom", "하의", /^(Leopard|Trek_pants|Boxing_camo|batik|Black fabric)/i, ["#5a3a24", "#2b3a5c", "#3a5a34", "#c9b089", "#1d1d24", "#b23a3a"]]
+];
+const LOOK = (() => { try { return JSON.parse(localStorage.getItem("myLook") || "{}"); } catch (e) { return {}; } })();
+let lookRev = 1;
+function meanLum(map) {          // average brightness of a texture, so the new colour keeps the same overall tone
+  try { const c = document.createElement("canvas"); c.width = c.height = 16; const x = c.getContext("2d"); x.drawImage(map.image, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data; let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += (d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114) / 255; return Math.max(.08, s / 256); } catch (e) { return .5; }
+}
+function applyLook(root) {
+  if (!root || root.userData.lookRev === lookRev) return; root.userData.lookRev = lookRev;
+  root.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+    const part = PARTS.find(p => p[2].test(o.material.name || "")); if (!part) return;
+    let m = o.material;
+    if (!m.userData.tint) { m = o.material = m.clone(); const u = m.userData.tint = { uTint: { value: new THREE.Color() }, uOn: { value: 0 }, uK: { value: 1 } };
+      u.uK.value = 1 / (m.map ? meanLum(m.map) : Math.max(.08, m.color.r * .299 + m.color.g * .587 + m.color.b * .114));
+      m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, u);
+        sh.fragmentShader = "uniform vec3 uTint; uniform float uOn; uniform float uK;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n if (uOn > .5) { float l = dot(diffuseColor.rgb, vec3(.299, .587, .114)); diffuseColor.rgb = uTint * clamp(l * uK, .25, 1.6); }"); };
+      m.customProgramCacheKey = () => "tint"; m.needsUpdate = true; }
+    const want = LOOK[part[0]]; m.userData.tint.uOn.value = want ? 1 : 0; if (want) m.userData.tint.uTint.value.set(want).convertSRGBToLinear(); });
+}
+function setLook(k, v) { if (v) LOOK[k] = v; else delete LOOK[k]; try { localStorage.setItem("myLook", JSON.stringify(LOOK)); } catch (e) {} lookRev++; drawDress(); }
+function drawDress() {
+  $("dressRows").innerHTML = PARTS.map(([k, name, , cols]) => `<div class="dRow"><span>${name}</span><div><button class="sw def" type="button" data-k="${k}" data-v="" aria-label="${name} 원래 색" aria-pressed="${!LOOK[k]}"></button>` +
+    cols.map(c => `<button class="sw" type="button" style="background:${c}" data-k="${k}" data-v="${c}" aria-label="${name} ${c}" aria-pressed="${LOOK[k] === c}"></button>`).join("") + "</div></div>").join("");
+  $("dressRows").querySelectorAll(".sw").forEach(b => b.addEventListener("click", () => setLook(b.dataset.k, b.dataset.v)));
+}
+$("meBtn").addEventListener("click", () => { const d = $("dress"); d.hidden = !d.hidden; if (!d.hidden) { closeFan(); drawDress(); } });
+$("dressX").addEventListener("click", () => { $("dress").hidden = true; });
+$("dressReset").addEventListener("click", () => { for (const p of PARTS) delete LOOK[p[0]]; setLook(); });
 const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까-!" } };
 const LOCK = '<svg class="lock" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#555" d="M2 0h5v1H2zM1 1h1v3H1zM7 1h1v3H7z"/><path fill="#e2a400" d="M0 4h9v6H0z"/><path fill="#7a5200" d="M4 6h1v2H4z"/></svg>';
 function syncPortal() {
@@ -1934,7 +1986,7 @@ function tick() {
     puffs.children.forEach(m => { m.position.addScaledVector(m.userData.v, .016); m.userData.v.multiplyScalar(.93); m.material.opacity = Math.max(0, 1 - pt / .8); });
     if (pt > .8) puffs.clear();
   }
-  syncPortal();
+  syncPortal(); applyLook(char);
   if (false && camRig.elGoal != null) { camRig.el += (camRig.elGoal - camRig.el) * .06; if (Math.abs(camRig.el - camRig.elGoal) < .003) { camRig.el = camRig.elGoal; camRig.elGoal = null; } }      // the overview looks down on the globe from above
   if (char) { const want = entering ? Math.PI : 0; char.rotation.y += (want - char.rotation.y) * .15; }      // stepping into the picture: she turns her back to us
   if (char) char.userData.pose(act, Math.max(0, Math.min(1, k)), time);
