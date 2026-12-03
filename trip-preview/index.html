@@ -74,16 +74,20 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .atlasHelp { margin: 8px 2px 0; text-align: center; font-family: "Galmuri11", monospace; font-size: 11px; color: #8a5228; }
 /* animated pixel props: the globe turns, the compass needle swings, the chest opens once it has photos in it */
 .spr { display: block; background-repeat: no-repeat; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)); }
-.sGlobe { width: 64px; height: 64px; background: url("ui/anim_globe.png") 0 0 / 512px 64px; animation: spr8 3s steps(8) infinite; }
+.sGlobe { width: 64px; height: 64px; background: url("ui/anim_globe.png") 0 0 / 768px 64px; }
+.spin .sGlobe { animation: spr12 .9s steps(12) 1; }
 @keyframes spr12 { to { background-position: -768px 0; } }
-.sCompass { width: 64px; height: 64px; background: url("ui/anim_compass.png") 0 0 / 512px 64px; animation: spr8 1.8s steps(8) infinite; }
+@keyframes spr12 { to { background-position: -768px 0; } }
+.sCompass { width: 64px; height: 64px; background: url("ui/anim_compass.png") 0 0 / 512px 64px; }
+.spin .sCompass { animation: spr8 .8s steps(8) 1; }      /* still until pressed: then the needle swings once */
 @keyframes spr8 { to { background-position: -512px 0; } }
-.sChest { width: 86px; height: 86px; background: url("ui/anim_chest.png") 0 0 / 688px 86px; }
-.chest.isOpen .sChest { animation: chestOpen .7s steps(5) forwards, glow 1.6s ease-in-out .5s infinite; }
+.sChest { width: 86px; height: 86px; background: url("ui/anim_chest.png") 0 0 / 172px 86px; }
+.chest.isOpen .sChest { background-position: -86px 0; animation: chestPop .35s ease-out; }
+@keyframes chestPop { 40% { transform: scale(1.12) translateY(-3px); } }
 @keyframes chestOpen { from { background-position: -172px 0; } to { background-position: -602px 0; } }
 .globeBtn[aria-pressed="true"] .spr { filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,220,120,.8)); }
-.chest.wiggle:not(.isOpen) .sChest { background-position: -86px 0; animation: wiggle .45s ease-in-out; }
-@media (prefers-reduced-motion: reduce) { .sGlobe, .sCompass { animation: none; } .chest.isOpen .sChest { animation: none; background-position: -602px 0; } }
+.chest.wiggle:not(.isOpen) .sChest { animation: wiggle .45s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .spin .sGlobe, .spin .sCompass { animation: none; } .chest.isOpen .sChest { animation: none; } }
 .globeBtn { position: absolute; left: max(18px, env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-50%); width: 66px; height: 66px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
 .globeBtn img { width: 62px; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)); transition: transform .15s; }
 .globeBtn[aria-pressed="true"] img { transform: translateY(2px) scale(.94); filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,220,120,.8)); }
@@ -1710,7 +1714,10 @@ function portalPoint() { const e = ENTER[here.id], W = $("app").clientWidth, Hh 
 /* ---- the desk globe: a map of every place she has been, all at once; tap a name to go there ---- */
 let overview = false;
 function setOverview(on) { overview = on; $("globeBtn").setAttribute("aria-pressed", String(on)); closeFan(); $("atlas").hidden = !on; if (on) drawAtlas(); }
-$("globeBtn").addEventListener("click", () => setOverview(!overview));
+const spinOnce = (el) => { el.classList.remove("spin"); void el.offsetWidth; el.classList.add("spin"); };
+document.querySelectorAll(".spr").forEach(s => s.addEventListener("animationend", () => s.parentElement.classList.remove("spin")));
+$("globeBtn").addEventListener("click", () => { spinOnce($("globeBtn")); setOverview(!overview); });
+$("goBtn").addEventListener("pointerdown", () => spinOnce($("goBtn")));
 $("atlasX").addEventListener("click", () => setOverview(false));
 $("atlas").addEventListener("click", (e) => { if (e.target === $("atlas")) setOverview(false); });
 const ATLAS = { top: 52, bot: -16, left: -16, right: 134 };       // the part of the world her trips are in: Europe to Southeast Asia
