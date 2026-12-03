@@ -51,6 +51,31 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 #prevTrip, #nextTrip { display: none; }
 /* the chest (or the place card) always sits dead centre; the round button floats at the right */
 .pad { position: relative; justify-content: center !important; }
+.atlas { position: absolute; inset: 0; z-index: 25; background: rgba(8,6,12,.72); display: grid; place-items: center; padding: 16px; animation: troveIn .25s ease-out; }
+.atlasCard { width: min(100%, 560px); background: #f3e2bd; border: 4px solid #2b170c; box-shadow: 0 0 0 4px #8a5228, 6px 8px 0 4px rgba(0,0,0,.45); padding: 10px 10px 8px; }
+.atlasHead { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; font-family: "Galmuri11", monospace; color: #2b170c; }
+.atlasHead b { font-weight: 400; font-size: 22px; } .atlasHead span { font-size: 11px; color: #8a5228; flex: 1; }
+.atlasX { height: 30px; padding: 0 8px; color: #2b170c; border: 2px solid #2b170c; background: #fffdf6; font-family: "Galmuri11", monospace; font-size: 11px; cursor: pointer; }
+.atlasMap { position: relative; border: 3px solid #2b170c; overflow: hidden; aspect-ratio: 150 / 68; background: #2f5bd3; }
+.atlasMap img { position: absolute; width: 240%; max-width: none; left: -109.33%; top: -55.88%; image-rendering: pixelated; }
+#atlasPins { position: absolute; inset: 0; }
+.apin { position: absolute; width: 0; height: 0; }
+.pinAt { position: absolute; width: 0; height: 0; }
+.apin .pinI { position: absolute; width: 13px; height: 15px; left: -6px; top: -15px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)); }
+.apin.here .pinI { animation: pinHop 1s steps(2) infinite; }
+@keyframes pinHop { 50% { transform: translateY(-3px); } }
+.atags { position: absolute; left: 8px; top: -8px; display: flex; flex-direction: column; gap: 2px; }
+.apin.up .atags { top: auto; bottom: 4px; flex-direction: column-reverse; }
+.apin.left .atags { left: auto; right: 8px; align-items: flex-end; }
+.atags button { font-family: "Galmuri11", monospace; font-size: 11px; line-height: 1; white-space: nowrap; background: #fffdf6; color: #2b170c; border: 1.5px solid #2b170c; padding: 3px 5px 4px; cursor: pointer; }
+.atags button small { font-size: 11px; color: #8a7a5e; margin-left: 4px; }
+.atags button[aria-current] { background: #ffcc33; }
+.atags button:focus-visible, .atlasX:focus-visible { outline: 3px solid #ffcc33; outline-offset: 2px; }
+.atlasHelp { margin: 8px 2px 0; text-align: center; font-family: "Galmuri11", monospace; font-size: 11px; color: #8a5228; }
+.globeBtn { position: absolute; left: max(18px, env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-50%); width: 66px; height: 66px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.globeBtn img { width: 62px; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)); transition: transform .15s; }
+.globeBtn[aria-pressed="true"] img { transform: translateY(2px) scale(.94); filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,220,120,.8)); }
+.globeBtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .go { position: absolute !important; right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); }
 .go { position: relative; }
 /* a pixel arcade joystick; pushed down (with a little spark) while the fan is open */
@@ -230,6 +255,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       <button class="nav-btn px-box" id="prevTrip" type="button" aria-label="이전 여행지">‹</button>
       <div class="place px-box" id="place" aria-live="polite"><b id="placeName"></b><span id="placeDate"></span></div>
       <button class="chest" id="chest" type="button" hidden aria-label="보물상자"><img class="shut" src="ui/chest_shut.png" alt=""><img class="open" src="ui/chest_open.png" alt=""><span class="chestTip" id="chestTip"></span></button>
+      <button class="globeBtn" id="globeBtn" type="button" aria-pressed="false" aria-label="다녀온 곳 한눈에 보기"><img src="ui/btn_globe.png" alt=""></button>
       <div class="go" id="goWrap">
         <div class="fan" id="fan" role="menu" aria-label="어떻게 갈까">
           <button class="opt" type="button" role="menuitem" data-k="dice" aria-label="주사위: 아무 데나"><img src="ui/coin_dice.png" alt=""></button>
@@ -237,11 +263,16 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
           <button class="opt" type="button" role="menuitem" data-k="leap" aria-label="점프해서: 가까운 나라"><img src="ui/coin_leap.png" alt=""></button>
           <button class="opt" type="button" role="menuitem" data-k="float" aria-label="날아서: 먼 나라"><img src="ui/coin_float.png" alt=""></button>
         </div>
-        <button class="goBtn" id="goBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="이동하기"><img src="ui/coin_main.png" alt=""></button>
+        <button class="goBtn" id="goBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="이동하기"><img src="ui/btn_compass.png" alt=""></button>
       </div>
       <button class="nav-btn px-box" id="nextTrip" type="button" aria-label="다음 여행지">›</button>
     </div>
   </nav>
+  <div class="atlas" id="atlas" hidden role="dialog" aria-modal="true" aria-label="다녀온 곳">
+    <div class="atlasCard"><div class="atlasHead"><b>다녀온 곳</b><span id="atlasCount"></span><button class="atlasX" id="atlasX" type="button" aria-label="닫기">닫기</button></div>
+      <div class="atlasMap"><img src="tex/earth_1024.png" alt=""><div id="atlasPins"></div></div>
+      <p class="atlasHelp">이름을 누르면 그곳으로 가요</p></div>
+  </div>
   <button id="bubble" type="button" hidden><small><svg viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 10h1v1h-1zM5 11h1v1h-1zM5 12h1v1h-1z"/><path fill="#e0312b" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#a81c1c" d="M7 4h1v1h-1zM8 3h1v1h-1zM7 5h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM5 6h1v1h-1zM8 4h1v1h-1z"/><path fill="#ff8a80" d="M4 2h1v1h-1zM3 3h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1z"/><path fill="#fff" d="M4 2h1v1h-1z"/></svg><span id="bubName">EL SALTILLO, SPAIN</span></small><b id="bubLine">다리를 건너볼까-!</b></button>
   <div class="trove" id="trove" hidden role="dialog" aria-modal="true" aria-label="말라가 보물상자 속">
     <div class="troveIn" id="troveIn"></div>
@@ -1664,11 +1695,30 @@ function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const
   ["ibex.json", "cone.json", "bag.json"].forEach(f => fetch("bridge/" + f).catch(() => {})); } return bridgeJs; }      // her own model is the same file the globe already loaded     // fetched ahead, so the scene opens without a wait
 function portalPoint() { const e = ENTER[here.id], W = $("app").clientWidth, Hh = $("app").clientHeight, s = Math.max(W / e.w, Hh / e.h); return { x: (W - e.w * s) / 2 + e.vx * e.w * s, y: e.vy * e.h * s }; }   // the sky is "center top / cover"
 /* the line above her head at each place: fill in "line" for a place once it has one (and ENTER once it has a scene to step into) */
+/* ---- the desk globe: a map of every place she has been, all at once; tap a name to go there ---- */
+let overview = false;
+function setOverview(on) { overview = on; $("globeBtn").setAttribute("aria-pressed", String(on)); closeFan(); $("atlas").hidden = !on; if (on) drawAtlas(); }
+$("globeBtn").addEventListener("click", () => setOverview(!overview));
+$("atlasX").addEventListener("click", () => setOverview(false));
+$("atlas").addEventListener("click", (e) => { if (e.target === $("atlas")) setOverview(false); });
+const ATLAS = { top: 52, bot: -16, left: -16, right: 134 };       // the part of the world her trips are in: Europe to Southeast Asia
+function drawAtlas() {
+  const box = $("atlasPins"); box.innerHTML = ""; const groups = [];
+  TRIPS.forEach(t => { const x = (t.lng - ATLAS.left) / (ATLAS.right - ATLAS.left) * 100, y = (ATLAS.top - t.lat) / (ATLAS.top - ATLAS.bot) * 100;
+    const g = groups.find(g => Math.hypot(g.x - x, g.y - y) < 30); if (g) g.trips.push(t); else groups.push({ x, y, trips: [t] }); });
+  $("atlasCount").textContent = TRIPS.length + "곳";
+  groups.forEach(g => { const el = document.createElement("div"); el.className = "apin" + (g.trips.includes(here) ? " here" : "") + (g.x > 70 ? " left" : "") + (g.y > 55 ? " up" : "");
+    el.style.left = g.x + "%"; el.style.top = g.y + "%";
+    el.innerHTML = g.trips.map(t => `<i class="pinAt" style="left:${((t.lng - ATLAS.left) / (ATLAS.right - ATLAS.left) * 100 - g.x) * box.clientWidth / 100}px;top:${((ATLAS.top - t.lat) / (ATLAS.top - ATLAS.bot) * 100 - g.y) * box.clientHeight / 100}px">${PIN}</i>`).join("") + '<div class="atags">' + g.trips.map(t => `<button type="button" data-id="${t.id}"${t === here ? ' aria-current="true"' : ''}>${(EN[t.id] || t.name).split(",")[0]}<small>${t.date || ""}</small></button>`).join("") + "</div>";
+    box.appendChild(el); });
+  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const id = b.dataset.id; setOverview(false); if (id !== here.id) { hideInstant(); goTo(id); } }));
+}
+const PIN = '<svg class="pinI" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v6H5z"/><path fill="#e0312b" d="M4 0h3v1H4zM3 1h5v1H3zM2 2h7v4H2zM3 6h5v1H3z"/><path fill="#a81c1c" d="M7 4h1v2H7zM6 5h1v1H6z"/><path fill="#ff8a80" d="M4 2h1v1H4zM3 3h1v1H3z"/><path fill="#fff" d="M4 2h1v1H4z"/></svg>';
 const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까-!" } };
 const LOCK = '<svg class="lock" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#555" d="M2 0h5v1H2zM1 1h1v3H1zM7 1h1v3H7z"/><path fill="#e2a400" d="M0 4h9v6H0z"/><path fill="#7a5200" d="M4 6h1v2H4z"/></svg>';
 function syncPortal() {
   /* a speech bubble above her head: "다리를 건너볼까?" */
-  { const show = !move && !flight && !entering && $("bridgeHost").hidden && !!char, bub = $("bubble");
+  { const show = !overview && !move && !flight && !entering && $("bridgeHost").hidden && !!char, bub = $("bubble");
     if (show && bub.dataset.for !== here.id) { bub.dataset.for = here.id; const L = PLACE_LINE[here.id];
       $("bubName").textContent = (L && L.name) || (EN[here.id] || here.name).toUpperCase();
       bub.classList.toggle("locked", !L || !L.line); $("bubLine").innerHTML = L && L.line ? L.line : LOCK + "아직 잠겨 있어요"; }
@@ -1720,7 +1770,7 @@ function goTo(id, force) {
   here = t; act = move.kind === "fly" ? move.pose : "walk"; actT0 = clock.elapsedTime; DUR[move.pose] = move.dur / 1000; markActive(); syncCard();
   // background now changes on arrival, together with the outfit (see changeOutfit / the spin)
 }
-function tapTrip(id) { hideInstant(); goTo(id); }
+function tapTrip(id) { hideInstant(); if (overview) setOverview(false); goTo(id); }
 /* ---- three ways to go: walk to another place in the same country, run to a nearby country, super-jump far away (a random one if there are several) ---- */
 const countryOf = (t) => (EN[t.id] || t.name).split(",").pop().trim();
 const degTo = (t) => ll2v(here.lat, here.lng).normalize().angleTo(ll2v(t.lat, t.lng).normalize()) * 180 / Math.PI;
@@ -1732,7 +1782,7 @@ function choices(kind) {      // walk: this country · leap: a neighbouring coun
   if (kind === "leap") return others.filter(t => countryOf(t) !== c && degTo(t) < NEAR);
   return others.filter(t => countryOf(t) !== c && degTo(t) >= NEAR);
 }
-function goBy(kind) { if (move || flight || entering) return; const list = choices(kind); if (!list.length) return; hideInstant(); closeFan();
+function goBy(kind) { if (move || flight || entering) return; if (overview) setOverview(false); const list = choices(kind); if (!list.length) return; hideInstant(); closeFan();
   const t = list[Math.floor(Math.random() * list.length)];       // several places → one at random
   const how = kind !== "dice" ? kind : countryOf(t) === countryOf(here) ? "walk" : degTo(t) < NEAR ? "leap" : "float";
   goTo(t.id, how); }
@@ -1866,6 +1916,7 @@ function tick() {
     if (pt > .8) puffs.clear();
   }
   syncPortal();
+  if (false && camRig.elGoal != null) { camRig.el += (camRig.elGoal - camRig.el) * .06; if (Math.abs(camRig.el - camRig.elGoal) < .003) { camRig.el = camRig.elGoal; camRig.elGoal = null; } }      // the overview looks down on the globe from above
   if (char) { const want = entering ? Math.PI : 0; char.rotation.y += (want - char.rotation.y) * .15; }      // stepping into the picture: she turns her back to us
   if (char) char.userData.pose(act, Math.max(0, Math.min(1, k)), time);
   // flag labels
@@ -1881,7 +1932,7 @@ function tick() {
     const herP = anchor.getWorldPosition(new THREE.Vector3()), herS = herP.clone().project(camera), herT = herP.clone().addScaledVector(herP.clone().normalize(), H * CHAR_SCALE * 1.3).project(camera);
     const hx = (herS.x * .5 + .5) * w, hyB = (-herS.y * .5 + .5) * h, hyT = (-herT.y * .5 + .5) * h;
     const overHer = Math.abs(x - hx) < 110 && y > hyT - 10 && y - 40 < hyB;    // a name tag that would cover her stays hidden
-    const show = false && vis >= .25 && !overHer;   // name tags off: the place card below says where she is
+    const show = overview && vis >= .25;   // name tags off: the place card below says where she is
     if (show) cand.push({ f, x, y, d: wp.distanceTo(camera.position) }); else { f.label.classList.add("far"); f.label.tabIndex = -1; }
   }
   cand.sort((a, b) => a.d - b.d);
