@@ -74,7 +74,8 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .atlasHelp { margin: 8px 2px 0; text-align: center; font-family: "Galmuri11", monospace; font-size: 11px; color: #8a5228; }
 /* animated pixel props: the globe turns, the compass needle swings, the chest opens once it has photos in it */
 .spr { display: block; background-repeat: no-repeat; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)); }
-.sGlobe { width: 64px; height: 64px; background: url("ui/anim_globe.png") 0 0 / 512px 64px; animation: spr8 2.4s steps(8) infinite; }
+.sGlobe { width: 64px; height: 64px; background: url("ui/anim_globe.png") 0 0 / 768px 64px; animation: spr12 4s steps(12) infinite; }
+@keyframes spr12 { to { background-position: -768px 0; } }
 .sCompass { width: 64px; height: 64px; background: url("ui/anim_compass.png") 0 0 / 512px 64px; animation: spr8 1.8s steps(8) infinite; }
 @keyframes spr8 { to { background-position: -512px 0; } }
 .sChest { width: 86px; height: 86px; background: url("ui/anim_chest.png") 0 0 / 344px 86px; }
