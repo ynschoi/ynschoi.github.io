@@ -40,6 +40,9 @@ body::before{content:"";position:fixed;left:0;right:0;top:-120px;bottom:-120px;b
 #go{position:absolute;left:50%;top:656px;width:44px;height:44px;margin-left:-22px;border-radius:50%;border:1px solid rgba(31,29,26,.25);background:rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 #flip{position:absolute;left:281px;top:662px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(31,29,26,.2);background:rgba(255,255,255,.6);padding:0;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #flip:active{transform:scale(.92)}
+#mic{position:absolute;left:77px;top:662px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(31,29,26,.2);background:rgba(255,255,255,.6);color:#625e58;padding:0;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mic.on{background:#1f1d1a;border-color:#1f1d1a;color:#fff}
+#mic:active{transform:scale(.92)}
 .slot video.mirror{transform:scaleX(-1)}
 #go i{width:10px;height:10px;border-radius:50%;border:1.5px solid #625e58;transition:all .3s}
 #go[data-s="1"] i{background:#625e58}
@@ -94,7 +97,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:-120px;bottom:-120px;b
       <div class="ln n" id="nm">&nbsp;</div>
     </div>
   </div>
-  <button id="go" data-s="0" aria-label="next"><i></i></button><button id="flip" aria-label="카메라 전환"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#625e58" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h2.2l1.6-2.2h8.4l1.6 2.2H20v10H4z"/><path d="M9.2 12.2a3 3 0 0 1 5.3-1.4"/><path d="M14.8 14.3a3 3 0 0 1-5.3 1.4"/><path d="M14.7 9.4v1.6h-1.6"/><path d="M9.3 17.1v-1.6h1.6"/></svg></button>
+  <button id="go" data-s="0" aria-label="next"><i></i></button><button id="mic" aria-label="대화 듣기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9.2" y="4" width="5.6" height="10" rx="2.8"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3"/></svg></button><button id="flip" aria-label="카메라 전환"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#625e58" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h2.2l1.6-2.2h8.4l1.6 2.2H20v10H4z"/><path d="M9.2 12.2a3 3 0 0 1 5.3-1.4"/><path d="M14.8 14.3a3 3 0 0 1-5.3 1.4"/><path d="M14.7 9.4v1.6h-1.6"/><path d="M9.3 17.1v-1.6h1.6"/></svg></button>
   <div class="bar" id="bar">
     <div class="sw tools" id="sw"></div>
     <button class="tools" id="undo" disabled>UNDO</button>
@@ -197,13 +200,24 @@ function setLang(k){if(!(k in LINES)||k===lang)return;const st=+go.dataset.s;if(
  if(st===1){typeTok++;el.innerHTML='';if(t){hd.classList.add('on');setTimeout(()=>type(1),250);}else hd.classList.remove('on');}}
 function heard(txt){let best=null,at=-1;const s=String(txt).toLowerCase();for(const [k,rx] of RX){rx.lastIndex=0;let m;while((m=rx.exec(s))){if(m.index>=at){at=m.index;best=k;}}}if(best)setLang(best);return best;}
 window.__heard=heard;window.__lang=()=>lang;
-(function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;let rec=null,on=false,fails=0;
- function start(){if(on||+go.dataset.s===2)return;try{rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
-   rec.onresult=e=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';heard(s);};
-   rec.onstart=()=>{on=true;fails=0;};rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')fails=99;else fails++;};
-   rec.onend=()=>{on=false;if(fails<4&&+go.dataset.s!==2)setTimeout(start,400);};rec.start();}catch(e){}}
- window.__stopListen=()=>{fails=99;try{rec&&rec.stop();}catch(e){}};
- start();addEventListener('pointerdown',()=>{if(!on&&fails>=4&&fails<99){fails=0;}start();},{passive:true});})();
+// listening starts by itself: once on open, and once more right after the first tap if the browser needs a tap.
+// It never starts inside a tap (that swallowed taps on iOS) and never loops on a refusal. The mic button shows/toggles it.
+(function listen(){const mic=document.getElementById('mic');try{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){mic.style.display='none';return;}
+ let rec=null,want=false,live=false,t0=0,n=0,auto=2,done=false;
+ const off=()=>{want=false;live=false;mic.classList.remove('on');try{rec&&rec.abort();}catch(e){}rec=null;};
+ function start(){if(!want||live||done)return;try{rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
+   rec.onresult=e=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';try{heard(s);}catch(_){}};
+   rec.onstart=()=>{live=true;t0=Date.now();mic.classList.add('on');};
+   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')off();};
+   rec.onend=()=>{const ran=live&&Date.now()-t0>3000;live=false;if(want&&ran&&++n<40)setTimeout(start,600);else off();};
+   rec.start();}catch(e){off();}}
+ const tryAuto=()=>{if(done||live||auto<=0)return;auto--;want=true;start();};
+ mic.onclick=e=>{e.stopPropagation();if(want||live){auto=0;off();return;}auto=0;want=true;n=0;setTimeout(start,50);};
+ window.__stopListen=()=>{done=true;off();};
+ setTimeout(tryAuto,600);
+ addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mic'))return;setTimeout(tryAuto,400);},true);
+ }catch(e){mic&&(mic.style.display='none');}})();
 const cam=document.getElementById('cam');let camOn=false,facing='environment',busy=false,revealed=false;
 async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:1280}},audio:false});
