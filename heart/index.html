@@ -136,7 +136,7 @@ window.__stamp=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0'),dt=documen
   const ctry=CC[j.countryCode]||(j.countryName||'').replace(/\s*\(the\)$/i,'');
   const t=[city,ctry].filter(Boolean).join(', ').toUpperCase();
   if(t){got=true;clearTimeout(tm);window.__setLoc&&window.__setLoc(t);}else fb();
- }catch(e){fb();}},()=>{clearTimeout(tm);fb();},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});};
+ }catch(e){fb();}},()=>{clearTimeout(tm);fb();},{enableHighAccuracy:true,timeout:15000,maximumAge:600000});};
 const W=275.15,H=253.7,DPR=Math.max(2,devicePixelRatio||1);
 cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
 let strokes=[],cur=null,locked=true;window.__unlock=()=>{locked=false;};
@@ -174,6 +174,9 @@ async function startCam(){if(camOn||busy)return;busy=true;try{await openCam();}c
 document.getElementById('flip').onclick=async()=>{if(!revealed){facing=facing==='user'?'environment':'user';return;}if(busy)return;busy=true;const prev=facing;facing=facing==='user'?'environment':'user';
  try{await openCam();}catch(e){facing=prev;}busy=false;};
 function reveal(){revealed=true;cam.parentNode.classList.add('live');if(camOn)cam.classList.add('on');startCam();}
+// ask camera + location right away on open; keep the stream alive so it is not asked again in this session
+startCam();
+try{navigator.geolocation&&navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:600000});}catch(e){}
 go.onclick=()=>{const st=+go.dataset.s;
  if(st===0){go.dataset.s=1;reveal();window.__stamp();hd.classList.add('on');setTimeout(()=>type(1),350);}
  else if(st===1){go.dataset.s=2;el.innerHTML=t+HT;window.__unlock();}};}</script>
