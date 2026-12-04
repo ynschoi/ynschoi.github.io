@@ -51,6 +51,7 @@ body{background:#e9e9e8 url(bg_grey.jpg) center/cover no-repeat;overflow:hidden;
 .slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s;pointer-events:none}
 .slot video.on{opacity:1}
 .slot canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.w .t .ln{transition:opacity .6s}.w .t .ln.p,.w .t .ln.d{opacity:0}.w .t .ln.in{opacity:1}
 .w .t{font-family:"Special Elite",Courier,monospace;position:absolute;left:22px;right:22px;top:317px;text-align:center;z-index:2}
 .ln{display:block;white-space:nowrap;line-height:1}
 .p{font-size:12.5px;letter-spacing:2.5px}
@@ -81,8 +82,8 @@ body{background:#e9e9e8 url(bg_grey.jpg) center/cover no-repeat;overflow:hidden;
     <div class="slot"><video id="cam" playsinline muted autoplay></video><canvas id="cv"></canvas></div>
     <img class="f" src="frame_sh.png" alt="">
     <div class="t">
-      <div class="ln p">SEORAKSAN, KOREA</div>
-      <div class="ln d" id="dt">04 DEC 2026 &nbsp;·&nbsp; 16:42</div>
+      <div class="ln p" id="pl">&nbsp;</div>
+      <div class="ln d" id="dt">&nbsp;</div>
       <div class="ln n">YOUNGSU</div>
     </div>
   </div>
@@ -108,7 +109,18 @@ sw.addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;color=c;
 function fit(){const s=Math.min(innerWidth/390,innerHeight/844);stage.style.transform=`scale(${s})`;}
 addEventListener('resize',fit);fit();
 const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-{const n=new Date(),p=x=>String(x).padStart(2,'0');document.getElementById('dt').innerHTML=`${p(n.getDate())} ${M[n.getMonth()]} ${n.getFullYear()} &nbsp;·&nbsp; ${p(n.getHours())}:${p(n.getMinutes())}`;}
+window.__stamp=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0'),dt=document.getElementById('dt'),pl=document.getElementById('pl');
+ dt.innerHTML=`${p(n.getDate())} ${M[n.getMonth()]} ${n.getFullYear()} &nbsp;·&nbsp; ${p(n.getHours())}:${p(n.getMinutes())}`;dt.classList.add('in');
+ if(!navigator.geolocation)return;
+ navigator.geolocation.getCurrentPosition(async pos=>{try{
+  const {latitude:la,longitude:lo}=pos.coords;
+  const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`);const j=await r.json();
+  const city=(j.city||j.locality||j.principalSubdivision||'').replace(/-(si|gun|gu|do)$/i,'');
+  const CC={KR:'KOREA',US:'USA',GB:'UK',AE:'UAE'};
+  const ctry=CC[j.countryCode]||(j.countryName||'').replace(/\s*\(the\)$/i,'');
+  const t=[city,ctry].filter(Boolean).join(', ').toUpperCase();
+  if(t){pl.textContent=t;pl.classList.add('in');}
+ }catch(e){}},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});};
 const W=275.15,H=253.7,DPR=Math.max(2,devicePixelRatio||1);
 cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
 let strokes=[],cur=null,locked=true;window.__unlock=()=>{locked=false;};
@@ -141,6 +153,6 @@ const cam=document.getElementById('cam');let camOn=false;
 async function startCam(){if(camOn||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false});cam.srcObject=st;camOn=true;await cam.play().catch(()=>{});cam.classList.add('on');}catch(e){}}
 startCam();
 go.onclick=()=>{startCam();const st=+go.dataset.s;
- if(st===0){go.dataset.s=1;hd.classList.add('on');setTimeout(()=>type(1),350);}
+ if(st===0){go.dataset.s=1;window.__stamp();hd.classList.add('on');setTimeout(()=>type(1),350);}
  else if(st===1){go.dataset.s=2;el.innerHTML=t+HT;window.__unlock();}};}</script>
 </body></html>
