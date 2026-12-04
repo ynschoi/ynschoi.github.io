@@ -9,7 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<style>*{box-sizing:border-box}html,body{margin:0;padding:0}</style>
+<style>*{box-sizing:border-box}html,body{margin:0;padding:0}.slot .dim{position:absolute;inset:0;background:rgba(0,0,0,.8);pointer-events:none}
+</style>
 <title>Draw Me a Heart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Courier+Prime:wght@400&family=Special+Elite&display=swap" rel="stylesheet">
@@ -80,7 +81,7 @@ body{background:#e9e9e8 url(bg_grey.jpg) center/cover no-repeat;overflow:hidden;
 <div id="wrap"><div id="stage">
   <div class="h" id="hd"><div class="a">If you please —</div><div class="b">DRAW ME A HEART<span style="font-family:'Noto Sans Symbols 2';letter-spacing:0;margin-left:2px;font-size:14px">&#x2661;&#xFE0E;</span></div><div class="tr" id="tr"></div></div>
   <div class="w">
-    <div class="slot"><video id="cam" playsinline muted autoplay></video><canvas id="cv"></canvas></div>
+    <div class="slot"><video id="cam" playsinline muted autoplay></video><div class="dim"></div><canvas id="cv"></canvas></div>
     <img class="f" src="frame_sh.png" alt="">
     <div class="t">
       <div class="ln p" id="pl">&nbsp;</div>
