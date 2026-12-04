@@ -9,7 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<style>*{box-sizing:border-box}html,body{margin:0;padding:0}</style>
+<style>*{box-sizing:border-box}html,body{margin:0;padding:0}.slot .dim{position:absolute;inset:0;background:rgba(0,0,0,.8);pointer-events:none}
+</style>
 <title>Draw Me a Heart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Courier+Prime:wght@400&family=Special+Elite&display=swap" rel="stylesheet">
@@ -80,7 +81,7 @@ body{background:#e9e9e8 url(bg_grey.jpg) center/cover no-repeat;overflow:hidden;
 <div id="wrap"><div id="stage">
   <div class="h" id="hd"><div class="a">If you please —</div><div class="b">DRAW ME A HEART<span style="font-family:'Noto Sans Symbols 2';letter-spacing:0;margin-left:2px;font-size:14px">&#x2661;&#xFE0E;</span></div><div class="tr" id="tr"></div></div>
   <div class="w">
-    <div class="slot"><video id="cam" playsinline muted autoplay></video><canvas id="cv"></canvas></div>
+    <div class="slot"><video id="cam" playsinline muted autoplay></video><div class="dim"></div><canvas id="cv"></canvas></div>
     <img class="f" src="frame_sh.png" alt="">
     <div class="t">
       <div class="ln p" id="pl">&nbsp;</div>
@@ -114,17 +115,17 @@ window.__stamp=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0'),dt=documen
  dt.innerHTML=`${p(n.getDate())} ${M[n.getMonth()]} ${n.getFullYear()} &nbsp;·&nbsp; ${p(n.getHours())}:${p(n.getMinutes())}`;dt.classList.add('in');
  const TZ={'Asia/Seoul':'SEOUL, KOREA','Asia/Tokyo':'TOKYO, JAPAN','Asia/Jakarta':'JAKARTA, INDONESIA','Asia/Makassar':'BALI, INDONESIA','Asia/Bangkok':'BANGKOK, THAILAND','Asia/Ho_Chi_Minh':'HO CHI MINH, VIETNAM','Asia/Taipei':'TAIPEI, TAIWAN','Asia/Hong_Kong':'HONG KONG','Asia/Singapore':'SINGAPORE','Asia/Shanghai':'SHANGHAI, CHINA','Europe/London':'LONDON, UK','Europe/Paris':'PARIS, FRANCE','Europe/Rome':'ROME, ITALY','Europe/Madrid':'MADRID, SPAIN','Europe/Berlin':'BERLIN, GERMANY','America/New_York':'NEW YORK, USA','America/Los_Angeles':'LOS ANGELES, USA','Australia/Sydney':'SYDNEY, AUSTRALIA'};
  let got=false;const fb=()=>{if(got)return;let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
-  const t=TZ[z]||(z.includes('/')?z.split('/').pop().replace(/_/g,' ').toUpperCase():'');if(t){pl.textContent=t;pl.classList.add('in');}};
+  const t=TZ[z]||(z.includes('/')?z.split('/').pop().replace(/_/g,' ').toUpperCase():'');if(t){window.__setLoc&&window.__setLoc(t);}};
  if(!navigator.geolocation){fb();return;}
  const tm=setTimeout(fb,8000);
  navigator.geolocation.getCurrentPosition(async pos=>{try{
-  const {latitude:la,longitude:lo}=pos.coords;
+  const {latitude:la,longitude:lo}=pos.coords;window.__setPos&&window.__setPos(la,lo);
   const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`);const j=await r.json();
   const city=(j.city||j.locality||j.principalSubdivision||'').replace(/-(si|gun|gu|do)$/i,'');
   const CC={KR:'KOREA',US:'USA',GB:'UK',AE:'UAE'};
   const ctry=CC[j.countryCode]||(j.countryName||'').replace(/\s*\(the\)$/i,'');
   const t=[city,ctry].filter(Boolean).join(', ').toUpperCase();
-  if(t){got=true;clearTimeout(tm);pl.textContent=t;pl.classList.add('in');}else fb();
+  if(t){got=true;clearTimeout(tm);window.__setLoc&&window.__setLoc(t);}else fb();
  }catch(e){fb();}},()=>{clearTimeout(tm);fb();},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});};
 const W=275.15,H=253.7,DPR=Math.max(2,devicePixelRatio||1);
 cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
@@ -160,4 +161,76 @@ startCam();
 go.onclick=()=>{startCam();const st=+go.dataset.s;
  if(st===0){go.dataset.s=1;window.__stamp();hd.classList.add('on');setTimeout(()=>type(1),350);}
  else if(st===1){go.dataset.s=2;el.innerHTML=t+HT;window.__unlock();}};}</script>
+<style>
+.w .t .ln.p{white-space:nowrap;cursor:pointer;min-height:13px}
+.w .t .sg{text-transform:uppercase;display:inline-block;min-height:13px;border-bottom:1px solid transparent;cursor:text}
+.w .t .ln.p.ed .sg{border-bottom-color:rgba(31,29,26,.35)}
+.w .t .sg.blank{width:62px;border-bottom:1px solid #1f1d1a!important;vertical-align:-1px}
+.w .t input.inl{font:inherit;letter-spacing:inherit;text-transform:uppercase;color:#1f1d1a;background:transparent;border:0;border-bottom:1px solid #1f1d1a;outline:0;padding:0;margin:0;text-align:center;width:9ch;-webkit-user-select:text;user-select:text;border-radius:0}
+.w .t .ln.n{min-height:18px;margin-top:8px;cursor:text;font-family:"Special Elite","DOSSaemmul",monospace;letter-spacing:1px;font-size:11px;color:#5d584f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w .t .ln.n input.inl{text-transform:none;width:100%;font-size:11px}
+.w .t .ln.p,.w .t .ln.p input{font-family:"Special Elite","DOSSaemmul",monospace}
+.sug{position:absolute;left:50%;transform:translateX(-50%);top:18px;min-width:180px;max-width:250px;margin:0;padding:4px 0;list-style:none;background:rgba(255,255,255,.97);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:20;text-align:left;font-family:"Special Elite","DOSSaemmul",monospace}
+.sug li{padding:9px 12px;font-size:11px;letter-spacing:1px;color:#1f1d1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.sug li small{color:#9a9792;margin-left:6px;letter-spacing:.5px}
+.sug li:active,.sug li.on{background:#eee}
+</style>
+<script>{
+const pl=document.getElementById('pl'),nm=document.getElementById('nm'),box=pl.parentNode;
+const loc={place:'',city:'',ctry:''};let edited=false,editing=false,pos=null;
+const KEYS=['place','city','ctry'];
+function render(){
+ pl.innerHTML='';
+ if(editing){KEYS.forEach((k,i)=>{if(i)pl.append(', ');const s=document.createElement('span');s.className='sg'+(loc[k]?'':' blank');s.dataset.k=k;s.textContent=loc[k];pl.append(s);});pl.classList.add('ed');}
+ else{pl.classList.remove('ed');pl.textContent=KEYS.map(k=>loc[k]).filter(Boolean).join(', ').toUpperCase()||' ';}
+ if(pl.textContent.trim())pl.classList.add('in');
+}
+window.__setLoc=t=>{if(edited)return;const a=String(t).split(',').map(x=>x.trim()).filter(Boolean);loc.ctry=a.length>1?a.pop():'';loc.city=a.join(', ');render();};
+window.__setPos=(la,lo)=>{pos={la,lo};};
+// ---- suggestions
+let RG=[];try{const en=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'}),ko=new Intl.DisplayNames(['ko'],{type:'region',fallback:'none'});const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ for(const x of A)for(const y of A){const c=x+y;if(['EU','EZ','UN','QO','XA','XB','ZZ'].includes(c))continue;const n=en.of(c);if(n&&n!==c)RG.push({c,n,k:ko.of(c)||''});}}catch(e){}
+const ALIAS={KR:'KOREA',US:'USA',GB:'UK',AE:'UAE'};
+const cName=r=>(ALIAS[r.c]||r.n.replace(/\s*\(.*\)$/,''));
+function sugCountry(q){q=q.trim().toLowerCase();if(!q)return [];return RG.filter(r=>cName(r).toLowerCase().startsWith(q)||r.n.toLowerCase().startsWith(q)||r.k.startsWith(q)||r.c.toLowerCase()===q).slice(0,6).map(r=>({t:cName(r),s:r.k}));}
+let ctl=null;
+async function sugPhoton(q,k){q=q.trim();if(q.length<1)return [];ctl&&ctl.abort();ctl=new AbortController();
+ let u='https://photon.komoot.io/api/?limit=7&lang=en&q='+encodeURIComponent(q);
+ if(k==='city')u+='&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=boundary:administrative';
+ if(pos)u+=`&lat=${pos.la}&lon=${pos.lo}`;
+ try{const j=await (await fetch(u,{signal:ctl.signal})).json();const seen=new Set();
+  return (j.features||[]).map(f=>{const p=f.properties||{};const ctry=ALIAS[(p.countrycode||'').toUpperCase()]||p.country||'';
+   const city=p.city||(k==='city'?'':p.county)||p.state||'';
+   return k==='city'?{t:p.name,s:[p.state,ctry].filter(x=>x&&x!==p.name).join(', '),city:p.name,ctry}:{t:p.name,s:[city,ctry].filter(Boolean).join(', '),city,ctry};
+  }).filter(x=>x.t&&!seen.has(x.t+x.s)&&seen.add(x.t+x.s)).slice(0,6);}catch(e){return null;}}
+// ---- inline editor
+let ul=null;function closeSug(){ul&&ul.remove();ul=null;}
+function edit(k){
+ const seg=pl.querySelector(`.sg[data-k="${k}"]`);if(!seg)return;
+ const inp=document.createElement('input');inp.className='inl';inp.value=loc[k];inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','characters');inp.enterKeyHint='done';
+ inp.style.width=Math.max(7,loc[k].length+2)+'ch';seg.replaceWith(inp);inp.focus();
+ let tm,done=false,items=[];
+ const commit=(v,extra)=>{if(done)return;done=true;loc[k]=(v||'').trim();if(extra){if(k==='place'){if(extra.city)loc.city=extra.city;if(extra.ctry)loc.ctry=extra.ctry;}if(k==='city'&&extra.ctry)loc.ctry=extra.ctry;}
+  edited=true;closeSug();render();};
+ const show=list=>{closeSug();if(!list||!list.length||done)return;items=list;ul=document.createElement('ul');ul.className='sug';
+  list.forEach(it=>{const li=document.createElement('li');li.textContent=it.t;if(it.s){const sm=document.createElement('small');sm.textContent=it.s;li.append(sm);}
+   li.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();commit(it.t,it);});ul.append(li);});box.append(ul);};
+ inp.addEventListener('input',()=>{inp.style.width=Math.max(7,inp.value.length+2)+'ch';clearTimeout(tm);
+  if(k==='ctry'){show(sugCountry(inp.value));return;}
+  tm=setTimeout(async()=>{const v=inp.value;const r=await sugPhoton(v,k);if(inp.value===v)show(r);},250);});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit(inp.value);}if(e.key==='Escape'){commit(loc[k]);}});
+ inp.addEventListener('blur',()=>setTimeout(()=>commit(inp.value),120));
+}
+pl.addEventListener('click',e=>{e.stopPropagation();const s=e.target.closest('.sg');
+ if(!editing){editing=true;render();return;}
+ if(s)edit(s.dataset.k);});
+document.addEventListener('pointerdown',e=>{if(editing&&!box.contains(e.target)){editing=false;closeSug();render();}});
+// ---- memo line
+nm.addEventListener('click',()=>{if(nm.querySelector('input'))return;const v=nm.dataset.v||'';nm.textContent='';
+ const inp=document.createElement('input');inp.className='inl';inp.value=v;inp.maxLength=40;inp.placeholder='한 줄 남기기';inp.enterKeyHint='done';nm.append(inp);inp.focus();
+ const fin=()=>{const t=inp.value.trim();nm.dataset.v=t;nm.textContent=t||' ';};
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();}});inp.addEventListener('blur',fin);});
+render();
+}</script>
+
 </body></html>
