@@ -101,7 +101,7 @@ body{background:#e9e9e8 url(bg_grey.jpg) center/cover no-repeat;overflow:hidden;
 {
 const stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const undoB=document.getElementById('undo'),clrB=document.getElementById('clr'),doneB=document.getElementById('done'),hint=document.getElementById('hint');
-const COLORS=['#1d4e66','#c8333a','#1f1d1a','#ffffff'];let color=COLORS[0];
+const COLORS=['#1d4e66','#c8333a','#1f1d1a','#ffffff'];let color='#ffffff';
 const sw=document.getElementById('sw');
 sw.innerHTML=COLORS.map((c,i)=>`<i data-c="${c}" class="${i?'':'on'}" style="background:${c}" title="color"></i>`).join('');
 sw.addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;color=c;[...sw.children].forEach(x=>x.classList.toggle('on',x.dataset.c===c));});
@@ -134,7 +134,7 @@ document.getElementById('again').onclick=()=>{locked=false;strokes=[];redraw();d
 redraw();
 }
 </script>
-<script>{const el=document.getElementById('tr'),hd=document.getElementById('hd'),go=document.getElementById('go'),t='하트 하나만 그려주세요';
+<script>{const el=document.getElementById('tr'),hd=document.getElementById('hd'),go=document.getElementById('go'),t='하트 하나만 그려주세요.';
 const HT='';
 function type(i){el.innerHTML=t.slice(0,i)+'<span class="cur"></span>';if(i<t.length)setTimeout(()=>type(i+1),90+Math.random()*80);}
 const cam=document.getElementById('cam');let camOn=false;
