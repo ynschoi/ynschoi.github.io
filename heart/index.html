@@ -11,6 +11,7 @@
 <style>*{box-sizing:border-box}html,body{margin:0;padding:0}.slot .dim{position:absolute;inset:0;background:#1a1a1a url(bg_dark.jpg) center/cover;opacity:1;transition:opacity 1.6s ease;pointer-events:none}
 .slot.live .dim{opacity:.94}
 </style>
+<script src="filter.js"></script>
 <title>Draw Me a Heart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Courier+Prime:wght@400&family=Special+Elite&display=swap" rel="stylesheet">
@@ -48,6 +49,12 @@ body::before{content:"";position:fixed;left:0;right:0;top:-120px;bottom:-120px;b
 #go[data-s="1"] i{background:#625e58}
 #go[data-s="2"]{background:#1f1d1a;border-color:#1f1d1a}
 #go[data-s="2"] i{border-color:#fff;background:#fff}
+#go[data-s="3"]{background:#1f1d1a;border-color:#1f1d1a}
+#go[data-s="3"] i{border-color:#fff;background:transparent}
+.slot canvas#shot{pointer-events:none;opacity:0}
+.slot.dev canvas#shot{opacity:1}
+.slot.dev .dim{opacity:0!important;transition:opacity 4.5s ease-in!important}
+.slot.dev video{opacity:0!important;transition:none!important}
 #go:active{transform:scale(.94)}
 .h .tr{font-family:"DOSSaemmul",monospace;margin-top:9px;font-size:15px;letter-spacing:1.5px;transform:scaleX(1.25);transform-origin:50% 50%;color:#1f1d1a;min-height:13px}
 .h .tr .cur{display:inline-block;width:1.2px;height:13px;background:#1f1d1a;margin-left:2px;vertical-align:-1px;animation:bl 1s steps(1) infinite}
@@ -89,7 +96,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:-120px;bottom:-120px;b
 <div id="svh" style="position:fixed;left:0;top:0;width:1px;height:100svh;visibility:hidden;pointer-events:none"></div><div id="wrap"><div id="stage">
   <div class="h" id="hd"><div class="a">If you please —</div><div class="b">DRAW ME A HEART<span style="font-family:'Noto Sans Symbols 2';letter-spacing:0;margin-left:2px;font-size:14px">&#x2661;&#xFE0E;</span></div><div class="tr" id="tr"></div></div>
   <div class="w">
-    <div class="slot"><video id="cam" playsinline muted autoplay></video><div class="dim"></div><canvas id="cv"></canvas></div>
+    <div class="slot"><video id="cam" playsinline muted autoplay></video><canvas id="shot"></canvas><div class="dim"></div><canvas id="cv"></canvas></div>
     <img class="f" src="frame_sh.png" alt="">
     <div class="t">
       <div class="ln p" id="pl">&nbsp;</div>
@@ -142,7 +149,7 @@ window.__stamp=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0'),dt=documen
  }catch(e){fb();}},()=>{clearTimeout(tm);fb();},{enableHighAccuracy:true,timeout:15000,maximumAge:600000});};
 const W=275.15,H=253.7,DPR=Math.max(2,devicePixelRatio||1);
 cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-let strokes=[],cur=null,locked=true;window.__unlock=()=>{locked=false;};
+let strokes=[],cur=null,locked=true;window.__unlock=()=>{locked=false;};window.__lock=()=>{locked=true;};
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
 function rng(seed){let x=seed%2147483647||1;return()=>(x=x*16807%2147483647)/2147483647;}
 function seg(s,a,b){const r=s.r,R=4.4;const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/.7));
@@ -226,12 +233,20 @@ async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.get
 async function startCam(){if(camOn||busy)return;busy=true;try{await openCam();}catch(e){}busy=false;}
 document.getElementById('flip').onclick=async()=>{if(!revealed){facing=facing==='user'?'environment':'user';return;}if(busy)return;busy=true;const prev=facing;facing=facing==='user'?'environment':'user';
  try{await openCam();}catch(e){facing=prev;}busy=false;};
+// third tap: take the photo. The frame gets the film look + light skin smoothing, then "develops" out of the black.
+function shoot(){if(!camOn||!cam.videoWidth||!window.__film)return;const slot=cam.parentNode,shot=document.getElementById('shot');
+ const W=1100,H=Math.round(W*slot.clientHeight/slot.clientWidth),vw=cam.videoWidth,vh=cam.videoHeight,sc=Math.max(W/vw,H/vh),dw=vw*sc,dh=vh*sc;
+ shot.width=W;shot.height=H;const x=shot.getContext('2d',{willReadFrequently:true});x.save();if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
+ x.drawImage(cam,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();
+ go.dataset.s=3;window.__lock&&window.__lock();
+ setTimeout(()=>{try{window.__film(shot);}catch(e){}slot.classList.add('dev');},30);}
 function reveal(){revealed=true;cam.parentNode.classList.add('live');if(camOn)cam.classList.add('on');startCam();}
 // ask camera + location right away on open; keep the stream alive so it is not asked again in this session
 startCam();
 try{navigator.geolocation&&navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:600000});}catch(e){}
 go.onclick=()=>{const st=+go.dataset.s;
  if(st===0){go.dataset.s=1;reveal();window.__stamp();if(t){hd.classList.add('on');setTimeout(()=>type(1),350);}}
+ else if(st===2){shoot();}
  else if(st===1){go.dataset.s=2;typeTok++;el.textContent=t;window.__stopListen&&window.__stopListen();window.__unlock();}};}</script>
 <style>
 .w .t .ln.p{white-space:nowrap;min-height:13px}
