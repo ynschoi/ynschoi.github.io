@@ -8,7 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<style>*{box-sizing:border-box}html,body{margin:0;padding:0}.slot .dim{position:absolute;inset:0;background:#1a1a1a url(bg_dark.jpg) center/cover;opacity:.94;pointer-events:none}
+<style>*{box-sizing:border-box}html,body{margin:0;padding:0}.slot .dim{position:absolute;inset:0;background:#1a1a1a url(bg_dark.jpg) center/cover;opacity:1;transition:opacity 1.6s ease;pointer-events:none}
+.slot.live .dim{opacity:.94}
 </style>
 <title>Draw Me a Heart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,7 +55,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:-120px;bottom:-120px;b
 .w img.f{display:block;width:340px;max-width:none;position:relative;left:-10px;top:-10px;margin-bottom:-20px;pointer-events:none}
 .slot{position:absolute;left:22.43px;top:26.42px;width:275.15px;height:253.7px;overflow:hidden;background:#808080}
 .slot img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block;pointer-events:none}
-.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s;pointer-events:none}
+.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
 .slot video.on{opacity:1}
 .slot canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .w .t .ln{transition:opacity .6s}.w .t .ln.p,.w .t .ln.d{opacity:0}.w .t .ln.in{opacity:1}
@@ -164,17 +165,17 @@ redraw();
 <script>{const el=document.getElementById('tr'),hd=document.getElementById('hd'),go=document.getElementById('go'),t='하트 하나만 그려주세요.';
 const HT='';
 function type(i){el.innerHTML=t.slice(0,i)+'<span class="cur"></span>';if(i<t.length)setTimeout(()=>type(i+1),90+Math.random()*80);}
-const cam=document.getElementById('cam');let camOn=false,facing='environment',busy=false;
+const cam=document.getElementById('cam');let camOn=false,facing='environment',busy=false,revealed=false;
 async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:1280}},audio:false});
  if(cam.srcObject)cam.srcObject.getTracks().forEach(t=>t.stop());
- cam.srcObject=st;camOn=true;cam.classList.toggle('mirror',facing==='user');await cam.play().catch(()=>{});cam.classList.add('on');return true;}
+ cam.srcObject=st;camOn=true;cam.classList.toggle('mirror',facing==='user');await cam.play().catch(()=>{});if(revealed)cam.classList.add('on');return true;}
 async function startCam(){if(camOn||busy)return;busy=true;try{await openCam();}catch(e){}busy=false;}
-document.getElementById('flip').onclick=async()=>{if(busy)return;busy=true;const prev=facing;facing=facing==='user'?'environment':'user';
+document.getElementById('flip').onclick=async()=>{if(!revealed){facing=facing==='user'?'environment':'user';return;}if(busy)return;busy=true;const prev=facing;facing=facing==='user'?'environment':'user';
  try{await openCam();}catch(e){facing=prev;}busy=false;};
-startCam();
-go.onclick=()=>{startCam();const st=+go.dataset.s;
- if(st===0){go.dataset.s=1;window.__stamp();hd.classList.add('on');setTimeout(()=>type(1),350);}
+function reveal(){revealed=true;cam.parentNode.classList.add('live');if(camOn)cam.classList.add('on');startCam();}
+go.onclick=()=>{const st=+go.dataset.s;
+ if(st===0){go.dataset.s=1;reveal();window.__stamp();hd.classList.add('on');setTimeout(()=>type(1),350);}
  else if(st===1){go.dataset.s=2;el.innerHTML=t+HT;window.__unlock();}};}</script>
 <style>
 .w .t .ln.p{white-space:nowrap;cursor:pointer;min-height:13px}
