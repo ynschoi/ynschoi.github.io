@@ -162,9 +162,48 @@ document.getElementById('again').onclick=()=>{locked=false;strokes=[];redraw();d
 redraw();
 }
 </script>
-<script>{const el=document.getElementById('tr'),hd=document.getElementById('hd'),go=document.getElementById('go'),t='하트 하나만 그려주세요.';
-const HT='';
-function type(i){el.innerHTML=t.slice(0,i)+'<span class="cur"></span>';if(i<t.length)setTimeout(()=>type(i+1),90+Math.random()*80);}
+<script>{const el=document.getElementById('tr'),hd=document.getElementById('hd'),go=document.getElementById('go');
+// ---- language of the request line: guessed from what is heard (country / nationality / language names)
+const LINES={ko:'하트 하나만 그려주세요.',en:'',
+ es:'Por favor, dibújame un corazón.',ja:'ハートをひとつ描いてください。',zh:'请给我画一颗心。',zt:'請幫我畫一顆心。',
+ fr:'S’il vous plaît, dessine-moi un cœur.',de:'Bitte, zeichne mir ein Herz.',it:'Per favore, disegnami un cuore.',
+ pt:'Por favor, desenhe um coração para mim.',id:'Tolong gambarkan aku sebuah hati.',th:'ช่วยวาดรูปหัวใจให้หน่อยนะ',
+ vi:'Làm ơn vẽ cho tôi một trái tim.',ru:'Пожалуйста, нарисуй мне сердце.',ar:'من فضلك، ارسم لي قلباً.',
+ hi:'कृपया मेरे लिए एक दिल बनाइए।',tr:'Lütfen bana bir kalp çiz.',nl:'Teken alsjeblieft een hart voor me.'};
+const HEAR={ko:'korea|korean|seoul|busan|한국|코리아',
+ en:'america|american|united states|usa|u\\.s\\.|england|english|britain|british|uk|u\\.k\\.|london|australia|australian|canada|canadian|ireland|irish|new zealand|scotland|scottish',
+ es:'mexico|méxico|mexican|spain|spanish|españa|argentina|argentinian|colombia|colombian|chile|chilean|peru|peruvian|venezuela|ecuador|bolivia|uruguay|paraguay|cuba|cuban|guatemala|costa rica|panama|dominican|puerto rico|honduras|el salvador|nicaragua',
+ ja:'japan|japanese|tokyo|osaka|nippon',
+ zh:'china|chinese|beijing|shanghai|mandarin',zt:'taiwan|taiwanese|taipei|hong kong|cantonese|macau',
+ fr:'france|french|paris|belgium|belgian|quebec',
+ de:'germany|german|deutschland|berlin|austria|austrian|switzerland|swiss',
+ it:'italy|italian|italia|rome|milan',
+ pt:'brazil|brazilian|brasil|portugal|portuguese',
+ id:'indonesia|indonesian|jakarta|bali',
+ th:'thailand|thai|bangkok',
+ vi:'vietnam|vietnamese|hanoi|saigon',
+ ru:'russia|russian|moscow|kazakhstan|belarus',
+ ar:'saudi|arabia|arabic|arab|egypt|egyptian|dubai|emirates|uae|qatar|kuwait|morocco|moroccan|jordan|iraq|lebanon|lebanese',
+ hi:'india|indian|hindi|delhi|mumbai',
+ tr:'turkey|turkish|türkiye|turkiye|istanbul',
+ nl:'netherlands|dutch|holland|amsterdam'};
+const RX=Object.entries(HEAR).map(([k,v])=>[k,new RegExp('(^|[^a-z\\u00c0-\\u024f])('+v+')(?![a-z\\u00c0-\\u024f])','gi')]);
+let lang='ko',t=LINES.ko,typeTok=0;
+function styleLine(){const k=lang==='ko',n=Array.from(t).length,cx=['ar','hi','th'].includes(lang),sysm=['vi','ru'].includes(lang),cjk=['ja','zh','zt'].includes(lang);
+ el.style.fontFamily=k?'':cx?'system-ui,sans-serif':sysm?'"Courier New",ui-monospace,monospace':cjk?'"DOSSaemmul",system-ui,sans-serif':'"Special Elite","Courier New",monospace';
+ el.style.transform=k?'':'none';el.style.fontSize=k?'':(cx?'14px':n>34?'11.5px':'13px');el.style.letterSpacing=k?'':(cx?'0':n>34?'.4px':'1px');el.dir='auto';}
+function type(i,tok){if(tok===undefined)tok=++typeTok;if(tok!==typeTok)return;const a=Array.from(t);el.innerHTML=a.slice(0,i).join('')+'<span class="cur"></span>';if(i<a.length)setTimeout(()=>type(i+1,tok),90+Math.random()*80);}
+function setLang(k){if(!(k in LINES)||k===lang)return;const st=+go.dataset.s;if(st===2)return;lang=k;t=LINES[k];styleLine();
+ if(st===1){typeTok++;el.innerHTML='';if(t){hd.classList.add('on');setTimeout(()=>type(1),250);}else hd.classList.remove('on');}}
+function heard(txt){let best=null,at=-1;const s=String(txt).toLowerCase();for(const [k,rx] of RX){rx.lastIndex=0;let m;while((m=rx.exec(s))){if(m.index>=at){at=m.index;best=k;}}}if(best)setLang(best);return best;}
+window.__heard=heard;window.__lang=()=>lang;
+(function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;let rec=null,on=false,fails=0;
+ function start(){if(on||+go.dataset.s===2)return;try{rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
+   rec.onresult=e=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';heard(s);};
+   rec.onstart=()=>{on=true;fails=0;};rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')fails=99;else fails++;};
+   rec.onend=()=>{on=false;if(fails<4&&+go.dataset.s!==2)setTimeout(start,400);};rec.start();}catch(e){}}
+ window.__stopListen=()=>{fails=99;try{rec&&rec.stop();}catch(e){}};
+ start();addEventListener('pointerdown',()=>{if(!on&&fails>=4&&fails<99){fails=0;}start();},{passive:true});})();
 const cam=document.getElementById('cam');let camOn=false,facing='environment',busy=false,revealed=false;
 async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:1280}},audio:false});
@@ -178,8 +217,8 @@ function reveal(){revealed=true;cam.parentNode.classList.add('live');if(camOn)ca
 startCam();
 try{navigator.geolocation&&navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:600000});}catch(e){}
 go.onclick=()=>{const st=+go.dataset.s;
- if(st===0){go.dataset.s=1;reveal();window.__stamp();hd.classList.add('on');setTimeout(()=>type(1),350);}
- else if(st===1){go.dataset.s=2;el.innerHTML=t+HT;window.__unlock();}};}</script>
+ if(st===0){go.dataset.s=1;reveal();window.__stamp();if(t){hd.classList.add('on');setTimeout(()=>type(1),350);}}
+ else if(st===1){go.dataset.s=2;typeTok++;el.textContent=t;window.__stopListen&&window.__stopListen();window.__unlock();}};}</script>
 <style>
 .w .t .ln.p{white-space:nowrap;min-height:13px}
 .w .t .sg{text-transform:uppercase;display:inline-block;min-height:13px;border-bottom:1px solid transparent;cursor:text}
