@@ -112,7 +112,11 @@ addEventListener('resize',fit);fit();
 const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 window.__stamp=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0'),dt=document.getElementById('dt'),pl=document.getElementById('pl');
  dt.innerHTML=`${p(n.getDate())} ${M[n.getMonth()]} ${n.getFullYear()} &nbsp;·&nbsp; ${p(n.getHours())}:${p(n.getMinutes())}`;dt.classList.add('in');
- if(!navigator.geolocation)return;
+ const TZ={'Asia/Seoul':'SEOUL, KOREA','Asia/Tokyo':'TOKYO, JAPAN','Asia/Jakarta':'JAKARTA, INDONESIA','Asia/Makassar':'BALI, INDONESIA','Asia/Bangkok':'BANGKOK, THAILAND','Asia/Ho_Chi_Minh':'HO CHI MINH, VIETNAM','Asia/Taipei':'TAIPEI, TAIWAN','Asia/Hong_Kong':'HONG KONG','Asia/Singapore':'SINGAPORE','Asia/Shanghai':'SHANGHAI, CHINA','Europe/London':'LONDON, UK','Europe/Paris':'PARIS, FRANCE','Europe/Rome':'ROME, ITALY','Europe/Madrid':'MADRID, SPAIN','Europe/Berlin':'BERLIN, GERMANY','America/New_York':'NEW YORK, USA','America/Los_Angeles':'LOS ANGELES, USA','Australia/Sydney':'SYDNEY, AUSTRALIA'};
+ let got=false;const fb=()=>{if(got)return;let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  const t=TZ[z]||(z.includes('/')?z.split('/').pop().replace(/_/g,' ').toUpperCase():'');if(t){pl.textContent=t;pl.classList.add('in');}};
+ if(!navigator.geolocation){fb();return;}
+ const tm=setTimeout(fb,8000);
  navigator.geolocation.getCurrentPosition(async pos=>{try{
   const {latitude:la,longitude:lo}=pos.coords;
   const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`);const j=await r.json();
@@ -120,8 +124,8 @@ window.__stamp=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0'),dt=documen
   const CC={KR:'KOREA',US:'USA',GB:'UK',AE:'UAE'};
   const ctry=CC[j.countryCode]||(j.countryName||'').replace(/\s*\(the\)$/i,'');
   const t=[city,ctry].filter(Boolean).join(', ').toUpperCase();
-  if(t){pl.textContent=t;pl.classList.add('in');}
- }catch(e){}},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});};
+  if(t){got=true;clearTimeout(tm);pl.textContent=t;pl.classList.add('in');}else fb();
+ }catch(e){fb();}},()=>{clearTimeout(tm);fb();},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});};
 const W=275.15,H=253.7,DPR=Math.max(2,devicePixelRatio||1);
 cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
 let strokes=[],cur=null,locked=true;window.__unlock=()=>{locked=false;};
