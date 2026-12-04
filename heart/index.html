@@ -114,7 +114,7 @@ const sw=document.getElementById('sw');
 sw.innerHTML=COLORS.map((c,i)=>`<i data-c="${c}" class="${i?'':'on'}" style="background:${c}" title="color"></i>`).join('');
 sw.addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;color=c;[...sw.children].forEach(x=>x.classList.toggle('on',x.dataset.c===c));});
 const wrapEl=document.getElementById('wrap');
-function fit(){const vv=window.visualViewport;let top=0,H=innerHeight;
+function fit(){if(window.__editing)return;const vv=window.visualViewport;let top=0,H=innerHeight;
  if(vv){H=Math.min(H,vv.height);top=vv.offsetTop||0;}
  const sv=document.getElementById('svh');if(sv&&sv.offsetHeight)H=Math.min(H,sv.offsetHeight);
  wrapEl.style.top=top+'px';wrapEl.style.bottom='auto';wrapEl.style.height=H+'px';
@@ -226,7 +226,8 @@ go.onclick=()=>{const st=+go.dataset.s;
 .w .t .sg.blank{width:62px;border-bottom:1px solid #1f1d1a!important;vertical-align:-1px}
 .w .t input.inl{font:inherit;letter-spacing:inherit;text-transform:uppercase;color:#1f1d1a;background:transparent;border:0;border-bottom:1px solid #1f1d1a;outline:0;padding:0;margin:0;text-align:center;width:9ch;-webkit-user-select:text;user-select:text;border-radius:0}
 .w .t .ln.n{min-height:18px;margin-top:8px;cursor:text;font-family:"Special Elite","DOSSaemmul",monospace;letter-spacing:1px;font-size:11px;color:#5d584f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w .t .ln.n input.inl{text-transform:none;width:100%;font-size:11px;border-bottom:0;caret-color:#1f1d1a;color:inherit}
+.w .t .ln.n input.inl{text-transform:none;border-bottom:0;caret-color:#1f1d1a;color:inherit;font-size:16px;letter-spacing:1.45px;width:145.4%;margin:-2px 0 -6px -22.7%;transform:scale(.6875);transform-origin:50% 50%;display:block}
+.w .t .ln.n{overflow:visible}
 .w .t .ln.p,.w .t .ln.p input{font-family:"Special Elite","DOSSaemmul",monospace}
 .sug{position:absolute;left:50%;transform:translateX(-50%);top:18px;min-width:180px;max-width:250px;margin:0;padding:4px 0;list-style:none;background:rgba(255,255,255,.97);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:20;text-align:left;font-family:"Special Elite","DOSSaemmul",monospace}
 .sug li{padding:9px 12px;font-size:11px;letter-spacing:1px;color:#1f1d1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -286,8 +287,18 @@ EDIT_LOC&&pl.addEventListener('click',e=>{e.stopPropagation();const s=e.target.c
 document.addEventListener('pointerdown',e=>{if(editing&&!box.contains(e.target)){editing=false;closeSug();render();}});
 // ---- memo line
 nm.addEventListener('click',()=>{if(nm.querySelector('input'))return;const v=nm.dataset.v||'';nm.textContent='';
- const inp=document.createElement('input');inp.className='inl';inp.value=v;inp.maxLength=40;inp.enterKeyHint='done';nm.append(inp);inp.focus();
- const fin=()=>{const t=inp.value.trim();nm.dataset.v=t;nm.textContent=t||' ';};
+ const wrap=document.getElementById('wrap'),vv=window.visualViewport;
+ const inp=document.createElement('input');inp.className='inl memo';inp.value=v;inp.maxLength=40;inp.enterKeyHint='done';inp.setAttribute('autocomplete','off');inp.setAttribute('autocorrect','off');
+ window.__editing=true;nm.append(inp);try{inp.focus({preventScroll:true});}catch(e){inp.focus();}
+ // keep the page still: no browser scroll, no rescale; only lift the stage if the keyboard would cover this line
+ const hold=()=>{if(scrollX||scrollY)scrollTo(0,0);};
+ const lift=()=>{hold();if(!vv)return;wrap.style.transition='transform .25s ease';const cur=parseFloat(wrap.dataset.lift||0);
+  const kbTop=vv.height+vv.offsetTop,bottom=nm.getBoundingClientRect().bottom+cur,need=Math.max(0,Math.ceil(bottom-(kbTop-14)));
+  wrap.dataset.lift=need;wrap.style.transform=need?`translateY(${-need}px)`:'';};
+ addEventListener('scroll',hold,{passive:true});vv&&vv.addEventListener('resize',lift);vv&&vv.addEventListener('scroll',hold);
+ const fin=()=>{const t=inp.value.trim();nm.dataset.v=t;nm.textContent=t||' ';
+  removeEventListener('scroll',hold);vv&&vv.removeEventListener('resize',lift);vv&&vv.removeEventListener('scroll',hold);
+  wrap.dataset.lift=0;wrap.style.transform='';hold();setTimeout(()=>{window.__editing=false;wrap.style.transition='';dispatchEvent(new Event('resize'));},350);};
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();}});inp.addEventListener('blur',fin);});
 render();
 }</script>
