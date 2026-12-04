@@ -1,0 +1,146 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Heart">
+<meta name="theme-color" content="#e9e9e8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>*{box-sizing:border-box}html,body{margin:0;padding:0}</style>
+<title>Draw Me a Heart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Courier+Prime:wght@400&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"DOSSaemmul";src:url(https://cdn.jsdelivr.net/gh/Project-Noonnu/2611112258@deltadotumkr/deltadotumkr/DeltaDotumKR.woff2) format("woff2")}
+/* VOICE everyday, a quiet travel keepsake
+   IDEA a real instant photo lying on a scenic backdrop, handed to someone to draw on
+   PICTURE the polaroid itself, with the photo inside and a live drawing layer
+   COLOUR mountain photo backdrop, warm white card, ink #1f1d1a, heart red #d93a3f
+   TYPE Special Elite for the request, DM Mono on the card
+   LAYOUT one phone-shaped stage (390x844) scaled to fit, centred on any screen */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:#e9e9e8 url(bg_grey.jpg) center/cover no-repeat;overflow:hidden;font-family:"DM Mono",ui-monospace,monospace;color:#1f1d1a;-webkit-user-select:none;user-select:none}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:relative;width:390px;height:844px;flex:none;transform-origin:center}
+.h{position:absolute;left:0;right:0;top:120px;text-align:center;font-family:"Special Elite",Courier,monospace;line-height:1}
+.h .a{font-size:11px;letter-spacing:3.5px;color:#9a9792}
+.h .b{margin-top:12px;font-size:13px;letter-spacing:5px}
+.h .b{color:#1f1d1a;transition:color .6s}
+.h.on .b{color:#625e58}
+#go{position:absolute;left:50%;top:656px;width:44px;height:44px;margin-left:-22px;border-radius:50%;border:1px solid rgba(31,29,26,.25);background:rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+#go i{width:10px;height:10px;border-radius:50%;border:1.5px solid #625e58;transition:all .3s}
+#go[data-s="1"] i{background:#625e58}
+#go[data-s="2"]{background:#1f1d1a;border-color:#1f1d1a}
+#go[data-s="2"] i{border-color:#fff;background:#fff}
+#go:active{transform:scale(.94)}
+.h .tr{font-family:"DOSSaemmul",monospace;margin-top:9px;font-size:15px;letter-spacing:1.5px;transform:scaleX(1.25);transform-origin:50% 50%;color:#1f1d1a;min-height:13px}
+.h .tr .cur{display:inline-block;width:1.2px;height:13px;background:#1f1d1a;margin-left:2px;vertical-align:-1px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.h .tr .th{display:inline-block;font-family:'Noto Sans Symbols 2';font-size:15px;letter-spacing:0;margin-left:1px}
+.h .hh{width:12px;height:11px;margin-left:3px;vertical-align:-1px;display:inline-block;overflow:visible}
+.w{position:absolute;left:35px;top:210px;width:320px;transform:scale(1.08);transform-origin:50% 0}
+.w img.f{display:block;width:340px;max-width:none;position:relative;left:-10px;top:-10px;margin-bottom:-20px;pointer-events:none}
+.slot{position:absolute;left:22.43px;top:26.42px;width:275.15px;height:253.7px;overflow:hidden;background:#808080}
+.slot img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block;pointer-events:none}
+.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s;pointer-events:none}
+.slot video.on{opacity:1}
+.slot canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.w .t{font-family:"Special Elite",Courier,monospace;position:absolute;left:22px;right:22px;top:317px;text-align:center;z-index:2}
+.ln{display:block;white-space:nowrap;line-height:1}
+.p{font-size:12.5px;letter-spacing:2.5px}
+.d{margin-top:8px;font-size:10.5px;letter-spacing:1px;color:#7d776c}
+.n{margin-top:10px;font-size:10px;letter-spacing:4px;color:#7d776c}
+.bar{position:absolute;left:0;right:0;top:657px;display:flex;justify-content:center;gap:10px}
+.bar button{font:12px/1 "DM Mono",monospace;letter-spacing:1.5px;padding:12px 16px;min-height:44px;border-radius:22px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.82);color:#1f1d1a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
+.bar button:hover{background:#fff}
+.bar button:active{transform:translateY(1px)}
+.bar button:disabled{opacity:.45;cursor:default}
+.bar .go{background:#1f1d1a;color:#fff;border-color:#1f1d1a}
+.bar .go:hover{background:#000}
+.hint{position:absolute;left:0;right:0;top:717px;text-align:center;font-size:11px;letter-spacing:1px;color:#7d776c}
+.sw{display:flex;gap:8px;align-items:center}
+.sw i{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2);cursor:pointer;display:block}
+.sw i.on{box-shadow:0 0 0 2px #1f1d1a}
+.bar,.hint{display:none!important}
+.done .tools{display:none}
+.again{display:none}
+.done .again{display:block}
+</style>
+</head><body>
+
+
+<div id="wrap"><div id="stage">
+  <div class="h" id="hd"><div class="a">If you please —</div><div class="b">DRAW ME A HEART<span style="font-family:'Noto Sans Symbols 2';letter-spacing:0;margin-left:2px;font-size:14px">&#x2661;&#xFE0E;</span></div><div class="tr" id="tr"></div></div>
+  <div class="w">
+    <div class="slot"><video id="cam" playsinline muted autoplay></video><canvas id="cv"></canvas></div>
+    <img class="f" src="frame_sh.png" alt="">
+    <div class="t">
+      <div class="ln p">SEORAKSAN, KOREA</div>
+      <div class="ln d" id="dt">04 DEC 2026 &nbsp;·&nbsp; 16:42</div>
+      <div class="ln n">YOUNGSU</div>
+    </div>
+  </div>
+  <button id="go" data-s="0" aria-label="next"><i></i></button>
+  <div class="bar" id="bar">
+    <div class="sw tools" id="sw"></div>
+    <button class="tools" id="undo" disabled>UNDO</button>
+    <button class="tools" id="clr" disabled>CLEAR</button>
+    <button class="tools go" id="done" disabled>DONE</button>
+    <button class="again" id="again">DRAW AGAIN</button>
+  </div>
+  <div class="hint" id="hint">손가락으로 사진 위에 하트를 그려주세요</div>
+</div></div>
+
+<script>
+{
+const stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const undoB=document.getElementById('undo'),clrB=document.getElementById('clr'),doneB=document.getElementById('done'),hint=document.getElementById('hint');
+const COLORS=['#1d4e66','#c8333a','#1f1d1a','#ffffff'];let color=COLORS[0];
+const sw=document.getElementById('sw');
+sw.innerHTML=COLORS.map((c,i)=>`<i data-c="${c}" class="${i?'':'on'}" style="background:${c}" title="color"></i>`).join('');
+sw.addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;color=c;[...sw.children].forEach(x=>x.classList.toggle('on',x.dataset.c===c));});
+function fit(){const s=Math.min(innerWidth/390,innerHeight/844);stage.style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+{const n=new Date(),p=x=>String(x).padStart(2,'0');document.getElementById('dt').innerHTML=`${p(n.getDate())} ${M[n.getMonth()]} ${n.getFullYear()} &nbsp;·&nbsp; ${p(n.getHours())}:${p(n.getMinutes())}`;}
+const W=275.15,H=253.7,DPR=Math.max(2,devicePixelRatio||1);
+cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+let strokes=[],cur=null,locked=true;window.__unlock=()=>{locked=false;};
+function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
+function rng(seed){let x=seed%2147483647||1;return()=>(x=x*16807%2147483647)/2147483647;}
+function seg(s,a,b){const r=s.r,R=4.4;const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/.7));
+ ctx.fillStyle=s.c;
+ for(let i=0;i<n;i++){const t=i/n,x=a[0]+dx*t,y=a[1]+dy*t;
+  ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,R*(.72+r()*.1),0,6.283);ctx.fill();
+  for(let k=0;k<9;k++){const ang=r()*6.283,q=r(),rad=R*(.74+q*q*.5),sz=.55+r()*.95;ctx.globalAlpha=.75+r()*.25;ctx.fillRect(x+Math.cos(ang)*rad-sz/2,y+Math.sin(ang)*rad-sz/2,sz,sz);}}
+ ctx.globalAlpha=1;}
+function full(s){s.r=rng(s.seed);const p=s.p;if(p.length===1){seg(s,p[0],[p[0][0]+.5,p[0][1]+.5]);return;}for(let i=1;i<p.length;i++)seg(s,p[i-1],p[i]);}
+function ui(){const has=strokes.length>0;undoB.disabled=clrB.disabled=doneB.disabled=!has;}
+function redraw(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);strokes.forEach(full);ui();}
+cv.addEventListener('pointerdown',e=>{if(locked)return;cv.setPointerCapture(e.pointerId);ctx.setTransform(DPR,0,0,DPR,0,0);cur={c:color,seed:(Math.random()*2e9|0)+1,p:[pt(e)]};cur.r=rng(cur.seed);hint.textContent='좋아요, 계속 그려주세요';});
+cv.addEventListener('pointermove',e=>{if(!cur)return;const q=pt(e),l=cur.p[cur.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.8)return;cur.p.push(q);seg(cur,l,q);});
+const end=()=>{if(!cur)return;if(cur.p.length===1)seg(cur,cur.p[0],[cur.p[0][0]+.5,cur.p[0][1]+.5]);strokes.push(cur);cur=null;ui();};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+undoB.onclick=()=>{strokes.pop();redraw();};
+clrB.onclick=()=>{strokes=[];redraw();hint.textContent='손가락으로 사진 위에 하트를 그려주세요';};
+doneB.onclick=()=>{locked=true;document.getElementById('bar').classList.add('done');hint.textContent='고마워요! 폴라로이드가 완성됐어요';};
+document.getElementById('again').onclick=()=>{locked=false;strokes=[];redraw();document.getElementById('bar').classList.remove('done');hint.textContent='손가락으로 사진 위에 하트를 그려주세요';};
+redraw();
+}
+</script>
+<script>{const el=document.getElementById('tr'),hd=document.getElementById('hd'),go=document.getElementById('go'),t='하트 하나만 그려주세요';
+const HT='';
+function type(i){el.innerHTML=t.slice(0,i)+'<span class="cur"></span>';if(i<t.length)setTimeout(()=>type(i+1),90+Math.random()*80);}
+const cam=document.getElementById('cam');let camOn=false;
+async function startCam(){if(camOn||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false});cam.srcObject=st;camOn=true;await cam.play().catch(()=>{});cam.classList.add('on');}catch(e){}}
+startCam();
+go.onclick=()=>{startCam();const st=+go.dataset.s;
+ if(st===0){go.dataset.s=1;hd.classList.add('on');setTimeout(()=>type(1),350);}
+ else if(st===1){go.dataset.s=2;el.innerHTML=t+HT;window.__unlock();}};}</script>
+</body></html>
