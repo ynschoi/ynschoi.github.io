@@ -332,4 +332,32 @@ nm.addEventListener('click',()=>{if(nm.querySelector('input'))return;const v=nm.
 render();
 }</script>
 
+<style>
+#setup{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(232,232,232,.94);padding:24px;font-family:"DOSSaemmul","Special Elite",monospace;color:#1f1d1a}
+#setup.on{display:flex}
+#setup .c{max-width:320px;width:100%}
+#setup h2{font:inherit;font-size:17px;letter-spacing:1px;margin:0 0 6px}
+#setup p{font-size:13px;line-height:1.6;margin:0 0 16px;opacity:.75}
+#setup ol{margin:0 0 18px;padding:0;list-style:none;font-size:14px;line-height:1.5}
+#setup li{padding:9px 0;border-top:1px solid rgba(31,29,26,.18)}
+#setup li:last-child{border-bottom:1px solid rgba(31,29,26,.18)}
+#setup li b{font-weight:400;background:#1f1d1a;color:#fff;padding:1px 6px;margin:0 1px}
+#setup button{font:inherit;font-size:14px;letter-spacing:1px;width:100%;padding:13px 0;border:1px solid #1f1d1a;background:#1f1d1a;color:#fff;border-radius:0}
+</style>
+<div id="setup"><div class="c">
+<h2>처음 한 번만 설정해 주세요</h2>
+<p>이렇게 해 두면 카메라·마이크·위치를 매번 묻지 않아요.</p>
+<ol>
+<li>1. iPhone <b>설정</b> 앱 열기</li>
+<li>2. 맨 아래 <b>앱</b> → <b>Safari</b></li>
+<li>3. 아래로 내려 <b>카메라</b> → <b>허용</b></li>
+<li>4. 같은 곳의 <b>마이크</b> → <b>허용</b></li>
+<li>5. 같은 곳의 <b>위치</b> → <b>허용</b></li>
+</ol>
+<button id="setupok" type="button">설정했어요</button>
+</div></div>
+<script>(function(){const s=document.getElementById('setup');let seen=false;try{seen=localStorage.getItem('hs_setup')==='1';}catch(e){}
+if(!seen)s.classList.add('on');
+document.getElementById('setupok').onclick=function(){try{localStorage.setItem('hs_setup','1');}catch(e){}s.classList.remove('on');};
+window.__setup=function(){s.classList.add('on');};})();</script>
 </body></html>
