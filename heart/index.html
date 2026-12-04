@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -181,13 +181,13 @@ go.onclick=()=>{const st=+go.dataset.s;
  if(st===0){go.dataset.s=1;reveal();window.__stamp();hd.classList.add('on');setTimeout(()=>type(1),350);}
  else if(st===1){go.dataset.s=2;el.innerHTML=t+HT;window.__unlock();}};}</script>
 <style>
-.w .t .ln.p{white-space:nowrap;cursor:pointer;min-height:13px}
+.w .t .ln.p{white-space:nowrap;min-height:13px}
 .w .t .sg{text-transform:uppercase;display:inline-block;min-height:13px;border-bottom:1px solid transparent;cursor:text}
 .w .t .ln.p.ed .sg{border-bottom-color:rgba(31,29,26,.35)}
 .w .t .sg.blank{width:62px;border-bottom:1px solid #1f1d1a!important;vertical-align:-1px}
 .w .t input.inl{font:inherit;letter-spacing:inherit;text-transform:uppercase;color:#1f1d1a;background:transparent;border:0;border-bottom:1px solid #1f1d1a;outline:0;padding:0;margin:0;text-align:center;width:9ch;-webkit-user-select:text;user-select:text;border-radius:0}
 .w .t .ln.n{min-height:18px;margin-top:8px;cursor:text;font-family:"Special Elite","DOSSaemmul",monospace;letter-spacing:1px;font-size:11px;color:#5d584f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w .t .ln.n input.inl{text-transform:none;width:100%;font-size:11px}
+.w .t .ln.n input.inl{text-transform:none;width:100%;font-size:11px;border-bottom:0;caret-color:#1f1d1a;color:inherit}
 .w .t .ln.p,.w .t .ln.p input{font-family:"Special Elite","DOSSaemmul",monospace}
 .sug{position:absolute;left:50%;transform:translateX(-50%);top:18px;min-width:180px;max-width:250px;margin:0;padding:4px 0;list-style:none;background:rgba(255,255,255,.97);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:20;text-align:left;font-family:"Special Elite","DOSSaemmul",monospace}
 .sug li{padding:9px 12px;font-size:11px;letter-spacing:1px;color:#1f1d1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -240,13 +240,14 @@ function edit(k){
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit(inp.value);}if(e.key==='Escape'){commit(loc[k]);}});
  inp.addEventListener('blur',()=>setTimeout(()=>commit(inp.value),120));
 }
-pl.addEventListener('click',e=>{e.stopPropagation();const s=e.target.closest('.sg');
+const EDIT_LOC=false; // location editing moves to a separate screen later
+EDIT_LOC&&pl.addEventListener('click',e=>{e.stopPropagation();const s=e.target.closest('.sg');
  if(!editing){editing=true;render();return;}
  if(s)edit(s.dataset.k);});
 document.addEventListener('pointerdown',e=>{if(editing&&!box.contains(e.target)){editing=false;closeSug();render();}});
 // ---- memo line
 nm.addEventListener('click',()=>{if(nm.querySelector('input'))return;const v=nm.dataset.v||'';nm.textContent='';
- const inp=document.createElement('input');inp.className='inl';inp.value=v;inp.maxLength=40;inp.placeholder='한 줄 남기기';inp.enterKeyHint='done';nm.append(inp);inp.focus();
+ const inp=document.createElement('input');inp.className='inl';inp.value=v;inp.maxLength=40;inp.enterKeyHint='done';nm.append(inp);inp.focus();
  const fin=()=>{const t=inp.value.trim();nm.dataset.v=t;nm.textContent=t||' ';};
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();}});inp.addEventListener('blur',fin);});
 render();
