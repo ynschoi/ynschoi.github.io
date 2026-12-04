@@ -6,7 +6,9 @@ const dec=t=>{const bin=atob(t),a=new Uint8Array(bin.length);for(let i=0;i<bin.l
 let SEG=null,FACE=null;const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 window.__segReady=new Promise(res=>setTimeout(async()=>{try{const V=await import(MP+'/vision_bundle.mjs'),fs=await V.FilesetResolver.forVisionTasks(MP+'/wasm');
  SEG=await V.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:'selfie.tflite',delegate:'CPU'},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false});
-  try{FACE=await V.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:'face.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:0.6});}catch(e){FACE=null;}}catch(e){SEG=null;}res(!!SEG);},window.__segDelay===undefined?1200:window.__segDelay));
+  try{FACE=await V.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'face.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:4,minFaceDetectionConfidence:0.3,minFacePresenceConfidence:0.3});}catch(e){FACE=null;}}catch(e){SEG=null;}res(!!SEG);},window.__segDelay===undefined?1200:window.__segDelay));
+const OV=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109],
+ FE=[[61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185],[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],[263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466],[70,63,105,66,107,55,65,52,53,46],[300,293,334,296,336,285,295,282,283,276]];
 const FM=window.__FM||[0.72,0.28,0.03,0.02];
 // skin lift: luma -> target colour (from an indoor pair)
 const FL=[0,.14,.22,.30,.38,.46,.54,.62,.70,.78,1],FP=[[0,0,0],[.20,.14,.13],[.27,.20,.18],[.39,.28,.24],[.49,.35,.30],[.58,.43,.36],[.66,.51,.44],[.73,.61,.54],[.78,.69,.61],[.80,.76,.73],[1,1,1]],
@@ -14,10 +16,17 @@ const FL=[0,.14,.22,.30,.38,.46,.54,.62,.70,.78,1],FP=[[0,0,0],[.20,.14,.13],[.2
 function blurOf(src,f){const w=src.width,h=src.height,s=document.createElement('canvas');s.width=Math.max(2,Math.round(w/f));s.height=Math.max(2,Math.round(h/f));
  const sx=s.getContext('2d');sx.imageSmoothingEnabled=true;sx.imageSmoothingQuality='high';sx.drawImage(src,0,0,s.width,s.height);
  const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d',{willReadFrequently:true});ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(s,0,0,w,h);return ox.getImageData(0,0,w,h).data;}
-window.__film=function(cv,opt){opt=opt||{};const skin=opt.skin===undefined?0.8:opt.skin,grain=opt.grain===undefined?4:opt.grain,glow=opt.glow===undefined?0.24:opt.glow,flash=opt.flash===undefined?0.75:opt.flash,faceB=opt.face===undefined?0.25:opt.face,sat=opt.sat===undefined?1.2:opt.sat,even=opt.even===undefined?0.7:opt.even;
+window.__film=function(cv,opt){opt=opt||{};const skin=opt.skin===undefined?0.6:opt.skin,grain=opt.grain===undefined?4:opt.grain,glow=opt.glow===undefined?0.24:opt.glow,flash=opt.flash===undefined?0.75:opt.flash,faceB=opt.face===undefined?0.2:opt.face,sat=opt.sat===undefined?1.2:opt.sat,even=opt.even===undefined?0.6:opt.even,clar=opt.clar===undefined?0.25:opt.clar,flat=opt.flat===undefined?0.55:opt.flat;
  const w=cv.width,h=cv.height,cx=cv.getContext('2d',{willReadFrequently:true}),img=cx.getImageData(0,0,w,h),d=img.data,n=w*h;
  let P=null,pw=0,ph=0;if(SEG){try{const r=SEG.segment(cv),mk=r.confidenceMasks[0];pw=mk.width;ph=mk.height;P=mk.getAsFloat32Array().slice();r.close&&r.close();}catch(e){P=null;}}
- let FB=[];if(P&&FACE&&faceB>0){try{FB=FACE.detect(cv).detections.map(q=>{const b=q.boundingBox;return [b.originX+b.width/2,b.originY+b.height*0.45,b.width*0.62,b.height*0.75];});}catch(e){FB=[];}}
+ // face landmarks -> two soft masks: face skin (oval minus features) and features (eyes, brows, lips)
+ let FS=null,FX=null;if(P&&FACE){try{const fl=FACE.detect(cv).faceLandmarks;if(fl.length){
+   const mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,w,h);return [c,x];};
+   const path=(x,f,ix)=>{x.beginPath();ix.forEach((k,q)=>{const pt=f[k];q?x.lineTo(pt.x*w,pt.y*h):x.moveTo(pt.x*w,pt.y*h);});x.closePath();};
+   const [c1,x1]=mk(),[c2,x2]=mk();
+   for(const f of fl){const fw=Math.abs(f[454].x-f[234].x)*w;path(x1,f,OV);x1.fillStyle='#fff';x1.fill();
+    x2.fillStyle='#fff';x2.strokeStyle='#fff';x2.lineJoin='round';FE.forEach((e,k)=>{path(x2,f,e);x2.fill();x2.lineWidth=fw*(k?0.045:0.02);x2.stroke();});}
+   FX=blurOf(c2,Math.max(2,w/260));FS=blurOf(c1,Math.max(3,w/90));}}catch(e){FS=FX=null;}}
  const PM=P?new Uint8Array(n):null,SK=P?new Uint8Array(n):null;
  if(P)for(let yy=0;yy<h;yy++){const py=Math.min(ph-1,(yy*ph/h)|0)*pw;for(let xx=0;xx<w;xx++){const i=yy*w+xx,p=i*4,r=d[p],g=d[p+1],b=d[p+2];
    const cb=128-0.168736*r-0.331264*g+0.5*b,cr=128+0.5*r-0.418688*g-0.081312*b;let m=1-Math.max(Math.abs(cb-104)/26,Math.abs(cr-152)/22);m=m<=0?0:Math.min(1,m*2.2);
@@ -31,7 +40,7 @@ window.__film=function(cv,opt){opt=opt||{};const skin=opt.skin===undefined?0.8:o
   for(let i=0;i<n;i++){const p=i*4,r=d[p],g=d[p+1],b=d[p+2];
    const cb=128-0.168736*r-0.331264*g+0.5*b,cr=128+0.5*r-0.418688*g-0.081312*b,y=0.299*r+0.587*g+0.114*b;
    let m=1-Math.max(Math.abs(cb-104)/26,Math.abs(cr-152)/22);if(m<=0||y<40)continue;m=Math.min(1,m*2.2)*skin;
-   const dy=y-(0.299*bl[p]+0.587*bl[p+1]+0.114*bl[p+2]),a=Math.abs(dy),keep=a<6?0:a>26?1:(a-6)/20,k=1-m*(1-keep);
+   const dy=y-(0.299*bl[p]+0.587*bl[p+1]+0.114*bl[p+2]),a=Math.abs(dy),keep=a<4?0:a>12?1:(a-4)/8,k=1-m*(1-keep);
    const L=1+(opt.lift===undefined?0:opt.lift)*m;let R=(bl[p]+(r-bl[p])*k)*L,G=(bl[p+1]+(g-bl[p+1])*k)*L,Bq=(bl[p+2]+(b-bl[p+2])*k)*L;d[p]=R>255?255:R;d[p+1]=G>255?255:G;d[p+2]=Bq>255?255:Bq;}}
  // 2) colour LUTs (trilinear), person LUT blended in by the mask, then the skin lift
  const S=(N-1)/255,N2=N*N,o3=[0,0,0];
@@ -42,20 +51,35 @@ window.__film=function(cv,opt){opt=opt||{};const skin=opt.skin===undefined?0.8:o
   for(let c=0;c<3;c++){let v=tri(LUT,o,c,tr,tg,tb);if(q>0.01)v+=(tri(LUTP,o,c,tr,tg,tb)-v)*q;o3[c]=v;}
   d[p]=o3[0];d[p+1]=o3[1];d[p+2]=o3[2];}
  // 2b) flash on skin: a spatially smooth lift (from the blurred picture and a blurred skin mask) so eyes, brows and texture keep their contrast
- if(SK){cx.putImageData(img,0,0);const b2=blurOf(cv,Math.max(4,w/50));
+ if(SK){cx.putImageData(img,0,0);const b2=blurOf(cv,Math.max(4,w/50)),b1=blurOf(cv,Math.max(2,w/110));
   const mc=document.createElement('canvas');mc.width=w;mc.height=h;const mx=mc.getContext('2d'),mi=mx.createImageData(w,h),md=mi.data;for(let i=0;i<n;i++){const p=i*4;md[p]=md[p+1]=md[p+2]=SK[i];md[p+3]=255;}mx.putImageData(mi,0,0);const sb=blurOf(mc,Math.max(4,w/80));
-  for(let i=0;i<n;i++){const p=i*4;let m=Math.max(SK[i]/255,Math.min(1,sb[p]/255*2.5)*PM[i]/255);if(m<0.02)continue;
-   const own=(d[p]+d[p+1]+d[p+2])/765;m*=own<0.10?0:own>0.25?1:(own-0.10)/0.15;if(m<0.02)continue;
-   const l=(b2[p]+b2[p+1]+b2[p+2])/765;let j=1;while(j<FL.length-1&&FL[j]<l)j++;const t=(l-FL[j-1])/(FL[j]-FL[j-1]);
-   let wf=0;if(FB.length){const x=i%w,y=(i/w)|0;for(const f of FB){const dx=(x-f[0])/f[2],dy=(y-f[1])/f[3],e=1-(dx*dx+dy*dy);if(e>wf)wf=e;}wf=wf<=0?0:Math.min(1,wf*1.6);}
-   const bm=(b2[p]+b2[p+1]+b2[p+2])/3,om=(d[p]+d[p+1]+d[p+2])/3,ue=even*m;
-   const ad=Math.abs(om-bm),kp=ad<12?0:ad>30?1:(ad-12)/18,kk=1-ue*(1-kp);let cd=0;for(let c=0;c<3;c++){const q=Math.abs((d[p+c]-om)-(b2[p+c]-bm));if(q>cd)cd=q;}const uc=ue*(cd<9?1:cd>24?0:(24-cd)/15);
-   for(let c=0;c<3;c++){const lu=bm+(om-bm)*kk;const ch=(d[p+c]-om)+((b2[p+c]-bm)-(d[p+c]-om))*uc;d[p+c]=lu+ch;const sh=(FT[j-1][c]+(FT[j][c]-FT[j-1][c])*t)-(FP[j-1][c]+(FP[j][c]-FP[j-1][c])*t);let v=d[p+c]/255+sh*fs*m;if(wf>0){const vb=b2[p+c]/255+sh*fs;v+=faceB*wf*m*vb*(1-vb);}d[p+c]=v<0?0:v>1?255:v*255;}}}
+  const loc=opt.loc===undefined?0.25:opt.loc,smf=opt.smf===undefined?0.85:opt.smf;
+  for(let i=0;i<n;i++){const q=PM[i]/255;if(q<0.02)continue;const p=i*4,ft=FX?FX[p]/255:0,fk=FS?FS[p]/255*(1-ft):0;
+   const om=(d[p]+d[p+1]+d[p+2])/3,b1m=(b1[p]+b1[p+1]+b1[p+2])/3,bm=(b2[p]+b2[p+1]+b2[p+2])/3;
+   // skin weight: skin colour, its soft neighbourhood, and blown highlights inside a detected face
+   let m=Math.max(SK[i]/255,Math.min(1,sb[p]/255*2.5)*q);if(fk>0){const hl=(om/255-0.55)/0.15;m=Math.max(m,fk*(hl<0?0:hl>1?1:hl));}
+   if(m<0.02&&fk<0.02)continue;
+   // 1) smooth skin toward a small blur where the difference is texture, not an edge (features are cut out of fk)
+   const ad=Math.abs(om-b1m),kp=ad<8?1:ad>26?0:(26-ad)/18,sm=Math.max(smf*fk,0.3*smf*m*(1-ft))*kp;
+   // 2) lift by a tone curve read mostly per pixel, so dark features stay dark against lit skin
+   const sl=om+(b1m-om)*sm,l=(sl*(1-loc)+bm*loc)/255;let j=1;while(j<FL.length-1&&FL[j]<l)j++;const t=(l-FL[j-1])/(FL[j]-FL[j-1]),ml=m*fs;
+   const T=[0,0,0];let tm=0;for(let c=0;c<3;c++){T[c]=FT[j-1][c]+(FT[j][c]-FT[j-1][c])*t;tm+=T[c]/3;}
+   // skin tint: pull colour casts (greyish, greenish patches) toward the lit-skin tint, keep the brightness
+   const cw=((T[0]-T[2])*255-(d[p]-d[p+2]))/14; // only where skin is cooler than lit skin, never bleach warm skin
+   const cz=(opt.tint===undefined?0.6:opt.tint)*Math.max(fk*m,0.5*SK[i]/255)*(1-ft)*(cw<0?0:cw>1?1:cw);
+   for(let c=0;c<3;c++){let e=d[p+c]+(b1[p+c]-d[p+c])*sm;e+=((sl+(T[c]-tm)*255)-e)*cz;
+    const sh=(T[c]-(FP[j-1][c]+(FP[j][c]-FP[j-1][c])*t))*ml;let v=e/255+sh;
+    if(fk>0)v+=faceB*fk*m*v*(1-v);
+    d[p+c]=v<0?0:v>1?255:v*255;}}
+  // 3) crisp the person back up (hair, eyes, brows, lips); go easy on smoothed face skin
+  const shp=opt.sharp===undefined?0.45:opt.sharp;if(shp>0){cx.putImageData(img,0,0);const bs=blurOf(cv,Math.max(2,w/280));
+   for(let i=0;i<n;i++){const q=PM[i]/255;if(q<0.05)continue;const p=i*4,ft=FX?FX[p]/255:0,fk=FS?FS[p]/255*(1-ft):0,a=shp*q*q*q*(1-0.7*fk)*(1+0.6*ft);
+    for(let c=0;c<3;c++){let dv=d[p+c]-bs[p+c];dv=dv>28?28:dv<-28?-28:dv;const v=d[p+c]+dv*a;d[p+c]=v<0?0:v>255?255:v;}}}}
  cx.putImageData(img,0,0);
  // 3) soft glow + vignette + grain
  const bl=glow>0?blurOf(cv,Math.max(3,w/260)):null;let seed=(Math.random()*2147483647)|1;
  for(let yy=0;yy<h;yy++){const vy=(yy+.5)/h-.5;for(let xx=0;xx<w;xx++){const p=(yy*w+xx)*4,vx=(xx+.5)/w-.5,r2=(vx*vx+vy*vy)/.5,v=1+(K[0]*r2+K[1]*r2*r2)*(PM?1-PM[yy*w+xx]/255:1);
    seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;const u=((seed>>>0)/4294967296+((seed*69069>>>0)/4294967296))-1,g=u*grain*1.7;
-   const ml=(d[p]+d[p+1]+d[p+2])/3;for(let c=0;c<3;c++){let x=d[p+c];x=ml+(x-ml)*sat;if(bl)x+=(bl[p+c]-x)*glow;x=x*v+g;d[p+c]=x<0?0:x>255?255:x;}}}
+   const ml=(d[p]+d[p+1]+d[p+2])/3,gq=PM?1-PM[yy*w+xx]/255:1;for(let c=0;c<3;c++){let x=d[p+c];x=ml+(x-ml)*sat;if(bl)x+=(bl[p+c]-x)*glow*gq;x=x*v+g;d[p+c]=x<0?0:x>255?255:x;}}}
  cx.putImageData(img,0,0);return cv;};
 })();
