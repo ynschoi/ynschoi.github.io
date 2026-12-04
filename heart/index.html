@@ -37,6 +37,9 @@ body::before{content:"";position:fixed;left:0;right:0;top:-120px;bottom:-120px;b
 .h .b{color:#1f1d1a;transition:color .6s}
 .h.on .b{color:#625e58}
 #go{position:absolute;left:50%;top:656px;width:44px;height:44px;margin-left:-22px;border-radius:50%;border:1px solid rgba(31,29,26,.25);background:rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+#flip{position:absolute;left:281px;top:662px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(31,29,26,.2);background:rgba(255,255,255,.6);padding:0;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#flip:active{transform:scale(.92)}
+.slot video.mirror{transform:scaleX(-1)}
 #go i{width:10px;height:10px;border-radius:50%;border:1.5px solid #625e58;transition:all .3s}
 #go[data-s="1"] i{background:#625e58}
 #go[data-s="2"]{background:#1f1d1a;border-color:#1f1d1a}
@@ -90,7 +93,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:-120px;bottom:-120px;b
       <div class="ln n" id="nm">&nbsp;</div>
     </div>
   </div>
-  <button id="go" data-s="0" aria-label="next"><i></i></button>
+  <button id="go" data-s="0" aria-label="next"><i></i></button><button id="flip" aria-label="카메라 전환"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#625e58" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h2.2l1.6-2.2h8.4l1.6 2.2H20v10H4z"/><path d="M9.2 12.2a3 3 0 0 1 5.3-1.4"/><path d="M14.8 14.3a3 3 0 0 1-5.3 1.4"/><path d="M14.7 9.4v1.6h-1.6"/><path d="M9.3 17.1v-1.6h1.6"/></svg></button>
   <div class="bar" id="bar">
     <div class="sw tools" id="sw"></div>
     <button class="tools" id="undo" disabled>UNDO</button>
@@ -161,8 +164,14 @@ redraw();
 <script>{const el=document.getElementById('tr'),hd=document.getElementById('hd'),go=document.getElementById('go'),t='하트 하나만 그려주세요.';
 const HT='';
 function type(i){el.innerHTML=t.slice(0,i)+'<span class="cur"></span>';if(i<t.length)setTimeout(()=>type(i+1),90+Math.random()*80);}
-const cam=document.getElementById('cam');let camOn=false;
-async function startCam(){if(camOn||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false});cam.srcObject=st;camOn=true;await cam.play().catch(()=>{});cam.classList.add('on');}catch(e){}}
+const cam=document.getElementById('cam');let camOn=false,facing='environment',busy=false;
+async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
+ const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:1280}},audio:false});
+ if(cam.srcObject)cam.srcObject.getTracks().forEach(t=>t.stop());
+ cam.srcObject=st;camOn=true;cam.classList.toggle('mirror',facing==='user');await cam.play().catch(()=>{});cam.classList.add('on');return true;}
+async function startCam(){if(camOn||busy)return;busy=true;try{await openCam();}catch(e){}busy=false;}
+document.getElementById('flip').onclick=async()=>{if(busy)return;busy=true;const prev=facing;facing=facing==='user'?'environment':'user';
+ try{await openCam();}catch(e){facing=prev;}busy=false;};
 startCam();
 go.onclick=()=>{startCam();const st=+go.dataset.s;
  if(st===0){go.dataset.s=1;window.__stamp();hd.classList.add('on');setTimeout(()=>type(1),350);}
