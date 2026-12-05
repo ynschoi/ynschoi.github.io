@@ -93,14 +93,11 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
 .k button.s:active{transform:scale(.92)}
 .k #flip{margin:6px 0}
 .k.main{display:flex}
-#stage[data-st=idle] .k[data-k=box],#stage[data-st=start] .k[data-k=box],#stage[data-st=start] .k[data-k=turn],
-#stage[data-st=ask] .k[data-k=save],#stage[data-st=ask] .k[data-k=take2],#stage[data-st=ask] .k[data-k=turn],#stage[data-st=ask] .k[data-k=done],
-#stage[data-st=pend] .k[data-k=take2],#stage[data-st=pend] .k[data-k=turn],
-#stage[data-st=shot] .k[data-k=box],#stage[data-st=shot] .k[data-k=take2]{display:flex}
-#stage.dn .k[data-k=done]{display:none!important}
-#stage.rot .k:not([data-k=done]),#stage.rot #micw{visibility:hidden}
+#stage[data-st=idle] .k[data-k=box],#stage[data-st=start] .k[data-k=box],#stage[data-st=end] .k[data-k=box],
+#stage[data-st=ask] .k[data-k=save],#stage[data-st=done] .k[data-k=save],#stage[data-st=shot] .k[data-k=save]{display:flex}
+#stage.rot .k:not(.main),#stage.rot #micw{visibility:hidden}
 #micw{position:absolute;left:0;right:0;top:728px;display:none;justify-content:center}
-#stage[data-st=start] #micw,#stage[data-st=ask] #micw,#stage[data-st=pend] #micw,#stage[data-st=shot] #micw{display:flex}
+#stage:not([data-st=idle]) #micw{display:flex}
 #mic{width:22px;height:22px}#mic svg{width:12px;height:12px}
 #hd{opacity:0;transition:opacity .5s}#stage:not([data-st=idle]) #hd{opacity:1}
 @keyframes ink{0%{opacity:0;filter:blur(7px)}45%{opacity:.55;filter:blur(3px)}100%{opacity:1;filter:blur(0)}}
@@ -110,6 +107,8 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
 .w .t{visibility:hidden}#stage.stamped .w .t{visibility:visible}
 #bgp{position:absolute;left:0;right:0;top:0;height:100vh;height:100lvh;background:center/cover no-repeat;z-index:-1;opacity:0;transition:opacity 1.2s;pointer-events:none}
 #bgp.on{opacity:1}
+#bgv{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;object-fit:cover;z-index:-1;opacity:0;transition:opacity 1.2s;pointer-events:none}#bgv.on{opacity:1}
+#bgv.on~#wrap .h,#bgv.on~#wrap .k span{text-shadow:0 0 5px #fff,0 0 9px #fff,0 0 14px #fff}
 #bgp.on~#wrap .h,#bgp.on~#wrap .k span{text-shadow:0 0 5px #fff,0 0 9px #fff,0 0 14px #fff}#bgp.on~#wrap .h .a,#bgp.on~#wrap .k span{color:#1f1d1a}
 #go[data-s="2"] i{border-color:#fff;background:transparent}
 .done .tools{display:none}
@@ -119,7 +118,7 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
 </head><body>
 
 
-<div id="bgp"></div><div id="svh" style="position:fixed;left:0;top:0;width:1px;height:100svh;visibility:hidden;pointer-events:none"></div><div id="wrap"><div id="stage" data-st="idle">
+<div id="bgp"></div><video id="bgv" playsinline muted autoplay></video><div id="svh" style="position:fixed;left:0;top:0;width:1px;height:100svh;visibility:hidden;pointer-events:none"></div><div id="wrap"><div id="stage" data-st="idle">
   <div class="h" id="hd"><div class="a" id="ha">&nbsp;</div><div class="b" id="hb">&nbsp;</div><div class="tr" id="tr"></div></div>
   <div class="w">
     <div class="slot"><video id="cam" playsinline muted autoplay></video><canvas id="shot"></canvas><div class="dim"></div><canvas id="cv"></canvas></div>
@@ -133,10 +132,7 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
   <div class="row" id="row">
    <div class="k" data-k="box"><button class="s" id="bx" aria-label="box"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v10H4z"/><path d="M4 9l2-4h12l2 4"/><path d="M10 13h4"/></svg></button><span>BOX</span></div>
    <div class="k" data-k="save"><button class="s" id="sv" aria-label="save"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg></button><span>SAVE</span></div>
-   <div class="k" data-k="take2"><button class="s" id="t2" aria-label="take 2"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="13"/><path d="M4 16l4.5-5 3.5 3.5 2.5-2.5 5.5 5"/></svg></button><span>TAKE 2</span></div>
    <div class="k main"><button id="go" data-s="0" aria-label="next"><i></i></button><span id="gol">START</span></div>
-   <div class="k" data-k="turn"><button id="flip" aria-label="카메라 전환"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#625e58" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h2.2l1.6-2.2h8.4l1.6 2.2H20v10H4z"/><path d="M9.2 12.2a3 3 0 0 1 5.3-1.4"/><path d="M14.8 14.3a3 3 0 0 1-5.3 1.4"/><path d="M14.7 9.4v1.6h-1.6"/><path d="M9.3 17.1v-1.6h1.6"/></svg></button><span>TURN</span></div>
-   <div class="k" data-k="done"><button class="s" id="dn" aria-label="done"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span>DONE</span></div>
   </div>
   <div id="micw"><button id="mic" aria-label="대화 듣기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9.2" y="4" width="5.6" height="10" rx="2.8"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3"/></svg></button></div>
   <div class="bar" id="bar">
@@ -245,9 +241,9 @@ function styleLine(){const t=line(),k=lang==='ko',n=Array.from(t).length,cx=['ar
 function type(i,tok){if(tok!==typeTok)return;const a=Array.from(line());el.innerHTML=a.slice(0,i).join('')+'<span class="cur"></span>';if(i<a.length)setTimeout(()=>type(i+1,tok),90+Math.random()*80);}
 function retype(){const k=++typeTok;el.innerHTML='';styleLine();if(line())setTimeout(()=>type(1,k),250);}
 function typeText(node,text,ms,ok){return new Promise(res=>{const a=Array.from(text);let i=0;node.textContent='';(function f(){if(ok&&!ok())return res(false);node.textContent=a.slice(0,++i).join('');if(i<a.length)setTimeout(f,ms+Math.random()*ms);else res(true);})();});}
-const LBL={idle:['START',0],start:['ASK',1],ask:['TAKE 1',2],pend:['SAVE',2],shot:['NEW',0]};
+const LBL={idle:['START',0],start:['ASK',1],ask:['DONE',1],done:['TAKE 1',2],shot:['TAKE 2',2],end:['NEW',0]};
 function setState(x){st=x;stage.dataset.st=x;gol.textContent=LBL[x][0];go.dataset.s=LBL[x][1];}
-function setLang(k){if(!(k in LINES)||k===lang)return;lang=k;if(st==='ask'){retype();hd.classList.toggle('on',!!line()&&!dn);}touch();}
+function setLang(k){if(!(k in LINES)||k===lang)return;lang=k;if(st==='ask'||st==='done'){retype();hd.classList.toggle('on',!!line()&&!dn);}touch();}
 function heard(txt){let best=null,at=-1;const s=String(txt).toLowerCase();for(const [k,rx] of RX){rx.lastIndex=0;let m;while((m=rx.exec(s))){if(m.index>=at){at=m.index;best=k;}}}if(best)setLang(best);return best;}
 window.__heard=heard;window.__lang=()=>lang;window.__st=()=>st;
 // ---- the record of this meeting: saved to the box, kept up to date while the talk goes on
@@ -282,21 +278,19 @@ window.__say=tx=>{tx=String(tx).trim();if(!tx)return;talk.push({t:Date.now(),s:t
  addEventListener('pagehide',hold);addEventListener('blur',()=>{setTimeout(()=>{if(document.hidden)hold();},200);});
  }catch(e){mic&&(mic.style.display='none');window.__listen=window.__stopListen=()=>{};}})();
 // ---- camera
-const cam=$('cam');let camOn=false,facing='environment',busy=false,revealed=false;
+const cam=$('cam');let camOn=false,facing='user',busy=false,revealed=false;
 async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1920}},audio:false});
  if(cam.srcObject)cam.srcObject.getTracks().forEach(t=>t.stop());
  cam.srcObject=s;camOn=true;cam.classList.toggle('mirror',facing==='user');await cam.play().catch(()=>{});if(revealed)cam.classList.add('on');return true;}
 async function startCam(){if(camOn||busy)return;busy=true;try{await openCam();}catch(e){}busy=false;}
-$('flip').onclick=async()=>{if(!revealed){facing=facing==='user'?'environment':'user';return;}if(busy)return;busy=true;const prev=facing;facing=facing==='user'?'environment':'user';
- try{await openCam();}catch(e){facing=prev;}busy=false;};
 function frame(){const vw=cam.videoWidth,vh=cam.videoHeight,c=document.createElement('canvas');c.width=vw;c.height=vh;const x=c.getContext('2d');if(facing==='user'){x.translate(vw,0);x.scale(-1,1);}x.drawImage(cam,0,0,vw,vh);return c;}
 function reveal(){revealed=true;cam.parentNode.classList.add('live');if(camOn)cam.classList.add('on');startCam();}
 // ---- handing the phone over: when its top points at the other person the whole card turns round
 let oriOn=false;
-function setRot(v){if(v===stage.classList.contains('rot'))return;stage.classList.toggle('rot',v);window.__fit&&window.__fit();if(st==='ask')retype();}
+function setRot(v){if(v===stage.classList.contains('rot'))return;stage.classList.toggle('rot',v);window.__fit&&window.__fit();if(st==='ask'||st==='done')retype();}
 window.__rot=setRot;
-function onOri(e){if(st!=='ask'||e.beta==null)return;if(e.beta<-12)setRot(true);else if(e.beta>12)setRot(false);}
+function onOri(e){if((st!=='ask'&&st!=='done')||e.beta==null)return;if(e.beta<-12)setRot(true);else if(e.beta>12)setRot(false);}
 function askOri(){try{const D=window.DeviceOrientationEvent;if(!D||oriOn)return;const add=()=>{if(!oriOn){oriOn=true;addEventListener('deviceorientation',onOri);}};
  if(typeof D.requestPermission==='function')D.requestPermission().then(r=>{r==='granted'&&add();}).catch(()=>{});else add();}catch(e){}}
 // ---- stamp: place, then date and time, then the name if one was heard
@@ -311,18 +305,20 @@ function shoot(){if(!camOn||!cam.videoWidth)return false;const slot=cam.parentNo
  shot.width=W;shot.height=H;const x=shot.getContext('2d',{willReadFrequently:true});x.save();if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
  x.drawImage(cam,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();
  setRot(false);setState('shot');window.__lock&&window.__lock();stampNow();commit();keepHeart();
- setTimeout(()=>{try{window.__film&&window.__film(shot);}catch(e){}slot.classList.add('dev');try{shot.toBlob(b=>{if(R&&b){R.photo=b;commit();}},'image/jpeg',.92);}catch(e){}},30);return true;}
-// TAKE 2: a picture for behind the card
-$('t2').onclick=()=>{if(!camOn||!cam.videoWidth)return;try{frame().toBlob(b=>{if(!b)return;if(R){R.bg=b;touch();}const g=$('bgp'),u=URL.createObjectURL(b);g.classList.remove('on');setTimeout(()=>{g.style.backgroundImage='url('+u+')';g.classList.add('on');},80);},'image/jpeg',.92);}catch(e){}};
+ setTimeout(()=>{try{window.__film&&window.__film(shot);}catch(e){}slot.classList.add('dev');try{shot.toBlob(b=>{if(R&&b){R.photo=b;commit();}},'image/jpeg',.92);}catch(e){}outside();},30);return true;}
+// after TAKE 1 the outside camera opens and plays behind the card, ready for TAKE 2
+async function outside(){facing='environment';busy=true;try{await openCam();const v=$('bgv');v.srcObject=cam.srcObject;await v.play().catch(()=>{});if(st==='shot')v.classList.add('on');}catch(e){}busy=false;}
+// TAKE 2: the place, taken with the outside camera, laid behind the card
+function take2(){const v=$('bgv'),g=$('bgp');if(camOn&&cam.videoWidth&&facing==='environment'){try{frame().toBlob(b=>{if(!b)return;if(R){R.bg=b;commit();}g.style.backgroundImage='url('+URL.createObjectURL(b)+')';g.classList.add('on');setTimeout(()=>v.classList.remove('on'),300);},'image/jpeg',.92);}catch(e){}}else v.classList.remove('on');setState('end');}
 // SAVE: keep it as it is now, without a photo. One press.
-function saveNow(){setRot(false);window.__lock&&window.__lock();stampNow();commit();keepHeart();setState('shot');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
-$('sv').onclick=()=>{if(st==='ask')saveNow();};
+function saveNow(){setRot(false);window.__lock&&window.__lock();stampNow();commit();keepHeart();$('bgv').classList.remove('on');setState('end');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
+$('sv').onclick=()=>{if(st==='ask'||st==='done'||st==='shot')saveNow();};
 // DONE: for the person who drew
-$('dn').onclick=()=>{if(st!=='ask'||dn)return;dn=true;stage.classList.add('dn');hd.classList.remove('on');window.__lock&&window.__lock();const k=++hTok;typeText(hb,'THAT IS EXACTLY THE WAY I WANTED IT',45,()=>k===hTok);retype();};
+function done(){if(dn)return;dn=true;stage.classList.add('dn');hd.classList.remove('on');window.__lock&&window.__lock();setState('done');const k=++hTok;typeText(hb,'THAT IS EXACTLY THE WAY I WANTED IT',45,()=>k===hTok);retype();}
 $('bx').onclick=()=>{window.__openBox&&window.__openBox();};
 function reset(){setState('idle');dn=false;stage.classList.remove('stamped','dn','rot');window.__fit&&window.__fit();const slot=cam.parentNode;slot.classList.remove('dev','live');cam.classList.remove('on');revealed=false;
  window.__clearDraw&&window.__clearDraw();window.__lock&&window.__lock();talk.length=0;nm.dataset.v='';delete nm.dataset.user;nm.textContent=' ';hTok++;typeTok++;hd.classList.remove('ink');ha.innerHTML='&nbsp;';hb.innerHTML='&nbsp;';el.innerHTML='';hd.classList.remove('on');
- $('bgp').classList.remove('on');window.__stopListen();R=null;lang='ko';}
+ $('bgp').classList.remove('on');$('bgv').classList.remove('on');window.__stopListen();R=null;lang='ko';if(facing!=='user'){facing='user';openCam().catch(()=>{});}}
 // ask camera + location right away on open; keep the stream alive so it is not asked again in this session
 startCam();
 try{navigator.geolocation&&navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:600000});}catch(e){}
@@ -330,9 +326,10 @@ go.onclick=()=>{
  if(st==='idle'){R={id:Date.now(),ts:Date.now()};setState('start');window.__stamp();window.__listen();const k=++hTok,ok=()=>k===hTok;
   ha.textContent='If you please —';hb.innerHTML='DRAW ME A HEART'+HEART;hd.classList.remove('ink');void hd.offsetWidth;hd.classList.add('ink');}
  else if(st==='start'){setState('ask');reveal();window.__unlock();askOri();retype();hd.classList.toggle('on',!!line());}
- else if(st==='ask'){if(!shoot())saveNow();}
- else if(st==='pend'){commit();keepHeart();setState('shot');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
- else if(st==='shot'){reset();}};}</script>
+ else if(st==='ask'){done();}
+ else if(st==='done'){if(!shoot())saveNow();}
+ else if(st==='shot'){take2();}
+ else if(st==='end'){reset();}};}</script>
 <style>
 .w .t .ln.p{white-space:nowrap;min-height:13px}
 .w .t .sg{text-transform:uppercase;display:inline-block;min-height:13px;border-bottom:1px solid transparent;cursor:text}
