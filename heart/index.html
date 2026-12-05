@@ -163,7 +163,7 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
 
 <script>
 {
-const stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');window.__ctx0=ctx;
 const undoB=document.getElementById('undo'),clrB=document.getElementById('clr'),doneB=document.getElementById('done'),hint=document.getElementById('hint');
 const COLORS=['#1d4e66','#c8333a','#1f1d1a','#ffffff'];let color='#ffffff';
 const sw=document.getElementById('sw');
@@ -196,7 +196,7 @@ cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
 let strokes=[],cur=null,locked=true;window.__unlock=()=>{locked=false;};window.__lock=()=>{locked=true;};
 function pt(e){const r=cv.getBoundingClientRect();let x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(stage.classList.contains('rot')){x=1-x;y=1-y;}return[x*W,y*H];}
 function rng(seed){let x=seed%2147483647||1;return()=>(x=x*16807%2147483647)/2147483647;}
-function seg(s,a,b){const r=s.r,R=4.4;const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/.7));
+function seg(s,a,b,cx){const ctx=cx||window.__ctx0;const r=s.r,R=4.4;const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/.7));
  ctx.fillStyle=s.c;
  for(let i=0;i<n;i++){const t=i/n,x=a[0]+dx*t,y=a[1]+dy*t;
   ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,R*(.72+r()*.1),0,6.283);ctx.fill();
@@ -214,6 +214,9 @@ clrB.onclick=()=>{strokes=[];redraw();hint.textContent='손가락으로 사진 �
 doneB.onclick=()=>{locked=true;document.getElementById('bar').classList.add('done');hint.textContent='고마워요! 폴라로이드가 완성됐어요';};
 document.getElementById('again').onclick=()=>{locked=false;strokes=[];redraw();document.getElementById('bar').classList.remove('done');hint.textContent='손가락으로 사진 위에 하트를 그려주세요';};
 redraw();
+// redraw a heart from its saved strokes (same seeds, so the same picture)
+window.__heartOf=st=>new Promise(res=>{try{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);
+ for(const o of st||[]){const s={c:o.c,seed:o.seed,p:o.p,r:rng(o.seed)},p=s.p;if(!p||!p.length)continue;if(p.length===1)seg(s,p[0],[p[0][0]+.5,p[0][1]+.5],x);else for(let i=1;i<p.length;i++)seg(s,p[i-1],p[i],x);}c.toBlob(res,'image/png');}catch(e){res(null);}});
 window.__strokes=()=>strokes.map(s=>({c:s.c,seed:s.seed,p:s.p}));window.__clearDraw=()=>{strokes=[];redraw();};
 }
 </script>
@@ -505,7 +508,14 @@ window.__setup=function(){s.classList.add('on');};})();</script>
 <script>(function(){
 const DB=new Promise((res,rej)=>{try{const q=indexedDB.open('heart',1);q.onupgradeneeded=()=>q.result.createObjectStore('cards',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}catch(e){rej(e);}});DB.catch(()=>{});
 const tx=(m,f)=>DB.then(d=>new Promise((res,rej)=>{const t=d.transaction('cards',m),r=f(t.objectStore('cards'));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);}));
-window.__db={put:r=>{const o=Object.assign({},r);delete o.saved;return tx('readwrite',s=>s.put(o)).catch(()=>{});},all:()=>tx('readonly',s=>s.getAll()),del:id=>tx('readwrite',s=>s.delete(id))};
+// pictures are stored as plain bytes: on iOS a Blob read from the database and stored again stops loading
+const PK=['orig','photo','heart','bg'],BUF=new WeakMap();let chain=Promise.resolve();
+const bytes=async b=>{let v=BUF.get(b);if(!v){v={buf:await b.arrayBuffer(),type:b.type};BUF.set(b,v);}return v;};
+const pack=async r=>{const o=Object.assign({},r);delete o.saved;for(const k of PK){const b=o[k];if(b instanceof Blob){try{o[k]=await bytes(b);}catch(e){delete o[k];}}}return o;};
+const unpack=async r=>{let fix=false;for(const k of PK){const v=r[k];if(!v)continue;if(v instanceof Blob){fix=true;try{await bytes(v);}catch(e){delete r[k];}}else if(v.buf){const b=new Blob([v.buf],{type:v.type||''});BUF.set(b,v);r[k]=b;}else delete r[k];}
+ if(!r.heart&&r.strokes&&r.strokes.length&&window.__heartOf){try{const h=await window.__heartOf(r.strokes);if(h){r.heart=h;fix=true;}}catch(e){}}
+ if(fix)window.__db.put(r);return r;};
+window.__db={put:r=>(chain=chain.then(()=>pack(r)).then(o=>tx('readwrite',s=>s.put(o))).catch(()=>{})),all:()=>chain.then(()=>tx('readonly',s=>s.getAll())).then(a=>Promise.all((a||[]).map(unpack))),del:id=>(chain=chain.then(()=>tx('readwrite',s=>s.delete(id))).catch(()=>{}))};
 const $=i=>document.getElementById(i),boxv=$('boxv'),grid=$('bxg'),cardv=$('cardv'),fl=$('fl');let urls=[],cur=null;
 const U=b=>{const u=URL.createObjectURL(b);urls.push(u);return u;};
 function card(r){const c=document.createElement('div');c.className='pc';const ps=document.createElement('div');ps.className='ps';
