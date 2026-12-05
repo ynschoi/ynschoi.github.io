@@ -493,10 +493,13 @@ window.__setup=function(){s.classList.add('on');};})();</script>
 #cardv .bk p small{display:block;font-size:9px;letter-spacing:1px;color:#9a9792}
 #cardv .bk .e{color:#9a9792;font-size:11px;letter-spacing:1px}
 #cardv .hint{font-size:9px;letter-spacing:2px;opacity:.5;margin-top:-10px}
-#cardv .ab{display:flex;gap:10px}
+#cardv .ab{display:flex;gap:2px 10px;flex-wrap:wrap;justify-content:center;max-width:340px}
+#cvbg{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .5s;z-index:-1}
+#cardv.bg #cvbg{opacity:1}#cardv.bg .hint,#cardv.bg .ab{text-shadow:0 0 4px #000,0 0 9px #000;color:#fff}#cardv.bg .hint{opacity:.85}
+#cardv .sc{filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
 </style>
 <div id="boxv"><div class="bh"><span>BOX</span><button id="bxc" type="button">CLOSE</button></div><div id="bxg"></div></div>
-<div id="cardv"><div class="fw"><div class="sc" id="fsc"><div class="fl" id="fl"></div></div></div><div class="hint">SWIPE TO TURN OVER</div><div class="ab"><button id="cvc" type="button">BACK</button><button id="cve" type="button">EXPORT</button><button id="cvd" type="button">DELETE</button></div></div>
+<div id="cardv"><div id="cvbg"></div><input id="cvf" type="file" accept="image/*" hidden><div class="fw"><div class="sc" id="fsc"><div class="fl" id="fl"></div></div></div><div class="hint">SWIPE TO TURN OVER</div><div class="ab"><button id="cvc" type="button">BACK</button><button id="cvb" type="button">BACKGROUND</button><button id="cvo" type="button">ORIGINAL</button><button id="cve" type="button">EXPORT</button><button id="cvd" type="button">DELETE</button></div></div>
 <script>(function(){
 const DB=new Promise((res,rej)=>{try{const q=indexedDB.open('heart',1);q.onupgradeneeded=()=>q.result.createObjectStore('cards',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}catch(e){rej(e);}});DB.catch(()=>{});
 const tx=(m,f)=>DB.then(d=>new Promise((res,rej)=>{const t=d.transaction('cards',m),r=f(t.objectStore('cards'));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);}));
@@ -515,7 +518,8 @@ function back(r){const b=document.createElement('div');b.className='bk';const h=
 async function open(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];grid.innerHTML='';boxv.classList.add('on');let all=[];try{all=await window.__db.all();}catch(e){}
  all.sort((a,b)=>b.id-a.id);if(!all.length){const n=document.createElement('div');n.className='none';n.textContent='nothing in the box yet.';grid.append(n);return;}
  for(const r of all){const th=document.createElement('div');th.className='th';const a=((r.id*9301+49297)%233280)/233280;th.style.transform='rotate('+((a-.5)*13).toFixed(1)+'deg) translateY('+(((a*7)%1-.5)*14).toFixed(0)+'px)';th.append(card(r));th.onclick=()=>view(r);grid.append(th);}}
-function view(r){cur=r;fl.className='fl';fl.innerHTML='';fl.append(card(r),back(r));const s=Math.min((innerWidth-44)/340,(innerHeight-230)/412,1.2);$('fsc').style.transform='scale('+s+')';$('fsc').parentNode.style.cssText='width:'+320*s+'px;height:'+392*s+'px';cardv.classList.add('on');}
+let bgu=null;function showBg(){if(bgu){URL.revokeObjectURL(bgu);bgu=null;}const g=$('cvbg');if(cur&&cur.bg){bgu=URL.createObjectURL(cur.bg);g.style.backgroundImage='url('+bgu+')';cardv.classList.add('bg');}else{g.style.backgroundImage='';cardv.classList.remove('bg');}}
+function view(r){cur=r;showBg();$('cvo').style.display=r.orig?'':'none';fl.className='fl';fl.innerHTML='';fl.append(card(r),back(r));const s=Math.min((innerWidth-44)/340,(innerHeight-230)/412,1.2);$('fsc').style.transform='scale('+s+')';$('fsc').parentNode.style.cssText='width:'+320*s+'px;height:'+392*s+'px';cardv.classList.add('on');}
 let x0=null,y0=0;fl.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;});
 addEventListener('pointerup',e=>{if(x0===null||!cardv.classList.contains('on'))return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)||Math.abs(dx)<6&&Math.abs(dy)<6){fl.classList.toggle('b');}});
 $('bxc').onclick=()=>boxv.classList.remove('on');$('cvc').onclick=()=>cardv.classList.remove('on');
@@ -525,6 +529,12 @@ $('cve').onclick=async()=>{if(!cur)return;const fs=[];for(const [k,n,t] of [['or
  const tk=(cur.talk||[]).map(x=>{const d=new Date(x.t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'  '+x.s;}).join('\n');if(tk)fs.push(new File([tk+'\n'],cur.id+'-conversation.txt',{type:'text/plain'}));
  if(!fs.length)return;try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();}};
+const give=async fs=>{try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+ for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();}};
+$('cvo').onclick=()=>{if(cur&&cur.orig)give([new File([cur.orig],cur.id+'-photo-original.jpg',{type:'image/jpeg'})]);};
+$('cvb').onclick=()=>{$('cvf').value='';$('cvf').click();};
+$('cvf').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f||!cur)return;try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!b)return;cur.bg=b;await window.__db.put(cur);showBg();}catch(err){}};
 window.__openBox=open;
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 })();</script>
