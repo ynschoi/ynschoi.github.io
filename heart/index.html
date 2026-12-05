@@ -276,7 +276,10 @@ window.__say=tx=>{tx=String(tx).trim();if(!tx)return;talk.push({t:Date.now(),s:t
  mic.onclick=e=>{e.stopPropagation();if(want){off();return;}denied=false;want=true;fast=0;setTimeout(start,50);};
  window.__listen=()=>{if(want)return;denied=false;want=true;fast=0;setTimeout(start,400);};
  window.__stopListen=off;
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&!live){clearTimeout(tm);tm=setTimeout(start,300);}});
+ // leaving the app: let go of the microphone at once (keeps the wish to listen), pick it up again on return
+ const hold=()=>{clearTimeout(tm);live=false;mic.classList.remove('on');const r=rec;rec=null;try{r&&r.abort();}catch(e){}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)hold();else if(want){clearTimeout(tm);tm=setTimeout(start,400);}});
+ addEventListener('pagehide',hold);addEventListener('blur',()=>{setTimeout(()=>{if(document.hidden)hold();},200);});
  }catch(e){mic&&(mic.style.display='none');window.__listen=window.__stopListen=()=>{};}})();
 // ---- camera
 const cam=$('cam');let camOn=false,facing='environment',busy=false,revealed=false;
