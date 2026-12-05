@@ -359,8 +359,8 @@ go.onclick=()=>{
 .w .t .ln.p.ed .sg{border-bottom-color:rgba(31,29,26,.35)}
 .w .t .sg.blank{width:62px;border-bottom:1px solid #1f1d1a!important;vertical-align:-1px}
 .w .t input.inl{font:inherit;letter-spacing:inherit;text-transform:uppercase;color:#1f1d1a;background:transparent;border:0;border-bottom:1px solid #1f1d1a;outline:0;padding:0;margin:0;text-align:center;width:9ch;-webkit-user-select:text;user-select:text;border-radius:0}
-.w .t .ln.n{min-height:18px;margin-top:8px;cursor:text;font-family:"Special Elite","DOSSaemmul",monospace;letter-spacing:1px;font-size:11px;color:#5d584f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w .t .ln.n input.inl{text-transform:none;border-bottom:0;caret-color:#1f1d1a;color:inherit;font-size:16px;letter-spacing:1.45px;width:145.4%;margin:-2px 0 -6px -22.7%;transform:scale(.6875);transform-origin:50% 50%;display:block}
+.w .t .ln.n{min-height:18px;margin-top:8px;cursor:text;font-family:"Special Elite","DOSSaemmul",monospace;letter-spacing:1px;font-size:13px;color:#5d584f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w .t .ln.n input.inl{text-transform:none;border-bottom:0;caret-color:#1f1d1a;color:inherit;font-size:16px;letter-spacing:1.23px;width:123.08%;margin:-2px 0 -4px -11.54%;transform:scale(.8125);transform-origin:50% 50%;display:block}
 .w .t .ln.n{overflow:visible}
 .w .t .ln.p,.w .t .ln.p input{font-family:"Special Elite","DOSSaemmul",monospace}
 .sug{position:absolute;left:50%;transform:translateX(-50%);top:18px;min-width:180px;max-width:250px;margin:0;padding:4px 0;list-style:none;background:rgba(255,255,255,.97);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:20;text-align:left;font-family:"Special Elite","DOSSaemmul",monospace}
@@ -471,7 +471,7 @@ window.__setup=function(){s.classList.add('on');};})();</script>
 .pc .ps{position:absolute;left:22.43px;top:26.42px;width:275.15px;height:253.7px;background:#1a1a1a url(bg_dark.jpg) center/cover;overflow:hidden}
 .pc .ps img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pc .pt{position:absolute;left:22px;right:22px;top:317px;text-align:center;color:#1f1d1a;font-family:"Special Elite","DOSSaemmul",Courier,monospace}
-.pc .pt .n{margin-top:8px;font-size:11px;letter-spacing:1px;color:#5d584f}
+.pc .pt .n{margin-top:8px;font-size:13px;letter-spacing:1px;color:#5d584f}
 #boxv{position:fixed;left:0;right:0;top:0;height:100vh;z-index:40;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#2b2520 radial-gradient(ellipse at 50% 35%,#4a4037 0,#2b2520 75%);box-shadow:inset 0 0 90px rgba(0,0,0,.75);padding:calc(env(safe-area-inset-top) + 64px) 12px calc(env(safe-area-inset-bottom) + 50px);font-family:"Special Elite",Courier,monospace;color:#d8d2c8}
 #boxv.on{display:block}
 #boxv .bh{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 18px) 20px 14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:5px;z-index:2;background:linear-gradient(#2b2520,rgba(43,37,32,0))}
@@ -493,7 +493,7 @@ window.__setup=function(){s.classList.add('on');};})();</script>
 #cardv .bk p small{display:block;font-size:9px;letter-spacing:1px;color:#9a9792}
 #cardv .bk .e{color:#9a9792;font-size:11px;letter-spacing:1px}
 #cardv .hint{font-size:9px;letter-spacing:2px;opacity:.5;margin-top:-10px}
-#cardv .pt input.nm{display:block;font:inherit;font-size:16px;letter-spacing:1.45px;color:#5d584f;background:none;border:0;outline:0;padding:6px 0;margin:2px 0 0 -22.7%;width:145.4%;text-align:center;transform:scale(.6875);transform-origin:50% 0;border-radius:0;-webkit-user-select:text;user-select:text}
+#cardv .pt input.nm{display:block;font:inherit;font-size:16px;letter-spacing:1.23px;color:#5d584f;background:none;border:0;outline:0;padding:6px 0;margin:1px 0 0 -11.54%;width:123.08%;text-align:center;transform:scale(.8125);transform-origin:50% 0;border-radius:0;-webkit-user-select:text;user-select:text}
 #cardv .pt input.nm::placeholder{color:#b9b5ae}
 #cardv .ab{display:flex;gap:2px 10px;flex-wrap:wrap;justify-content:center;max-width:340px}
 #cvbg{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .5s;z-index:-1}
@@ -531,12 +531,14 @@ $('cve').onclick=async()=>{if(!cur)return;const fs=[];for(const [k,n,t] of [['or
  const tk=(cur.talk||[]).map(x=>{const d=new Date(x.t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'  '+x.s;}).join('\n');if(tk)fs.push(new File([tk+'\n'],cur.id+'-conversation.txt',{type:'text/plain'}));
  if(!fs.length)return;try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();}};
+// after saving, show the stored copy: on iOS a picture just handed to the database can stop loading from memory
+const fresh=async()=>{try{const a=await window.__db.all(),r=a.find(x=>x.id===cur.id);if(r)cur=r;}catch(e){}};
 const give=async fs=>{try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();}};
 $('cvo').onclick=()=>{if(cur&&cur.orig)give([new File([cur.orig],cur.id+'-photo-original.jpg',{type:'image/jpeg'})]);};
 $('cvb').onclick=()=>{$('cvf').value='';$('cvf').click();};
 $('cvf').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f||!cur)return;try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!b)return;cur.bg=b;await window.__db.put(cur);showBg();}catch(err){}};
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!b)return;cur.bg=b;await window.__db.put(cur);await fresh();showBg();}catch(err){}};
 // replace the photo in the card: the picked picture becomes the new original, and the film version is made from it again
 $('cvn').onclick=()=>{$('cvp').value='';$('cvp').click();};
 $('cvp').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f||!cur)return;const bt=$('cvn');bt.textContent='…';try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const iw=im.naturalWidth,ih=im.naturalHeight;
@@ -545,7 +547,7 @@ $('cvp').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f||!cu
   try{await Promise.race([window.__segReady,new Promise(r=>setTimeout(r,8000))]);}catch(_){}
   try{window.__film&&window.__film(c);}catch(_){}
   const blob=(cv,q)=>new Promise(r=>cv.toBlob(r,'image/jpeg',q)),ob=await blob(o,.95),pb=await blob(c,.92);if(!ob||!pb)throw 0;
-  cur.orig=ob;cur.photo=pb;await window.__db.put(cur);const b=fl.classList.contains('b');view(cur);if(b)fl.classList.add('b');}catch(err){}bt.textContent='PHOTO';};
+  cur.orig=ob;cur.photo=pb;await window.__db.put(cur);await fresh();const b=fl.classList.contains('b');view(cur);if(b)fl.classList.add('b');}catch(err){}bt.textContent='PHOTO';};
 // one picture of the whole view: the background with the polaroid lying on it
 const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});
 async function compose(r){const W=1290,H=2796,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -560,7 +562,7 @@ async function compose(r){const W=1290,H=2796,c=document.createElement('canvas')
  try{x.drawImage(await load('frame_sh.png'),-10,-10,340,412);}catch(e){}
  try{await document.fonts.load('12px "Special Elite"');}catch(e){}
  const line=(t,y,px,ls,col)=>{if(!t)return;x.font=px+'px "Special Elite","DOSSaemmul",Courier,monospace';x.fillStyle=col;x.textBaseline='alphabetic';const a=Array.from(t),ws=a.map(ch=>x.measureText(ch).width+ls);let p=160-(ws.reduce((s,v)=>s+v,0)-ls)/2;a.forEach((ch,i)=>{x.fillText(ch,p,y);p+=ws[i];});};
- line((r.place||'').toUpperCase(),317+10.6,12.5,2.5,'#1f1d1a');line(r.date,317+13+8+9,10.5,1,'#7d776c');line(r.name,317+13+8+10.5+8+9.5,11,1,'#5d584f');
+ line((r.place||'').toUpperCase(),317+10.6,12.5,2.5,'#1f1d1a');line(r.date,317+13+8+9,10.5,1,'#7d776c');line(r.name,317+13+8+10.5+8+11,13,1,'#5d584f');
  x.restore();return new Promise(res=>c.toBlob(res,'image/jpeg',.93));}
 window.__compose=compose;
 $('cvs').onclick=async()=>{if(!cur)return;const bt=$('cvs');bt.textContent='…';try{const b=await compose(cur);if(b)await give([new File([b],cur.id+'-polaroid.jpg',{type:'image/jpeg'})]);}catch(e){}bt.textContent='SAVE IMAGE';};
