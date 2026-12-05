@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>*{box-sizing:border-box}html,body{margin:0;padding:0}.slot .dim{position:absolute;inset:0;background:#1a1a1a url(bg_dark.jpg) center/cover;opacity:1;transition:opacity 1.6s ease;pointer-events:none}
-.slot.live .dim{opacity:.92}
+.slot.live .dim{opacity:.9}
 </style>
 <script>window.__segDelay=3000</script><script defer src="filter.js"></script>
 <title>Draw Me a Heart</title>
@@ -159,7 +159,7 @@ sw.innerHTML=COLORS.map((c,i)=>`<i data-c="${c}" class="${i?'':'on'}" style="bac
 sw.addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;color=c;[...sw.children].forEach(x=>x.classList.toggle('on',x.dataset.c===c));});
 const wrapEl=document.getElementById('wrap');
 function fit(){if(window.__editing)return;const cs=getComputedStyle(wrapEl),H=wrapEl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),Wd=wrapEl.clientWidth;
- const s=Math.min(Wd/390,H/844)*.9;const rt=stage.classList.contains('rot');stage.style.transform=`translateY(${(rt?18:-18)*s}px) scale(${s})`+(rt?' rotate(180deg)':'');}if(navigator.standalone)wrapEl.style.height='100vh';try{new ResizeObserver(()=>fit()).observe(wrapEl);}catch(e){}window.__fit=fit;
+ const s=Math.min(Wd/390,H/844);const rt=stage.classList.contains('rot');stage.style.transform=`translateY(${(rt?18:-18)*s}px) scale(${s})`+(rt?' rotate(180deg)':'');}if(navigator.standalone)wrapEl.style.height='100vh';try{new ResizeObserver(()=>fit()).observe(wrapEl);}catch(e){}window.__fit=fit;
 addEventListener('resize',fit);window.visualViewport&&visualViewport.addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
 const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 window.__date=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');return `${p(n.getDate())} ${M[n.getMonth()]} ${n.getFullYear()} \u00a0·\u00a0 ${p(n.getHours())}:${p(n.getMinutes())}`;};
