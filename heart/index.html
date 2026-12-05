@@ -256,7 +256,7 @@ function styleLine(){const t=line(),k=lang==='ko',n=Array.from(t).length,cx=['ar
  el.style.fontFamily=k?'':cx?'system-ui,sans-serif':sysm?'"Courier New",ui-monospace,monospace':cjk?'"DOSSaemmul",system-ui,sans-serif':'"Special Elite","Courier New",monospace';
  el.style.transform=k?'':'none';el.style.fontSize=k?'':(cx?'14px':n>34?'11.5px':'13px');el.style.letterSpacing=k?'':(cx?'0':n>34?'.4px':'1px');el.dir='auto';}
 function type(i,tok){if(tok!==typeTok)return;const a=Array.from(line());el.innerHTML=a.slice(0,i).join('')+'<span class="cur"></span>';if(i<a.length)setTimeout(()=>type(i+1,tok),90+Math.random()*80);}
-function retype(){const k=++typeTok;el.innerHTML='';styleLine();if(dn){el.textContent=line();return;}if(line())setTimeout(()=>type(1,k),250);}
+function retype(){const k=++typeTok;el.innerHTML='';styleLine();if(line())setTimeout(()=>type(1,k),250);}
 function typeText(node,text,ms,ok){return new Promise(res=>{const a=Array.from(text);let i=0;node.textContent='';(function f(){if(ok&&!ok())return res(false);node.textContent=a.slice(0,++i).join('');if(i<a.length)setTimeout(f,ms+Math.random()*ms);else res(true);})();});}
 const LBL={idle:['START',0],start:['ASK',1],ask:['DONE',1],done:['US',2],shot:['HERE',2],end:['NEW',0]};
 function setState(x){st=x;stage.dataset.st=x;gol.textContent=LBL[x][0];go.dataset.s=LBL[x][1];}
@@ -336,7 +336,7 @@ function saveNow(){setRot(false);window.__lock&&window.__lock();stampNow();commi
 $('sv').onclick=()=>{if(st==='ask'||st==='done'||st==='shot')saveNow();};
 // DONE: for the person who drew
 // DONE: the drawing is finished; the request stays as it is
-function done(){window.__lock&&window.__lock();setState('done');dn=true;stage.classList.add('dn');hd.classList.remove('ink');hb.innerHTML='NOW I HAVE YOUR HEART'+HEART;retype();hd.classList.toggle('on',!!line());}
+function done(){window.__lock&&window.__lock();setState('done');dn=true;stage.classList.add('dn');hd.classList.remove('ink');const T='NOW I HAVE YOUR HEART';if(line()){hb.innerHTML=T+HEART;}else{const k=++hTok;typeText(hb,T,75,()=>k===hTok).then(ok=>{if(ok)hb.innerHTML=T+HEART;});}retype();hd.classList.toggle('on',!!line());}
 $('bx').onclick=()=>{window.__openBox&&window.__openBox();};
 function reset(){setState('idle');dn=false;stage.classList.remove('stamped','dn','rot','nohd');window.__fit&&window.__fit();const slot=cam.parentNode;slot.classList.remove('dev','live');cam.classList.remove('on');revealed=false;
  window.__clearDraw&&window.__clearDraw();window.__lock&&window.__lock();talk.length=0;nm.dataset.v='';delete nm.dataset.user;nm.textContent=' ';hTok++;typeTok++;hd.classList.remove('ink');ha.innerHTML='&nbsp;';hb.innerHTML='&nbsp;';el.innerHTML='';hd.classList.remove('on');
@@ -344,7 +344,7 @@ function reset(){setState('idle');dn=false;stage.classList.remove('stamped','dn'
 // ask camera + location right away on open; keep the stream alive so it is not asked again in this session
 startCam();
 try{navigator.geolocation&&navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:600000});}catch(e){}
-document.getElementById('dnb').onclick=()=>{if(st==='ask'){done();stampNow();}};
+document.getElementById('dnb').onclick=()=>{if(st==='ask'){done();}};
 go.onclick=()=>{
  if(st==='idle'){R={id:Date.now(),ts:Date.now()};setState('start');window.__stamp();window.__listen();const k=++hTok,ok=()=>k===hTok;
   ha.textContent='If you please —';hb.innerHTML='DRAW ME A HEART'+HEART;hd.classList.remove('ink');void hd.offsetWidth;hd.classList.add('ink');}
