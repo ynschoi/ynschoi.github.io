@@ -241,7 +241,7 @@ function styleLine(){const t=line(),k=lang==='ko',n=Array.from(t).length,cx=['ar
 function type(i,tok){if(tok!==typeTok)return;const a=Array.from(line());el.innerHTML=a.slice(0,i).join('')+'<span class="cur"></span>';if(i<a.length)setTimeout(()=>type(i+1,tok),90+Math.random()*80);}
 function retype(){const k=++typeTok;el.innerHTML='';styleLine();if(line())setTimeout(()=>type(1,k),250);}
 function typeText(node,text,ms,ok){return new Promise(res=>{const a=Array.from(text);let i=0;node.textContent='';(function f(){if(ok&&!ok())return res(false);node.textContent=a.slice(0,++i).join('');if(i<a.length)setTimeout(f,ms+Math.random()*ms);else res(true);})();});}
-const LBL={idle:['START',0],start:['ASK',1],ask:['DONE',1],done:['TAKE 1',2],shot:['TAKE 2',2],end:['NEW',0]};
+const LBL={idle:['START',0],start:['ASK',1],ask:['DONE',1],done:['US',2],shot:['HERE',2],end:['NEW',0]};
 function setState(x){st=x;stage.dataset.st=x;gol.textContent=LBL[x][0];go.dataset.s=LBL[x][1];}
 function setLang(k){if(!(k in LINES)||k===lang)return;lang=k;if(st==='ask'||st==='done'){retype();hd.classList.toggle('on',!!line()&&!dn);}touch();}
 function heard(txt){let best=null,at=-1;const s=String(txt).toLowerCase();for(const [k,rx] of RX){rx.lastIndex=0;let m;while((m=rx.exec(s))){if(m.index>=at){at=m.index;best=k;}}}if(best)setLang(best);return best;}
