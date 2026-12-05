@@ -102,6 +102,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:-120px;bottom:-120px;b
 #stage[data-st=start] #micw,#stage[data-st=ask] #micw,#stage[data-st=pend] #micw,#stage[data-st=shot] #micw{display:flex}
 #mic{width:22px;height:22px}#mic svg{width:12px;height:12px}
 #hd{opacity:0;transition:opacity .5s}#stage:not([data-st=idle]) #hd{opacity:1}
+@keyframes ink{0%{opacity:0;filter:blur(7px)}45%{opacity:.55;filter:blur(3px)}100%{opacity:1;filter:blur(0)}}
+#hd.ink .a,#hd.ink .b{animation:ink 2.6s ease-out both}#hd.ink .b{animation-delay:.25s}
 .h .a{transition:opacity .6s}#stage.dn .h .a{opacity:0}
 #stage.dn .h .b{font-size:10.5px;letter-spacing:2.2px}
 .w .t{visibility:hidden}#stage.stamped .w .t{visibility:visible}
@@ -156,7 +158,7 @@ sw.innerHTML=COLORS.map((c,i)=>`<i data-c="${c}" class="${i?'':'on'}" style="bac
 sw.addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;color=c;[...sw.children].forEach(x=>x.classList.toggle('on',x.dataset.c===c));});
 const wrapEl=document.getElementById('wrap');
 function fit(){if(window.__editing)return;const cs=getComputedStyle(wrapEl),H=wrapEl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),Wd=wrapEl.clientWidth;
- const s=Math.min(Wd/390,H/844);const rt=stage.classList.contains('rot');stage.style.transform=`translateY(${(rt?18:-18)*s}px) scale(${s})`+(rt?' rotate(180deg)':'');}try{new ResizeObserver(()=>fit()).observe(wrapEl);}catch(e){}window.__fit=fit;
+ const s=Math.min(Wd/390,H/844)*.9;const rt=stage.classList.contains('rot');stage.style.transform=`translateY(${(rt?18:-18)*s}px) scale(${s})`+(rt?' rotate(180deg)':'');}try{new ResizeObserver(()=>fit()).observe(wrapEl);}catch(e){}window.__fit=fit;
 addEventListener('resize',fit);window.visualViewport&&visualViewport.addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
 const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 window.__date=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');return `${p(n.getDate())} ${M[n.getMonth()]} ${n.getFullYear()} \u00a0·\u00a0 ${p(n.getHours())}:${p(n.getMinutes())}`;};
@@ -314,14 +316,14 @@ $('sv').onclick=()=>{if(st!=='ask')return;setRot(false);setState('pend');window.
 $('dn').onclick=()=>{if(st!=='ask'||dn)return;dn=true;stage.classList.add('dn');hd.classList.remove('on');window.__lock&&window.__lock();const k=++hTok;typeText(hb,'THAT IS EXACTLY THE WAY I WANTED IT',45,()=>k===hTok);retype();};
 $('bx').onclick=()=>{window.__openBox&&window.__openBox();};
 function reset(){setState('idle');dn=false;stage.classList.remove('stamped','dn','rot');window.__fit&&window.__fit();const slot=cam.parentNode;slot.classList.remove('dev','live');cam.classList.remove('on');revealed=false;
- window.__clearDraw&&window.__clearDraw();window.__lock&&window.__lock();talk.length=0;nm.dataset.v='';delete nm.dataset.user;nm.textContent=' ';hTok++;typeTok++;ha.innerHTML='&nbsp;';hb.innerHTML='&nbsp;';el.innerHTML='';hd.classList.remove('on');
+ window.__clearDraw&&window.__clearDraw();window.__lock&&window.__lock();talk.length=0;nm.dataset.v='';delete nm.dataset.user;nm.textContent=' ';hTok++;typeTok++;hd.classList.remove('ink');ha.innerHTML='&nbsp;';hb.innerHTML='&nbsp;';el.innerHTML='';hd.classList.remove('on');
  $('bgp').classList.remove('on');window.__stopListen();R=null;lang='ko';}
 // ask camera + location right away on open; keep the stream alive so it is not asked again in this session
 startCam();
 try{navigator.geolocation&&navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:600000});}catch(e){}
 go.onclick=()=>{
  if(st==='idle'){R={id:Date.now(),ts:Date.now()};setState('start');window.__stamp();window.__listen();const k=++hTok,ok=()=>k===hTok;
-  typeText(ha,'If you please —',55,ok).then(v=>v&&typeText(hb,'DRAW ME A HEART',65,ok)).then(v=>{if(v)hb.innerHTML+=HEART;});}
+  ha.textContent='If you please —';hb.innerHTML='DRAW ME A HEART'+HEART;hd.classList.remove('ink');void hd.offsetWidth;hd.classList.add('ink');}
  else if(st==='start'){setState('ask');reveal();window.__unlock();askOri();retype();hd.classList.toggle('on',!!line());}
  else if(st==='ask'){if(!shoot()){setState('pend');window.__lock&&window.__lock();stampNow();}}
  else if(st==='pend'){commit();keepHeart();setState('shot');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
