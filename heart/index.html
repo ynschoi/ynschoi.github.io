@@ -493,13 +493,15 @@ window.__setup=function(){s.classList.add('on');};})();</script>
 #cardv .bk p small{display:block;font-size:9px;letter-spacing:1px;color:#9a9792}
 #cardv .bk .e{color:#9a9792;font-size:11px;letter-spacing:1px}
 #cardv .hint{font-size:9px;letter-spacing:2px;opacity:.5;margin-top:-10px}
+#cardv .pt input.nm{display:block;font:inherit;font-size:16px;letter-spacing:1.45px;color:#5d584f;background:none;border:0;outline:0;padding:6px 0;margin:2px 0 0 -22.7%;width:145.4%;text-align:center;transform:scale(.6875);transform-origin:50% 0;border-radius:0;-webkit-user-select:text;user-select:text}
+#cardv .pt input.nm::placeholder{color:#b9b5ae}
 #cardv .ab{display:flex;gap:2px 10px;flex-wrap:wrap;justify-content:center;max-width:340px}
 #cvbg{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .5s;z-index:-1}
 #cardv.bg #cvbg{opacity:1}#cardv.bg .hint,#cardv.bg .ab{text-shadow:0 0 4px #000,0 0 9px #000;color:#fff}#cardv.bg .hint{opacity:.85}
 #cardv .sc{filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
 </style>
 <div id="boxv"><div class="bh"><span>BOX</span><button id="bxc" type="button">CLOSE</button></div><div id="bxg"></div></div>
-<div id="cardv"><div id="cvbg"></div><input id="cvf" type="file" accept="image/*" hidden><input id="cvp" type="file" accept="image/*" hidden><div class="fw"><div class="sc" id="fsc"><div class="fl" id="fl"></div></div></div><div class="hint">SWIPE TO TURN OVER</div><div class="ab"><button id="cvc" type="button">BACK</button><button id="cvn" type="button">PHOTO</button><button id="cvb" type="button">BACKGROUND</button><button id="cvo" type="button">ORIGINAL</button><button id="cve" type="button">EXPORT</button><button id="cvd" type="button">DELETE</button></div></div>
+<div id="cardv"><div id="cvbg"></div><input id="cvf" type="file" accept="image/*" hidden><input id="cvp" type="file" accept="image/*" hidden><div class="fw"><div class="sc" id="fsc"><div class="fl" id="fl"></div></div></div><div class="ab"><button id="cvc" type="button">BACK</button><button id="cvn" type="button">PHOTO</button><button id="cvb" type="button">BACKGROUND</button><button id="cvo" type="button">ORIGINAL</button><button id="cvs" type="button">SAVE IMAGE</button><button id="cve" type="button">EXPORT</button><button id="cvd" type="button">DELETE</button></div></div>
 <script>(function(){
 const DB=new Promise((res,rej)=>{try{const q=indexedDB.open('heart',1);q.onupgradeneeded=()=>q.result.createObjectStore('cards',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}catch(e){rej(e);}});DB.catch(()=>{});
 const tx=(m,f)=>DB.then(d=>new Promise((res,rej)=>{const t=d.transaction('cards',m),r=f(t.objectStore('cards'));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);}));
@@ -519,9 +521,9 @@ async function open(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];grid.inner
  all.sort((a,b)=>b.id-a.id);if(!all.length){const n=document.createElement('div');n.className='none';n.textContent='nothing in the box yet.';grid.append(n);return;}
  for(const r of all){const th=document.createElement('div');th.className='th';const a=((r.id*9301+49297)%233280)/233280;th.style.transform='rotate('+((a-.5)*13).toFixed(1)+'deg) translateY('+(((a*7)%1-.5)*14).toFixed(0)+'px)';th.append(card(r));th.onclick=()=>view(r);grid.append(th);}}
 let bgu=null;function showBg(){if(bgu){URL.revokeObjectURL(bgu);bgu=null;}const g=$('cvbg');if(cur&&cur.bg){bgu=URL.createObjectURL(cur.bg);g.style.backgroundImage='url('+bgu+')';cardv.classList.add('bg');}else{g.style.backgroundImage='';cardv.classList.remove('bg');}}
-function view(r){cur=r;showBg();$('cvo').style.display=r.orig?'':'none';fl.className='fl';fl.innerHTML='';fl.append(card(r),back(r));const s=Math.min((innerWidth-44)/340,(innerHeight-230)/412,1.2);$('fsc').style.transform='scale('+s+')';$('fsc').parentNode.style.cssText='width:'+320*s+'px;height:'+392*s+'px';cardv.classList.add('on');}
+function view(r){cur=r;showBg();$('cvo').style.display=r.orig?'':'none';fl.className='fl';fl.innerHTML='';fl.append(card(r),back(r));{const n=fl.querySelector('.pt .n'),i=document.createElement('input');i.className='nm';i.value=r.name||'';i.placeholder='name';i.maxLength=40;i.enterKeyHint='done';i.autocomplete='off';i.onkeydown=e=>{if(e.key==='Enter')i.blur();};i.onchange=async()=>{cur.name=i.value.trim();try{await window.__db.put(cur);}catch(e){}};if(n)n.replaceWith(i);}const s=Math.min((innerWidth-44)/340,(innerHeight-230)/412,1.2);$('fsc').style.transform='scale('+s+')';$('fsc').parentNode.style.cssText='width:'+320*s+'px;height:'+392*s+'px';cardv.classList.add('on');}
 let x0=null,y0=0;fl.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;});
-addEventListener('pointerup',e=>{if(x0===null||!cardv.classList.contains('on'))return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)||Math.abs(dx)<6&&Math.abs(dy)<6){fl.classList.toggle('b');}});
+addEventListener('pointerup',e=>{if(x0===null||!cardv.classList.contains('on'))return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(window.__flip&&(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)||Math.abs(dx)<6&&Math.abs(dy)<6)){fl.classList.toggle('b');}});
 $('bxc').onclick=()=>boxv.classList.remove('on');$('cvc').onclick=()=>cardv.classList.remove('on');
 $('cvd').onclick=async()=>{if(!cur||!confirm('Delete this polaroid?'))return;try{await window.__db.del(cur.id);}catch(e){}cardv.classList.remove('on');open();};
 $('cve').onclick=async()=>{if(!cur)return;const fs=[];for(const [k,n,t] of [['orig','photo-original.jpg','image/jpeg'],['photo','photo-film.jpg','image/jpeg'],['heart','heart.png','image/png'],['bg','background.jpg','image/jpeg']])if(cur[k])fs.push(new File([cur[k]],cur.id+'-'+n,{type:t}));
@@ -544,6 +546,24 @@ $('cvp').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f||!cu
   try{window.__film&&window.__film(c);}catch(_){}
   const blob=(cv,q)=>new Promise(r=>cv.toBlob(r,'image/jpeg',q)),ob=await blob(o,.95),pb=await blob(c,.92);if(!ob||!pb)throw 0;
   cur.orig=ob;cur.photo=pb;await window.__db.put(cur);const b=fl.classList.contains('b');view(cur);if(b)fl.classList.add('b');}catch(err){}bt.textContent='PHOTO';};
+// one picture of the whole view: the background with the polaroid lying on it
+const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});
+async function compose(r){const W=1290,H=2796,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const ob=async b=>{const u=URL.createObjectURL(b);try{return await load(u);}finally{setTimeout(()=>URL.revokeObjectURL(u),4000);}};
+ const cover=(im,dx,dy,dw,dh)=>{const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(dw/iw,dh/ih);x.save();x.beginPath();x.rect(dx,dy,dw,dh);x.clip();x.drawImage(im,dx+(dw-iw*k)/2,dy+(dh-ih*k)/2,iw*k,ih*k);x.restore();};
+ let bg=null;try{bg=r.bg?await ob(r.bg):await load('bg_grey.jpg');}catch(e){}
+ if(bg)cover(bg,0,0,W,H);else{x.fillStyle='#e8e8e8';x.fillRect(0,0,W,H);}
+ const k=W*.86/340,cx=(W-340*k)/2,cy=H*.47-206*k;x.save();x.translate(cx+10*k,cy+10*k);x.scale(k,k);
+ x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=26*k;x.shadowOffsetY=10*k;x.fillStyle='#dedde1';x.fillRect(0,0,320,392);x.restore();
+ x.fillStyle='#1a1a1a';x.fillRect(22.43,26.42,275.15,253.7);
+ for(const b of [r.photo,r.heart])if(b){try{cover(await ob(b),22.43,26.42,275.15,253.7);}catch(e){}}
+ try{x.drawImage(await load('frame_sh.png'),-10,-10,340,412);}catch(e){}
+ try{await document.fonts.load('12px "Special Elite"');}catch(e){}
+ const line=(t,y,px,ls,col)=>{if(!t)return;x.font=px+'px "Special Elite","DOSSaemmul",Courier,monospace';x.fillStyle=col;x.textBaseline='alphabetic';const a=Array.from(t),ws=a.map(ch=>x.measureText(ch).width+ls);let p=160-(ws.reduce((s,v)=>s+v,0)-ls)/2;a.forEach((ch,i)=>{x.fillText(ch,p,y);p+=ws[i];});};
+ line((r.place||'').toUpperCase(),317+10.6,12.5,2.5,'#1f1d1a');line(r.date,317+13+8+9,10.5,1,'#7d776c');line(r.name,317+13+8+10.5+8+9.5,11,1,'#5d584f');
+ x.restore();return new Promise(res=>c.toBlob(res,'image/jpeg',.93));}
+window.__compose=compose;
+$('cvs').onclick=async()=>{if(!cur)return;const bt=$('cvs');bt.textContent='…';try{const b=await compose(cur);if(b)await give([new File([b],cur.id+'-polaroid.jpg',{type:'image/jpeg'})]);}catch(e){}bt.textContent='SAVE IMAGE';};
 window.__openBox=open;
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 })();</script>
