@@ -99,7 +99,7 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
 #micw{position:absolute;left:0;right:0;top:728px;display:none;justify-content:center}
 #stage:not([data-st=idle]) #micw{display:flex}
 #mic{width:22px;height:22px}#mic svg{width:12px;height:12px}
-#hd{opacity:0;transition:opacity .5s}#stage:not([data-st=idle]) #hd{opacity:1}
+#hd{opacity:0;transition:opacity .5s}#stage.nohd #hd{opacity:0!important;transition:opacity 1.2s}#stage:not([data-st=idle]) #hd{opacity:1}
 @keyframes ink{0%{opacity:0;filter:blur(7px)}45%{opacity:.55;filter:blur(3px)}100%{opacity:1;filter:blur(0)}}
 #hd.ink .a,#hd.ink .b{animation:ink 2.6s ease-out both}#hd.ink .b{animation-delay:.25s}
 .h .a{transition:opacity .6s}#stage.dn .h .a{opacity:0}
@@ -309,14 +309,15 @@ function shoot(){if(!camOn||!cam.videoWidth)return false;const slot=cam.parentNo
 // after TAKE 1 the outside camera opens and plays behind the card, ready for TAKE 2
 async function outside(){facing='environment';busy=true;try{await openCam();const v=$('bgv');v.srcObject=cam.srcObject;await v.play().catch(()=>{});if(st==='shot')v.classList.add('on');}catch(e){}busy=false;}
 // TAKE 2: the place, taken with the outside camera, laid behind the card
-function take2(){const v=$('bgv'),g=$('bgp');if(camOn&&cam.videoWidth&&facing==='environment'){try{frame().toBlob(b=>{if(!b)return;if(R){R.bg=b;commit();}g.style.backgroundImage='url('+URL.createObjectURL(b)+')';g.classList.add('on');setTimeout(()=>v.classList.remove('on'),300);},'image/jpeg',.92);}catch(e){}}else v.classList.remove('on');setState('end');}
+function take2(){const v=$('bgv'),g=$('bgp');if(camOn&&cam.videoWidth&&facing==='environment'){try{frame().toBlob(b=>{if(!b)return;if(R){R.bg=b;commit();}g.style.backgroundImage='url('+URL.createObjectURL(b)+')';g.classList.add('on');setTimeout(()=>v.classList.remove('on'),300);},'image/jpeg',.92);}catch(e){}}else v.classList.remove('on');stage.classList.add('nohd');setState('end');}
 // SAVE: keep it as it is now, without a photo. One press.
 function saveNow(){setRot(false);window.__lock&&window.__lock();stampNow();commit();keepHeart();$('bgv').classList.remove('on');setState('end');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
 $('sv').onclick=()=>{if(st==='ask'||st==='done'||st==='shot')saveNow();};
 // DONE: for the person who drew
-function done(){if(dn)return;dn=true;stage.classList.add('dn');hd.classList.remove('on');window.__lock&&window.__lock();setState('done');const k=++hTok;typeText(hb,'THAT IS EXACTLY THE WAY I WANTED IT',45,()=>k===hTok);retype();}
+// DONE: the drawing is finished; the request stays as it is
+function done(){window.__lock&&window.__lock();setState('done');}
 $('bx').onclick=()=>{window.__openBox&&window.__openBox();};
-function reset(){setState('idle');dn=false;stage.classList.remove('stamped','dn','rot');window.__fit&&window.__fit();const slot=cam.parentNode;slot.classList.remove('dev','live');cam.classList.remove('on');revealed=false;
+function reset(){setState('idle');dn=false;stage.classList.remove('stamped','dn','rot','nohd');window.__fit&&window.__fit();const slot=cam.parentNode;slot.classList.remove('dev','live');cam.classList.remove('on');revealed=false;
  window.__clearDraw&&window.__clearDraw();window.__lock&&window.__lock();talk.length=0;nm.dataset.v='';delete nm.dataset.user;nm.textContent=' ';hTok++;typeTok++;hd.classList.remove('ink');ha.innerHTML='&nbsp;';hb.innerHTML='&nbsp;';el.innerHTML='';hd.classList.remove('on');
  $('bgp').classList.remove('on');$('bgv').classList.remove('on');window.__stopListen();R=null;lang='ko';if(facing!=='user'){facing='user';openCam().catch(()=>{});}}
 // ask camera + location right away on open; keep the stream alive so it is not asked again in this session
