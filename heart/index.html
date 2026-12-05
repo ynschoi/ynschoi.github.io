@@ -162,7 +162,8 @@ window.__date=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');return `${p
 window.__stamp=()=>{
  const TZ={'Asia/Seoul':'SEOUL, KOREA','Asia/Tokyo':'TOKYO, JAPAN','Asia/Jakarta':'JAKARTA, INDONESIA','Asia/Makassar':'BALI, INDONESIA','Asia/Bangkok':'BANGKOK, THAILAND','Asia/Ho_Chi_Minh':'HO CHI MINH, VIETNAM','Asia/Taipei':'TAIPEI, TAIWAN','Asia/Hong_Kong':'HONG KONG','Asia/Singapore':'SINGAPORE','Asia/Shanghai':'SHANGHAI, CHINA','Europe/London':'LONDON, UK','Europe/Paris':'PARIS, FRANCE','Europe/Rome':'ROME, ITALY','Europe/Madrid':'MADRID, SPAIN','Europe/Berlin':'BERLIN, GERMANY','America/New_York':'NEW YORK, USA','America/Los_Angeles':'LOS ANGELES, USA','Australia/Sydney':'SYDNEY, AUSTRALIA'};
  let got=false;const fb=()=>{if(got)return;let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
-  const t=TZ[z]||(z.includes('/')?z.split('/').pop().replace(/_/g,' ').toUpperCase():'');if(t){window.__setLoc&&window.__setLoc(t);}};
+  const t=TZ[z]||(z.includes('/')?z.split('/').pop().replace(/_/g,' ').toUpperCase():'');if(t){window.__setLoc&&window.__setLoc(t);}
+  const ZC={'Asia/Seoul':'KR','Asia/Tokyo':'JP','Asia/Jakarta':'ID','Asia/Makassar':'ID','Asia/Bangkok':'TH','Asia/Ho_Chi_Minh':'VN','Asia/Taipei':'TW','Asia/Hong_Kong':'HK','Asia/Singapore':'SG','Asia/Shanghai':'CN','Europe/London':'GB','Europe/Paris':'FR','Europe/Rome':'IT','Europe/Madrid':'ES','Europe/Berlin':'DE','America/New_York':'US','America/Los_Angeles':'US','Australia/Sydney':'AU'};ZC[z]&&window.__setCC&&window.__setCC(ZC[z]);};
  if(!navigator.geolocation){fb();return;}
  const tm=setTimeout(fb,8000);
  navigator.geolocation.getCurrentPosition(async pos=>{try{
@@ -172,7 +173,7 @@ window.__stamp=()=>{
   const CC={KR:'KOREA',US:'USA',GB:'UK',AE:'UAE'};
   const ctry=CC[j.countryCode]||(j.countryName||'').replace(/\s*\(the\)$/i,'');
   const t=[city,ctry].filter(Boolean).join(', ').toUpperCase();
-  if(t){got=true;clearTimeout(tm);window.__setLoc&&window.__setLoc(t);}else fb();
+  if(t){got=true;clearTimeout(tm);window.__setLoc&&window.__setLoc(t);window.__setCC&&window.__setCC(j.countryCode);}else fb();
  }catch(e){fb();}},()=>{clearTimeout(tm);fb();},{enableHighAccuracy:true,timeout:15000,maximumAge:600000});};
 const W=275.15,H=253.7,DPR=Math.max(2,devicePixelRatio||1);
 cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
@@ -244,7 +245,11 @@ function typeText(node,text,ms,ok){return new Promise(res=>{const a=Array.from(t
 const LBL={idle:['START',0],start:['ASK',1],ask:['DONE',1],done:['US',2],shot:['HERE',2],end:['NEW',0]};
 function setState(x){st=x;stage.dataset.st=x;gol.textContent=LBL[x][0];go.dataset.s=LBL[x][1];}
 function setLang(k){if(!(k in LINES)||k===lang)return;lang=k;if(st==='ask'||st==='done'){retype();hd.classList.toggle('on',!!line()&&!dn);}touch();}
-function heard(txt){let best=null,at=-1;const s=String(txt).toLowerCase();for(const [k,rx] of RX){rx.lastIndex=0;let m;while((m=rx.exec(s))){if(m.index>=at){at=m.index;best=k;}}}if(best)setLang(best);return best;}
+function heard(txt){let best=null,at=-1;const s=String(txt).toLowerCase();for(const [k,rx] of RX){rx.lastIndex=0;let m;while((m=rx.exec(s))){if(m.index>=at){at=m.index;best=k;}}}return best;}
+// the request line follows the country you are in (a setting will let it be changed later)
+const CC={KR:'ko',JP:'ja',CN:'zh',TW:'zt',HK:'zt',MO:'zt',FR:'fr',MC:'fr',DE:'de',AT:'de',CH:'de',IT:'it',PT:'pt',BR:'pt',ID:'id',TH:'th',VN:'vi',RU:'ru',BY:'ru',KZ:'ru',IN:'hi',TR:'tr',NL:'nl',BE:'nl'};
+'ES MX AR CO CL PE VE EC BO UY PY CU GT CR PA DO PR HN SV NI'.split(' ').forEach(c=>CC[c]='es');'SA AE EG QA KW MA JO IQ LB OM BH TN DZ'.split(' ').forEach(c=>CC[c]='ar');
+window.__setCC=c=>{c=String(c||'').toUpperCase();if(c)setLang(CC[c]||'en');};
 window.__heard=heard;window.__lang=()=>lang;window.__st=()=>st;
 // ---- the record of this meeting: saved to the box, kept up to date while the talk goes on
 const talk=[];let tt=0;
