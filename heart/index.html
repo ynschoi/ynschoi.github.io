@@ -314,8 +314,9 @@ function shoot(){if(!camOn||!cam.videoWidth)return false;const slot=cam.parentNo
  setTimeout(()=>{try{window.__film&&window.__film(shot);}catch(e){}slot.classList.add('dev');try{shot.toBlob(b=>{if(R&&b){R.photo=b;commit();}},'image/jpeg',.92);}catch(e){}},30);return true;}
 // TAKE 2: a picture for behind the card
 $('t2').onclick=()=>{if(!camOn||!cam.videoWidth)return;try{frame().toBlob(b=>{if(!b)return;if(R){R.bg=b;touch();}const g=$('bgp'),u=URL.createObjectURL(b);g.classList.remove('on');setTimeout(()=>{g.style.backgroundImage='url('+u+')';g.classList.add('on');},80);},'image/jpeg',.92);}catch(e){}};
-// SAVE without a photo: first press stamps place and time (still editable), the main button then keeps it
-$('sv').onclick=()=>{if(st!=='ask')return;setRot(false);setState('pend');window.__lock&&window.__lock();stampNow();};
+// SAVE: keep it as it is now, without a photo. One press.
+function saveNow(){setRot(false);window.__lock&&window.__lock();stampNow();commit();keepHeart();setState('shot');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
+$('sv').onclick=()=>{if(st==='ask')saveNow();};
 // DONE: for the person who drew
 $('dn').onclick=()=>{if(st!=='ask'||dn)return;dn=true;stage.classList.add('dn');hd.classList.remove('on');window.__lock&&window.__lock();const k=++hTok;typeText(hb,'THAT IS EXACTLY THE WAY I WANTED IT',45,()=>k===hTok);retype();};
 $('bx').onclick=()=>{window.__openBox&&window.__openBox();};
@@ -329,7 +330,7 @@ go.onclick=()=>{
  if(st==='idle'){R={id:Date.now(),ts:Date.now()};setState('start');window.__stamp();window.__listen();const k=++hTok,ok=()=>k===hTok;
   ha.textContent='If you please —';hb.innerHTML='DRAW ME A HEART'+HEART;hd.classList.remove('ink');void hd.offsetWidth;hd.classList.add('ink');}
  else if(st==='start'){setState('ask');reveal();window.__unlock();askOri();retype();hd.classList.toggle('on',!!line());}
- else if(st==='ask'){if(!shoot()){setState('pend');window.__lock&&window.__lock();stampNow();}}
+ else if(st==='ask'){if(!shoot())saveNow();}
  else if(st==='pend'){commit();keepHeart();setState('shot');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
  else if(st==='shot'){reset();}};}</script>
 <style>
@@ -500,6 +501,8 @@ addEventListener('pointerup',e=>{if(x0===null||!cardv.classList.contains('on'))r
 $('bxc').onclick=()=>boxv.classList.remove('on');$('cvc').onclick=()=>cardv.classList.remove('on');
 $('cvd').onclick=async()=>{if(!cur||!confirm('Delete this polaroid?'))return;try{await window.__db.del(cur.id);}catch(e){}cardv.classList.remove('on');open();};
 $('cve').onclick=async()=>{if(!cur)return;const fs=[];for(const [k,n,t] of [['orig','photo-original.jpg','image/jpeg'],['photo','photo-film.jpg','image/jpeg'],['heart','heart.png','image/png'],['bg','background.jpg','image/jpeg']])if(cur[k])fs.push(new File([cur[k]],cur.id+'-'+n,{type:t}));
+ const tl=[cur.place,cur.date,cur.name].filter(Boolean).join('\n');if(tl)fs.push(new File([tl+'\n'],cur.id+'-text.txt',{type:'text/plain'}));
+ const tk=(cur.talk||[]).map(x=>{const d=new Date(x.t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'  '+x.s;}).join('\n');if(tk)fs.push(new File([tk+'\n'],cur.id+'-conversation.txt',{type:'text/plain'}));
  if(!fs.length)return;try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();}};
 window.__openBox=open;
