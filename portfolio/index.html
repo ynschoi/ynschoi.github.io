@@ -19,7 +19,10 @@
   --sans:Inter,Pretendard,-apple-system,BlinkMacSystemFont,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;min-width:0}
-html{background:var(--canvas);-webkit-text-size-adjust:100%}
+/* 종이결: 바탕색에 종이 사진을 곱해 얹는다 (어두운 시안 2는 제외) */
+html{background:var(--canvas) url(img/paper-tile.jpg) center top/max(100%,800px) auto;background-blend-mode:multiply;-webkit-text-size-adjust:100%}
+html[data-d="2"]{background-image:none}
+.thumb{background-image:url(img/paper-tile.jpg);background-size:400px auto;background-blend-mode:multiply}
 body{color:var(--text);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -98,7 +101,7 @@ h2,.logo{font-family:var(--display,var(--sans))}
   --sans:Pretendard,-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;--mono:var(--sans)}
 [data-d="1"] .idx small,[data-d="1"] .card small,[data-d="1"] .thumb em{letter-spacing:0;font-variant-numeric:tabular-nums}
 [data-d="1"] h2{font-weight:700;letter-spacing:-.035em}
-[data-d="1"] .card{background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:10px 10px 12px;margin-bottom:8px}
+[data-d="1"] .card{background:#fff url(img/paper-tile.jpg) 0 0/500px auto;background-blend-mode:multiply;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:10px 10px 12px;margin-bottom:8px}
 [data-d="1"] .thumb{background:#F5F5F7;border-radius:10px;aspect-ratio:5/2}
 [data-d="1"] .thumb span{filter:none;background:#fff}
 [data-d="1"] .card b,[data-d="1"] .card p,[data-d="1"] .card small{padding:0 4px}
@@ -291,7 +294,10 @@ new ResizeObserver(fit).observe(host); fit();
 const table = new THREE.Group(); scene.add(table);
 const wedges = [];
 {
-  const flat = c => new THREE.MeshBasicMaterial({color: c, toneMapped: false});
+  // 원판에도 종이결을 입힌다
+  const paper = new THREE.TextureLoader().load('img/paper-disc.jpg'); paper.colorSpace = THREE.SRGBColorSpace;
+  paper.wrapS = paper.wrapT = THREE.RepeatWrapping; paper.repeat.set(0.55, 0.55);
+  const flat = c => new THREE.MeshBasicMaterial({color: c, toneMapped: false, map: paper});
   const N = window.SHARE, TOT = N.reduce((a, b) => a + b, 0), R = 1.95, IN = 1.0, BASE = 0.09, RISE = 0.5;
   let start = N[0] / TOT * PI;                    // 첫 조각의 가운데가 정면(+z)
   N.forEach(n => {
