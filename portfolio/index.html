@@ -159,14 +159,14 @@ function draw(animate){
   if (!animate) return put();
   g.classList.add('swap'); setTimeout(put, 250);
 }
-window.select = function select(i){
+window.select = function select(i, quiet){
   if (i === cur) return;
   cur = i; const c = CATS[i];
   document.querySelectorAll('#tabs button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   $('#idx-n').textContent = `${pad(i + 1)} / ${pad(CATS.length)}`; $('#idx-t').textContent = c.name;
   $('#still').src = c.still;
   if (!showAll) draw(true);
-  window.dispatchEvent(new CustomEvent('cat', {detail: c.key}));
+  if (!quiet) window.dispatchEvent(new CustomEvent('cat', {detail: c.key}));
 };
 draw(false);
 }
@@ -197,7 +197,6 @@ new ResizeObserver(fit).observe(host); fit();
 
 // 받침: 납작한 원판 + 점선 원 + 바닥 그림자. 손으로 돌릴 수 있다.
 const table = new THREE.Group(); scene.add(table);
-const turn = {yaw: 0, v: 0, drag: null};
 {
   const flat = c => new THREE.MeshBasicMaterial({color: c, toneMapped: false});
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.95, 0.09, 96), [flat(0xD6D4CA), flat(0xE5E3DA), flat(0xD6D4CA)]);
@@ -247,42 +246,68 @@ const people = {}, loading = {};
 function person(name){
   return (loading[name] ||= loadGLB(`models/${name}.glb`).then(g => { const m = rig(g); m.root.visible = false; scene.add(m.root); return (people[name] = m); }));
 }
-let laptop = null, buddy = null, state = null, next = null, spinAt = -1e9, fly = null;
-const SPIN = 0.8;      // 한 바퀴 도는 시간(초)
+let laptop = null, buddy = null, state = null, fly = null;
+const SPIN = 0.8;      // 카메라가 자리를 옮기는 시간(초)
+const KEYS = Object.keys(STATES);
+const turn = {yaw: 0, v: 0, drag: null, target: null, pend: null};   // yaw: 정면에서 벗어난 각도(-π~π)
 
 function setView(v, instant){
   const to = {cam: new THREE.Vector3(...VIEW[v].cam), look: new THREE.Vector3(...VIEW[v].look)};
   if (instant || reduce){ cam.position.copy(to.cam); look.copy(to.look); return; }
   fly = {from: cam.position.clone(), fromT: look.clone(), ...to, t: 0};
 }
-function show(s){
+function show(s, instant){
   Object.values(people).forEach(p => p.root.visible = false);
-  s.m.root.visible = true; laptop.visible = !!s.laptop; buddy.root.visible = !!s.buddy; state = s;
+  s.m.root.visible = true; laptop.visible = !!s.laptop; buddy.root.visible = !!s.buddy;
+  const first = !state; state = s; setView(s.view, first || instant);
 }
-async function go(key){
-  const s = {...STATES[key], key}; s.m = await person(s.who);
-  if (!state){ show(s); setView(s.view, true); return; }
-  next = s; spinAt = T; setView(s.view);       // 돌기 시작 → 등을 보일 때 옷이 바뀐다
+// 옷을 바꾼다. 아직 못 받은 옷이면 받는 대로 바꾼다.
+let want = null;
+function swap(key, instant){
+  const s = {...STATES[key], key}; want = s;
+  person(s.who).then(m => { if (want === s){ s.m = m; show(s, instant); } });
 }
-window.addEventListener('cat', e => go(e.detail));
+const near = d => KEYS[(KEYS.indexOf((want || state).key) + d + KEYS.length) % KEYS.length];
+// 등이 보이는 순간(±π) 옷이 바뀌고, 그 분야의 정면 기준으로 각도를 다시 센다
+function cross(dir){
+  const key = turn.pend || near(dir); turn.pend = null;
+  turn.yaw -= dir * PI * 2; if (turn.target !== null) turn.target -= dir * PI * 2;
+  const same = key === (want || state).key;
+  swap(key); if (!same) window.select(KEYS.indexOf(key), true);
+}
+// 한 바퀴 돌며 key로 넘어간다 (탭·화살표·옷 갈아입기)
+function spinTo(key){
+  if (!state) return swap(key, true);
+  if (reduce){ swap(key, true); return; }
+  turn.pend = key; turn.target = PI * 2; turn.v = Math.max(turn.v, 0);
+}
+window.addEventListener('cat', e => { if (!state || e.detail !== (want || state).key) spinTo(e.detail); });
 // 캐릭터를 톡 치면 같은 분야의 다른 옷으로 갈아입는다
 function tap(){
-  const s = state && STATES[state.key]; if (!s || !s.alts || next) return;
-  s.who = s.alts[(s.alts.indexOf(s.who) + 1) % s.alts.length]; go(state.key);
+  const s = state && STATES[state.key]; if (!s || !s.alts || turn.target) return;
+  s.who = s.alts[(s.alts.indexOf(s.who) + 1) % s.alts.length]; spinTo(state.key);
 }
 
-// 원판 돌리기: 옆으로 끌면 돌고, 놓으면 관성으로 조금 더 돈다
+// 원판 돌리기: 옆으로 끌어 돌리면 등이 보일 때 다음(반대로 돌리면 이전) 분야로 넘어간다
 const cv = renderer.domElement;
-cv.addEventListener('pointerdown', e => { if (e.button) return; turn.drag = {x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, on: false}; turn.v = 0; });
+cv.addEventListener('pointerdown', e => { if (e.button) return; turn.drag = {x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, on: false}; });
 addEventListener('pointermove', e => {
   const d = turn.drag; if (!d || e.pointerId !== d.id) return;
   const dx = e.clientX - d.x, now = performance.now();
   if (!d.on){ if (Math.abs(dx) < 4 && Math.abs(e.clientY - d.y) < 4) return; if (Math.abs(dx) < Math.abs(e.clientY - d.y)){ turn.drag = null; return; }
-    d.on = true; host.classList.add('turning'); try{ cv.setPointerCapture(e.pointerId); }catch(_){} }
+    d.on = true; turn.target = null; turn.pend = null; turn.v = 0; host.classList.add('turning'); try{ cv.setPointerCapture(e.pointerId); }catch(_){} }
   const da = dx / host.clientWidth * PI * 1.6, dt = Math.max(1, now - d.t) / 1000;
   turn.yaw += da; turn.v = turn.v * 0.5 + (da / dt) * 0.5; d.x = e.clientX; d.t = now;
+  if (Math.abs(turn.yaw) > PI) cross(Math.sign(turn.yaw));
 });
-const drop = e => { const d = turn.drag; if (!d || (e && e.pointerId !== d.id)) return; if (!d.on && e.type === 'pointerup') tap(); if (performance.now() - d.t > 120) turn.v = 0; turn.drag = null; host.classList.remove('turning'); };
+const drop = e => { const d = turn.drag; if (!d || (e && e.pointerId !== d.id)) return; turn.drag = null; host.classList.remove('turning');
+  if (!d.on){ if (e.type === 'pointerup') tap(); return; }
+  if (performance.now() - d.t > 120) turn.v = 0;
+  // 충분히 돌렸거나 휙 튕겼으면 끝까지 돌아 넘어가고, 아니면 제자리로
+  const lean = turn.yaw + turn.v * 0.25;
+  const home = Math.abs(lean) < 0.6 || (Math.abs(turn.v) > 1 && Math.sign(turn.v) !== Math.sign(turn.yaw));
+  turn.target = home ? 0 : Math.sign(lean) * PI * 2;
+};
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 
 const clock = new THREE.Clock();
@@ -294,12 +319,13 @@ function frame(){
   if (!visible || document.hidden || !state) return;
   T += dt;
   const t = reduce ? 0.5 : T, ph = (t % 2) / 2 * 2 * PI;
-  if (!turn.drag){ turn.yaw += turn.v * dt; turn.v *= Math.exp(-dt * 2.5); }
+  if (!turn.drag && turn.target !== null){       // 스프링으로 목표 각도까지
+    turn.v = Math.max(-14, Math.min(14, turn.v + ((turn.target - turn.yaw) * 60 - turn.v * 15) * dt)); turn.yaw += turn.v * dt;
+    if (Math.abs(turn.yaw) > PI) cross(Math.sign(turn.yaw));
+    if (Math.abs(turn.target - turn.yaw) < 0.002 && Math.abs(turn.v) < 0.02){ turn.yaw = turn.target; turn.v = 0; turn.target = null; }
+  }
   table.rotation.y = turn.yaw;
-  let spin = turn.yaw;
-  const k = (T - spinAt) / SPIN;
-  if (k < 1 && !reduce){ const e = k * k * (3 - 2 * k); spin += e * PI * 2; if (next && k >= 0.5){ show(next); next = null; } }
-  else if (next){ show(next); next = null; }
+  const spin = turn.yaw;
 
   const m = state.m;
   m.root.rotation.y = 0; m.root.position.set(0, 0, 0);
@@ -323,7 +349,7 @@ function frame(){
     const [, lp, cl] = await Promise.all([person('tweed'), loadGLB('models/laptop.glb'), loadGLB('models/claude.glb')]);
     laptop = lp.scene; laptop.scale.setScalar(0.6); scene.add(laptop);
     buddy = rig(cl); scene.add(cl.scene);
-    await go('finance');
+    state = null; swap('finance', true); await person('tweed');
     frame(); host.classList.add('live');
     (window.requestIdleCallback || setTimeout)(() => ['hiking','running','waves','kebaya'].reduce((p, n) => p.then(() => person(n)), Promise.resolve()).catch(() => {}));
   } catch (err) { console.warn('3D 로드 실패, 이미지로 표시', err); }
