@@ -14,7 +14,7 @@
 <meta name="naver-site-verification" content="d79db48839bfd159f5afc72eabd4fa4aa6a2936f" />
 <meta name="keywords" content="블랙야크 100대 명산,블랙야크 명산100,100대 명산,BAC100,BAC 100,명산100,명산 100 챌린지,100대 명산 지도,100대 명산 완등,100대 명산 인증,정상석,등산 기록,등산 지도,나의 명산">
 <link rel="canonical" href="https://ynschoi.github.io/BAC100/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"나의 명산 100","alternateName":["나의 명산 지도","블랙야크 100대 명산 완등 지도","BAC100 지도","명산100 지도"],"url":"https://ynschoi.github.io/BAC100/","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"ko","description":"블랙야크 100대 명산(BAC100·명산100) 완등 지도 만들기. 다녀온 산을 기록하면 정상석 스티커와 풍선이 지도에 쌓여요. 100대 명산 챌린지 인증 카드를 이미지로 저장하고 공유하세요.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Noto+Sans+KR:wght@900&display=swap"><script data-goatcounter="https://bac100.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></head><body>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"나의 명산 100","alternateName":["나의 명산 지도","블랙야크 100대 명산 완등 지도","BAC100 지도","명산100 지도"],"url":"https://ynschoi.github.io/BAC100/","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"ko","description":"블랙야크 100대 명산(BAC100·명산100) 완등 지도 만들기. 다녀온 산을 기록하면 정상석 스티커와 풍선이 지도에 쌓여요. 100대 명산 챌린지 인증 카드를 이미지로 저장하고 공유하세요.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script><script data-goatcounter="https://bac100.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></head><body>
 <style>
 @font-face{font-family:"Pretendard";src:url(fonts/Pretendard.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Songgeul";src:url(fonts/Songgeul.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -230,8 +230,8 @@ html.crlock,html.crlock body{overflow:hidden;overscroll-behavior:none}.howm,.how
 .b100 .grom.tl{left:.8cqw;top:.8cqw}.b100 .grom.tr{right:.8cqw;top:.8cqw}.b100 .grom.bl{left:.8cqw;bottom:.8cqw}.b100 .grom.br{right:.8cqw;bottom:.8cqw}
 .b100 .hills{position:absolute;left:0;right:0;bottom:0;height:42%;width:100%}
 .b100 .in{position:absolute;inset:0 17cqw;display:grid;grid-template-columns:1fr 17cqw 1fr;align-items:center;z-index:2}
-.b100 .sd{display:grid;min-width:0;position:relative}.b100 .sm{position:absolute;bottom:calc(50% + 3cqw);font:700 2.1cqw/1 "Noto Sans KR","Pretendard",sans-serif;white-space:nowrap}.b100 .sm.l{right:.2cqw;color:#2f6a2c}.b100 .sm.r{left:.2cqw;color:#555}.b100 .sd.l{justify-items:end}.b100 .sd.r{justify-items:start}
-.b100 .big{font:900 5cqw/1 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.b100 .sd{display:grid;min-width:0;position:relative}.b100 .sm{position:absolute;bottom:calc(50% + 3cqw);font:700 2.1cqw/1 "Pretendard",sans-serif;white-space:nowrap}.b100 .sm.l{right:.2cqw;color:#2f6a2c}.b100 .sm.r{left:.2cqw;color:#555}.b100 .sd.l{justify-items:end}.b100 .sd.r{justify-items:start}
+.b100 .big{font:900 5cqw/1 "Apple SD Gothic Neo",sans-serif;letter-spacing:-.02em;white-space:nowrap}
 .b100 .big.hot{color:#0f6b3a;text-shadow:.3cqw .3cqw 0 rgba(15,107,58,.14)}.b100 .big.ink{color:#111;text-shadow:.3cqw .3cqw 0 rgba(0,0,0,.07)}
 .b100 .ph{position:absolute;left:50%;bottom:0;height:97%;transform:translateX(-50%);z-index:1;filter:drop-shadow(0 0 .6cqw rgba(255,255,255,.9)) drop-shadow(.3cqw .4cqw .6cqw rgba(10,40,20,.22))}
 .b100 .seal{position:absolute;top:50%;width:14.2cqw;aspect-ratio:1;transform:translateY(-50%);z-index:3}.b100 .seal.l{left:2.4cqw}.b100 .seal.r{right:2.4cqw}
@@ -1287,6 +1287,7 @@ const APPV="20261202-000123";
 // 앱 오류: 어디서 났는지 짧게 남김 (사진·이름 같은 내용은 안 보냄 — 오류 문구 앞 40자와 줄 번호만)
 let GC_ERR=0; const errSlug=t=>String(t||"").slice(0,40).replace(/[^A-Za-z0-9가-힣]+/g,"-").replace(/^-|-$/g,"")||"unknown";
 addEventListener("error",e=>{ if(e.target&&e.target!==window&&e.target.tagName){ if(GC_ERR++<3) gc("err-load-"+e.target.tagName.toLowerCase()); return; } // 파일·이미지 못 불러옴
+  if(/ResizeObserver/.test(e.message||"")) return; // 브라우저가 내는 무해한 경고는 세지 않음
   if(GC_ERR++>=3) return; const f=e.filename?(e.filename.split("/").pop().split("?")[0]||"page"):"none"; gc(`err-${f}-L${e.lineno||0}-${errSlug(e.message)}`); },true);
 addEventListener("unhandledrejection",e=>{ if(GC_ERR++>=3) return; const r=e.reason; gc("err-promise-"+errSlug(r&&(r.name?r.name+" "+(r.message||""):r))); });
 function gcDay(ev){ try{ const t=new Date().toISOString().slice(0,10), k="bac100-gcd"; let m=JSON.parse(localStorage.getItem(k)||"{}"); if(m.d!==t) m={d:t,e:[]}; if(m.e.includes(ev)) return; m.e.push(ev); localStorage.setItem(k,JSON.stringify(m)); }catch(_){ } gc(ev); } // 기기당 하루 1번만
@@ -1416,14 +1417,14 @@ async function bannerCanvas(){ const W=1040,H=200,c=document.createElement("canv
   band(false); band(true);
   x.save(); x.scale(W/760,H/2/80); x.translate(0,80); x.fillStyle="#d8efdf"; x.fill(new Path2D("M0 80 L0 58 L70 36 L130 54 L210 20 L300 52 L380 14 L460 50 L540 24 L620 52 L700 34 L760 50 L760 80 Z")); x.restore();
   const seal=(cx,t)=>{ x.beginPath(); x.arc(cx,H/2,62,0,7); x.fillStyle="#fff"; x.fill(); x.lineWidth=9; x.strokeStyle="#1f6f43"; x.stroke(); x.beginPath(); x.arc(cx,H/2,50,0,7); x.lineWidth=2; x.strokeStyle="#2f9e5b"; x.stroke();
-    x.fillStyle="#0f6b3a"; x.font='900 64px "Noto Sans KR",sans-serif'; x.textAlign="center"; x.textBaseline="middle"; x.fillText(t,cx,H/2+4); };
+    x.fillStyle="#0f6b3a"; x.font='900 64px sans-serif'; x.textAlign="center"; x.textBaseline="middle"; x.fillText(t,cx,H/2+4); };
   seal(110,"완"); seal(W-110,"등");
   const L=Object.keys(PH).map(Number).filter(n=>PH[n]).sort((a,b)=>(PH[b].d||"").localeCompare(PH[a].d||"")); const ph=L.length?await loadSrc(PH[L[0]].st):null;
   if(ph){ const h=H*.96, w=h*ph.width/ph.height; x.drawImage(ph,W/2-w/2,H-h,w,h); }
-  x.font='900 54px "Noto Sans KR",sans-serif'; x.textBaseline="middle"; x.textAlign="right"; x.fillStyle="#0f6b3a"; x.fillText("100좌 완등",W/2-95,H/2);
+  x.font='900 54px sans-serif'; x.textBaseline="middle"; x.textAlign="right"; x.fillStyle="#0f6b3a"; x.fillText("100좌 완등",W/2-95,H/2);
   x.textAlign="left"; x.fillStyle="#111"; x.fillText("축하합니다",W/2+95,H/2);
   // 추가: '100좌 완등' 위에 닉네임, '축하합니다' 위에 기간 (기존 글자·도형 위치는 그대로)
-  { const bi=bannerInfo(); x.textBaseline="alphabetic"; const fit=(t,max,fs)=>{ x.font=`700 ${fs}px "Noto Sans KR","Pretendard",sans-serif`; while(x.measureText(t).width>max&&fs>12){ fs--; x.font=`700 ${fs}px "Noto Sans KR","Pretendard",sans-serif`; } };
+  { const bi=bannerInfo(); x.textBaseline="alphabetic"; const fit=(t,max,fs)=>{ x.font=`700 ${fs}px "Pretendard",sans-serif`; while(x.measureText(t).width>max&&fs>12){ fs--; x.font=`700 ${fs}px "Pretendard",sans-serif`; } };
     if(bi.nick){ fit(bi.nick,W/2-97-180,22); x.textAlign="right"; x.fillStyle="#2f6a2c"; x.fillText(bi.nick,W/2-97,H/2-36); }
     if(bi.period){ fit(bi.period,(W-110-66)-(W/2+97),21); x.textAlign="left"; x.fillStyle="#555"; x.fillText(bi.period,W/2+97,H/2-36); } } // '등' 도장 앞까지만
   x.setLineDash([6,5]); x.strokeStyle="rgba(60,70,65,.4)"; x.lineWidth=2; x.strokeRect(8,8,W-16,H-16);
