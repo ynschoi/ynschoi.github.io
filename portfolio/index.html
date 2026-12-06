@@ -9,7 +9,7 @@
 <meta property="og:description" content="Always curious. Finance · Travel · Body · Playground">
 <meta property="og:image" content="img/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
 /* 캐릭터는 재미있게, 나머지 UI는 냉정할 정도로 미니멀하게.
@@ -95,6 +95,26 @@ footer a:hover{color:var(--text)}
 .pick button[aria-pressed=true]{background:var(--text);color:var(--canvas)}
 html,body{transition:background .3s,color .3s}
 h2,.logo{font-family:var(--display,var(--sans))}
+
+/* 0 기본 — Draw Me a Heart와 같은 회색 종이 바탕, 타자기 글꼴(Special Elite + DeltaDotumKR), 종이에 눌러 찍은 글씨 */
+@font-face{font-family:"DOSSaemmul";src:url(https://cdn.jsdelivr.net/gh/Project-Noonnu/2611112258@deltadotumkr/deltadotumkr/DeltaDotumKR.woff2) format("woff2");font-display:swap}
+[data-d="0"]{--canvas:#E8E8E8;--platform:rgba(0,0,0,.055);--text:#5E5B56;--sub:#9A9690;--accent:#2563EB;--line:rgba(0,0,0,.1);
+  --press:0 1px 0 rgba(255,255,255,.95),0 -1px 0 rgba(0,0,0,.13);
+  --sans:"Special Elite","DOSSaemmul",Courier,monospace;--mono:var(--sans)}
+html[data-d="0"]{background:#e8e8e8 url(img/paper.jpg) center/cover;background-blend-mode:normal}
+[data-d="0"] body{text-shadow:var(--press)}
+[data-d="0"] .logo{font-weight:400;letter-spacing:.02em;font-size:25px}
+[data-d="0"] .logo i{top:-1px;box-shadow:0 1px 0 rgba(255,255,255,.9)}
+[data-d="0"] h2{font-weight:400;letter-spacing:.01em}
+[data-d="0"] .idx b{font-weight:400;font-size:20px;letter-spacing:.02em}
+[data-d="0"] .idx small,[data-d="0"] .card small,[data-d="0"] .thumb em{letter-spacing:.12em}
+[data-d="0"] .card b{font-weight:400;font-size:16px}
+[data-d="0"] .card p{font-family:var(--sans);font-size:12.5px;line-height:1.5}
+[data-d="0"] .thumb{background-image:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.8)}
+[data-d="0"] .thumb span{background:#ececec url(img/paper.jpg) center/300px;box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.9);text-shadow:none}
+[data-d="0"] .bar,[data-d="0"] .projects{border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.1)}
+[data-d="0"] .projects{box-shadow:0 -1px 0 rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.9)}
+[data-d="0"] .pick button[aria-pressed=true]{background:var(--text);color:#e8e8e8;text-shadow:none}
 
 /* 1 Apple neutral — Pretendard, 흰 둥근 카드 */
 [data-d="1"]{--canvas:#F5F5F7;--platform:#FFFFFF;--text:#1D1D1F;--sub:#6E6E73;--accent:#0071E3;--line:#E5E5EA;
@@ -246,7 +266,7 @@ window.select = function select(i, quiet){
 };
 // 시안 고르기: 0은 지금 디자인. 원판 색도 같이 바뀐다.
 const PALS = [
-  {top:0xE5E3DA, side:0xD6D4CA, hub:0xEDEBE3, on:0x365BE5, onSide:0x2A49BE},
+  {top:0xE6E6E4, side:0xCDCDCB, hub:0xF2F2F0, on:0x2563EB, onSide:0x1B4BC0},
   {top:0xFFFFFF, side:0xE2E2E7, hub:0xFAFAFC, on:0x0071E3, onSide:0x0058B0},
   {top:0x242422, side:0x191917, hub:0x1D1D1B, on:0xC8F250, onSide:0x9BC030},
   {top:0xE9E0D0, side:0xD8CDB9, hub:0xEFE8DA, on:0xE2532B, onSide:0xB73F1E},
