@@ -238,9 +238,9 @@ const VIEW = {sit: {cam:[0.8,2.1,8.0], look:[0,0.85,0]}, stand: {cam:[0.8,2.4,8.
 const STATES = {
   finance: {who:'tweed', view:'sit', y:-0.78, yaw:-0.15, laptop:true, bones: ph => { const ty = 0.05 * sin(ph * 4);
     return {...SIT, UpperArm_L:[-0.75,-0.25,0], Forearm_L:[-0.6+ty,-0.35,0], UpperArm_R:[-0.75,0.25,0], Forearm_R:[-0.6-ty,0.35,0], Head:[0.12,0.06*sin(ph),0]}; }},
-  travel:  {who:'hiking', view:'stand', yaw:0.25, bones: ph => ({UpperArm_R:[-0.2,0,-1.25], Forearm_R:[-0.2,0,-1.25-0.35*sin(ph*2)], UpperArm_L:[0,0,0.15], Head:[0,0,0.1]})},
-  body:    {who:'hiking', view:'stand', yaw:0.15, bones: ph => { const k = 0.12 * sin(ph * 2); return {UpperArm_R:[0,0,-1.45], Forearm_R:[0,0,-1.5-k], UpperArm_L:[0,0,1.45], Forearm_L:[0,0,1.5+k]}; }},
-  play:    {who:'tweed', view:'stand', yaw:0.2, buddy:true, bones: ph => ({UpperArm_R:[-0.2,0,-1.25], Forearm_R:[-0.2,0,-1.25-0.35*sin(ph*2)], UpperArm_L:[0,0,0.15], Head:[0,0,0.08]})},
+  travel:  {who:'hiking', alts:['hiking','kebaya'], view:'stand', yaw:0.25, bones: ph => ({UpperArm_R:[-0.2,0,-1.25], Forearm_R:[-0.2,0,-1.25-0.35*sin(ph*2)], UpperArm_L:[0,0,0.15], Head:[0,0,0.1]})},
+  body:    {who:'running', view:'stand', yaw:0.45, anim:'Run'},
+  play:    {who:'waves', view:'stand', yaw:0.2, buddy:true, bones: ph => ({UpperArm_R:[-0.2,0,-1.25], Forearm_R:[-0.2,0,-1.25-0.35*sin(ph*2)], UpperArm_L:[0,0,0.15], Head:[0,0,0.08]})},
 };
 
 const people = {}, loading = {};
@@ -260,11 +260,16 @@ function show(s){
   s.m.root.visible = true; laptop.visible = !!s.laptop; buddy.root.visible = !!s.buddy; state = s;
 }
 async function go(key){
-  const s = STATES[key]; s.m = await person(s.who);
+  const s = {...STATES[key], key}; s.m = await person(s.who);
   if (!state){ show(s); setView(s.view, true); return; }
   next = s; spinAt = T; setView(s.view);       // 돌기 시작 → 등을 보일 때 옷이 바뀐다
 }
 window.addEventListener('cat', e => go(e.detail));
+// 캐릭터를 톡 치면 같은 분야의 다른 옷으로 갈아입는다
+function tap(){
+  const s = state && STATES[state.key]; if (!s || !s.alts || next) return;
+  s.who = s.alts[(s.alts.indexOf(s.who) + 1) % s.alts.length]; go(state.key);
+}
 
 // 원판 돌리기: 옆으로 끌면 돌고, 놓으면 관성으로 조금 더 돈다
 const cv = renderer.domElement;
@@ -277,7 +282,7 @@ addEventListener('pointermove', e => {
   const da = dx / host.clientWidth * PI * 1.6, dt = Math.max(1, now - d.t) / 1000;
   turn.yaw += da; turn.v = turn.v * 0.5 + (da / dt) * 0.5; d.x = e.clientX; d.t = now;
 });
-const drop = e => { const d = turn.drag; if (!d || (e && e.pointerId !== d.id)) return; if (performance.now() - d.t > 120) turn.v = 0; turn.drag = null; host.classList.remove('turning'); };
+const drop = e => { const d = turn.drag; if (!d || (e && e.pointerId !== d.id)) return; if (!d.on && e.type === 'pointerup') tap(); if (performance.now() - d.t > 120) turn.v = 0; turn.drag = null; host.classList.remove('turning'); };
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 
 const clock = new THREE.Clock();
@@ -298,7 +303,7 @@ function frame(){
 
   const m = state.m;
   m.root.rotation.y = 0; m.root.position.set(0, 0, 0);
-  pose(m, 'Idle', t); if (state.bones) bend(m, state.bones(ph));
+  pose(m, state.anim || 'Idle', t); if (state.bones) bend(m, state.bones(ph));
   m.root.position.y = state.y || 0; m.root.rotation.y = (state.yaw || 0) + spin;
   if (laptop.visible){ const a = (state.yaw || 0) + spin; laptop.position.set(sin(a) * 0.78, 0, Math.cos(a) * 0.78); laptop.rotation.y = PI + a; }
   if (buddy.root.visible){
@@ -320,7 +325,7 @@ function frame(){
     buddy = rig(cl); scene.add(cl.scene);
     await go('finance');
     frame(); host.classList.add('live');
-    (window.requestIdleCallback || setTimeout)(() => person('hiking'));
+    (window.requestIdleCallback || setTimeout)(() => ['hiking','running','waves','kebaya'].reduce((p, n) => p.then(() => person(n)), Promise.resolve()).catch(() => {}));
   } catch (err) { console.warn('3D 로드 실패, 이미지로 표시', err); }
 })();
 </script>
