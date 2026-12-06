@@ -72,9 +72,24 @@ svg.pie{width:200px;height:200px;flex:none;overflow:visible}
 .proj-head h2{font-size:24px;font-weight:800;letter-spacing:-.01em}
 .proj-head .reset{all:unset;cursor:pointer;white-space:nowrap;font-size:14px;font-weight:600;color:var(--accent);padding:6px 14px;border-radius:999px;background:var(--accent-tint)}
 .proj-head .reset[hidden]{display:none}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-bottom:80px}
+.carousel{position:relative;padding-bottom:24px}
+.rail{--cw:min(320px,78vw);display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  padding:28px calc(50% - var(--cw)/2) 36px;perspective:1200px;-webkit-overflow-scrolling:touch;cursor:grab;overscroll-behavior-x:contain}
+.rail::-webkit-scrollbar{display:none}
+.rail.dragging{cursor:grabbing;scroll-snap-type:none}
+.rail.dragging .card{pointer-events:none}
+.rail .card{flex:0 0 var(--cw);scroll-snap-align:center;transition:box-shadow .2s;will-change:transform,opacity;transform-origin:50% 60%}
+.rail .card.center{box-shadow:0 14px 36px rgba(0,0,0,.12);border-color:var(--line2)}
+.rail .card.enter{animation:enter .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes enter{from{opacity:0;translate:60px 0}to{opacity:1;translate:0 0}}
+.nav{display:flex;align-items:center;justify-content:center;gap:16px;padding-bottom:64px}
+.nav button.arrow{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:18px;color:var(--ink);background:#fff;box-shadow:var(--shadow)}
+.nav button.arrow:disabled{opacity:.3;cursor:default}
+.nav button.arrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dots{display:flex;gap:8px}
+.dots button{all:unset;cursor:pointer;width:8px;height:8px;border-radius:999px;background:var(--line2);transition:width .25s,background .25s}
+.dots button.on{width:22px;background:var(--accent)}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 24px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);transition:transform .15s, box-shadow .15s;text-decoration:none;min-height:220px}
-a.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.10)}
 .card.hide{display:none}
 .card .top{display:flex;justify-content:space-between;align-items:center}
 .tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}
@@ -94,11 +109,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
   .name{font-size:34px}
   .hero{grid-template-columns:1fr;gap:8px}
   .stage{order:-1;max-width:440px;width:100%;margin:0 auto}
-  .grid{grid-template-columns:1fr 1fr}
 }
 @media (max-width:560px){
+  .carousel{margin:0 -24px}
+  .rail{--cw:72vw;gap:14px}
   .roles{font-size:14px} .roles span{margin:0 6px}
-  .grid{grid-template-columns:1fr}
   .pie-box{flex-direction:column;align-items:flex-start}
   svg.pie{align-self:center}
 }
@@ -134,7 +149,14 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
     <h2 id="proj-title">All projects</h2>
     <button class="reset" id="reset" hidden>전체 보기</button>
   </div>
-  <div class="grid" id="grid"></div>
+  <div class="carousel">
+    <div class="rail" id="grid" aria-roledescription="carousel" aria-label="프로젝트"></div>
+  </div>
+  <div class="nav">
+    <button class="arrow" id="prev" aria-label="이전 프로젝트">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="next" aria-label="다음 프로젝트">→</button>
+  </div>
 
   <footer>
     <span>© 2026 Youngsu · made with Claude</span>
@@ -214,6 +236,66 @@ $('#grid').innerHTML = PROJECTS.map(p => {
 }).join('');
 $('#reset').addEventListener('click', () => select(null));
 
+// ── 카드 캐러셀: 스크롤 위치에 따라 가운데는 크게, 양옆은 작게·기울게 ──
+window.carousel = (() => {
+  const rail = $('#grid'), dots = $('#dots'), prev = $('#prev'), next = $('#next');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cards = () => [...rail.querySelectorAll('.card:not(.hide)')];
+  let idx = 0, raf = 0;
+  function paint(){
+    raf = 0;
+    const mid = rail.scrollLeft + rail.clientWidth / 2, list = cards();
+    let best = 0, bestD = Infinity;
+    list.forEach((c, i) => {
+      const d = (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth;
+      const a = Math.min(Math.abs(d), 2);
+      if (Math.abs(d) < bestD){ bestD = Math.abs(d); best = i; }
+      if (!still) c.style.transform = `scale(${1 - 0.12 * a}) rotateY(${Math.max(-1, Math.min(1, d)) * -14}deg)`;
+      c.style.opacity = 1 - 0.4 * Math.min(a, 1);
+    });
+    list.forEach((c, i) => c.classList.toggle('center', i === best));
+    if (best !== idx || !dots.children.length){ idx = best; drawDots(list.length); }
+    prev.disabled = idx === 0; next.disabled = idx === list.length - 1;
+  }
+  function drawDots(n){
+    if (dots.children.length !== n)
+      dots.innerHTML = Array.from({length: n}, (_, i) => `<button aria-label="${i + 1}번째 프로젝트"></button>`).join('');
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === idx));
+  }
+  function go(i){
+    const list = cards(); i = Math.max(0, Math.min(list.length - 1, i));
+    const c = list[i]; if (!c) return;
+    rail.scrollTo({left: c.offsetLeft + c.offsetWidth / 2 - rail.clientWidth / 2, behavior: still ? 'auto' : 'smooth'});
+  }
+  rail.addEventListener('scroll', () => { raf ||= requestAnimationFrame(paint); }, {passive: true});
+  addEventListener('resize', () => { raf ||= requestAnimationFrame(paint); });
+  prev.onclick = () => go(idx - 1); next.onclick = () => go(idx + 1);
+  dots.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go([...dots.children].indexOf(b)); });
+  rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.preventDefault(); go(idx + 1); } if (e.key === 'ArrowLeft'){ e.preventDefault(); go(idx - 1); } });
+  // PC: 마우스로 끌어서 넘기기 (터치는 브라우저 기본 스와이프)
+  let drag = null;
+  rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; drag = {x: e.clientX, left: rail.scrollLeft, moved: false}; });
+  addEventListener('pointermove', e => {
+    if (!drag) return; const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 5){ drag.moved = true; rail.classList.add('dragging'); }
+    if (drag.moved) rail.scrollLeft = drag.left - dx;
+  });
+  addEventListener('pointerup', () => {
+    if (!drag) return; const moved = drag.moved; drag = null;
+    if (moved){ rail.classList.remove('dragging'); paint(); go(idx); }
+  });
+  rail.addEventListener('click', e => { if (rail.classList.contains('dragging')) e.preventDefault(); }, true);
+  rail.addEventListener('dragstart', e => e.preventDefault());
+  rail.addEventListener('animationend', e => e.target.classList.remove('enter'));
+  function reset(){
+    rail.scrollLeft = 0; idx = 0; dots.innerHTML = '';
+    cards().forEach((c, i) => { c.classList.remove('enter'); void c.offsetWidth; c.style.setProperty('--i', i); c.classList.add('enter'); });
+    paint();
+  }
+  reset();
+  return {reset, go};
+})();
+
 function select(k){
   if (k === current) k = null;            // 같은 조각 다시 누르면 전체로
   current = k;
@@ -223,6 +305,7 @@ function select(k){
   document.querySelectorAll('.seg').forEach(s => s.classList.toggle('on', s.dataset.cat === k));
   $('#pie-text').textContent = k ? count(k) + '개' : 'ALL';
   document.querySelectorAll('.card').forEach(el => el.classList.toggle('hide', !!k && el.dataset.cat !== k));
+  window.carousel && carousel.reset();
   $('#proj-title').textContent = k ? CATS[k].name + ' projects' : 'All projects';
   $('#reset').hidden = !k;
   const img = $('#char');
