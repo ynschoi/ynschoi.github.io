@@ -272,13 +272,17 @@ const PALS = [
   {top:0xE9E0D0, side:0xD8CDB9, hub:0xEFE8DA, on:0xE2532B, onSide:0xB73F1E},
   {top:0xEFEFF1, side:0xDCDCE0, hub:0xF6F6F7, on:0x2563EB, onSide:0x1B4BC0},
   {top:0xD6DDCF, side:0xC2CBBA, hub:0xDEE4D8, on:0xF2691E, onSide:0xC44F10},
+  // 은색 원판 시안 (바탕·글꼴은 0번 그대로): 거울 크롬 / 결 있는 은 / 온통 은색
+  {base:0, metal:1, sheen:0, top:0xFFFFFF, on:0x3D78FF},
+  {base:0, metal:1, sheen:1, top:0xFFFFFF, on:0x3D78FF},
+  {base:0, metal:1, sheen:0, top:0xD2D4D8, on:0xFFFFFF},
 ];
 function design(d){
-  d = Math.max(0, Math.min(5, d | 0)); document.documentElement.dataset.d = d; window.PAL = PALS[d];
+  d = Math.max(0, Math.min(PALS.length - 1, d | 0)); window.PAL = PALS[d]; document.documentElement.dataset.d = PALS[d].base ?? d;
   document.querySelectorAll('#pick button').forEach((b, k) => b.setAttribute('aria-pressed', k === d));
   try{ history.replaceState(null, '', d ? '?d=' + d : location.pathname); }catch(_){}
 }
-$('#pick').innerHTML = PALS.map((_, i) => `<button data-d="${i}">${i}</button>`).join('');
+$('#pick').innerHTML = PALS.map((_, i) => `<button data-d="${i}">${i > 5 ? 'ABC'[i - 6] : i}</button>`).join('');
 $('#pick').onclick = e => { const b = e.target.closest('button'); if (b) design(+b.dataset.d); };
 design(+new URLSearchParams(location.search).get('d') || 0);
 window.SHARE = CATS.map(c => PROJECTS.filter(p => p.cat === c.key).length);
@@ -293,6 +297,7 @@ share(); draw(false);
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const {sin, PI, min} = Math;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -318,6 +323,18 @@ const wedges = [];
   const paper = new THREE.TextureLoader().load('img/paper-disc.jpg'); paper.colorSpace = THREE.SRGBColorSpace;
   paper.wrapS = paper.wrapT = THREE.RepeatWrapping; paper.repeat.set(0.55, 0.55);
   const flat = c => new THREE.MeshBasicMaterial({color: c, toneMapped: false, map: paper});
+  // 은색 원판용: 주변이 비치는 금속 재질 (캐릭터에는 비치지 않게 원판 재질에만 환경을 건다)
+  const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  const steel = () => new THREE.MeshStandardMaterial({color: 0xffffff, metalness: 1, roughness: 0.12, envMap: env, envMapIntensity: 1.6});
+  // 윗면 광택: 은판에 생기는 부챗살 모양 빛 띠. 원판이 돌아도 빛은 제자리에 있다.
+  const sheen = (stops, rings) => { const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
+    const g = x.createConicGradient(0.35, 512, 512); stops.forEach((v, i) => g.addColorStop(i / (stops.length - 1), `rgb(${v},${v + 1},${v + 4})`));
+    x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
+    for (let r = 4; r < 720; r += 3){ x.strokeStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * rings})`; x.lineWidth = 1 + Math.random() * 2; x.beginPath(); x.arc(512, 512, r, 0, 7); x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const SHEEN = [sheen([250,255,150,236,96,225,255,160,240,104,230,250], 0.07), sheen([226,240,178,222,150,214,238,182,226,156,216,226], 0.2)];
+  table.userData.sheen = SHEEN;
+  const glossTop = i => { const t = SHEEN[i].clone(); t.needsUpdate = true; t.repeat.set(1 / (R * 2), 1 / (R * 2)); t.offset.set(0.5, 0.5); t.center.set(0, 0); return new THREE.MeshBasicMaterial({map: t, toneMapped: false}); };
   const N = window.SHARE, TOT = N.reduce((a, b) => a + b, 0), R = 1.95, IN = 1.0, BASE = 0.09, RISE = 0.5;
   let start = N[0] / TOT * PI;                    // 첫 조각의 가운데가 정면(+z)
   N.forEach(n => {
@@ -327,12 +344,13 @@ const wedges = [];
     for (let i = seg; i >= 0; i--){ const [x, y] = at(IN, start - len * i / seg); sh.lineTo(x, y); }
     const top = flat(0xE5E3DA), side = flat(0xD6D4CA);
     const w = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: BASE + n / TOT * RISE, bevelEnabled: false, curveSegments: 1}), [top, side]);
+    w.userData = {paper: w.material, metal: [0, 1].map(i => [glossTop(i), steel()])};
     w.rotation.x = -PI / 2; w.position.y = -BASE; table.add(w);
-    wedges.push({mid: start - len / 2, len, top, side});
+    wedges.push({mid: start - len / 2, len, top, side, mesh: w});
     start -= len;
   });
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(IN + 0.002, IN + 0.002, BASE, 64), [flat(0xD6D4CA), flat(0xEDEBE3), flat(0xD6D4CA)]);
-  hub.position.y = -BASE / 2; table.add(hub); table.userData.hub = hub.material;
+  hub.position.y = -BASE / 2; table.add(hub); table.userData.hub = hub.material; table.userData.hubMesh = hub; hub.userData = {paper: hub.material, metal: [0, 1].map(i => { const t = SHEEN[i].clone(); t.needsUpdate = true; t.center.set(0.5, 0.5); t.repeat.set(IN / R, IN / R); return [steel(), new THREE.MeshBasicMaterial({map: t, toneMapped: false}), steel()]; })};
   const shd = new THREE.Mesh(new THREE.CircleGeometry(0.72, 48), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.1, toneMapped: false}));
   shd.rotation.x = -PI / 2; shd.position.y = 0.004; shd.scale.set(1, 0.75, 1); scene.add(shd);
 }
@@ -458,9 +476,13 @@ function frame(){
   // 원판은 지금 분야의 조각이 정면에 오게, 한 바퀴 도는 동안 옆 조각까지만 돈다
   { const i = KEYS.indexOf((want || state).key), n = KEYS.length, w = wedges[i], o = wedges[(i + (turn.yaw > 0 ? 1 : n - 1)) % n];
     const R = -w.mid + (turn.still ? 0 : turn.yaw / (PI * 2) * (w.len + o.len) / 2); table.rotation.y = R;
-    { const P = window.PAL, h = table.userData.hub; h[0].color.setHex(P.side); h[1].color.setHex(P.hub); h[2].color.setHex(P.side); }
+    const P = window.PAL, hm = table.userData.hubMesh;
+    if (P.metal){ const h = hm.material = hm.userData.metal[P.sheen]; h[1].map.rotation = -R; h[1].color.setHex(P.top); }
+    else { const h = hm.material = hm.userData.paper; h[0].color.setHex(P.side); h[1].color.setHex(P.hub); h[2].color.setHex(P.side); }
     wedges.forEach(x => { let d = (-R - x.mid) % (PI * 2); if (d > PI) d -= PI * 2; if (d < -PI) d += PI * 2;
-      const on = Math.abs(d) <= x.len / 2; const P = window.PAL; x.top.color.setHex(on ? P.on : P.top); x.side.color.setHex(on ? P.onSide : P.side); }); }
+      const on = Math.abs(d) <= x.len / 2, u = x.mesh.userData;
+      if (P.metal){ const m = x.mesh.material = u.metal[P.sheen]; m[0].map.rotation = R; m.forEach(k => k.color.setHex(on ? P.on : P.top)); }
+      else { x.mesh.material = u.paper; x.top.color.setHex(on ? P.on : P.top); x.side.color.setHex(on ? P.onSide : P.side); } }); }
   const spin = turn.yaw;
 
   const m = state.m;
