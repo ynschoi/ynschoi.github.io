@@ -3,318 +3,212 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YOUNGSU · Analyst · Developer · Adventurer</title>
-<meta name="description" content="평일엔 분석가, 퇴근하면 개발자, 주말엔 산. 영수가 만든 프로젝트 모음.">
-<meta property="og:title" content="YOUNGSU · Analyst · Developer · Adventurer">
-<meta property="og:description" content="Finance · Bodybuilding · Travel — 직접 만든 프로젝트 모음">
+<title>youngsu. — Analyst · Maker · Adventurer</title>
+<meta name="description" content="Always curious. 평일엔 분석가, 퇴근하면 만드는 사람. 영수의 프로젝트 모음.">
+<meta property="og:title" content="youngsu. — Analyst · Maker · Adventurer">
+<meta property="og:description" content="Always curious. Finance · Travel · Body · Playground">
 <meta property="og:image" content="img/og.png">
-<link rel="preload" as="image" href="img/all.webp">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
-/* 한 화면 포트폴리오: 이름 → 역할 → (도넛 | 캐릭터) → 프로젝트 카드 줄.
-   내 캐릭터는 제자리, Claude는 카드 위를 점프하며 다닌다. */
+/* 캐릭터는 재미있게, 나머지 UI는 냉정할 정도로 미니멀하게.
+   색 5개: canvas / platform / text / secondary / accent.  글꼴: Inter(영문) · Pretendard(한글) · IBM Plex Mono(번호) */
 :root{
-  --type:"Special Elite","DOSSaemmul",Courier,monospace;
-  --press:0 1px 0 rgba(255,255,255,.95),0 -1px 0 rgba(0,0,0,.13);
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 -.7 .4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --bg:#ffffff; --surface:#fafafa; --ink:#18181b; --ink2:#71717a; --line:#e4e4e7; --line2:#d4d4d8;
-  --accent:#2563eb; --ok:#34c759; --idea:#a1a1aa;
-  --r-lg:16px; --shadow:0 2px 8px rgba(0,0,0,.08);
-  --font:'Pretendard',-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;
+  --canvas:#F5F4EF; --platform:#E5E3DA; --text:#262626; --sub:#8C8B84; --accent:#365BE5; --line:#DAD8CF;
+  --sans:Inter,Pretendard,-apple-system,BlinkMacSystemFont,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;min-width:0}
-html,body{height:100%}
-@font-face{font-family:"DOSSaemmul";src:url(https://cdn.jsdelivr.net/gh/Project-Noonnu/2611112258@deltadotumkr/deltadotumkr/DeltaDotumKR.woff2) format("woff2")}
-/* 배경: Draw Me a Heart와 같은 회색 종이 */
-html{background:#e8e8e8 url(img/paper.jpg) center/cover fixed}
-body{background:transparent;color:var(--ink);font-family:var(--font);line-height:1.5;overflow-x:clip}
-a{color:inherit}
-.page{height:100dvh;min-height:600px;max-width:1120px;margin:0 auto;padding:clamp(16px,3.5vh,36px) 24px max(10px,env(safe-area-inset-bottom));
-  display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(4px,1.2vh,12px)}
+html{background:var(--canvas);-webkit-text-size-adjust:100%}
+body{color:var(--text);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(20px,5vw,48px)}
 
-/* 이름 + 역할 */
-header{text-align:center;position:relative;z-index:2;pointer-events:none}
-.carousel,.foot{position:relative;z-index:2}
-.name{font-size:clamp(30px,5.2vh,46px);font-weight:800;letter-spacing:.14em;line-height:1.1;display:inline-flex;align-items:center;gap:10px}
-.name i{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;transform:translateY(-.55em)}
-.role{margin-top:10px;font-family:var(--type);font-size:clamp(11px,1.7vh,14px);letter-spacing:3px;text-transform:uppercase;color:#9a9690;text-shadow:var(--press);white-space:nowrap}
-.role i{font-style:normal;margin:0 .5em}
+/* 머리 */
+.bar{display:flex;justify-content:space-between;align-items:center;padding:22px 0 18px;border-bottom:1px solid var(--line)}
+.logo{font-size:24px;font-weight:700;letter-spacing:-.04em;position:relative}
+.logo i{position:absolute;right:-9px;top:1px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.bar nav{display:flex;gap:26px;font-size:13px;color:var(--sub)}
+.bar nav a:hover{color:var(--text)}
 
-/* 도넛 | 캐릭터 */
-.hero{position:relative;min-height:0;height:100%}
-.pie-box{position:absolute;inset:0;pointer-events:none}
-svg.pie{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);height:min(138%,96vw);width:auto;aspect-ratio:1;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.14));-webkit-tap-highlight-color:transparent}
-.seg{cursor:pointer;pointer-events:auto;transition:transform .45s cubic-bezier(.22,1,.36,1);outline:none;-webkit-tap-highlight-color:transparent}
-.seg:focus{outline:none}
-@media (hover:hover){.seg:hover{transform:translate(calc(var(--dx)*2px),calc(var(--dy)*2px))}}
-.seg.on{transform:translate(calc(var(--dx)*7px),calc(var(--dy)*7px))}
-.seg .tex{mix-blend-mode:multiply;opacity:.55;pointer-events:none}
-.seg-label{font-family:var(--type);font-size:9px;letter-spacing:2px;text-transform:uppercase;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
-.seg-label.lo{fill:rgba(0,0,0,.16)} .seg-label.hi{fill:rgba(255,255,255,.9)} .seg-label.ink{fill:rgba(31,29,26,.5)}
-.pie-center{cursor:pointer;pointer-events:auto}
-.stage{position:absolute;z-index:1;left:50%;top:0;transform:translateX(-50%);height:100%;aspect-ratio:1/1;max-width:100%;pointer-events:none}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .25s, transform .25s}
-.stage img.swap{opacity:0;transform:translateY(8px)}
-.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .4s}
-.stage.live canvas{opacity:1}
-.stage.live img{opacity:0!important}
-.stage:before{content:"";position:absolute;left:26%;right:26%;bottom:6%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.12),transparent)}
-/* 카드 줄 + 위를 뛰어다니는 Claude */
-.carousel{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
-.hop{position:absolute;left:0;right:0;top:calc(-1 * var(--hop-up,70px));height:calc(var(--hop-h,96px) + var(--hop-up,70px) + 2px);pointer-events:none;z-index:3}
-.hop canvas{display:block;width:100%;height:100%}
-/* 끝에서 끝까지 이어진 타일 띠: 틈 없이 붙어서 천천히 흘러가고, 끝없이 돈다 */
-.rail{--cw:clamp(150px,15vw,200px);overflow:hidden;padding-top:var(--hop-h,96px);cursor:grab;outline:none;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.track{display:flex;will-change:transform;gap:clamp(10px,1.4vw,18px);padding:0 0 14px 8px;width:max-content}
-.rail::-webkit-scrollbar{display:none}
-.rail.dragging{cursor:grabbing}
-.rail.dragging .pol{pointer-events:none}
-.pol{-webkit-tap-highlight-color:transparent}
-.track.in{animation:fade .5s ease both}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-.pol{position:relative;flex:0 0 var(--cw);aspect-ratio:340/412;text-decoration:none;color:#1f1d1a;transform:rotate(var(--r,0deg));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.pol:nth-child(4n+1){--r:-1.4deg}.pol:nth-child(4n+2){--r:.8deg}.pol:nth-child(4n+3){--r:-.4deg}.pol:nth-child(4n){--r:1.2deg}
-.pol:hover{transform:rotate(0deg) translateY(-4px)}
-.pol:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.pol .ph{position:absolute;left:9.54%;top:8.84%;width:80.93%;height:61.58%;background:#1a1a1a url(img/film.jpg) center/cover;display:grid;place-items:center;overflow:hidden}
-.pol .ph:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.45))}
-.pol .emo{font-size:calc(var(--cw) * .26);line-height:1;filter:saturate(.75) contrast(.95) drop-shadow(0 2px 6px rgba(0,0,0,.4))}
-.pol .fr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
-.pol .cap{position:absolute;left:7%;right:7%;top:76.5%;text-align:center;font-family:var(--type);line-height:1}
-.pol .cap b{display:block;font-weight:400;font-size:calc(var(--cw) * .068);letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pol .cap small{display:block;margin-top:6px;font-size:calc(var(--cw) * .05);letter-spacing:1px;color:#7d776c;white-space:nowrap}
-.pol .cap small i{font-style:normal;display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--s,var(--idea))}
-.pol .live{--s:var(--ok)} .pol .wip{--s:var(--accent)} .pol .idea{--s:var(--idea)}
-.foot{font-family:var(--type);font-size:10px;letter-spacing:2px;color:#9a9690;text-shadow:var(--press);text-align:center;margin-top:4px}
+/* 히어로 */
+.intro{padding-top:clamp(22px,4vh,44px)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--sub)}
+h1{font-size:clamp(34px,6.2vw,64px);font-weight:500;letter-spacing:-.045em;line-height:1.05;margin-top:10px}
+.roles{font-size:14px;color:var(--sub);margin-top:8px}
+.show{position:relative;height:clamp(310px,48vh,480px);margin-top:-6px}
+.show canvas{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .5s}
+.show.live canvas{opacity:1}
+.show img{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);transition:opacity .3s;pointer-events:none}
+.show.live img{opacity:0}
+.idx{position:absolute;left:0;top:14%;z-index:1}
+.idx small{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--sub)}
+.idx b{display:block;font-size:17px;font-weight:600;margin-top:4px;letter-spacing:-.01em}
+.next{position:absolute;right:0;top:42%;z-index:1;width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:var(--sub);transition:color .2s,transform .2s}
+.next:hover{color:var(--text);transform:translate(2px,-2px)}
 
-@media (max-width:640px){
-  .page{padding:18px 16px max(8px,env(safe-area-inset-bottom))}
-  .rail{--cw:40vw}
+/* 분야 */
+.tabs{display:flex;justify-content:space-between;gap:4px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.tabs button{font-size:14px;font-weight:500;color:var(--sub);padding:9px 20px;border-radius:999px;transition:background .25s,color .25s}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-pressed=true]{background:var(--text);color:var(--canvas)}
+
+/* 프로젝트 */
+.projects{padding:26px 0 56px}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+h2{font-size:clamp(22px,3vw,30px);font-weight:500;letter-spacing:-.03em}
+.all{font-size:13px;color:var(--sub)}
+.all:hover{color:var(--text)}
+.grid{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 14px)/2);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*clamp(20px,5vw,48px));padding:0 clamp(20px,5vw,48px);scroll-padding:0 clamp(20px,5vw,48px);transition:opacity .25s,transform .25s}
+.grid::-webkit-scrollbar{display:none}
+.grid.swap{opacity:0;transform:translateY(8px)}
+.grid.wrapall{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible}
+.card{scroll-snap-align:start;display:block}
+.thumb{aspect-ratio:16/10;background:var(--platform);display:grid;place-items:center;position:relative;overflow:hidden;transition:background .25s}
+.thumb span{width:54px;height:54px;border-radius:10px;background:var(--canvas);display:grid;place-items:center;font-size:24px;filter:grayscale(1) contrast(.9);box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
+a.card:hover .thumb span{transform:translateY(-3px);filter:none}
+.thumb em{position:absolute;right:10px;top:10px;font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--sub)}
+.thumb em.live:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:1px}
+.card b{display:block;font-size:15px;font-weight:600;margin-top:12px;letter-spacing:-.01em}
+.card p{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.45;font-family:Pretendard,var(--sans)}
+.card small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--sub);margin-top:6px}
+a.card b:after{content:" ↗";color:var(--sub);font-weight:400}
+
+footer{border-top:1px solid var(--line);padding:20px 0 calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+footer a:hover{color:var(--text)}
+
+@media (min-width:760px){
+  .grid{grid-auto-columns:calc((100% - 42px)/4)}
+  .grid.wrapall{grid-template-columns:repeat(4,1fr)}
+  .tabs{justify-content:center;gap:10px}
+  .idx{left:8%} .next{right:8%}
 }
-}
-@media (max-height:720px) and (min-width:641px){ .foot{display:none} }
+@media (max-width:420px){ .tabs button{padding:9px 13px;font-size:13.5px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-/* ── 시안 (?v=1~5) ── */
-.v1 svg.pie{left:26%;top:50%;height:min(80%,46vw)}
-.v1 .stage{left:73%;top:50%;transform:translate(-50%,-50%);max-width:56vw}
-.v2 svg.pie{top:84%;height:min(170%,98vw);transform:translate(-50%,-50%) perspective(900px) rotateX(66deg)}
-.v2 .stage:before{display:none}
-.v3 svg.pie{top:50%;height:min(100%,92vw)}
-.v3 .stage{height:min(100%,92vw);top:50%;transform:translate(-50%,-50%);clip-path:circle(30.5% at 50% 50%)}
-.v3 .stage:before{display:none}
-.v3 .pie-center{fill:rgba(0,0,0,.06)}
-.v4 svg.pie{left:auto;right:3%;top:0;transform:rotate(-8deg);height:min(48%,40vw)}
-.v4 .stage{left:42%}
-.v5 svg.pie{top:0;transform:translate(-50%,0);height:auto;width:min(96vw,150vh,600px);aspect-ratio:200/104}
-.v5 .stage{top:auto;bottom:0;height:86%}
 </style>
 </head>
 <body>
-<div class="page">
-  <header>
-    <h1 class="name">YOUNGSU<i aria-hidden="true"></i></h1>
-    <p class="role">Analyst<i>·</i>Developer<i>·</i>Adventurer</p>
+<div class="wrap">
+  <header class="bar">
+    <a class="logo" href="./" aria-label="youngsu">youngsu.<i aria-hidden="true"></i></a>
+    <nav><a href="#projects">Projects</a><a href="https://www.instagram.com/zzireation/" rel="noopener">Instagram</a></nav>
   </header>
 
-  <section class="hero">
-    <div class="pie-box">
-      <svg class="pie" id="pie" viewBox="0 0 200 200" role="group" aria-label="분야별 프로젝트"></svg>
+  <section class="intro">
+    <p class="eyebrow">The many worlds of me</p>
+    <h1>Always curious.</h1>
+    <p class="roles">Analyst · Maker · Adventurer</p>
+    <div class="show" id="show">
+      <img id="still" src="img/finance.webp" alt="">
+      <div class="idx" aria-live="polite"><small id="idx-n">01 / 04</small><b id="idx-t">Finance</b></div>
+      <button class="next" id="next" aria-label="다음 분야">↗</button>
     </div>
-    <div class="stage" aria-live="polite">
-      <img id="char" src="img/all.webp" alt="노트북으로 코딩하는 캐릭터">
-    </div>
+    <div class="tabs" id="tabs" role="group" aria-label="분야"></div>
   </section>
 
-  <div class="carousel" id="carousel">
-    <div class="hop" id="hop" aria-hidden="true"></div>
-    <div class="rail" id="grid" aria-label="프로젝트 (좌우로 넘겨보기)" tabindex="0"></div>
-  </div>
-  <p class="foot">© 2026 Youngsu · made with Claude</p>
-</div>
+  <section class="projects" id="projects">
+    <div class="head"><h2>Selected projects</h2><button class="all" id="all">View all ↗</button></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer><span>© 2026 Youngsu</span><span>Built with Claude</span></footer>
 </div>
 
 <script>
 {
-const V = window.V = +new URLSearchParams(location.search).get('v') || 0; document.body.classList.add('v' + V);
-const CATS = {
-  finance: {name:'Finance', label:'Finance', img:'img/finance.webp', alt:'노트북으로 일하는 캐릭터', color:'#c3bfb9'},
-  body:    {name:'Bodybuilding', label:'Body', img:'img/body.webp', alt:'알통 자랑하는 캐릭터', color:'#cfcbc5'},
-  travel:  {name:'Travel', label:'Travel', img:'img/travel.webp', alt:'등산복 입고 손 흔드는 캐릭터', color:'#dbd8d3'},
-  etc:     {name:'기타', label:'기타', img:'img/all.webp', alt:'노트북으로 무언가 만드는 캐릭터', color:'#e7e5e1'},
-};
-const ALL = {img:'img/all.webp', alt:'노트북으로 코딩하는 캐릭터'};
-const STATUS = {live:'운영 중', wip:'진행 중', idea:'구상 중'};
+const CATS = [
+  {key:'finance', name:'Finance', still:'img/finance.webp'},
+  {key:'travel', name:'Travel', still:'img/travel.webp'},
+  {key:'body', name:'Body', still:'img/body.webp'},
+  {key:'play', name:'Playground', still:'img/all.webp'},
+];
 // 실제 만든 것 기준 (회사 내부용 업무 도구는 제외)
 const PROJECTS = [
-  {cat:'finance', icon:'📡', title:'크레딧 알림', desc:'신용평가 3사 리서치·등급 공시를 30분마다 확인해서 텔레그램으로 알려줘요.', status:'live'},
-  {cat:'finance', icon:'🔎', title:'SEIBRO 조회', desc:'회사 이름과 기간만 넣으면 발행 정보를 찾아 표로 정리해 주는 웹앱.', status:'live'},
-  {cat:'finance', icon:'📊', title:'FISIS 자료받기', desc:'금융감독원 금융통계를 엑셀로 바로 받아오는 도구.', status:'wip'},
-  {cat:'body', icon:'🎲', title:'MOTI', desc:'먹고 싸고 자고 역도만 하는 주사위 게임. PR을 깨라!', status:'live', url:'../moti/'},
-  {cat:'body', icon:'⌚', title:'MyWhoop', desc:'WHOOP 데이터를 매일 자동으로 모아 아침 브리핑을 만들어요. 서버비 0원.', status:'live'},
-  {cat:'body', icon:'📝', title:'MyLog', desc:'운동 계획과 일지를 한 번에 — 아이폰용 운동 기록 앱.', status:'idea'},
-  {cat:'body', icon:'📚', title:'운동 자료실', desc:'운동 공부·수업 기록·루틴 구성을 모아 둔 개인 자료실.', status:'live'},
-  {cat:'travel', icon:'⛰️', title:'나의 명산 100', desc:'인증 사진을 올리면 100대 명산 완등 지도 카드를 만들어 줘요.', status:'live', url:'../BAC100/'},
-  {cat:'travel', icon:'🚌', title:'BAC 버스', desc:'안내산악회 버스를 한데 모아, 원하는 산·픽업지가 뜨면 알려줘요.', status:'wip'},
-  {cat:'etc', icon:'📷', title:'Draw Me a Heart', desc:'찍으면 필름 사진처럼 현상되는 카메라 웹앱.', status:'wip', url:'../heart/'},
-  {cat:'etc', icon:'👾', title:'Random Walk', desc:'사무실에 나타난 괴물을 물리치는 게임.', status:'live', url:'../game2/'},
-  {cat:'etc', icon:'📬', title:'Gmail 다이제스트', desc:'받은편지함을 매일 아침 자동 정리하고 하루 한 통으로 요약해 줘요.', status:'live'},
-  {cat:'etc', icon:'🗂️', title:'탐색기 도구', desc:'윈도우 탐색기 우클릭에 바로인쇄·첫장보기 같은 기능을 붙였어요.', status:'live'},
-  {cat:'etc', icon:'✉️', title:'Outlook 내보내기', desc:'Outlook 폴더를 우클릭하면 메일과 첨부를 한 번에 내보내요.', status:'live'},
+  {cat:'finance', icon:'📡', title:'Credit Alert', kind:'Automation', desc:'신용평가 3사 리서치·등급 공시를 30분마다 확인해 텔레그램으로 알립니다.', live:1},
+  {cat:'finance', icon:'🔎', title:'SEIBRO Lookup', kind:'Web app', desc:'회사 이름과 기간만 넣으면 발행 정보를 찾아 표로 정리합니다.', live:1},
+  {cat:'finance', icon:'📊', title:'FISIS Export', kind:'Data tool', desc:'금융감독원 금융통계를 엑셀로 바로 받아옵니다.'},
+  {cat:'travel', icon:'⛰️', title:'나의 명산 100', kind:'Web app', desc:'인증 사진을 올리면 100대 명산 완등 지도 카드를 만들어 줍니다.', live:1, url:'../BAC100/'},
+  {cat:'travel', icon:'🚌', title:'BAC Bus', kind:'Automation', desc:'안내산악회 버스를 한데 모아, 원하는 산·픽업지가 뜨면 알립니다.'},
+  {cat:'body', icon:'🎲', title:'MOTI', kind:'Game', desc:'먹고 자고 역도만 하는 주사위 게임. PR을 깨라.', live:1, url:'../moti/'},
+  {cat:'body', icon:'⌚', title:'MyWhoop', kind:'Automation', desc:'WHOOP 데이터를 매일 모아 아침 브리핑을 만듭니다. 서버비 0원.', live:1},
+  {cat:'body', icon:'📝', title:'MyLog', kind:'iOS app · Concept', desc:'운동 계획과 일지를 한 번에 쓰는 기록 앱.'},
+  {cat:'body', icon:'📚', title:'Workout Notes', kind:'Archive', desc:'운동 공부·수업 기록·루틴 구성을 모아 둔 자료실.', live:1},
+  {cat:'play', icon:'📷', title:'Draw Me a Heart', kind:'Web app', desc:'찍으면 필름 사진처럼 현상되는 폴라로이드 카메라.', url:'../heart/'},
+  {cat:'play', icon:'👾', title:'Random Walk', kind:'Game', desc:'사무실에 나타난 괴물을 물리치는 게임.', live:1, url:'../game2/'},
+  {cat:'play', icon:'📬', title:'Gmail Digest', kind:'Automation', desc:'받은편지함을 매일 아침 정리하고 하루 한 통으로 요약합니다.', live:1},
+  {cat:'play', icon:'🗂️', title:'Explorer Tools', kind:'Windows tool', desc:'탐색기 우클릭에 바로인쇄·첫장보기 같은 기능을 더했습니다.', live:1},
+  {cat:'play', icon:'✉️', title:'Outlook Export', kind:'Windows tool', desc:'Outlook 폴더를 우클릭해 메일과 첨부를 한 번에 내보냅니다.', live:1},
 ];
-const $ = s => document.querySelector(s);
-const keys = Object.keys(CATS);
-const count = k => PROJECTS.filter(p => p.cat === k).length;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let current = null;
-keys.forEach(k => { const i = new Image(); i.src = CATS[k].img; });
+const $ = s => document.querySelector(s), pad = n => String(n).padStart(2, '0');
+let cur = 0, showAll = false;
 
-// 도넛
-(function drawPie(){
-  const total = PROJECTS.length, R = 97, r = 62, C = 100;
-  const SWEEP = V === 5 ? Math.PI : Math.PI * 2;
-  let a0 = V === 5 ? -Math.PI : -Math.PI / 2;
-  if (V === 5) $('#pie').setAttribute('viewBox', '0 0 200 104');
-  const pt = (rad, a) => [C + rad * Math.cos(a), C + rad * Math.sin(a)];
-  let out = `<defs><pattern id="paperpat" patternUnits="userSpaceOnUse" width="200" height="200"><image href="img/paper.jpg" width="200" height="294" preserveAspectRatio="xMidYMid slice"/></pattern></defs>`;
-  keys.forEach(k => {
-    const a1 = a0 + count(k) / total * SWEEP, big = a1 - a0 > Math.PI ? 1 : 0, gap = 0.014, mid = (a0 + a1) / 2;
-    const [x0,y0] = pt(R, a0+gap), [x1,y1] = pt(R, a1-gap), [x2,y2] = pt(r, a1-gap*R/r), [x3,y3] = pt(r, a0+gap*R/r);
-    const [lx,ly] = pt((R + r) / 2, mid), d = `M${x0},${y0} A${R},${R} 0 ${big} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${big} 0 ${x3},${y3}Z`;
-    out += `<g class="seg" data-cat="${k}" tabindex="-1" role="button" aria-label="${CATS[k].name} 프로젝트 보기" style="--dx:${Math.cos(mid).toFixed(3)};--dy:${Math.sin(mid).toFixed(3)}">
-      <path fill="${CATS[k].color}" d="${d}"></path><path class="tex" fill="url(#paperpat)" d="${d}"></path>
-      <text class="seg-label lo" x="${lx}" y="${ly - 0.6}">${CATS[k].label}</text><text class="seg-label hi" x="${lx}" y="${ly + 0.75}">${CATS[k].label}</text><text class="seg-label ink" x="${lx}" y="${ly}">${CATS[k].label}</text></g>`;
-    a0 = a1;
-  });
-  out += `<circle class="pie-center" id="pie-center" cx="100" cy="100" r="${r - 3}" fill="transparent" tabindex="-1" role="button" aria-label="전체 프로젝트 보기"></circle>`;
-  $('#pie').innerHTML = out;
-  $('#pie').addEventListener('click', e => {
-    const s = e.target.closest('.seg'); if (s) return select(s.dataset.cat);
-    if (e.target.closest('#pie-center')) select(null);
-  });
-  $('#pie').addEventListener('keydown', e => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const s = e.target.closest('.seg'); e.preventDefault(); select(s ? s.dataset.cat : null);
-  });
-})();
+$('#tabs').innerHTML = CATS.map((c, i) => `<button data-i="${i}" aria-pressed="${!i}">${c.name}</button>`).join('');
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(+b.dataset.i); });
+$('#next').onclick = () => select((cur + 1) % CATS.length);
+$('#all').onclick = () => { showAll = !showAll; $('#all').textContent = showAll ? 'By category ↗' : 'View all ↗'; draw(true); };
 
-// 프로젝트 타일 띠
-const tile = p => {
+function card(p, i){
   const tag = p.url ? 'a' : 'div';
-  return `<${tag} class="pol" data-cat="${p.cat}" ${p.url ? `href="${p.url}"` : ''} title="${p.title} — ${p.desc}">
-    <div class="ph"><span class="emo" aria-hidden="true">${p.icon}</span></div>
-    <img class="fr" src="img/polaroid.webp" alt="" draggable="false">
-    <div class="cap"><b>${p.title}</b><small><i class="${p.status}"></i>${CATS[p.cat].name} · ${STATUS[p.status]}</small></div>
-  </${tag}>`;
+  return `<${tag} class="card" ${p.url ? `href="${p.url}"` : ''}>
+    <div class="thumb"><span aria-hidden="true">${p.icon}</span><em class="${p.live ? 'live' : ''}">${p.live ? 'LIVE' : 'WIP'}</em></div>
+    <b>${p.title}</b><p>${p.desc}</p><small>${pad(i + 1)} — ${p.kind}</small></${tag}>`;
+}
+function draw(animate){
+  const g = $('#grid'), list = showAll ? PROJECTS : PROJECTS.filter(p => p.cat === CATS[cur].key);
+  const put = () => { g.classList.toggle('wrapall', showAll); g.innerHTML = list.map(card).join(''); g.scrollLeft = 0; g.classList.remove('swap'); };
+  if (!animate) return put();
+  g.classList.add('swap'); setTimeout(put, 250);
+}
+window.select = function select(i){
+  if (i === cur) return;
+  cur = i; const c = CATS[i];
+  document.querySelectorAll('#tabs button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  $('#idx-n').textContent = `${pad(i + 1)} / ${pad(CATS.length)}`; $('#idx-t').textContent = c.name;
+  $('#still').src = c.still;
+  if (!showAll) draw(true);
+  window.dispatchEvent(new CustomEvent('cat', {detail: c.key}));
 };
-window.carousel = (() => {
-  // 흐르는 띠: 위치(pos)·속도(vel)를 직접 계산해 transform으로 그린다. 손을 놓으면 관성 → 자연스럽게 다시 흐름.
-  const rail = $('#grid'), track = document.createElement('div'); track.className = 'track'; rail.append(track);
-  const DRIFT = still ? 0 : 0.03, motion = window.railMotion = {v: 0};
-  let setW = 1, pos = 0, vel = 0, dir = 1, idleAt = 0, drag = null, moved = false, last = performance.now();
-  function build(k){
-    const items = PROJECTS.filter(p => !k || p.cat === k), one = items.map(tile).join('');
-    track.innerHTML = one;
-    const w = track.scrollWidth, reps = Math.max(1, Math.ceil(rail.clientWidth / w));
-    track.innerHTML = one.repeat(reps * 3);
-    const n = items.length * reps, kids = track.children;
-    setW = kids[n].offsetLeft - kids[0].offsetLeft;
-    [...kids].forEach((c, i) => { if (i < n || i >= 2 * n){ c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; } });
-    pos = setW; draw();
-    track.classList.remove('in'); void track.offsetWidth; track.classList.add('in');
-  }
-  function draw(){
-    if (pos < setW * 0.5) pos += setW; else if (pos > setW * 1.5) pos -= setW;
-    track.style.transform = `translate3d(${-pos}px,0,0)`;
-  }
-  (function loop(now){
-    requestAnimationFrame(loop);
-    const dt = Math.min(40, now - last); last = now;
-    if (document.hidden) return;
-    const before = pos;
-    if (!drag){
-      const target = now > idleAt ? dir * DRIFT : 0;
-      vel += (target - vel) * (1 - Math.exp(-dt / (Math.abs(vel) > 0.2 ? 420 : 700)));   // 관성 → 흐름으로 부드럽게
-      pos += vel * dt; draw();
-    }
-    motion.v = (pos - before) / dt || 0;
-    if (drag) motion.v = drag.v;
-  })(last);
-  const touch = () => { idleAt = performance.now() + 1500; };
-  rail.addEventListener('pointerdown', e => {
-    if (e.button) return;
-    drag = {x: e.clientX, y: e.clientY, t: performance.now(), v: 0, id: e.pointerId, axis: null}; moved = false; vel = 0;
-  });
-  addEventListener('pointermove', e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x, now = performance.now();
-    if (!drag.axis){ const ax = Math.abs(dx), ay = Math.abs(e.clientY - drag.y); if (ax < 4 && ay < 4) return; drag.axis = ax >= ay ? 'x' : 'y'; if (drag.axis === 'x'){ moved = true; rail.classList.add('dragging'); try{ rail.setPointerCapture(e.pointerId); }catch(_){} } }
-    if (drag.axis !== 'x') return;
-    const dt = Math.max(1, now - drag.t), v = -dx / dt;
-    drag.v = drag.v * 0.6 + v * 0.4; pos -= dx; draw();
-    drag.x = e.clientX; drag.t = now; touch();
-  });
-  const up = e => {
-    if (!drag || (e && e.pointerId !== drag.id)) return;
-    if (drag.axis === 'x'){ vel = Math.max(-3, Math.min(3, drag.v)); if (Math.abs(vel) > 0.02) dir = Math.sign(vel); }
-    drag = null; touch(); setTimeout(() => rail.classList.remove('dragging'));
-  };
-  addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  rail.addEventListener('click', e => { if (moved){ e.preventDefault(); moved = false; } }, true);
-  rail.addEventListener('dragstart', e => e.preventDefault());
-  rail.addEventListener('wheel', e => {          // PC: 휠을 굴리면 옆으로
-    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (!d) return; e.preventDefault(); vel = Math.max(-3, Math.min(3, vel + d * 0.004)); dir = Math.sign(d); touch();
-  }, {passive: false});
-  rail.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); dir = e.key === 'ArrowRight' ? 1 : -1; vel = dir * 1.2; touch(); }
-  });
-  let lastW = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== lastW){ lastW = innerWidth; build(current); } });
-  build(null);
-  return {reset: () => build(current)};
-})();
-
-window.select = function select(k){
-  if (k === current) k = null;
-  current = k;
-  window.dispatchEvent(new CustomEvent('cat', {detail: k}));
-  const c = k ? CATS[k] : ALL;
-  document.querySelectorAll('.seg').forEach(s => s.classList.toggle('on', s.dataset.cat === k));
-  carousel.reset();
-  const img = $('#char');
-  img.classList.add('swap');
-  setTimeout(() => { img.src = c.img; img.alt = c.alt; img.classList.remove('swap'); }, 180);
-};
+draw(false);
 }
 </script>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-// 3D: 위 무대엔 내 캐릭터(제자리), 카드 줄 위엔 Claude(점프). 실패하면 WebP가 남는다.
+// 3D 캐릭터: 원형 받침 위에 서 있고, 분야를 바꾸면 한 바퀴 돌면서 옷과 소품이 바뀐다. 실패하면 그림이 남는다.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-const {sin, PI, abs, min, max} = Math;
+const {sin, PI, min} = Math;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const loadGLB = url => loader.loadAsync(url);
+const host = document.getElementById('show');
 
-function makeView(host){
-  const r = new THREE.WebGLRenderer({antialias: true, alpha: true});
-  r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
-  r.setPixelRatio(min(devicePixelRatio, 1.75)); host.prepend(r.domElement);
-  const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x998877, 2.2));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(2, 4, 5); scene.add(sun);
-  const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
-  const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
-  new ResizeObserver(fit).observe(host); fit();
-  return {r, scene, cam, host};
+const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.setPixelRatio(min(devicePixelRatio, 2)); host.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x998877, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(2, 4, 5); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 100), look = new THREE.Vector3();
+function fit(){ const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+new ResizeObserver(fit).observe(host); fit();
+
+// 받침: 납작한 원판 + 점선 원 + 바닥 그림자
+{
+  const flat = c => new THREE.MeshBasicMaterial({color: c, toneMapped: false});
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.95, 0.09, 96), [flat(0xD6D4CA), flat(0xE5E3DA), flat(0xD6D4CA)]);
+  disc.position.y = -0.045; scene.add(disc);
+  const pts = []; for (let i = 0; i <= 128; i++){ const a = i / 128 * PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * 1.35, 0.002, Math.sin(a) * 1.35)); }
+  const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({color: 0xB9B7AD, dashSize: 0.09, gapSize: 0.09, toneMapped: false}));
+  ring.computeLineDistances(); scene.add(ring);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(0.8, 48), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.1, toneMapped: false}));
+  sh.rotation.x = -PI / 2; sh.position.y = 0.004; sh.scale.set(1, 0.75, 1); scene.add(sh);
 }
+
 function rig(g){
   const m = {root: g.scene, clips: g.animations, mixer: new THREE.AnimationMixer(g.scene), bones: {}, rest: []};
   g.scene.traverse(o => { if (o.isBone){ m.bones[o.name] = o; m.rest.push([o, o.quaternion.clone(), o.position.clone()]); } });
@@ -337,136 +231,78 @@ function bend(m, offs){
     m.root.updateMatrixWorld(true);
   }
 }
-const capture = m => m.rest.map(([b]) => [b.quaternion.clone(), b.position.clone()]);
-function mix(m, A, B, e){ m.rest.forEach(([b], i) => { b.quaternion.copy(A[i][0]).slerp(B[i][0], e); b.position.copy(A[i][1]).lerp(B[i][1], e); }); }
-const approach = (a, b, k) => a + (b - a) * min(1, k);
-const smooth = x => x * x * (3 - 2 * x);
 
-// ── 내 캐릭터: 제자리에서 분야별로 다른 걸 한다 ──
+// 분야별 옷·자세·소품
 const SIT = {Thigh_L:[-1.5,0.55,0], Shin_L:[0,-2.3,0], Thigh_R:[-1.5,-0.55,0], Shin_R:[0,2.3,0], Spine:[0.1,0,0]};
-const typing = (ph, k) => { const ty = 0.05 * sin(ph * k);
-  return {...SIT, UpperArm_L:[-0.75,-0.25,0], Forearm_L:[-0.6+ty,-0.35,0], UpperArm_R:[-0.75,0.25,0], Forearm_R:[-0.6-ty,0.35,0]}; };
-const VIEW = {sit: {cam:[0.6,1.3,4.1], look:[0,1.05,0.3]}, stand: {cam:[0.6,1.75,5.4], look:[0.05,1.6,0.1]}};
-if (window.V === 3) Object.assign(VIEW, {sit: {cam:[0.35,1.25,3.0], look:[0,1.12,0.2]}, stand: {cam:[0.35,2.3,3.2], look:[0,2.15,0.1]}});
+const VIEW = {sit: {cam:[0.8,2.1,8.0], look:[0,0.85,0]}, stand: {cam:[0.8,2.4,8.9], look:[0,1.3,0]}};
 const STATES = {
-  all:     {who:'tweed', view:'sit', y:-0.78, anim:'Idle', yaw:0, laptop:true, bones: ph => ({...typing(ph, 3), Head:[0.1,0.08*sin(ph),0]})},
-  finance: {who:'tweed', view:'sit', y:-0.78, anim:'Idle', yaw:-0.3, laptop:true, bones: ph => ({...typing(ph, 6), Head:[0.2+0.03*sin(ph*2),0,0]})},
-  etc:     {who:'tweed', view:'sit', y:-0.78, anim:'Idle', yaw:0.3, laptop:true, bones: ph => ({...typing(ph, 2), Head:[-0.15,0.15*sin(ph),0.06]})},
-  travel:  {who:'hiking', view:'stand', anim:'Idle', yaw:0.25, bones: ph => ({UpperArm_R:[-0.2,0,-1.25], Forearm_R:[-0.2,0,-1.25-0.35*sin(ph*2)], UpperArm_L:[0,0,0.15], Head:[0,0,0.1]})},
-  body:    {who:'hiking', view:'stand', anim:'Idle', yaw:0.2, bones: ph => { const k = 0.12 * sin(ph * 2); return {UpperArm_R:[0,0,-1.45], Forearm_R:[0,0,-1.5-k], UpperArm_L:[0,0,1.45], Forearm_L:[0,0,1.5+k]}; }},
+  finance: {who:'tweed', view:'sit', y:-0.78, yaw:-0.15, laptop:true, bones: ph => { const ty = 0.05 * sin(ph * 4);
+    return {...SIT, UpperArm_L:[-0.75,-0.25,0], Forearm_L:[-0.6+ty,-0.35,0], UpperArm_R:[-0.75,0.25,0], Forearm_R:[-0.6-ty,0.35,0], Head:[0.12,0.06*sin(ph),0]}; }},
+  travel:  {who:'hiking', view:'stand', yaw:0.25, bones: ph => ({UpperArm_R:[-0.2,0,-1.25], Forearm_R:[-0.2,0,-1.25-0.35*sin(ph*2)], UpperArm_L:[0,0,0.15], Head:[0,0,0.1]})},
+  body:    {who:'hiking', view:'stand', yaw:0.15, bones: ph => { const k = 0.12 * sin(ph * 2); return {UpperArm_R:[0,0,-1.45], Forearm_R:[0,0,-1.5-k], UpperArm_L:[0,0,1.45], Forearm_L:[0,0,1.5+k]}; }},
+  play:    {who:'tweed', view:'stand', yaw:0.2, buddy:true, bones: ph => ({UpperArm_R:[-0.2,0,-1.25], Forearm_R:[-0.2,0,-1.25-0.35*sin(ph*2)], UpperArm_L:[0,0,0.15], Head:[0,0,0.08]})},
 };
 
-const stage = document.querySelector('.stage');
-const upper = makeView(stage);
-const look = new THREE.Vector3();
 const people = {}, loading = {};
-let laptop = null, state = STATES.all, fly = null, popAt = 0, prevPose = null, prevY = 0, blendAt = 0, wanted = 'all', placed = false;
-
 function person(name){
-  return (loading[name] ||= loadGLB(`models/${name}.glb`).then(g => {
-    const m = rig(g); m.root.visible = false; upper.scene.add(m.root); return (people[name] = m);
-  }));
+  return (loading[name] ||= loadGLB(`models/${name}.glb`).then(g => { const m = rig(g); m.root.visible = false; scene.add(m.root); return (people[name] = m); }));
 }
+let laptop = null, buddy = null, state = null, next = null, spinAt = -1e9, fly = null;
+const SPIN = 0.8;      // 한 바퀴 도는 시간(초)
+
 function setView(v, instant){
   const to = {cam: new THREE.Vector3(...VIEW[v].cam), look: new THREE.Vector3(...VIEW[v].look)};
-  if (instant || reduce){ upper.cam.position.copy(to.cam); look.copy(to.look); upper.cam.lookAt(look); return; }
-  fly = {from: upper.cam.position.clone(), fromT: look.clone(), ...to, t: 0};
+  if (instant || reduce){ cam.position.copy(to.cam); look.copy(to.look); return; }
+  fly = {from: cam.position.clone(), fromT: look.clone(), ...to, t: 0};
 }
-async function apply(key){
-  wanted = key || 'all';
-  const s = STATES[wanted], m = await person(s.who);
-  if (s !== STATES[wanted]) return;            // 그 사이 다른 걸 눌렀으면 무시
-  if (state.m === m){ prevPose = capture(m); prevY = m.root.position.y; blendAt = performance.now(); }   // 같은 옷: 자세를 이어서
-  else { prevPose = null; popAt = performance.now(); }                                                // 옷 바뀜: 뿅
+function show(s){
   Object.values(people).forEach(p => p.root.visible = false);
-  m.root.visible = true; state = s; s.m = m;
-  laptop.visible = !!s.laptop;
-  setView(s.view, !placed); placed = true;
+  s.m.root.visible = true; laptop.visible = !!s.laptop; buddy.root.visible = !!s.buddy; state = s;
 }
-
-// ── Claude: 카드 줄 위를 깡총깡총 ──
-const hopHost = document.getElementById('hop'), rail = document.getElementById('grid'), carouselEl = document.getElementById('carousel');
-const hop = makeView(hopHost);
-let buddy = null, buddyH = 1;
-const jump = {v: 0, last: -1e9, dir: 1, ph: 0, yaw: 0, x: 0, squash: 0, big: 0};
-window.addEventListener('cat', e => {
-  apply(e.detail); jump.big = 1; if (jump.ph % 1 < 0.02) jump.ph = Math.floor(jump.ph) + 0.03;
-});
-
-function placeHop(){
-  // 카드 윗면 위에 Claude가 설 띠
-  const h = Math.round(min(96, max(72, carouselEl.clientWidth * 0.075)));
-  carouselEl.style.setProperty('--hop-h', h + 'px');
+async function go(key){
+  const s = STATES[key]; s.m = await person(s.who);
+  if (!state){ show(s); setView(s.view, true); return; }
+  next = s; spinAt = T; setView(s.view);       // 돌기 시작 → 등을 보일 때 옷이 바뀐다
 }
-new ResizeObserver(placeHop).observe(carouselEl); placeHop();
+window.addEventListener('cat', e => go(e.detail));
 
 const clock = new THREE.Clock();
 let T = 0, visible = true;
-new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); }).observe(document.querySelector('.page'));
+new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(host);
 function frame(){
   requestAnimationFrame(frame);
   const dt = min(clock.getDelta(), 0.05);
-  if (!visible || document.hidden || !state.m) return;
+  if (!visible || document.hidden || !state) return;
   T += dt;
-  const t = reduce ? 0.5 : T, ph = (t % 2) / 2 * 2 * PI, now = performance.now();
+  const t = reduce ? 0.5 : T, ph = (t % 2) / 2 * 2 * PI;
+  let spin = 0;
+  const k = (T - spinAt) / SPIN;
+  if (k < 1 && !reduce){ const e = k * k * (3 - 2 * k); spin = e * PI * 2; if (next && k >= 0.5){ show(next); next = null; } }
+  else if (next){ show(next); next = null; }
 
-  // 내 캐릭터 (제자리)
   const m = state.m;
   m.root.rotation.y = 0; m.root.position.set(0, 0, 0);
-  pose(m, state.anim, t); if (state.bones) bend(m, state.bones(ph));
-  let y = state.y || 0;
-  const bk = min(1, (now - blendAt) / 600);
-  if (prevPose && bk < 1){ const e = smooth(bk); mix(m, prevPose, capture(m), e); y = prevY + (y - prevY) * e; }
-  m.root.position.y = y; m.root.rotation.y = state.yaw || 0;
-  const pk = reduce ? 1 : min(1, (now - popAt) / 420), u = pk - 1;
-  m.root.scale.setScalar(0.75 + 0.25 * (1 + 2.2 * u ** 3 + 1.2 * u ** 2));   // 살짝 튕기며 등장
-  if (fly){ fly.t = min(1, fly.t + dt / 0.6); const e = 1 - (1 - fly.t) ** 3;
-    upper.cam.position.lerpVectors(fly.from, fly.cam, e); look.lerpVectors(fly.fromT, fly.look, e); if (fly.t >= 1) fly = null; }
-  upper.cam.lookAt(look); upper.r.render(upper.scene, upper.cam);
-
-  // Claude
-  if (buddy){
-    const v = (window.railMotion && window.railMotion.v) || 0;
-    jump.v = approach(jump.v, v, dt * 8);
-    if (abs(v) > 0.015) jump.last = now;
-    const moving = !reduce && now - jump.last < 250;
-    if (moving && abs(jump.v) > 0.01) jump.dir = Math.sign(jump.v);
-    const speed = min(abs(jump.v), 3);
-    // 스크롤하는 동안 계속 깡총, 멈추면 지금 점프만 마치고 착지
-    if (moving || jump.ph % 1 > 0.001){
-      const before = jump.ph;
-      jump.ph += dt * (jump.big > 0 ? 1.5 : 1.5 + speed * 2.5);
-      if (Math.floor(jump.ph) > Math.floor(before)){
-        jump.squash = 1; jump.big = 0;
-        if (!moving) jump.ph = Math.floor(jump.ph);
-      }
-    }
-    const f = jump.ph % 1, height = buddyH * (jump.big > 0 ? 1.5 : 0.55 + speed * 0.15) * sin(PI * f);
-    jump.squash = approach(jump.squash, 0, dt * 7);
-    jump.yaw = approach(jump.yaw, moving ? jump.dir * PI / 2 : 0, dt * 6);
-    jump.x = approach(jump.x, moving ? jump.dir * buddyH * 0.8 : 0, dt * 4);
-    const air = f > 0.001;
-    pose(buddy, air || moving ? 'Run' : 'Idle', t);
-    buddy.root.position.set(jump.x, max(0, height), 0);
-    buddy.root.rotation.y = jump.big > 0 ? f * 2 * PI : jump.yaw;   // 분야 바꾸면 한 바퀴 돌며 점프
-    const s = 0.5, sq = jump.squash * 0.25;
-    buddy.root.scale.set(s * (1 + sq * 0.6), s * (1 - sq), s * (1 + sq * 0.6));
-    // 띠의 맨 아래 = 카드 윗면. Claude 키가 화면에서 늘 같은 px이 되도록 카메라를 맞춘다
-    const hpx = hopHost.clientHeight, px = innerWidth < 641 ? 50 : 60, H = hpx * buddyH / px;
-    hop.cam.fov = 20; hop.cam.position.set(0, H / 2, H / 2 / Math.tan(10 * PI / 180)); hop.cam.lookAt(0, H / 2, 0); hop.cam.updateProjectionMatrix();
-    hop.r.render(hop.scene, hop.cam);
+  pose(m, 'Idle', t); if (state.bones) bend(m, state.bones(ph));
+  m.root.position.y = state.y || 0; m.root.rotation.y = (state.yaw || 0) + spin;
+  if (laptop.visible){ const a = (state.yaw || 0) + spin; laptop.position.set(sin(a) * 0.78, 0, Math.cos(a) * 0.78); laptop.rotation.y = PI + a; }
+  if (buddy.root.visible){
+    pose(buddy, 'Idle', t);
+    const hop = Math.abs(sin(t * 3.2)) * 0.28;
+    buddy.root.position.set(1.15, hop, 0.5); buddy.root.rotation.y = -0.45 + 0.25 * sin(t * 1.6);
+    const sq = hop < 0.03 ? 0.08 : 0; buddy.root.scale.set(0.5 * (1 + sq), 0.5 * (1 - sq), 0.5 * (1 + sq));
   }
+  if (fly){ fly.t = min(1, fly.t + dt / SPIN); const e = 1 - (1 - fly.t) ** 3;
+    cam.position.lerpVectors(fly.from, fly.cam, e); look.lerpVectors(fly.fromT, fly.look, e); if (fly.t >= 1) fly = null; }
+  cam.lookAt(look); renderer.render(scene, cam);
 }
 
 (async () => {
   try {
     const [, lp, cl] = await Promise.all([person('tweed'), loadGLB('models/laptop.glb'), loadGLB('models/claude.glb')]);
-    laptop = lp.scene; laptop.position.set(0, 0, 0.78); laptop.rotation.y = PI; laptop.scale.setScalar(0.6); upper.scene.add(laptop);
-    buddy = rig(cl); hop.scene.add(cl.scene);
-    buddyH = new THREE.Box3().setFromObject(cl.scene).getSize(new THREE.Vector3()).y * 0.5;
-    await apply(null);
-    frame();
-    stage.classList.add('live');
+    laptop = lp.scene; laptop.scale.setScalar(0.6); scene.add(laptop);
+    buddy = rig(cl); scene.add(cl.scene);
+    await go('finance');
+    frame(); host.classList.add('live');
     (window.requestIdleCallback || setTimeout)(() => person('hiking'));
   } catch (err) { console.warn('3D 로드 실패, 이미지로 표시', err); }
 })();
