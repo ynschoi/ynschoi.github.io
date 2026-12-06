@@ -311,6 +311,16 @@ function pose(m, anim, t){
   const clip = m.clips.find(c => c.name === anim);
   if (clip){ m.mixer.clipAction(clip).play(); m.mixer.setTime(t % clip.duration); }
 }
+// 춤 동작 여섯 가지. sw = 박자에 맞춘 흔들림(-1~1), f = 이 동작이 얼마나 진행됐나(0~1), st = 서 있나
+const MOVES = [
+  (sw, f, b) => ({UpperArm_R:[0,0,-1.5-0.75*sw], Forearm_R:[0,0,-0.7+0.3*sw], UpperArm_L:[0,0,1.5-0.75*sw], Forearm_L:[0,0,0.7+0.3*sw], Head:[0,0,-0.16*sw], Spine:[0,0,0.14*sw], _yaw:0.3*sin(b/2), _hop:0.1*Math.abs(sw)}),            // 팔 번갈아 올리기
+  (sw, f, b) => ({UpperArm_R:[0,0,-2.45+0.4*sw], Forearm_R:[0,0,-0.2+0.25*sw], UpperArm_L:[0,0,2.45+0.4*sw], Forearm_L:[0,0,0.2+0.25*sw], Head:[0,0,0.2*sw], Spine:[0,0,-0.2*sw], _yaw:0, _hop:0.06*Math.abs(sw)}),                  // 두 팔 머리 위로 좌우 흔들기
+  (sw, f, b) => { const u = 0.5 + 0.5 * sin(b / 2); return {UpperArm_R:[-0.3*u,0,-0.35-2.0*u], Forearm_R:[0,0,-0.15], UpperArm_L:[-0.3*(1-u),0,0.35+2.0*(1-u)], Forearm_L:[0,0,0.15], Head:[-0.15,0.35*(u-0.5),0], Spine:[0,0.25*(u-0.5),0], _yaw:0.55*(u-0.5), _hop:0.08*Math.abs(sw)}; },   // 디스코: 한 팔씩 하늘 찌르기
+  (sw, f, b) => ({UpperArm_R:[-1.15,0,-0.3], Forearm_R:[-0.9+0.7*sw,0,0], UpperArm_L:[-1.15,0,0.3], Forearm_L:[-0.9-0.7*sw,0,0], Head:[0.1,0.18*sw,0], Spine:[0.12,0.12*sw,0], _yaw:0.2*sw, _hop:0.12*Math.abs(sw)}),                    // 앞에서 팔 굴리기
+  (sw, f, b) => ({UpperArm_R:[0,0,-1.45+0.25*sw], Forearm_R:[0,0,0.5*sw], UpperArm_L:[0,0,1.45+0.25*sw], Forearm_L:[0,0,0.5*sw], Head:[0,0,0.1*sw], _yaw:PI*2*(f*f*(3-2*f)), _hop:0.05*Math.abs(sw)}),                                   // 팔 벌리고 한 바퀴 돌기
+  (sw, f, b) => ({UpperArm_R:[-0.5,0,-1.9], Forearm_R:[0,0,-0.9*Math.abs(sw)], UpperArm_L:[-0.5,0,1.9], Forearm_L:[0,0,0.9*Math.abs(sw)], Head:[-0.2,0,0], Spine:[-0.08,0,0], _yaw:0, _hop:0.26*Math.abs(sin(b/2))}),                   // 만세하며 폴짝폴짝
+];
+const STEP = (sw) => ({Thigh_L:[0,0,0.22*Math.max(0,sw)], Thigh_R:[0,0,-0.22*Math.max(0,-sw)]});   // 서 있을 땐 발도 좌우로
 const ORDER = ['Hips','Spine','Neck','Head','UpperArm_L','Forearm_L','Hand_L','UpperArm_R','Forearm_R','Hand_R','Thigh_L','Shin_L','Foot_L','Thigh_R','Shin_R','Foot_R'];
 const AX = [new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,1)];
 function bend(m, offs){
@@ -376,8 +386,8 @@ function spinTo(key){
   turn.pend = key; turn.still = key === (want || state).key; turn.target = PI * 2; turn.v = Math.max(turn.v, 0);
 }
 // 불이 꺼지면(night 0→1) 주변 빛은 줄고 핀 조명만 세진다. 꺼지는 순간 캐릭터가 깜짝 놀란다.
-const night = {on: 0, k: 0, jolt: -1e9, dance: -1e9};
-window.addEventListener('lights', e => { night.on = e.detail ? 1 : 0; if (e.detail) night.dance = T; });
+const night = {on: 0, k: 0, jolt: -1e9, dance: -1e9, first: 0};
+window.addEventListener('lights', e => { night.on = e.detail ? 1 : 0; if (e.detail){ night.dance = T; night.first = Math.floor(Math.random() * MOVES.length); } });
 const DAY = [0xE6E6E4, 0xCDCDCB, 0xF2F2F0], DUSK = [0x343436, 0x1E1E20, 0x4A4A4C], cA = new THREE.Color(), cB = new THREE.Color();
 window.addEventListener('cat', e => { if (!state || e.detail !== (want || state).key) spinTo(e.detail); });
 // 캐릭터를 톡 치면 같은 분야의 다른 옷으로 갈아입는다
@@ -442,14 +452,21 @@ function frame(){
   const jk = (T - night.jolt) / 0.9, jolt = jk < 1 && !reduce ? sin(Math.min(1, jk * 3) * PI / 2) * (1 - Math.max(0, jk - 0.55) / 0.45) : 0;
   // 춤: 불이 꺼져 핀 조명만 남으면, 꺼져 있는 동안 팔을 번갈아 흔들며 들썩인다
   night.d = (night.d || 0) + ((night.on && !reduce ? 1 : 0) - (night.d || 0)) * Math.min(1, dt * 6); const dance = night.d < 0.002 ? 0 : night.d, beat = (T - night.dance) * PI * 2 * 2.1, sw = sin(beat);
+  // 3초마다 다음 동작으로 부드럽게 넘어간다
+  const dz = {_yaw: 0, _hop: 0};
+  if (dance){ const SEG = 3.05, td = Math.max(0, T - night.dance), i = Math.floor(td / SEG), f = (td % SEG) / SEG, mix = Math.max(0, (f - 0.88) / 0.12), w = mix * mix * (3 - 2 * mix);
+    const st = !state.y, A = MOVES[(i + night.first) % MOVES.length](sw, f, beat), B = MOVES[(i + 1 + night.first) % MOVES.length](sw, 0, beat);
+    if (st){ Object.assign(A, STEP(sw)); Object.assign(B, STEP(sw)); }
+    for (const n of new Set([...Object.keys(A), ...Object.keys(B)])){ const a = A[n] ?? (n[0] === '_' ? 0 : [0,0,0]), c = B[n] ?? (n[0] === '_' ? 0 : [0,0,0]);
+      dz[n] = n[0] === '_' ? a + (c - a) * w : a.map((v, k) => v + (c[k] - v) * w); } }
   const act = Math.max(jolt, dance);
   pose(m, act > 0.5 ? 'Idle' : state.anim || 'Idle', t);
   { const b = state.bones ? state.bones(ph) : {}, up = jolt > 0
       ? {UpperArm_R:[0,0,-2.3], Forearm_R:[0,0,-0.5], UpperArm_L:[0,0,2.3], Forearm_L:[0,0,0.5], Head:[-0.3,0,0], Spine:[-0.12,0,0]}
-      : {UpperArm_R:[0,0,-1.5-0.75*sw], Forearm_R:[0,0,-0.7+0.3*sw], UpperArm_L:[0,0,1.5-0.75*sw], Forearm_L:[0,0,0.7+0.3*sw], Head:[0,0,-0.16*sw], Spine:[0,0,0.14*sw]};
-    if (act > 0){ const o = {...b}; for (const n in up){ const from = b[n] || [0,0,0]; o[n] = from.map((v, i) => v + (up[n][i] - v) * act); } bend(m, o); } else if (state.bones) bend(m, b);
+      : dz;
+    if (act > 0){ const o = {...b}; for (const n in up){ if (n[0] === '_') continue; const from = b[n] || [0,0,0]; o[n] = from.map((v, i) => v + (up[n][i] - v) * act); } bend(m, o); } else if (state.bones) bend(m, b);
   }
-  m.root.position.y = (state.y || 0) + (jk < 1 && jk > 0 && !reduce ? 0.32 * sin(Math.min(1, jk / 0.6) * PI) : 0) + dance * 0.1 * Math.abs(sin(beat)); m.root.rotation.y = (state.yaw || 0) + spin + dance * 0.3 * sin(beat / 2);
+  m.root.position.y = (state.y || 0) + (jk < 1 && jk > 0 && !reduce ? 0.32 * sin(Math.min(1, jk / 0.6) * PI) : 0) + dance * dz._hop; m.root.rotation.y = (state.yaw || 0) + spin + dance * dz._yaw;
   // 조명 전환
   night.k += (night.on - night.k) * Math.min(1, dt * 5); { const n = night.k;
     hemi.intensity = 2.2 - 1.95 * n; sun.intensity = 2.2 - 2.0 * n; stage.spot.intensity = 410 * n; stage.pool.material.color.setScalar(3.2 * n);
