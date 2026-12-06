@@ -64,7 +64,10 @@ h2{font-size:clamp(22px,3vw,30px);font-weight:500;letter-spacing:-.03em}
 .all:hover{color:var(--text)}
 .grid{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 14px)/2);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*clamp(20px,5vw,48px));padding:0 clamp(20px,5vw,48px);scroll-padding:0 clamp(20px,5vw,48px);transition:opacity .25s,transform .25s}
 .grid::-webkit-scrollbar{display:none}
-.grid.swap{opacity:0;transform:translateY(8px)}
+.grid.flow{scroll-snap-type:none}
+.grid.wrapall .clone{display:none}
+.idx{will-change:opacity,transform}
+.pick i{width:1px;height:14px;background:var(--line);margin:6px 5px;display:block}
 .grid.wrapall{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible}
 .card{scroll-snap-align:start;display:block}
 .thumb{aspect-ratio:2/1;background:var(--platform);display:grid;place-items:center;position:relative;overflow:hidden;transition:background .25s}
@@ -183,26 +186,44 @@ const $ = s => document.querySelector(s), pad = n => String(n).padStart(2, '0');
 let cur = 0, showAll = false;
 
 $('#next').onclick = () => select((cur + 1) % CATS.length);
-$('#all').onclick = () => { showAll = !showAll; document.body.classList.toggle('all', showAll); $('#all').textContent = showAll ? 'By category ↗' : 'View all ↗'; draw(true); };
+$('#all').onclick = () => { showAll = !showAll; document.body.classList.toggle('all', showAll); $('#all').textContent = showAll ? 'By category ↗' : 'View all ↗'; draw(); };
 
-function card(p, i){
+function card(p, i, k, clone){
   const tag = p.url ? 'a' : 'div';
-  return `<${tag} class="card" ${p.url ? `href="${p.url}"` : ''}>
+  return `<${tag} class="card${clone ? ' clone' : ''}" data-c="${CATS.findIndex(c => c.key === p.cat)}" ${i ? '' : `data-a="${k}"`} ${p.url ? `href="${p.url}"` : ''} ${clone ? 'aria-hidden="true" tabindex="-1"' : ''}>
     <div class="thumb"><span aria-hidden="true">${p.icon}</span><em class="${p.live ? 'live' : ''}">${p.live ? 'LIVE' : 'WIP'}</em></div>
     <b>${p.title}</b><p>${p.desc}</p><small>${pad(i + 1)} — ${p.kind}</small></${tag}>`;
 }
-function draw(animate){
-  const g = $('#grid'), list = showAll ? PROJECTS : PROJECTS.filter(p => p.cat === CATS[cur].key);
-  const put = () => { g.classList.toggle('wrapall', showAll); g.innerHTML = list.map(card).join(''); g.scrollLeft = 0; g.classList.remove('swap'); };
-  if (!animate) return put();
-  g.classList.add('swap'); setTimeout(put, 250);
-}
+// 카드는 한 줄로 이어져 있다: [마지막 분야 복제] 분야 0·1·2·3 [첫 분야 복제]. 원판이 도는 만큼 이 줄이 흘러간다.
+const g = $('#grid'), of = k => PROJECTS.filter(p => p.cat === CATS[(k + CATS.length) % CATS.length].key);
+g.innerHTML = [-1, 0, 1, 2, 3, 4].map(k => of(k).map((p, i) => card(p, i, k, k < 0 || k > 3)).join('')).join('');
+const A = k => g.querySelector(`[data-a="${k}"]`).offsetLeft - g.firstElementChild.offsetLeft;     // 분야 k의 첫 카드 위치
+function draw(){ g.classList.toggle('wrapall', showAll); if (!showAll) g.scrollLeft = A(cur); }
+
+// 3D가 매 프레임 알려 준다: p = 한 바퀴 중 얼마나 돌았나(0~1), from → to 분야, yaw = 정면에서 벗어난 각도
+let s0 = null, dest = 0;
+const idx = $('.idx'), ease = x => x * x * (3 - 2 * x);
+window.flow = (p, from, to, active, yaw) => {
+  const c = Math.cos(yaw / 2) ** 2; idx.style.opacity = c; idx.style.transform = `translateY(${(1 - c) * -8}px)`;
+  if (showAll) return;
+  if (!active){ if (s0 !== null){ g.scrollLeft = from === to ? s0 : A(to); s0 = null; g.classList.remove('flow'); } return; }
+  if (from === to) return;
+  if (s0 === null){ s0 = g.scrollLeft; g.classList.add('flow'); }
+  const n = CATS.length; dest = to === (from + 1) % n ? from + 1 : to === (from + n - 1) % n ? from - 1 : to;
+  g.scrollLeft = s0 + (A(dest) - s0) * ease(p);
+};
+// 카드를 손으로 밀어 다른 분야까지 가면 원판도 따라 돈다
+let st = 0;
+g.addEventListener('scroll', () => { clearTimeout(st); if (s0 !== null || showAll) return;
+  st = setTimeout(() => { if (s0 !== null || showAll) return; const x = g.scrollLeft + g.firstElementChild.offsetLeft + 12;
+    const el = [...g.children].find(e => e.offsetLeft + e.offsetWidth > x); if (el && +el.dataset.c !== cur) select(+el.dataset.c); }, 160); });
+addEventListener('resize', () => { if (s0 === null && !showAll) g.scrollLeft = A(cur); });
 window.select = function select(i, quiet){
   if (i === cur) return;
   cur = i; const c = CATS[i];
   $('#idx-n').textContent = `${pad(i + 1)} / ${pad(CATS.length)}`; $('#idx-t').textContent = c.name;
   $('#still').src = c.still; share();
-  if (!showAll) draw(true);
+  if (!quiet && !window.live3d && !showAll) g.scrollLeft = A(i);
   if (!quiet) window.dispatchEvent(new CustomEvent('cat', {detail: c.key}));
 };
 // 시안 고르기: 0은 지금 디자인. 원판 색도 같이 바뀐다.
@@ -212,15 +233,19 @@ const PALS = [
 ];
 function design(d){
   d = Math.max(0, Math.min(PALS.length - 1, d | 0)); window.PAL = PALS[d]; document.documentElement.dataset.d = d;
-  document.querySelectorAll('#pick button').forEach((b, k) => b.setAttribute('aria-pressed', k === d));
+  document.querySelectorAll('#pick [data-d]').forEach((b, k) => b.setAttribute('aria-pressed', k === d));
   try{ history.replaceState(null, '', d ? '?d=' + d : location.pathname); }catch(_){}
 }
-$('#pick').innerHTML = PALS.map((_, i) => `<button data-d="${i}">${i}</button>`).join('');
-$('#pick').onclick = e => { const b = e.target.closest('button'); if (b) design(+b.dataset.d); };
+// 원판 모양: 계단(조각마다 높이가 끊김) / 물결(높이가 이어짐)
+window.SHAPE = new URLSearchParams(location.search).get('s') === 'step' ? 'step' : 'wave';
+$('#pick').innerHTML = PALS.map((_, i) => `<button data-d="${i}">${i}</button>`).join('') + '<i></i><button data-s="step" aria-label="계단 원판">▙</button><button data-s="wave" aria-label="물결 원판">∿</button>';
+const shape = v => { window.SHAPE = v; document.querySelectorAll('#pick [data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v)); };
+$('#pick').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.s ? shape(b.dataset.s) : design(+b.dataset.d); };
+shape(window.SHAPE);
 design(+new URLSearchParams(location.search).get('d') || 0);
 window.SHARE = CATS.map(c => PROJECTS.filter(p => p.cat === c.key).length);
 const share = () => { const n = window.SHARE[cur]; $('#idx-s').textContent = `${n} of ${PROJECTS.length} projects`; };
-share(); draw(false);
+share(); draw(); requestAnimationFrame(draw);
 }
 </script>
 
@@ -265,8 +290,24 @@ const wedges = [];
     const top = flat(0xE5E3DA), side = flat(0xD6D4CA);
     const w = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: BASE + n / TOT * RISE, bevelEnabled: false, curveSegments: 1}), [top, side]);
     w.rotation.x = -PI / 2; w.position.y = -BASE; table.add(w);
-    wedges.push({mid: start - len / 2, len, top, side, mesh: w});
+    wedges.push({mid: start - len / 2, len, top, side, mesh: w, start, h: n / TOT});
     start -= len;
+  });
+  // 물결 원판: 조각 가운데 높이를 부드럽게 이어 붙인 띠. 조각마다 따로 만들어 색을 따로 칠한다.
+  const hAt = a => { const n = wedges.length; let i = 0;
+    for (let k = 0; k < n; k++){ let d = (wedges[k].mid - a) % (PI * 2); if (d < 0) d += PI * 2; const span = (wedges[k].len + wedges[(k + 1) % n].len) / 2;
+      if (d <= span){ const u = d / span, e = u * u * (3 - 2 * u); return wedges[k].h * (1 - e) + wedges[(k + 1) % n].h * e; } }
+    return wedges[i].h; };
+  wedges.forEach(wd => {
+    const seg = Math.max(10, Math.round(140 * wd.len / (PI * 2))), pos = [], uv = [], topI = [], sideI = [];
+    for (let i = 0; i <= seg; i++){ const a = wd.start - wd.len * i / seg, y = hAt(a) * RISE * 1.25, sx = sin(a), cz = Math.cos(a);
+      pos.push(sx * R, y, cz * R,  sx * IN, y, cz * IN,  sx * R, -BASE, cz * R,  sx * IN, -BASE, cz * IN);
+      uv.push(sx * R, cz * R,  sx * IN, cz * IN,  a * R, y,  a * IN, y);
+      if (i < seg){ const o = i * 4, q = o + 4; topI.push(o, o + 1, q, o + 1, q + 1, q); sideI.push(o, q, o + 2, q, q + 2, o + 2, o + 1, o + 3, q + 1, q + 1, o + 3, q + 3); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex([...topI, ...sideI]); geo.addGroup(0, topI.length, 0); geo.addGroup(topI.length, sideI.length, 1);
+    const top = flat(0xE5E3DA), side = flat(0xD6D4CA); top.side = side.side = THREE.DoubleSide;
+    wd.wave = {mesh: new THREE.Mesh(geo, [top, side]), top, side}; table.add(wd.wave.mesh);
   });
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(IN + 0.002, IN + 0.002, BASE, 64), [flat(0xD6D4CA), flat(0xEDEBE3), flat(0xD6D4CA)]);
   hub.position.y = -BASE / 2; table.add(hub); table.userData.hub = hub.material;
@@ -374,10 +415,12 @@ const drop = e => { const d = turn.drag; if (!d || (e && e.pointerId !== d.id)) 
   // 충분히 돌렸거나 휙 튕겼으면 끝까지 돌아 넘어가고, 아니면 제자리로
   const lean = turn.yaw + turn.v * 0.25;
   const home = Math.abs(lean) < 0.6 || (Math.abs(turn.v) > 1 && Math.sign(turn.v) !== Math.sign(turn.yaw));
-  turn.target = home ? 0 : Math.sign(lean) * PI * 2;
+  const over = turn.from != null && KEYS.indexOf((want || state).key) !== turn.from;      // 이미 다음 분야로 넘어왔으면 그대로 마저 돈다
+  turn.target = home || over ? 0 : Math.sign(lean) * PI * 2;
 };
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 
+const tmpC = new THREE.Color();
 const clock = new THREE.Clock();
 let T = 0, visible = true;
 new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(host);
@@ -388,7 +431,7 @@ function frame(){
   T += dt;
   const t = reduce ? 0.5 : T, ph = (t % 2) / 2 * 2 * PI;
   if (!turn.drag && turn.target !== null){       // 스프링으로 목표 각도까지
-    turn.v = Math.max(-14, Math.min(14, turn.v + ((turn.target - turn.yaw) * 60 - turn.v * 15) * dt)); turn.yaw += turn.v * dt;
+    turn.v = Math.max(-9, Math.min(9, turn.v + ((turn.target - turn.yaw) * 20 - turn.v * 7.4) * dt)); turn.yaw += turn.v * dt;   // 길게 미끄러지다 살짝 넘쳤다 돌아온다
     if (Math.abs(turn.yaw) > PI) cross(Math.sign(turn.yaw));
     if (Math.abs(turn.target - turn.yaw) < 0.002 && Math.abs(turn.v) < 0.02){ turn.yaw = turn.target; turn.v = 0; turn.target = null; turn.still = false; }
   }
@@ -396,14 +439,27 @@ function frame(){
   { const i = KEYS.indexOf((want || state).key), n = KEYS.length, w = wedges[i], o = wedges[(i + (turn.yaw > 0 ? 1 : n - 1)) % n];
     const R = -w.mid + (turn.still ? 0 : turn.yaw / (PI * 2) * (w.len + o.len) / 2); table.rotation.y = R;
     const P = window.PAL; { const h = table.userData.hub; h[0].color.setHex(P.side); h[1].color.setHex(P.hub); h[2].color.setHex(P.side); }
+    // 강조색은 조각 경계가 정면을 지날 때 옆 조각으로 번져 간다
+    const wave = window.SHAPE === 'wave';
     wedges.forEach(x => { let d = (-R - x.mid) % (PI * 2); if (d > PI) d -= PI * 2; if (d < -PI) d += PI * 2;
-      const on = Math.abs(d) <= x.len / 2; x.top.color.setHex(on ? P.on : P.top); x.side.color.setHex(on ? P.onSide : P.side); }); }
+      const k = Math.max(0, Math.min(1, (x.len / 2 - Math.abs(d)) / 0.3 + 0.5)), on = k * k * (3 - 2 * k);
+      x.mesh.visible = !wave; x.wave.mesh.visible = wave;
+      for (const q of [x, x.wave]){ q.top.color.setHex(P.top).lerp(tmpC.setHex(P.on), on); q.side.color.setHex(P.side).lerp(tmpC.setHex(P.onSide), on); } }); }
+  // 아래 카드와 글씨에 진행도를 알린다
+  { const ci = KEYS.indexOf((want || state).key), sg = Math.sign(turn.yaw), moving = !!(turn.drag && turn.drag.on) || turn.target !== null || Math.abs(turn.yaw) > 1e-4;
+    if (turn.from == null) turn.from = ci;
+    if (!moving || turn.still){ if (!moving){ window.flow(0, turn.from, ci, false, 0); turn.from = ci; turn.dir = 0; } else window.flow(0, ci, ci, true, turn.yaw); }
+    else { if (ci === turn.from){ if (sg) turn.dir = sg; } else if (sg === turn.dir){ window.flow(1, turn.from, ci, false, 0); turn.from = ci; }   // 정면을 지나 계속 돌면 거기서 새로 시작
+      const a = Math.abs(turn.yaw) / (PI * 2);
+      if (ci === turn.from) window.flow(a, ci, KEYS.indexOf(turn.pend || near(turn.dir || 1)), true, turn.yaw); else window.flow(1 - a, turn.from, ci, true, turn.yaw); } }
   const spin = turn.yaw;
 
   const m = state.m;
   m.root.rotation.y = 0; m.root.position.set(0, 0, 0);
   pose(m, state.anim || 'Idle', t); if (state.bones) bend(m, state.bones(ph));
   m.root.position.y = state.y || 0; m.root.rotation.y = (state.yaw || 0) + spin;
+  // 등을 보이는 순간 살짝 움츠렸다 펴지며 옷이 바뀐다
+  { const b = Math.exp(-((Math.abs(turn.yaw) - PI) ** 2) / 0.35) * (reduce ? 0 : 1); m.root.scale.set(1 + 0.07 * b, 1 - 0.13 * b, 1 + 0.07 * b); }
   if (laptop.visible){ const a = (state.yaw || 0) + spin; laptop.position.set(sin(a) * 0.78, 0, Math.cos(a) * 0.78); laptop.rotation.y = PI + a; }
   if (buddy.root.visible){
     pose(buddy, 'Idle', t);
@@ -423,7 +479,7 @@ function frame(){
     laptop = lp.scene; laptop.scale.setScalar(0.6); scene.add(laptop);
     buddy = rig(cl); scene.add(cl.scene);
     state = null; swap('finance', true); await person('tweed');
-    frame(); host.classList.add('live');
+    window.live3d = true; frame(); host.classList.add('live');
     (window.requestIdleCallback || setTimeout)(() => ['hiking','running','waves','kebaya'].reduce((p, n) => p.then(() => person(n)), Promise.resolve()).catch(() => {}));
   } catch (err) { console.warn('3D 로드 실패, 이미지로 표시', err); }
 })();
