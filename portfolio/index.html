@@ -64,7 +64,7 @@ html.dark .show.live .spot{opacity:1}
 .spot{background:rgba(255,238,205,.2);-webkit-mask-composite:source-in;mask-composite:intersect;
   -webkit-mask-image:conic-gradient(from 0deg at 50% -18%,transparent 0 157deg,#000 166deg 194deg,transparent 203deg),linear-gradient(#000,#000 62%,transparent 86%);
   mask-image:conic-gradient(from 0deg at 50% -18%,transparent 0 157deg,#000 166deg 194deg,transparent 203deg),linear-gradient(#000,#000 62%,transparent 86%)}
-.lamp{font-size:13px;color:var(--sub);display:inline-flex;align-items:center;gap:7px}
+.lamp{min-width:92px;justify-content:flex-end;font-size:13px;color:var(--sub);display:inline-flex;align-items:center;gap:7px}
 .lamp:before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
 .dark .lamp:before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 8px 2px rgba(255,217,138,.6)}
 body,.thumb,.thumb span,.bar,.projects{transition:color .7s,background-color .7s,box-shadow .7s}
@@ -192,7 +192,9 @@ let cur = 0, showAll = false;
 
 // 불 끄기/켜기: 색이 바뀌고 캐릭터가 놀란다. 무대 조명은 켜진 채로 남는다.
 $('#lamp').onclick = () => { const on = document.documentElement.classList.toggle('dark');
-  $('#lamp').setAttribute('aria-pressed', on); $('#lamp').textContent = on ? 'Lights on' : 'Lights off';
+  $('#lamp').setAttribute('aria-pressed', on); clearTimeout(window.sorry);
+  // 끄면 놀란 캐릭터에게 잠깐 "...미안" 하고 나서 다시 켜는 버튼이 된다
+  $('#lamp').textContent = on ? '...미안' : 'Lights off'; if (on) window.sorry = setTimeout(() => { $('#lamp').textContent = 'Lights on'; }, 2000);
   window.dispatchEvent(new CustomEvent('lights', {detail: on})); };
 $('#next').onclick = () => select((cur + 1) % CATS.length);
 $('#all').onclick = () => { showAll = !showAll; document.body.classList.toggle('all', showAll); $('#all').textContent = showAll ? 'By category ↗' : 'View all ↗'; draw(); };
