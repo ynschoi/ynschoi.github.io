@@ -450,12 +450,12 @@ function frame(){
   m.root.rotation.y = 0; m.root.position.set(0, 0, 0);
   // 놀람: 0.9초 동안 팔을 번쩍 들고 폴짝 뛴다
   const jk = (T - night.jolt) / 0.9, jolt = jk < 1 && !reduce ? sin(Math.min(1, jk * 3) * PI / 2) * (1 - Math.max(0, jk - 0.55) / 0.45) : 0;
-  // 춤: 불이 꺼져 핀 조명만 남으면 여섯 동작을 세 번씩 흔들고(약 9초) 하던 일로 돌아간다
-  const SEG = 3 / 2.1, dancing = night.on && !reduce && T - night.dance < SEG * MOVES.length;   // 동작마다 세 번씩 흔들고 나면 하던 일로 돌아간다
+  // 춤: 불이 꺼져 핀 조명만 남으면 매번 다른 두 동작을 세 번씩 흔들고(3초) 하던 일로 돌아간다
+  const SEG = 1.5, NMOV = 2, dancing = night.on && !reduce && T - night.dance < SEG * NMOV;   // 3초: 두 동작을 세 번씩 흔들고 하던 일로 돌아간다
   night.d = (night.d || 0) + ((dancing ? 1 : 0) - (night.d || 0)) * Math.min(1, dt * 6); const dance = night.d < 0.002 ? 0 : night.d, beat = (T - night.dance) * PI * 2 * 2.1, sw = sin(beat);
   // 세 번 흔들 때마다 다음 동작으로 부드럽게 넘어간다
   const dz = {_yaw: 0, _hop: 0};
-  if (dance){ const td = Math.min(Math.max(0, T - night.dance), SEG * MOVES.length - 1e-3), i = Math.floor(td / SEG), f = (td % SEG) / SEG, mix = i === MOVES.length - 1 ? 0 : Math.max(0, (f - 0.85) / 0.15), w = mix * mix * (3 - 2 * mix);
+  if (dance){ const td = Math.min(Math.max(0, T - night.dance), SEG * NMOV - 1e-3), i = Math.floor(td / SEG), f = (td % SEG) / SEG, mix = i === NMOV - 1 ? 0 : Math.max(0, (f - 0.85) / 0.15), w = mix * mix * (3 - 2 * mix);
     const st = !state.y, A = MOVES[(i + night.first) % MOVES.length](sw, f, beat), B = MOVES[(i + 1 + night.first) % MOVES.length](sw, 0, beat);
     if (st){ Object.assign(A, STEP(sw)); Object.assign(B, STEP(sw)); }
     for (const n of new Set([...Object.keys(A), ...Object.keys(B)])){ const a = A[n] ?? (n[0] === '_' ? 0 : [0,0,0]), c = B[n] ?? (n[0] === '_' ? 0 : [0,0,0]);
