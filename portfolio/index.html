@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YOUNGSU · Analyst · Developer · Adventurer</title>
+<meta name="description" content="평일엔 분석가, 퇴근하면 개발자, 주말엔 산. 영수가 만든 프로젝트 모음.">
+<meta property="og:title" content="YOUNGSU · Analyst · Developer · Adventurer">
+<meta property="og:description" content="Finance · Bodybuilding · Travel — 직접 만든 프로젝트 모음">
+<meta property="og:image" content="img/og.png">
+<link rel="preload" as="image" href="img/all.webp">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+:root{
+  --bg:#ffffff; --surface:#fafafa; --ink:#18181b; --ink2:#71717a; --line:#e4e4e7; --line2:#d4d4d8;
+  --accent:#2563eb; --accent-tint:#eff4ff; --ok:#34c759; --idea:#a1a1aa;
+  --r-md:12px; --r-lg:16px; --r-xl:20px; --shadow:0 2px 8px rgba(0,0,0,.08);
+  --font:'Pretendard',-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{padding:72px 0 8px;text-align:center}
+.name{font-size:44px;font-weight:800;letter-spacing:.14em;display:inline-flex;align-items:center;gap:10px}
+.name i{width:12px;height:12px;border-radius:50%;background:var(--accent);display:inline-block;transform:translateY(-12px)}
+.roles{margin-top:10px;font-size:17px;color:var(--ink2);font-weight:500;letter-spacing:.02em}
+.roles b{color:var(--ink);font-weight:600}
+.roles span{margin:0 10px;color:var(--line2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:end;padding:40px 0 0}
+.cats{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.cats button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r-md);font-size:17px;font-weight:600;width:100%;box-sizing:border-box}
+.cats button:hover{background:var(--surface)}
+.cats button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cats .dot{width:8px;height:8px;border-radius:50%;background:var(--line2);flex:none}
+.cats .cnt{margin-left:auto;font-size:13px;color:var(--ink2);font-weight:500;font-variant-numeric:tabular-nums}
+.cats button[aria-pressed="true"]{background:var(--accent-tint);color:var(--accent)}
+.cats button[aria-pressed="true"] .dot{background:var(--accent)}
+.cats button[aria-pressed="true"] .cnt{color:var(--accent)}
+
+.pie-box{display:flex;align-items:center;gap:28px;margin-top:28px}
+.pie-box h2{font-size:13px;font-weight:600;color:var(--ink2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.pie-box p{font-size:14px;color:var(--ink2)}
+svg.pie{width:200px;height:200px;flex:none;overflow:visible}
+.seg{cursor:pointer;transition:fill .2s, transform .2s;transform-origin:100px 100px;outline:none}
+.seg:hover{transform:scale(1.03)}
+.seg.on{fill:var(--accent)!important;transform:scale(1.05)}
+.seg:focus-visible{stroke:var(--accent);stroke-width:3}
+.seg-label{font-size:11px;font-weight:600;fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+.pie-center{cursor:pointer}
+.pie-center text{font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+
+.stage{position:relative;aspect-ratio:1/1;margin-bottom:-2px;background:radial-gradient(ellipse 46% 7% at 50% 97%,rgba(0,0,0,.10),transparent 70%),radial-gradient(circle at 50% 60%,#f4f4f5 0,#fff 62%)}
+.stage img{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;object-fit:contain;transition:opacity .25s, transform .25s}
+.stage img.swap{opacity:0;transform:translateY(8px)}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .4s;cursor:grab;touch-action:pan-y;border-radius:var(--r-xl)}
+.stage canvas:active{cursor:grabbing}
+.stage.live canvas{opacity:1}
+.stage.live img{opacity:0!important}
+.hint{position:absolute;left:8px;bottom:10px;font-size:12px;color:var(--ink2);background:rgba(255,255,255,.8);padding:4px 12px;border-radius:999px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.stage.live .hint{opacity:1}
+.bubble{position:absolute;left:50%;top:2%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:9px 16px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow)}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+
+/* projects */
+.proj-head{display:flex;align-items:baseline;justify-content:space-between;margin:28px 0 8px;gap:16px}
+.proj-head h2{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.proj-head .reset{all:unset;cursor:pointer;white-space:nowrap;font-size:14px;font-weight:600;color:var(--accent);padding:6px 14px;border-radius:999px;background:var(--accent-tint)}
+.proj-head .reset[hidden]{display:none}
+.carousel{position:relative;padding-bottom:24px}
+.rail{--cw:min(320px,78vw);display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  padding:0 calc(50% - var(--cw)/2) 36px;perspective:1200px;-webkit-overflow-scrolling:touch;cursor:grab;overscroll-behavior-x:contain}
+.rail::-webkit-scrollbar{display:none}
+.rail.dragging{cursor:grabbing;scroll-snap-type:none}
+.rail.dragging .card{pointer-events:none}
+.rail .card{flex:0 0 var(--cw);scroll-snap-align:center;transition:box-shadow .2s;will-change:transform,opacity;transform-origin:50% 60%}
+.rail .card.center{box-shadow:0 14px 36px rgba(0,0,0,.12);border-color:var(--line2)}
+.rail .card.enter{animation:enter .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes enter{from{opacity:0;translate:60px 0}to{opacity:1;translate:0 0}}
+.nav{display:flex;align-items:center;justify-content:center;gap:16px;padding-bottom:64px}
+.nav button.arrow{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:18px;color:var(--ink);background:#fff;box-shadow:var(--shadow)}
+.nav button.arrow:disabled{opacity:.3;cursor:default}
+.nav button.arrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dots{display:flex;gap:8px}
+.dots button{all:unset;cursor:pointer;width:8px;height:8px;border-radius:999px;background:var(--line2);transition:width .25s,background .25s}
+.dots button.on{width:22px;background:var(--accent)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 24px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);transition:transform .15s, box-shadow .15s;text-decoration:none;min-height:220px}
+.card.hide{display:none}
+.card .top{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}
+.status{font-size:12px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.status:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--s,var(--idea))}
+.status.live{--s:var(--ok)} .status.wip{--s:var(--accent)} .status.idea{--s:var(--idea)}
+.icon{width:48px;height:48px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:24px}
+.card h3{font-size:18px;font-weight:700}
+.card p{font-size:14px;color:var(--ink2);margin-top:-8px}
+.card .go{margin-top:auto;font-size:13px;font-weight:600;color:var(--accent)}
+.card .go.off{color:var(--idea)}
+
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media (max-width:860px){
+  header{padding-top:48px}
+  .name{font-size:34px}
+  .hero{grid-template-columns:1fr;gap:8px}
+  .stage{max-width:440px;width:100%;margin:0 auto -2px}
+}
+@media (max-width:560px){
+  .hint{display:none}
+  .carousel{margin:0 -24px}
+  .rail{--cw:72vw;gap:14px}
+  .roles{font-size:14px} .roles span{margin:0 6px}
+  .pie-box{flex-direction:column;align-items:flex-start}
+  svg.pie{align-self:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="name">YOUNGSU<i aria-hidden="true"></i></h1>
+    <p class="roles"><b>Analyst</b><span>·</span><b>Developer</b><span>·</span><b>Adventurer</b></p>
+  </header>
+
+  <section class="hero">
+    <div>
+      <ul class="cats" id="cats"></ul>
+      <div class="pie-box">
+        <svg class="pie" id="pie" viewBox="0 0 200 200" role="group" aria-label="분야별 프로젝트"></svg>
+        <div>
+          <h2>my projects</h2>
+          <p>조각을 누르면 그 분야 프로젝트만 보여요.<br>가운데를 누르면 전체로 돌아가요.</p>
+        </div>
+      </div>
+      <div class="proj-head">
+        <h2 id="proj-title">All projects</h2>
+        <button class="reset" id="reset" hidden>전체 보기</button>
+      </div>
+    </div>
+    <div class="stage" aria-live="polite">
+      <img id="char" src="img/all.webp" alt="노트북으로 코딩하는 캐릭터와 Claude">
+      <div class="hint">카드를 넘기면 같이 걸어요 · 드래그로 돌려보기</div>
+      <div class="bubble" id="bubble">평일엔 분석가, 퇴근하면 개발자</div>
+    </div>
+  </section>
+
+  <div class="carousel">
+    <div class="rail" id="grid" aria-roledescription="carousel" aria-label="프로젝트"></div>
+  </div>
+  <div class="nav">
+    <button class="arrow" id="prev" aria-label="이전 프로젝트">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="next" aria-label="다음 프로젝트">→</button>
+  </div>
+
+  <footer>
+    <span>© 2026 Youngsu · made with Claude</span>
+    <span>퇴근하고 하나씩 만듭니다</span>
+  </footer>
+</div>
+
+<script>
+const CATS = {
+  finance: {name:'Finance', img:'img/finance.webp', alt:'손 흔드는 정장 차림 캐릭터', say:'Analyst — 구조화금융 데이터를 다뤄요', color:'#27272a'},
+  body:    {name:'Bodybuilding', img:'img/body.webp', alt:'알통 자랑하는 캐릭터', say:'오늘도 PR 갱신 도전 중 💪', color:'#52525b'},
+  travel:  {name:'Travel', img:'img/travel.webp', alt:'등산복 입고 걷는 캐릭터', say:'Adventurer — 100대 명산 완등 중 ⛰', color:'#a1a1aa'},
+};
+const ALL = {img:'img/all.webp', alt:'노트북으로 코딩하는 캐릭터와 Claude', say:'평일엔 분석가, 퇴근하면 개발자'};
+const STATUS = {live:'운영 중', wip:'진행 중', idea:'구상 중'};
+const PROJECTS = [
+  {cat:'finance', icon:'📡', title:'크레딧 알림', desc:'신용평가 3사 리서치·등급 공시를 30분마다 확인해서 텔레그램으로 알려줘요.', status:'live'},
+  {cat:'finance', icon:'🔎', title:'SEIBRO 조회', desc:'회사 이름과 기간만 넣으면 발행 정보를 찾아 표로 정리해 주는 웹앱.', status:'live'},
+  {cat:'finance', icon:'📊', title:'FISIS 자료받기', desc:'금융감독원 금융통계를 엑셀로 바로 받아오는 도구.', status:'wip'},
+  {cat:'body', icon:'🎲', title:'MOTI', desc:'먹고 싸고 자고 역도만 하는 주사위 게임. PR을 깨라!', status:'live', url:'../moti/'},
+  {cat:'body', icon:'⌚', title:'MyWhoop', desc:'WHOOP 데이터를 매일 자동으로 모아 아침 브리핑을 만들어요. 서버비 0원.', status:'live'},
+  {cat:'body', icon:'📝', title:'MyLog', desc:'운동 계획과 일지를 한 번에 — 아이폰용 운동 기록 앱.', status:'idea'},
+  {cat:'travel', icon:'⛰️', title:'나의 명산 100', desc:'다녀온 산을 기록하면 지도에 정상석 스티커가 쌓이는 100대 명산 완등 지도.', status:'live', url:'../BAC100/'},
+  {cat:'travel', icon:'🚌', title:'BAC 버스', desc:'안내산악회 버스를 한데 모아, 원하는 산·픽업지가 뜨면 알려줘요.', status:'wip'},
+  {cat:'travel', icon:'📷', title:'Draw Me a Heart', desc:'찍으면 필름 사진처럼 현상되는 카메라 웹앱.', status:'wip', url:'../heart/'},
+];
+
+const $ = s => document.querySelector(s);
+const keys = Object.keys(CATS);
+const count = k => PROJECTS.filter(p => p.cat === k).length;
+let current = null;
+
+// preload character loops
+keys.forEach(k => { const i = new Image(); i.src = CATS[k].img; });
+
+// category list
+$('#cats').innerHTML = keys.map(k =>
+  `<li><button data-cat="${k}" aria-pressed="false"><span class="dot"></span>${CATS[k].name}<span class="cnt">${count(k)}</span></button></li>`).join('');
+$('#cats').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(b.dataset.cat); });
+
+// donut
+(function drawPie(){
+  const total = PROJECTS.length, R = 92, r = 50, C = 100;
+  let a0 = -Math.PI / 2, out = '';
+  const pt = (rad, a) => [C + rad * Math.cos(a), C + rad * Math.sin(a)];
+  keys.forEach(k => {
+    const a1 = a0 + count(k) / total * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0, gap = 0.012;
+    const [x0,y0] = pt(R, a0+gap), [x1,y1] = pt(R, a1-gap), [x2,y2] = pt(r, a1-gap), [x3,y3] = pt(r, a0+gap);
+    const [lx,ly] = pt((R + r) / 2, (a0 + a1) / 2);
+    out += `<path class="seg" data-cat="${k}" tabindex="0" role="button" aria-label="${CATS[k].name} 프로젝트 보기" fill="${CATS[k].color}"
+      d="M${x0},${y0} A${R},${R} 0 ${big} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${big} 0 ${x3},${y3}Z"></path>
+      <text class="seg-label" x="${lx}" y="${ly}">${CATS[k].name === 'Bodybuilding' ? 'Body' : CATS[k].name}</text>`;
+    a0 = a1;
+  });
+  out += `<g class="pie-center" id="pie-center" tabindex="0" role="button" aria-label="전체 프로젝트 보기"><circle cx="100" cy="100" r="${r-4}" fill="#fff"></circle><text x="100" y="100" id="pie-text">ALL</text></g>`;
+  $('#pie').innerHTML = out;
+  $('#pie').addEventListener('click', e => {
+    const s = e.target.closest('.seg'); if (s) return select(s.dataset.cat);
+    if (e.target.closest('#pie-center')) select(null);
+  });
+  $('#pie').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const s = e.target.closest('.seg'); e.preventDefault();
+    select(s ? s.dataset.cat : null);
+  });
+})();
+
+// project cards
+$('#grid').innerHTML = PROJECTS.map(p => {
+  const tagName = p.url ? 'a' : 'div';
+  return `<${tagName} class="card" data-cat="${p.cat}" ${p.url ? `href="${p.url}"` : ''}>
+    <div class="top"><span class="tag">${CATS[p.cat].name}</span><span class="status ${p.status}">${STATUS[p.status]}</span></div>
+    <div class="icon" aria-hidden="true">${p.icon}</div>
+    <h3>${p.title}</h3><p>${p.desc}</p>
+    <span class="go ${p.url ? '' : 'off'}">${p.url ? '써보기 →' : '비공개 작업'}</span>
+  </${tagName}>`;
+}).join('');
+$('#reset').addEventListener('click', () => select(null));
+
+// ── 카드 캐러셀: 스크롤 위치에 따라 가운데는 크게, 양옆은 작게·기울게 ──
+window.carousel = (() => {
+  const rail = $('#grid'), dots = $('#dots'), prev = $('#prev'), next = $('#next');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cards = () => [...rail.querySelectorAll('.card:not(.hide)')];
+  let idx = 0, raf = 0;
+  function paint(){
+    raf = 0;
+    const mid = rail.scrollLeft + rail.clientWidth / 2, list = cards();
+    let best = 0, bestD = Infinity;
+    list.forEach((c, i) => {
+      const d = (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth;
+      const a = Math.min(Math.abs(d), 2);
+      if (Math.abs(d) < bestD){ bestD = Math.abs(d); best = i; }
+      if (!still) c.style.transform = `scale(${1 - 0.12 * a}) rotateY(${Math.max(-1, Math.min(1, d)) * -14}deg)`;
+      c.style.opacity = 1 - 0.4 * Math.min(a, 1);
+    });
+    list.forEach((c, i) => c.classList.toggle('center', i === best));
+    if (best !== idx || !dots.children.length){ idx = best; drawDots(list.length); }
+    prev.disabled = idx === 0; next.disabled = idx === list.length - 1;
+  }
+  function drawDots(n){
+    if (dots.children.length !== n)
+      dots.innerHTML = Array.from({length: n}, (_, i) => `<button aria-label="${i + 1}번째 프로젝트"></button>`).join('');
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === idx));
+  }
+  function go(i){
+    const list = cards(); i = Math.max(0, Math.min(list.length - 1, i));
+    const c = list[i]; if (!c) return;
+    rail.scrollTo({left: c.offsetLeft + c.offsetWidth / 2 - rail.clientWidth / 2, behavior: still ? 'auto' : 'smooth'});
+  }
+  rail.addEventListener('scroll', () => { raf ||= requestAnimationFrame(paint); }, {passive: true});
+  addEventListener('resize', () => { raf ||= requestAnimationFrame(paint); });
+  prev.onclick = () => go(idx - 1); next.onclick = () => go(idx + 1);
+  dots.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go([...dots.children].indexOf(b)); });
+  rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.preventDefault(); go(idx + 1); } if (e.key === 'ArrowLeft'){ e.preventDefault(); go(idx - 1); } });
+  // PC: 마우스로 끌어서 넘기기 (터치는 브라우저 기본 스와이프)
+  let drag = null;
+  rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; drag = {x: e.clientX, left: rail.scrollLeft, moved: false}; });
+  addEventListener('pointermove', e => {
+    if (!drag) return; const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 5){ drag.moved = true; rail.classList.add('dragging'); }
+    if (drag.moved) rail.scrollLeft = drag.left - dx;
+  });
+  addEventListener('pointerup', () => {
+    if (!drag) return; const moved = drag.moved; drag = null;
+    if (moved){ rail.classList.remove('dragging'); paint(); go(idx); }
+  });
+  rail.addEventListener('click', e => { if (rail.classList.contains('dragging')) e.preventDefault(); }, true);
+  rail.addEventListener('dragstart', e => e.preventDefault());
+  rail.addEventListener('animationend', e => e.target.classList.remove('enter'));
+  function reset(){
+    rail.scrollLeft = 0; idx = 0; dots.innerHTML = '';
+    cards().forEach((c, i) => { c.classList.remove('enter'); void c.offsetWidth; c.style.setProperty('--i', i); c.classList.add('enter'); });
+    paint();
+  }
+  reset();
+  return {reset, go};
+})();
+
+function select(k){
+  if (k === current) k = null;            // 같은 조각 다시 누르면 전체로
+  current = k;
+  window.dispatchEvent(new CustomEvent('cat', {detail: k}));
+  const c = k ? CATS[k] : ALL;
+  document.querySelectorAll('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === k));
+  document.querySelectorAll('.seg').forEach(s => s.classList.toggle('on', s.dataset.cat === k));
+  $('#pie-text').textContent = k ? count(k) + '개' : 'ALL';
+  document.querySelectorAll('.card').forEach(el => el.classList.toggle('hide', !!k && el.dataset.cat !== k));
+  window.carousel && carousel.reset();
+  $('#proj-title').textContent = k ? CATS[k].name + ' projects' : 'All projects';
+  $('#reset').hidden = !k;
+  const img = $('#char');
+  img.classList.add('swap');
+  setTimeout(() => { img.src = c.img; img.alt = c.alt; $('#bubble').textContent = c.say; img.classList.remove('swap'); }, 180);
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// 3D 캐릭터: 압축 GLB를 띄우고, 분야를 누르면 옷·포즈가 바뀐다. 실패하면 위의 WebP가 그대로 남는다.
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const stage = document.querySelector('.stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const {sin, PI} = Math;
+
+const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x998877, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(2, 4, 5); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+Object.assign(controls, {enableZoom: false, enablePan: false, enableDamping: true, rotateSpeed: 0.7,
+  minPolarAngle: PI * 0.25, maxPolarAngle: PI * 0.55});
+
+function resize(){ const w = stage.clientWidth; renderer.setSize(w, w, false); camera.aspect = 1; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+
+// 모델 하나 = scene + mixer + 기본자세(뼈마다 회전 저장)
+async function load(url){
+  const g = await loader.loadAsync(url);
+  const m = {root: g.scene, clips: g.animations, mixer: new THREE.AnimationMixer(g.scene), bones: {}, rest: []};
+  g.scene.traverse(o => { if (o.isBone){ m.bones[o.name] = o; m.rest.push([o, o.quaternion.clone(), o.position.clone()]); } });
+  g.scene.visible = false; scene.add(g.scene); return m;
+}
+function pose(m, anim, t){
+  m.rest.forEach(([b, q, p]) => { b.quaternion.copy(q); b.position.copy(p); });
+  m.mixer.stopAllAction();
+  const clip = m.clips.find(c => c.name === anim);
+  if (clip){ m.mixer.clipAction(clip).play(); m.mixer.setTime(t % clip.duration); }
+}
+// 캐릭터 기준 축으로 뼈를 더 돌린다 (yaw 적용 전에)
+const ORDER = ['Hips','Spine','Neck','Head','UpperArm_L','Forearm_L','Hand_L','UpperArm_R','Forearm_R','Hand_R','Thigh_L','Shin_L','Foot_L','Thigh_R','Shin_R','Foot_R'];
+const AX = [new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,1)];
+function bend(m, offs){
+  m.root.updateMatrixWorld(true);
+  for (const n of ORDER){
+    const o = offs[n], b = m.bones[n]; if (!o || !b) continue;
+    const pq = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+    o.forEach((a, i) => { if (a) b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(AX[i].clone().applyQuaternion(pq), a)); });
+    m.root.updateMatrixWorld(true);
+  }
+}
+
+const SIT = {Thigh_L:[-1.5,0.55,0], Shin_L:[0,-2.3,0], Thigh_R:[-1.5,-0.55,0], Shin_R:[0,2.3,0], Spine:[0.1,0,0]};
+const VIEW = {stand: {cam:[0.9,2.2,7.6], look:[0.1,1.98,0.2]}, sit: {cam:[0.9,1.8,6.0], look:[0,1.38,0.35]}};
+const STATES = {
+  all: {who:'tweed', view:'sit', y:-0.78, anim:'Idle', laptop:true, claude:{p:[-0.95,0,0.55], yaw:0.7, anim:'Idle'},
+    bones: ph => { const ty = 0.04 * sin(ph * 3); return {...SIT, UpperArm_L:[-0.75,-0.25,0], Forearm_L:[-0.6+ty,-0.35,0],
+      UpperArm_R:[-0.75,0.25,0], Forearm_R:[-0.6-ty,0.35,0], Head:[0.1,0.08*sin(ph),0]}; }},
+  finance: {who:'tweed', view:'stand', yaw:0.25, anim:'Idle', claude:{p:[1.0,0,0.45], yaw:-0.4, anim:'Idle'},
+    bones: ph => ({UpperArm_R:[-0.2,0,-1.25], Forearm_R:[-0.2,0,-1.25-0.35*sin(ph*2)], UpperArm_L:[0,0,0.15], Head:[0,0,0.1]})},
+  travel: {who:'hiking', view:'stand', yaw:0.6, anim:'Walk', claude:{p:[1.1,0,0.3], yaw:0.6, anim:'Walk'}},
+  body: {who:'hiking', view:'stand', yaw:0.2, anim:'Idle', claude:{p:[1.05,0,0.4], yaw:-0.4, anim:'Run'},
+    bones: ph => { const k = 0.12 * sin(ph * 2); return {UpperArm_R:[0,0,-1.45], Forearm_R:[0,0,-1.5-k], UpperArm_L:[0,0,1.45], Forearm_L:[0,0,1.5+k]}; }},
+};
+
+const M = {};
+let state = STATES.all, visible = true, fly = null;
+const want = name => M[name] || (M[name] = load('models/' + name + '.glb'));
+
+function setView(v, instant){
+  const to = {cam: new THREE.Vector3(...VIEW[v].cam), look: new THREE.Vector3(...VIEW[v].look)};
+  if (instant || reduce){ camera.position.copy(to.cam); controls.target.copy(to.look); controls.update(); return; }
+  fly = {from: camera.position.clone(), fromT: controls.target.clone(), ...to, t: 0};
+}
+
+async function apply(key){
+  const s = STATES[key || 'all'];
+  const [girl, claude, laptop] = await Promise.all([want(s.who), want('claude'), want('laptop')]);
+  if (s !== STATES[current || 'all']) return;           // 그새 다른 걸 눌렀으면 무시
+  for (const n of ['tweed','hiking']) if (M[n] instanceof Object && M[n].root) M[n].root.visible = false;
+  state = s; state.girl = girl; state.buddy = claude;
+  girl.root.visible = true; claude.root.visible = true; claude.root.scale.setScalar(0.5);
+  laptop.root.visible = !!s.laptop;
+  if (s.laptop){ laptop.root.position.set(0, 0, 0.78); laptop.root.rotation.y = PI; laptop.root.scale.setScalar(0.6); }
+  walk.yaw = null; walk.view = null; s.pop = performance.now();
+}
+
+// 로드한 모델은 Promise 대신 결과를 저장
+const _want = want;
+function remember(name){ return _want(name).then(m => (M[name] = m)); }
+
+// 카드 줄을 넘기면 그 방향으로 걷는다: 스크롤 속도 → 걷기/뛰기, 멈추면 다시 원래 자세
+const rail = document.getElementById('grid');
+const walk = {v: 0, last: -1e9, dir: 1, amt: 0, t: 0, x: 0, yaw: null, view: null};
+let lastLeft = rail.scrollLeft, lastT = performance.now();
+rail.addEventListener('scroll', () => {
+  const now = performance.now(), dt = Math.max(8, now - lastT);
+  const v = (rail.scrollLeft - lastLeft) / dt;          // px/ms
+  if (Math.abs(v) > 0.02){ walk.v = walk.v * 0.5 + v * 0.5; walk.last = now; }
+  lastLeft = rail.scrollLeft; lastT = now;
+}, {passive: true});
+const approach = (a, b, k) => a + (b - a) * Math.min(1, k);
+const smooth = x => x * x * (3 - 2 * x);
+const backOut = x => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;   // 살짝 튀었다 자리잡기
+// 두 자세를 뼈마다 섞기 위한 스냅샷
+const capture = m => m.rest.map(([b]) => [b.quaternion.clone(), b.position.clone()]);
+function mix(m, A, B, e){ m.rest.forEach(([b], i) => { b.quaternion.copy(A[i][0]).slerp(B[i][0], e); b.position.copy(A[i][1]).lerp(B[i][1], e); }); }
+
+const clock = new THREE.Clock();
+let T = 0;
+function frame(){
+  requestAnimationFrame(frame);
+  if (!visible || document.hidden || !state.girl) return;
+  const dt = Math.min(clock.getDelta(), 0.05); T += dt;
+  const t = reduce ? 0.5 : T, ph = (t % 2) / 2 * 2 * PI;
+  const g = state.girl, c = state.buddy;
+  const now = performance.now();
+  const moving = !reduce && now - walk.last < 220;
+  if (moving) walk.dir = Math.sign(walk.v) || walk.dir;
+  walk.amt = approach(walk.amt, moving ? 1 : 0, dt * (moving ? 5 : 2.6));   // 일어나기 ~0.3초, 앉기 ~0.6초
+  const e = smooth(Math.min(1, Math.max(0, walk.amt))), walking = e > 0.3;
+  const speed = Math.min(Math.abs(walk.v), 3), gait = speed > 1.6 ? 'Run' : 'Walk';
+  if (moving) walk.t += dt * (0.7 + speed * 0.9);
+  const baseYaw = state.yaw || 0;
+  walk.yaw = approach(walk.yaw ?? baseYaw, moving ? walk.dir * PI / 2 : baseYaw, dt * 8);
+  walk.x = approach(walk.x, moving ? walk.dir * 0.35 : 0, dt * 3);
+  const view = walking ? 'stand' : state.view;
+  if (view !== walk.view){ setView(view, !camera.userData.placed); camera.userData.placed = true; walk.view = view; }
+
+  // 분야 자세(A)와 걷기 자세(B)를 e만큼 섞는다
+  g.root.rotation.y = 0; g.root.position.set(0, 0, 0);
+  let A = null;
+  if (e < 1){ pose(g, state.anim, t); if (state.bones) bend(g, state.bones(ph)); A = e > 0 ? capture(g) : null; }
+  if (e > 0){ pose(g, gait, walk.t); if (A) mix(g, A, capture(g), e); }
+  g.root.position.set(walk.x, (state.y || 0) * (1 - e), 0);
+  g.root.rotation.y = walk.yaw;
+
+  // Claude: 제자리 ↔ 뒤따라오기
+  const follow = [walk.x - walk.dir * 1.15, 0, 0.35], home = state.claude.p;
+  pose(c, e > 0.5 ? gait : (state.claude.anim || 'Idle'), e > 0.5 ? walk.t * 1.3 : t);
+  c.root.position.set(...home.map((h, k) => h + (follow[k] - h) * e));
+  c.root.rotation.y = state.claude.yaw + (walk.yaw - state.claude.yaw) * e;
+
+  // 분야 바뀔 때 뿅 등장
+  const pk = reduce ? 1 : Math.min(1, (now - (state.pop || 0)) / 420), sc = 0.75 + 0.25 * backOut(pk);
+  g.root.scale.setScalar(sc); c.root.scale.setScalar(0.5 * sc);
+  if (fly){ fly.t = Math.min(1, fly.t + 0.06); const e = 1 - (1 - fly.t) ** 3;
+    camera.position.lerpVectors(fly.from, fly.cam, e); controls.target.lerpVectors(fly.fromT, fly.look, e); if (fly.t >= 1) fly = null; }
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+window.addEventListener('cat', e => apply(e.detail));
+
+(async () => {
+  try {
+    await Promise.all(['tweed','claude','laptop'].map(remember));
+    await apply(null);
+    frame();
+    stage.classList.add('live');
+    (window.requestIdleCallback || setTimeout)(() => remember('hiking'));
+  } catch (err) { console.warn('3D 로드 실패, 이미지로 표시', err); }
+})();
+</script>
+</body>
+</html>
