@@ -1961,7 +1961,7 @@ cardImg.addEventListener("pointermove",e=>{
   if(drag&&drag.deco!=null){ const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy; if(!drag.moved&&Math.hypot(dx,dy)<6) return; drag.moved=true;
     const k=1080/cardImg.getBoundingClientRect().width, s=BASE.GEO.s; const cd=clampDeco(drag.x0+dx*k/s,drag.y0+dy*k/s,DECOS[drag.deco]); drag.live={deco:drag.deco,x:cd[0],y:cd[1]};
     if(!dragRAF) dragRAF=requestAnimationFrame(()=>{dragRAF=0; if(drag&&drag.live) compose(drag.live);}); return; }
-  if(!drag) return; const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
+  if(!drag||!drag.b||!drag.p0||!BASE) return; // 두 손가락 등으로 끌기 정보가 비었을 때 오류 막기 const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
   if(!drag.moved&&Math.hypot(dx,dy)<6) return; drag.moved=true;
   const k=1080/cardImg.getBoundingClientRect().width, s=BASE.GEO.s;
   drag.live=Object.assign({n:drag.b.n},clampStk(drag.b.n,{dx:drag.p0.dx+dx*k/s,dy:drag.p0.dy+dy*k/s}));
