@@ -14,6 +14,7 @@
 /* 한 화면 포트폴리오: 이름 → 역할 → (도넛 | 캐릭터) → 프로젝트 카드 줄.
    내 캐릭터는 제자리, Claude는 카드 위를 점프하며 다닌다. */
 :root{
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 -.7 .4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --bg:#ffffff; --surface:#fafafa; --ink:#18181b; --ink2:#71717a; --line:#e4e4e7; --line2:#d4d4d8;
   --accent:#2563eb; --ok:#34c759; --idea:#a1a1aa;
   --r-lg:16px; --shadow:0 2px 8px rgba(0,0,0,.08);
@@ -36,16 +37,14 @@ header{text-align:center}
 /* 도넛 | 캐릭터 */
 .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;gap:16px;min-height:0;height:100%}
 .pie-box{display:flex;flex-direction:column;align-items:center;gap:8px}
-svg.pie{width:clamp(140px,28vh,250px);height:auto;overflow:visible}
-.seg{cursor:pointer;transition:fill .2s, transform .2s;transform-origin:100px 100px;outline:none}
-.seg:hover{transform:scale(1.03)}
-.seg.on{fill:var(--accent)!important;transform:scale(1.05)}
-.seg:focus-visible{stroke:var(--accent);stroke-width:3}
-.seg-label{font-size:11px;font-weight:600;fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+svg.pie{width:clamp(150px,31vh,270px);height:auto;overflow:visible}
+.seg{cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1);outline:none}
+.seg:hover{transform:translate(calc(var(--dx)*2px),calc(var(--dy)*2px))}
+.seg.on{transform:translate(calc(var(--dx)*7px),calc(var(--dy)*7px))}
+.seg.on path{filter:url(#paper-lift)}
+.seg:focus-visible path{stroke:var(--accent);stroke-width:2}
+.seg-label{font-size:12px;font-weight:800;fill:#fffdf8;letter-spacing:.02em;pointer-events:none;text-anchor:middle;dominant-baseline:middle;filter:url(#emboss)}
 .pie-center{cursor:pointer}
-.pie-center text{font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
-.pie-cap{font-size:13px;color:var(--ink2);text-align:center}
-
 .stage{position:relative;height:100%;max-height:520px;aspect-ratio:1/1;max-width:100%}
 .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .25s, transform .25s}
 .stage img.swap{opacity:0;transform:translateY(8px)}
@@ -54,9 +53,6 @@ svg.pie{width:clamp(140px,28vh,250px);height:auto;overflow:visible}
 .stage.live canvas{opacity:1}
 .stage.live img{opacity:0!important}
 .stage:before{content:"";position:absolute;left:18%;right:18%;bottom:3%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.12),transparent)}
-.bubble{position:absolute;left:50%;top:2%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);z-index:2}
-.bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
-
 /* 카드 줄 + 위를 뛰어다니는 Claude */
 .carousel{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
 .hop{position:absolute;left:0;right:0;top:calc(-1 * var(--hop-up,70px));height:calc(var(--hop-h,96px) + var(--hop-up,70px) + 2px);pointer-events:none;z-index:3}
@@ -72,14 +68,16 @@ svg.pie{width:clamp(140px,28vh,250px);height:auto;overflow:visible}
   display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset -1px 0 0 var(--sep);transition:filter .2s}
 .tile:hover{filter:brightness(1.08)}
 .tile:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.tile[data-cat=finance]{--bg-t:#27272a;--fg-t:#fff;--sub:#a1a1aa;--sep:rgba(255,255,255,.1)}
-.tile[data-cat=body]{--bg-t:#52525b;--fg-t:#fff;--sub:#d4d4d8;--sep:rgba(255,255,255,.12)}
-.tile[data-cat=travel]{--bg-t:#e4e4e7;--fg-t:#18181b;--sub:#52525b;--sep:rgba(0,0,0,.08)}
+.tile{background-image:var(--grain);background-size:180px}
+.tile[data-cat=finance]{--bg-t:#a9967a;--fg-t:#2b2620;--sub:#5c5243;--sep:rgba(60,45,25,.14)}
+.tile[data-cat=body]{--bg-t:#bfae92;--fg-t:#2b2620;--sub:#645a4a;--sep:rgba(60,45,25,.12)}
+.tile[data-cat=travel]{--bg-t:#d0c3ab;--fg-t:#2b2620;--sub:#6b6252;--sep:rgba(60,45,25,.1)}
+.tile[data-cat=etc]{--bg-t:#dfd5c2;--fg-t:#2b2620;--sub:#736a5b;--sep:rgba(60,45,25,.09)}
 .tile .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .tag{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--sub)}
 .status{font-size:10px;font-weight:600;color:var(--sub);display:flex;align-items:center;gap:5px;white-space:nowrap}
 .status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--s,var(--idea))}
-.status.live{--s:var(--ok)} .status.wip{--s:#60a5fa} .status.idea{--s:var(--idea)}
+.status.live{--s:var(--ok)} .status.wip{--s:var(--accent)} .status.idea{--s:var(--idea)}
 .emo{font-size:clamp(34px,4.2vw,46px);line-height:1}
 .tile h3{font-size:15px;font-weight:700;line-height:1.3;display:flex;justify-content:space-between;gap:6px}
 .tile h3 small{font-size:12px;font-weight:600;color:var(--sub)}
@@ -90,8 +88,6 @@ svg.pie{width:clamp(140px,28vh,250px);height:auto;overflow:visible}
   .page{padding:18px 16px max(8px,env(safe-area-inset-bottom))}
   .hero{grid-template-columns:.8fr 1.2fr;gap:4px}
   svg.pie{width:min(36vw,170px)}
-  .pie-cap{font-size:11px}
-  .bubble{font-size:11px;padding:6px 11px}
   .rail{--cw:46vw}
   .tile{padding:12px 13px}
   .tile p{font-size:11px}
@@ -111,11 +107,9 @@ svg.pie{width:clamp(140px,28vh,250px);height:auto;overflow:visible}
   <section class="hero">
     <div class="pie-box">
       <svg class="pie" id="pie" viewBox="0 0 200 200" role="group" aria-label="분야별 프로젝트"></svg>
-      <p class="pie-cap" id="pie-cap">조각을 누르면 그 분야만 보여요</p>
     </div>
     <div class="stage" aria-live="polite">
       <img id="char" src="img/all.webp" alt="노트북으로 코딩하는 캐릭터">
-      <div class="bubble" id="bubble">평일엔 분석가, 퇴근하면 개발자</div>
     </div>
   </section>
 
@@ -130,12 +124,14 @@ svg.pie{width:clamp(140px,28vh,250px);height:auto;overflow:visible}
 <script>
 {
 const CATS = {
-  finance: {name:'Finance', img:'img/finance.webp', alt:'노트북으로 일하는 캐릭터', say:'Analyst — 구조화금융 데이터를 다뤄요', color:'#27272a'},
-  body:    {name:'Bodybuilding', img:'img/body.webp', alt:'알통 자랑하는 캐릭터', say:'오늘도 PR 갱신 도전 중 💪', color:'#52525b'},
-  travel:  {name:'Travel', img:'img/travel.webp', alt:'등산복 입고 손 흔드는 캐릭터', say:'Adventurer — 100대 명산 완등 중 ⛰', color:'#a1a1aa'},
+  finance: {name:'Finance', label:'Finance', img:'img/finance.webp', alt:'노트북으로 일하는 캐릭터', color:'#a9967a'},
+  body:    {name:'Bodybuilding', label:'Body', img:'img/body.webp', alt:'알통 자랑하는 캐릭터', color:'#bfae92'},
+  travel:  {name:'Travel', label:'Travel', img:'img/travel.webp', alt:'등산복 입고 손 흔드는 캐릭터', color:'#d0c3ab'},
+  etc:     {name:'기타', label:'기타', img:'img/all.webp', alt:'노트북으로 무언가 만드는 캐릭터', color:'#dfd5c2'},
 };
-const ALL = {img:'img/all.webp', alt:'노트북으로 코딩하는 캐릭터', say:'평일엔 분석가, 퇴근하면 개발자'};
+const ALL = {img:'img/all.webp', alt:'노트북으로 코딩하는 캐릭터'};
 const STATUS = {live:'운영 중', wip:'진행 중', idea:'구상 중'};
+// 실제 만든 것 기준 (회사 내부용 업무 도구는 제외)
 const PROJECTS = [
   {cat:'finance', icon:'📡', title:'크레딧 알림', desc:'신용평가 3사 리서치·등급 공시를 30분마다 확인해서 텔레그램으로 알려줘요.', status:'live'},
   {cat:'finance', icon:'🔎', title:'SEIBRO 조회', desc:'회사 이름과 기간만 넣으면 발행 정보를 찾아 표로 정리해 주는 웹앱.', status:'live'},
@@ -143,9 +139,14 @@ const PROJECTS = [
   {cat:'body', icon:'🎲', title:'MOTI', desc:'먹고 싸고 자고 역도만 하는 주사위 게임. PR을 깨라!', status:'live', url:'../moti/'},
   {cat:'body', icon:'⌚', title:'MyWhoop', desc:'WHOOP 데이터를 매일 자동으로 모아 아침 브리핑을 만들어요. 서버비 0원.', status:'live'},
   {cat:'body', icon:'📝', title:'MyLog', desc:'운동 계획과 일지를 한 번에 — 아이폰용 운동 기록 앱.', status:'idea'},
-  {cat:'travel', icon:'⛰️', title:'나의 명산 100', desc:'다녀온 산을 기록하면 지도에 정상석 스티커가 쌓이는 100대 명산 완등 지도.', status:'live', url:'../BAC100/'},
+  {cat:'body', icon:'📚', title:'운동 자료실', desc:'운동 공부·수업 기록·루틴 구성을 모아 둔 개인 자료실.', status:'live'},
+  {cat:'travel', icon:'⛰️', title:'나의 명산 100', desc:'인증 사진을 올리면 100대 명산 완등 지도 카드를 만들어 줘요.', status:'live', url:'../BAC100/'},
   {cat:'travel', icon:'🚌', title:'BAC 버스', desc:'안내산악회 버스를 한데 모아, 원하는 산·픽업지가 뜨면 알려줘요.', status:'wip'},
-  {cat:'travel', icon:'📷', title:'Draw Me a Heart', desc:'찍으면 필름 사진처럼 현상되는 카메라 웹앱.', status:'wip', url:'../heart/'},
+  {cat:'etc', icon:'📷', title:'Draw Me a Heart', desc:'찍으면 필름 사진처럼 현상되는 카메라 웹앱.', status:'wip', url:'../heart/'},
+  {cat:'etc', icon:'👾', title:'Random Walk', desc:'사무실에 나타난 괴물을 물리치는 게임.', status:'live', url:'../game2/'},
+  {cat:'etc', icon:'📬', title:'Gmail 다이제스트', desc:'받은편지함을 매일 아침 자동 정리하고 하루 한 통으로 요약해 줘요.', status:'live'},
+  {cat:'etc', icon:'🗂️', title:'탐색기 도구', desc:'윈도우 탐색기 우클릭에 바로인쇄·첫장보기 같은 기능을 붙였어요.', status:'live'},
+  {cat:'etc', icon:'✉️', title:'Outlook 내보내기', desc:'Outlook 폴더를 우클릭하면 메일과 첨부를 한 번에 내보내요.', status:'live'},
 ];
 const $ = s => document.querySelector(s);
 const keys = Object.keys(CATS);
@@ -156,19 +157,45 @@ keys.forEach(k => { const i = new Image(); i.src = CATS[k].img; });
 
 // 도넛
 (function drawPie(){
-  const total = PROJECTS.length, R = 92, r = 50, C = 100;
-  let a0 = -Math.PI / 2, out = '';
+  const total = PROJECTS.length, R = 94, r = 44, C = 100;
+  let a0 = -Math.PI / 2;
   const pt = (rad, a) => [C + rad * Math.cos(a), C + rad * Math.sin(a)];
+  let out = `<defs>
+    <filter id="paper" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+      <feComponentTransfer in="g" result="g2"><feFuncR type="linear" slope=".16" intercept=".9"/><feFuncG type="linear" slope=".16" intercept=".9"/><feFuncB type="linear" slope=".16" intercept=".9"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="g2" mode="multiply" result="t"/>
+      <feComposite in="t" in2="SourceGraphic" operator="in" result="p"/>
+      <feDropShadow in="p" dx="0" dy="1.2" stdDeviation="1.1" flood-color="#3c2d19" flood-opacity=".22"/>
+    </filter>
+    <filter id="paper-lift" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+      <feComponentTransfer in="g" result="g2"><feFuncR type="linear" slope=".16" intercept=".9"/><feFuncG type="linear" slope=".16" intercept=".9"/><feFuncB type="linear" slope=".16" intercept=".9"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="g2" mode="multiply" result="t"/>
+      <feComposite in="t" in2="SourceGraphic" operator="in" result="p"/>
+      <feDropShadow in="p" dx="0" dy="4" stdDeviation="3.2" flood-color="#3c2d19" flood-opacity=".3"/>
+    </filter>
+    <filter id="emboss" x="-10%" y="-30%" width="120%" height="160%">
+      <feOffset in="SourceAlpha" dx="0" dy="-.6" result="hi"/>
+      <feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="hi" operator="in" result="hiC"/>
+      <feOffset in="SourceAlpha" dx=".4" dy=".9" result="lo"/>
+      <feGaussianBlur in="lo" stdDeviation=".35" result="loB"/>
+      <feFlood flood-color="#3c2d19" flood-opacity=".42"/><feComposite in2="loB" operator="in" result="loC"/>
+      <feMerge><feMergeNode in="loC"/><feMergeNode in="hiC"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>`;
   keys.forEach(k => {
-    const a1 = a0 + count(k) / total * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0, gap = 0.012;
-    const [x0,y0] = pt(R, a0+gap), [x1,y1] = pt(R, a1-gap), [x2,y2] = pt(r, a1-gap), [x3,y3] = pt(r, a0+gap);
-    const [lx,ly] = pt((R + r) / 2, (a0 + a1) / 2);
-    out += `<path class="seg" data-cat="${k}" tabindex="0" role="button" aria-label="${CATS[k].name} 프로젝트 보기" fill="${CATS[k].color}"
-      d="M${x0},${y0} A${R},${R} 0 ${big} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${big} 0 ${x3},${y3}Z"></path>
-      <text class="seg-label" x="${lx}" y="${ly}">${k === 'body' ? 'Body' : CATS[k].name}</text>`;
+    const a1 = a0 + count(k) / total * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0, gap = 0.014, mid = (a0 + a1) / 2;
+    const [x0,y0] = pt(R, a0+gap), [x1,y1] = pt(R, a1-gap), [x2,y2] = pt(r, a1-gap*R/r), [x3,y3] = pt(r, a0+gap*R/r);
+    const [lx,ly] = pt((R + r) / 2, mid);
+    out += `<g class="seg" data-cat="${k}" tabindex="0" role="button" aria-label="${CATS[k].name} 프로젝트 보기" style="--dx:${Math.cos(mid).toFixed(3)};--dy:${Math.sin(mid).toFixed(3)}">
+      <path fill="${CATS[k].color}" filter="url(#paper)" d="M${x0},${y0} A${R},${R} 0 ${big} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${big} 0 ${x3},${y3}Z"></path>
+      <text class="seg-label" x="${lx}" y="${ly}">${CATS[k].label}</text></g>`;
     a0 = a1;
   });
-  out += `<g class="pie-center" id="pie-center" tabindex="0" role="button" aria-label="전체 프로젝트 보기"><circle cx="100" cy="100" r="${r-4}" fill="#fff"></circle><text x="100" y="94" font-size="13" id="pie-text">ALL</text><text x="100" y="112" font-size="10" fill="#71717a" style="font-weight:500" id="pie-sub">${total} projects</text></g>`;
+  out += `<circle class="pie-center" id="pie-center" cx="100" cy="100" r="${r - 3}" fill="transparent" tabindex="0" role="button" aria-label="전체 프로젝트 보기"></circle>`;
   $('#pie').innerHTML = out;
   $('#pie').addEventListener('click', e => {
     const s = e.target.closest('.seg'); if (s) return select(s.dataset.cat);
@@ -250,13 +277,10 @@ window.select = function select(k){
   window.dispatchEvent(new CustomEvent('cat', {detail: k}));
   const c = k ? CATS[k] : ALL;
   document.querySelectorAll('.seg').forEach(s => s.classList.toggle('on', s.dataset.cat === k));
-  $('#pie-text').textContent = k ? CATS[k].name.replace('Bodybuilding', 'Body') : 'ALL';
-  $('#pie-sub').textContent = (k ? count(k) : PROJECTS.length) + ' projects';
-  $('#pie-cap').textContent = k ? '가운데를 누르면 전체로 돌아가요' : '조각을 누르면 그 분야만 보여요';
   carousel.reset();
   const img = $('#char');
   img.classList.add('swap');
-  setTimeout(() => { img.src = c.img; img.alt = c.alt; $('#bubble').textContent = c.say; img.classList.remove('swap'); }, 180);
+  setTimeout(() => { img.src = c.img; img.alt = c.alt; img.classList.remove('swap'); }, 180);
 };
 }
 </script>
@@ -321,6 +345,7 @@ const VIEW = {sit: {cam:[0.9,1.8,6.0], look:[0,1.38,0.35]}, stand: {cam:[0.9,2.2
 const STATES = {
   all:     {who:'tweed', view:'sit', y:-0.78, anim:'Idle', yaw:0, laptop:true, bones: ph => ({...typing(ph, 3), Head:[0.1,0.08*sin(ph),0]})},
   finance: {who:'tweed', view:'sit', y:-0.78, anim:'Idle', yaw:-0.3, laptop:true, bones: ph => ({...typing(ph, 6), Head:[0.2+0.03*sin(ph*2),0,0]})},
+  etc:     {who:'tweed', view:'sit', y:-0.78, anim:'Idle', yaw:0.3, laptop:true, bones: ph => ({...SIT, UpperArm_L:[-0.75,-0.25,0], Forearm_L:[-0.6,-0.35,0], UpperArm_R:[-0.3,0,-0.5], Forearm_R:[-1.9,0,0], Head:[-0.22,0.12*sin(ph),0.08]})},
   travel:  {who:'hiking', view:'stand', anim:'Idle', yaw:0.25, bones: ph => ({UpperArm_R:[-0.2,0,-1.25], Forearm_R:[-0.2,0,-1.25-0.35*sin(ph*2)], UpperArm_L:[0,0,0.15], Head:[0,0,0.1]})},
   body:    {who:'hiking', view:'stand', anim:'Idle', yaw:0.2, bones: ph => { const k = 0.12 * sin(ph * 2); return {UpperArm_R:[0,0,-1.45], Forearm_R:[0,0,-1.5-k], UpperArm_L:[0,0,1.45], Forearm_L:[0,0,1.5+k]}; }},
 };
