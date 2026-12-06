@@ -10,10 +10,14 @@
 <meta property="og:image" content="img/og.png">
 <link rel="preload" as="image" href="img/all.webp">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 /* 한 화면 포트폴리오: 이름 → 역할 → (도넛 | 캐릭터) → 프로젝트 카드 줄.
    내 캐릭터는 제자리, Claude는 카드 위를 점프하며 다닌다. */
 :root{
+  --type:"Special Elite","DOSSaemmul",Courier,monospace;
+  --press:0 1px 0 rgba(255,255,255,.95),0 -1px 0 rgba(0,0,0,.13);
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 -.7 .4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --bg:#ffffff; --surface:#fafafa; --ink:#18181b; --ink2:#71717a; --line:#e4e4e7; --line2:#d4d4d8;
   --accent:#2563eb; --ok:#34c759; --idea:#a1a1aa;
@@ -22,7 +26,10 @@
 }
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;overflow-x:clip}
+@font-face{font-family:"DOSSaemmul";src:url(https://cdn.jsdelivr.net/gh/Project-Noonnu/2611112258@deltadotumkr/deltadotumkr/DeltaDotumKR.woff2) format("woff2")}
+/* 배경: Draw Me a Heart와 같은 회색 종이 */
+html{background:#e8e8e8 url(img/paper.jpg) center/cover fixed}
+body{background:transparent;color:var(--ink);font-family:var(--font);line-height:1.5;overflow-x:clip}
 a{color:inherit}
 .page{height:100dvh;min-height:600px;max-width:1120px;margin:0 auto;padding:clamp(16px,3.5vh,36px) 24px max(10px,env(safe-area-inset-bottom));
   display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(4px,1.2vh,12px)}
@@ -31,8 +38,8 @@ a{color:inherit}
 header{text-align:center}
 .name{font-size:clamp(30px,5.2vh,46px);font-weight:800;letter-spacing:.14em;line-height:1.1;display:inline-flex;align-items:center;gap:10px}
 .name i{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;transform:translateY(-.55em)}
-.role{margin-top:6px;font-size:clamp(14px,2.2vh,19px);font-weight:600;color:var(--ink2);white-space:nowrap}
-.role i{font-style:normal;color:var(--accent);margin:0 .45em}
+.role{margin-top:10px;font-family:var(--type);font-size:clamp(11px,1.7vh,14px);letter-spacing:3px;text-transform:uppercase;color:#9a9690;text-shadow:var(--press);white-space:nowrap}
+.role i{font-style:normal;margin:0 .5em}
 
 /* 도넛 | 캐릭터 */
 .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;gap:16px;min-height:0;height:100%}
@@ -43,7 +50,7 @@ svg.pie{width:clamp(150px,31vh,270px);height:auto;overflow:visible}
 .seg.on{transform:translate(calc(var(--dx)*7px),calc(var(--dy)*7px))}
 .seg.on path{filter:url(#paper-lift)}
 .seg:focus-visible path{stroke:var(--accent);stroke-width:2}
-.seg-label{font-size:12px;font-weight:800;fill:#fffdf8;letter-spacing:.02em;pointer-events:none;text-anchor:middle;dominant-baseline:middle;filter:url(#emboss)}
+.seg-label{font-family:var(--type);font-size:10.5px;fill:rgba(31,29,26,.5);letter-spacing:2px;text-transform:uppercase;pointer-events:none;text-anchor:middle;dominant-baseline:middle;filter:url(#emboss)}
 .pie-center{cursor:pointer}
 .stage{position:relative;height:100%;max-height:520px;aspect-ratio:1/1;max-width:100%}
 .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .25s, transform .25s}
@@ -58,42 +65,36 @@ svg.pie{width:clamp(150px,31vh,270px);height:auto;overflow:visible}
 .hop{position:absolute;left:0;right:0;top:calc(-1 * var(--hop-up,70px));height:calc(var(--hop-h,96px) + var(--hop-up,70px) + 2px);pointer-events:none;z-index:3}
 .hop canvas{display:block;width:100%;height:100%}
 /* 끝에서 끝까지 이어진 타일 띠: 틈 없이 붙어서 천천히 흘러가고, 끝없이 돈다 */
-.rail{--cw:clamp(200px,19vw,250px);display:flex;overflow-x:auto;scrollbar-width:none;padding-top:var(--hop-h,96px);cursor:grab;overscroll-behavior-x:contain;outline:none}
+.rail{--cw:clamp(150px,15vw,200px);display:flex;overflow-x:auto;scrollbar-width:none;padding-top:var(--hop-h,96px);cursor:grab;overscroll-behavior-x:contain;outline:none}
 .rail::-webkit-scrollbar{display:none}
 .rail.dragging{cursor:grabbing}
-.rail.dragging .tile{pointer-events:none}
+.rail.dragging .pol{pointer-events:none}
 .rail.in{animation:fade .5s ease both}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.tile{flex:0 0 var(--cw);aspect-ratio:1/.92;background:var(--bg-t);color:var(--fg-t);text-decoration:none;padding:14px 16px;
-  display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset -1px 0 0 var(--sep);transition:filter .2s}
-.tile:hover{filter:brightness(1.08)}
-.tile:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.tile{background-image:var(--grain);background-size:180px}
-.tile[data-cat=finance]{--bg-t:#a9967a;--fg-t:#2b2620;--sub:#5c5243;--sep:rgba(60,45,25,.14)}
-.tile[data-cat=body]{--bg-t:#bfae92;--fg-t:#2b2620;--sub:#645a4a;--sep:rgba(60,45,25,.12)}
-.tile[data-cat=travel]{--bg-t:#d0c3ab;--fg-t:#2b2620;--sub:#6b6252;--sep:rgba(60,45,25,.1)}
-.tile[data-cat=etc]{--bg-t:#dfd5c2;--fg-t:#2b2620;--sub:#736a5b;--sep:rgba(60,45,25,.09)}
-.tile .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.tag{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--sub)}
-.status{font-size:10px;font-weight:600;color:var(--sub);display:flex;align-items:center;gap:5px;white-space:nowrap}
-.status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--s,var(--idea))}
-.status.live{--s:var(--ok)} .status.wip{--s:var(--accent)} .status.idea{--s:var(--idea)}
-.emo{font-size:clamp(34px,4.2vw,46px);line-height:1}
-.tile h3{font-size:15px;font-weight:700;line-height:1.3;display:flex;justify-content:space-between;gap:6px}
-.tile h3 small{font-size:12px;font-weight:600;color:var(--sub)}
-.tile p{font-size:12px;color:var(--sub);line-height:1.4;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.foot{font-size:11px;color:var(--idea);text-align:center;margin-top:4px}
+.rail{gap:clamp(10px,1.4vw,18px);padding-left:8px;padding-bottom:14px}
+.pol{position:relative;flex:0 0 var(--cw);aspect-ratio:340/412;text-decoration:none;color:#1f1d1a;transform:rotate(var(--r,0deg));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pol:nth-child(4n+1){--r:-1.4deg}.pol:nth-child(4n+2){--r:.8deg}.pol:nth-child(4n+3){--r:-.4deg}.pol:nth-child(4n){--r:1.2deg}
+.pol:hover{transform:rotate(0deg) translateY(-4px)}
+.pol:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pol .ph{position:absolute;left:9.54%;top:8.84%;width:80.93%;height:61.58%;background:#1a1a1a url(img/film.jpg) center/cover;display:grid;place-items:center;overflow:hidden}
+.pol .ph:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.45))}
+.pol .emo{font-size:calc(var(--cw) * .26);line-height:1;filter:saturate(.75) contrast(.95) drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.pol .fr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.pol .cap{position:absolute;left:7%;right:7%;top:76.5%;text-align:center;font-family:var(--type);line-height:1}
+.pol .cap b{display:block;font-weight:400;font-size:calc(var(--cw) * .068);letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pol .cap small{display:block;margin-top:6px;font-size:calc(var(--cw) * .05);letter-spacing:1px;color:#7d776c;white-space:nowrap}
+.pol .cap small i{font-style:normal;display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--s,var(--idea))}
+.pol .live{--s:var(--ok)} .pol .wip{--s:var(--accent)} .pol .idea{--s:var(--idea)}
+.foot{font-family:var(--type);font-size:10px;letter-spacing:2px;color:#9a9690;text-shadow:var(--press);text-align:center;margin-top:4px}
 
 @media (max-width:640px){
   .page{padding:18px 16px max(8px,env(safe-area-inset-bottom))}
   .hero{grid-template-columns:.8fr 1.2fr;gap:4px}
   svg.pie{width:min(36vw,170px)}
-  .rail{--cw:46vw}
-  .tile{padding:12px 13px}
-  .tile p{font-size:11px}
+  .rail{--cw:40vw}
 }
 }
-@media (max-height:720px) and (min-width:641px){ .tile p{-webkit-line-clamp:1} .foot{display:none} }
+@media (max-height:720px) and (min-width:641px){ .foot{display:none} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -124,10 +125,10 @@ svg.pie{width:clamp(150px,31vh,270px);height:auto;overflow:visible}
 <script>
 {
 const CATS = {
-  finance: {name:'Finance', label:'Finance', img:'img/finance.webp', alt:'노트북으로 일하는 캐릭터', color:'#a9967a'},
-  body:    {name:'Bodybuilding', label:'Body', img:'img/body.webp', alt:'알통 자랑하는 캐릭터', color:'#bfae92'},
-  travel:  {name:'Travel', label:'Travel', img:'img/travel.webp', alt:'등산복 입고 손 흔드는 캐릭터', color:'#d0c3ab'},
-  etc:     {name:'기타', label:'기타', img:'img/all.webp', alt:'노트북으로 무언가 만드는 캐릭터', color:'#dfd5c2'},
+  finance: {name:'Finance', label:'Finance', img:'img/finance.webp', alt:'노트북으로 일하는 캐릭터', color:'#c3bfb9'},
+  body:    {name:'Bodybuilding', label:'Body', img:'img/body.webp', alt:'알통 자랑하는 캐릭터', color:'#cfcbc5'},
+  travel:  {name:'Travel', label:'Travel', img:'img/travel.webp', alt:'등산복 입고 손 흔드는 캐릭터', color:'#dbd8d3'},
+  etc:     {name:'기타', label:'기타', img:'img/all.webp', alt:'노트북으로 무언가 만드는 캐릭터', color:'#e7e5e1'},
 };
 const ALL = {img:'img/all.webp', alt:'노트북으로 코딩하는 캐릭터'};
 const STATUS = {live:'운영 중', wip:'진행 중', idea:'구상 중'};
@@ -167,7 +168,7 @@ keys.forEach(k => { const i = new Image(); i.src = CATS[k].img; });
       <feComponentTransfer in="g" result="g2"><feFuncR type="linear" slope=".16" intercept=".9"/><feFuncG type="linear" slope=".16" intercept=".9"/><feFuncB type="linear" slope=".16" intercept=".9"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer>
       <feBlend in="SourceGraphic" in2="g2" mode="multiply" result="t"/>
       <feComposite in="t" in2="SourceGraphic" operator="in" result="p"/>
-      <feDropShadow in="p" dx="0" dy="1.2" stdDeviation="1.1" flood-color="#3c2d19" flood-opacity=".22"/>
+      <feDropShadow in="p" dx="0" dy="1.2" stdDeviation="1.1" flood-color="#000" flood-opacity=".16"/>
     </filter>
     <filter id="paper-lift" x="-20%" y="-20%" width="140%" height="140%">
       <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7" result="n"/>
@@ -175,14 +176,14 @@ keys.forEach(k => { const i = new Image(); i.src = CATS[k].img; });
       <feComponentTransfer in="g" result="g2"><feFuncR type="linear" slope=".16" intercept=".9"/><feFuncG type="linear" slope=".16" intercept=".9"/><feFuncB type="linear" slope=".16" intercept=".9"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer>
       <feBlend in="SourceGraphic" in2="g2" mode="multiply" result="t"/>
       <feComposite in="t" in2="SourceGraphic" operator="in" result="p"/>
-      <feDropShadow in="p" dx="0" dy="4" stdDeviation="3.2" flood-color="#3c2d19" flood-opacity=".3"/>
+      <feDropShadow in="p" dx="0" dy="4" stdDeviation="3.2" flood-color="#000" flood-opacity=".22"/>
     </filter>
     <filter id="emboss" x="-10%" y="-30%" width="120%" height="160%">
-      <feOffset in="SourceAlpha" dx="0" dy="-.6" result="hi"/>
+      <feOffset in="SourceAlpha" dx="0" dy=".75" result="hi"/>
       <feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="hi" operator="in" result="hiC"/>
-      <feOffset in="SourceAlpha" dx=".4" dy=".9" result="lo"/>
-      <feGaussianBlur in="lo" stdDeviation=".35" result="loB"/>
-      <feFlood flood-color="#3c2d19" flood-opacity=".42"/><feComposite in2="loB" operator="in" result="loC"/>
+      <feOffset in="SourceAlpha" dx="0" dy="-.6" result="lo"/>
+      <feGaussianBlur in="lo" stdDeviation=".15" result="loB"/>
+      <feFlood flood-color="#000" flood-opacity=".16"/><feComposite in2="loB" operator="in" result="loC"/>
       <feMerge><feMergeNode in="loC"/><feMergeNode in="hiC"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>`;
@@ -210,10 +211,10 @@ keys.forEach(k => { const i = new Image(); i.src = CATS[k].img; });
 // 프로젝트 타일 띠
 const tile = p => {
   const tag = p.url ? 'a' : 'div';
-  return `<${tag} class="tile" data-cat="${p.cat}" ${p.url ? `href="${p.url}"` : ''} title="${p.desc}">
-    <div class="top"><span class="tag">${CATS[p.cat].name}</span><span class="status ${p.status}">${STATUS[p.status]}</span></div>
-    <span class="emo" aria-hidden="true">${p.icon}</span>
-    <div><h3>${p.title}${p.url ? '<small>↗</small>' : ''}</h3><p>${p.desc}</p></div>
+  return `<${tag} class="pol" data-cat="${p.cat}" ${p.url ? `href="${p.url}"` : ''} title="${p.title} — ${p.desc}">
+    <div class="ph"><span class="emo" aria-hidden="true">${p.icon}</span></div>
+    <img class="fr" src="img/polaroid.webp" alt="" draggable="false">
+    <div class="cap"><b>${p.title}</b><small><i class="${p.status}"></i>${CATS[p.cat].name} · ${STATUS[p.status]}</small></div>
   </${tag}>`;
 };
 window.carousel = (() => {
@@ -252,7 +253,7 @@ window.carousel = (() => {
     if (!d) return; e.preventDefault(); rail.scrollLeft += d;
   }, {passive: false});
   rail.addEventListener('keydown', e => {
-    const step = rail.firstElementChild.offsetWidth;
+    const step = rail.firstElementChild.offsetWidth + 14;
     if (e.key === 'ArrowRight'){ e.preventDefault(); rail.scrollBy({left: step, behavior: 'smooth'}); }
     if (e.key === 'ArrowLeft'){ e.preventDefault(); rail.scrollBy({left: -step, behavior: 'smooth'}); }
   });
