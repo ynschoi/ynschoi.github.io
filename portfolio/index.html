@@ -191,38 +191,28 @@ const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 100), look = new THREE.Vecto
 function fit(){ const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 new ResizeObserver(fit).observe(host); fit();
 
-// 받침: 프로젝트 비중대로 나눈 파이 원판 + 점선 원 + 바닥 그림자. 손으로 돌릴 수 있다.
+// 받침: 가운데 무대 + 프로젝트 비중대로 나눈 파이 조각. 조각의 넓이와 높이가 모두 비중이다. 손으로 돌릴 수 있다.
 const table = new THREE.Group(); scene.add(table);
 const wedges = [];
 {
-  const flat = (c, o) => new THREE.MeshBasicMaterial({color: c, toneMapped: false, ...o});
-  const N = window.SHARE, TOT = N.reduce((a, b) => a + b, 0), R = 1.95;
+  const flat = c => new THREE.MeshBasicMaterial({color: c, toneMapped: false});
+  const N = window.SHARE, TOT = N.reduce((a, b) => a + b, 0), R = 1.95, IN = 1.0, BASE = 0.09, RISE = 0.5;
   let start = N[0] / TOT * PI;                    // 첫 조각의 가운데가 정면(+z)
   N.forEach(n => {
-    const len = n / TOT * PI * 2, top = flat(0xE5E3DA);
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.09, Math.max(8, Math.round(96 * n / TOT)), 1, false, start - len, len), [flat(0xD6D4CA), top, flat(0xD6D4CA)]);
-    w.position.y = -0.045; table.add(w);
-    // 조각 경계선
-    const edge = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.003, 0), new THREE.Vector3(sin(start) * R, 0.003, Math.cos(start) * R)]), new THREE.LineBasicMaterial({color: 0xF5F4EF, toneMapped: false}));
-    table.add(edge);
-    // 가장자리 글씨: 비중 · 개수
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const ink = () => { const x = cv.getContext('2d'); x.clearRect(0, 0, 256, 128); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = '500 84px "IBM Plex Mono", ui-monospace, monospace';
-      x.fillText(`${Math.round(n / TOT * 100)}%`, 128, 68); tex.needsUpdate = true; };
-    ink(); document.fonts && document.fonts.load('500 84px "IBM Plex Mono"').then(ink).catch(() => {});
-    const label = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.31), flat(0x8C8B84, {map: tex, transparent: true, depthWrite: false}));
-    label.rotation.x = -PI / 2; label.position.set(0, 0.006, 1.62);
-    const arm = new THREE.Group(); arm.rotation.y = start - len / 2; arm.add(label); table.add(arm);
-    wedges.push({mid: start - len / 2, len, top, ink: label.material});
+    const len = n / TOT * PI * 2, seg = Math.max(8, Math.round(96 * n / TOT)), sh = new THREE.Shape();
+    const at = (r, a) => [sin(a) * r, -Math.cos(a) * r];          // 눕혔을 때 x=sin, z=cos 가 되도록
+    for (let i = 0; i <= seg; i++){ const [x, y] = at(R, start - len * i / seg); i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
+    for (let i = seg; i >= 0; i--){ const [x, y] = at(IN, start - len * i / seg); sh.lineTo(x, y); }
+    const top = flat(0xE5E3DA), side = flat(0xD6D4CA);
+    const w = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: BASE + n / TOT * RISE, bevelEnabled: false, curveSegments: 1}), [top, side]);
+    w.rotation.x = -PI / 2; w.position.y = -BASE; table.add(w);
+    wedges.push({mid: start - len / 2, len, top, side});
     start -= len;
   });
-  const pts = []; for (let i = 0; i <= 128; i++){ const a = i / 128 * PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * 1.35, 0.004, Math.sin(a) * 1.35)); }
-  const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({color: 0xB9B7AD, dashSize: 0.09, gapSize: 0.09, toneMapped: false}));
-  ring.computeLineDistances(); table.add(ring);
-  const sh = new THREE.Mesh(new THREE.CircleGeometry(0.8, 48), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.1, toneMapped: false}));
-  sh.rotation.x = -PI / 2; sh.position.y = 0.008; sh.scale.set(1, 0.75, 1); scene.add(sh);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(IN + 0.002, IN + 0.002, BASE, 64), [flat(0xD6D4CA), flat(0xEDEBE3), flat(0xD6D4CA)]);
+  hub.position.y = -BASE / 2; table.add(hub);
+  const shd = new THREE.Mesh(new THREE.CircleGeometry(0.72, 48), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.1, toneMapped: false}));
+  shd.rotation.x = -PI / 2; shd.position.y = 0.004; shd.scale.set(1, 0.75, 1); scene.add(shd);
 }
 
 function rig(g){
@@ -347,7 +337,7 @@ function frame(){
   { const i = KEYS.indexOf((want || state).key), n = KEYS.length, w = wedges[i], o = wedges[(i + (turn.yaw > 0 ? 1 : n - 1)) % n];
     const R = -w.mid + (turn.still ? 0 : turn.yaw / (PI * 2) * (w.len + o.len) / 2); table.rotation.y = R;
     wedges.forEach(x => { let d = (-R - x.mid) % (PI * 2); if (d > PI) d -= PI * 2; if (d < -PI) d += PI * 2;
-      const on = Math.abs(d) <= x.len / 2; x.top.color.setHex(on ? 0x365BE5 : 0xE5E3DA); x.ink.color.setHex(on ? 0xffffff : 0x8C8B84); }); }
+      const on = Math.abs(d) <= x.len / 2; x.top.color.setHex(on ? 0x365BE5 : 0xE5E3DA); x.side.color.setHex(on ? 0x2A49BE : 0xD6D4CA); }); }
   const spin = turn.yaw;
 
   const m = state.m;
@@ -358,9 +348,9 @@ function frame(){
   if (buddy.root.visible){
     pose(buddy, 'Idle', t);
     const hop = Math.abs(sin(t * 3.2)) * 0.28;
-    const bx = 1.15, bz = 0.5, c = Math.cos(turn.yaw), s2 = sin(turn.yaw);
+    const bx = 0.66, bz = 0.4, c = Math.cos(turn.yaw), s2 = sin(turn.yaw);
     buddy.root.position.set(bx * c + bz * s2, hop, -bx * s2 + bz * c); buddy.root.rotation.y = turn.yaw - 0.45 + 0.25 * sin(t * 1.6);
-    const sq = hop < 0.03 ? 0.08 : 0; buddy.root.scale.set(0.5 * (1 + sq), 0.5 * (1 - sq), 0.5 * (1 + sq));
+    const sq = hop < 0.03 ? 0.08 : 0; buddy.root.scale.set(0.42 * (1 + sq), 0.42 * (1 - sq), 0.42 * (1 + sq));
   }
   if (fly){ fly.t = min(1, fly.t + dt / SPIN); const e = 1 - (1 - fly.t) ** 3;
     cam.position.lerpVectors(fly.from, fly.cam, e); look.lerpVectors(fly.fromT, fly.look, e); if (fly.t >= 1) fly = null; }
