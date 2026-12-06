@@ -48,13 +48,7 @@ body.all .show{height:clamp(330px,52vh,520px)}
 .show.live canvas{opacity:1}
 .show img{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);transition:opacity .3s;pointer-events:none}
 .show.live img{opacity:0}
-/* 무대 조명: 위에서 내려오는 빛 원뿔만 남기고 둘레를 살짝 어둡게 한다 */
-.spot{position:absolute;top:0;bottom:0;left:calc(-1*clamp(20px,5vw,48px));right:calc(-1*clamp(20px,5vw,48px));pointer-events:none;opacity:0;transition:opacity .8s;
-  background:rgba(38,36,34,.34);
-  -webkit-mask-image:conic-gradient(from 0deg at 50% -18%,#000 0 157deg,transparent 166deg 194deg,#000 203deg),linear-gradient(transparent,#000 16%,#000 78%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
-  mask-image:conic-gradient(from 0deg at 50% -18%,#000 0 157deg,transparent 166deg 194deg,#000 203deg),linear-gradient(transparent,#000 16%,#000 78%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
-  -webkit-mask-composite:source-in;mask-composite:intersect}
-.show.live .spot{opacity:1}
+.spot{position:absolute;top:0;bottom:0;left:calc(-1*clamp(20px,5vw,48px));right:calc(-1*clamp(20px,5vw,48px));pointer-events:none;opacity:0;transition:opacity .7s}
 
 /* 불을 끄면: 검정 종이 바탕, 글씨는 어둠 속에 눌린 자국, 무대 조명만 켜진다 */
 .night{position:fixed;inset:0;z-index:-1;background:#070707 url(img/paper-dark.jpg) center/cover;opacity:0;transition:opacity .7s;pointer-events:none}
@@ -66,7 +60,8 @@ html.dark[data-d="0"] .thumb span{background:#1a1a1a url(img/paper-dark.jpg) cen
 html.dark[data-d="0"] .bar{box-shadow:0 1px 0 rgba(255,255,255,.05),inset 0 -1px 0 rgba(0,0,0,.9)}
 html.dark[data-d="0"] .projects{box-shadow:0 -1px 0 rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
 html.dark[data-d="0"] .logo i{box-shadow:0 0 8px 2px rgba(255,217,138,.6)}
-html.dark .spot{background:rgba(255,238,205,.2);
+html.dark .show.live .spot{opacity:1}
+.spot{background:rgba(255,238,205,.2);-webkit-mask-composite:source-in;mask-composite:intersect;
   -webkit-mask-image:conic-gradient(from 0deg at 50% -18%,transparent 0 157deg,#000 166deg 194deg,transparent 203deg),linear-gradient(#000,#000 62%,transparent 86%);
   mask-image:conic-gradient(from 0deg at 50% -18%,transparent 0 157deg,#000 166deg 194deg,transparent 203deg),linear-gradient(#000,#000 62%,transparent 86%)}
 .lamp{font-size:13px;color:var(--sub);display:inline-flex;align-items:center;gap:7px}
@@ -301,7 +296,7 @@ const wedges = [];
   });
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(IN + 0.002, IN + 0.002, BASE, 64), [flat(0xBFBFBD), flat(0xE2E2E0), flat(0xBFBFBD)]);
   hub.position.y = -BASE / 2; table.add(hub); table.userData.hub = hub.material;
-  const shd = new THREE.Mesh(new THREE.CircleGeometry(0.72, 48), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.2, toneMapped: false}));
+  const shd = new THREE.Mesh(new THREE.CircleGeometry(0.72, 48), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.12, toneMapped: false}));
   shd.rotation.x = -PI / 2; shd.position.y = 0.009; shd.scale.set(1, 0.75, 1); scene.add(shd);
 }
 
@@ -383,7 +378,7 @@ function spinTo(key){
 // 불이 꺼지면(night 0→1) 주변 빛은 줄고 핀 조명만 세진다. 꺼지는 순간 캐릭터가 깜짝 놀란다.
 const night = {on: 0, k: 0, jolt: -1e9};
 window.addEventListener('lights', e => { night.on = e.detail ? 1 : 0; if (e.detail) night.jolt = T; });
-const DAY = [0xD9D9D7, 0xBFBFBD, 0xE2E2E0], DUSK = [0x343436, 0x1E1E20, 0x4A4A4C], cA = new THREE.Color(), cB = new THREE.Color();
+const DAY = [0xE6E6E4, 0xCDCDCB, 0xF2F2F0], DUSK = [0x343436, 0x1E1E20, 0x4A4A4C], cA = new THREE.Color(), cB = new THREE.Color();
 window.addEventListener('cat', e => { if (!state || e.detail !== (want || state).key) spinTo(e.detail); });
 // 캐릭터를 톡 치면 같은 분야의 다른 옷으로 갈아입는다
 function tap(){
@@ -452,7 +447,7 @@ function frame(){
   m.root.position.y = (state.y || 0) + (jk < 1 && jk > 0 && !reduce ? 0.32 * sin(Math.min(1, jk / 0.6) * PI) : 0); m.root.rotation.y = (state.yaw || 0) + spin;
   // 조명 전환
   night.k += (night.on - night.k) * Math.min(1, dt * 5); { const n = night.k;
-    hemi.intensity = 1.7 - 1.45 * n; sun.intensity = 1.5 - 1.3 * n; stage.spot.intensity = 150 + 260 * n; stage.pool.material.color.setScalar(1 + 2.2 * n);
+    hemi.intensity = 2.2 - 1.95 * n; sun.intensity = 2.2 - 2.0 * n; stage.spot.intensity = 410 * n; stage.pool.material.color.setScalar(3.2 * n);
     const tint = (mat, i) => mat.color.copy(cA.setHex(DAY[i])).lerp(cB.setHex(DUSK[i]), n);
     wedges.forEach(x => { tint(x.top, 0); tint(x.side, 1); }); const h = table.userData.hub; tint(h[0], 1); tint(h[1], 2); tint(h[2], 1); }
   // 등을 보이는 순간 살짝 움츠렸다 펴지며 옷이 바뀐다
