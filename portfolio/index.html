@@ -56,8 +56,14 @@ svg.pie{width:200px;height:200px;flex:none;overflow:visible}
 .pie-center text{font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 
 .stage{position:relative;aspect-ratio:1/1;border-radius:var(--r-xl);background:radial-gradient(circle at 50% 62%,#f4f4f5 0,#fff 62%)}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .25s, transform .25s}
+.stage img{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;object-fit:contain;transition:opacity .25s, transform .25s}
 .stage img.swap{opacity:0;transform:translateY(8px)}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .4s;cursor:grab;touch-action:pan-y;border-radius:var(--r-xl)}
+.stage canvas:active{cursor:grabbing}
+.stage.live canvas{opacity:1}
+.stage.live img{opacity:0!important}
+.hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-size:12px;color:var(--ink2);background:rgba(255,255,255,.8);padding:4px 12px;border-radius:999px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.stage.live .hint{opacity:1}
 .bubble{position:absolute;left:50%;top:2%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:9px 16px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow)}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
 
@@ -119,6 +125,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
     </div>
     <div class="stage" aria-live="polite">
       <img id="char" src="img/all.webp" alt="노트북으로 코딩하는 캐릭터와 Claude">
+      <div class="hint">드래그해서 돌려보기</div>
       <div class="bubble" id="bubble">평일엔 분석가, 퇴근하면 개발자</div>
     </div>
   </section>
@@ -210,6 +217,7 @@ $('#reset').addEventListener('click', () => select(null));
 function select(k){
   if (k === current) k = null;            // 같은 조각 다시 누르면 전체로
   current = k;
+  window.dispatchEvent(new CustomEvent('cat', {detail: k}));
   const c = k ? CATS[k] : ALL;
   document.querySelectorAll('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === k));
   document.querySelectorAll('.seg').forEach(s => s.classList.toggle('on', s.dataset.cat === k));
@@ -221,6 +229,132 @@ function select(k){
   img.classList.add('swap');
   setTimeout(() => { img.src = c.img; img.alt = c.alt; $('#bubble').textContent = c.say; img.classList.remove('swap'); }, 180);
 }
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// 3D 캐릭터: 압축 GLB를 띄우고, 분야를 누르면 옷·포즈가 바뀐다. 실패하면 위의 WebP가 그대로 남는다.
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const stage = document.querySelector('.stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const {sin, PI} = Math;
+
+const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x998877, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(2, 4, 5); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+Object.assign(controls, {enableZoom: false, enablePan: false, enableDamping: true, rotateSpeed: 0.7,
+  minPolarAngle: PI * 0.25, maxPolarAngle: PI * 0.55});
+
+function resize(){ const w = stage.clientWidth; renderer.setSize(w, w, false); camera.aspect = 1; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+
+// 모델 하나 = scene + mixer + 기본자세(뼈마다 회전 저장)
+async function load(url){
+  const g = await loader.loadAsync(url);
+  const m = {root: g.scene, clips: g.animations, mixer: new THREE.AnimationMixer(g.scene), bones: {}, rest: []};
+  g.scene.traverse(o => { if (o.isBone){ m.bones[o.name] = o; m.rest.push([o, o.quaternion.clone(), o.position.clone()]); } });
+  g.scene.visible = false; scene.add(g.scene); return m;
+}
+function pose(m, anim, t){
+  m.rest.forEach(([b, q, p]) => { b.quaternion.copy(q); b.position.copy(p); });
+  m.mixer.stopAllAction();
+  const clip = m.clips.find(c => c.name === anim);
+  if (clip){ m.mixer.clipAction(clip).play(); m.mixer.setTime(t % clip.duration); }
+}
+// 캐릭터 기준 축으로 뼈를 더 돌린다 (yaw 적용 전에)
+const ORDER = ['Hips','Spine','Neck','Head','UpperArm_L','Forearm_L','Hand_L','UpperArm_R','Forearm_R','Hand_R','Thigh_L','Shin_L','Foot_L','Thigh_R','Shin_R','Foot_R'];
+const AX = [new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,1)];
+function bend(m, offs){
+  m.root.updateMatrixWorld(true);
+  for (const n of ORDER){
+    const o = offs[n], b = m.bones[n]; if (!o || !b) continue;
+    const pq = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+    o.forEach((a, i) => { if (a) b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(AX[i].clone().applyQuaternion(pq), a)); });
+    m.root.updateMatrixWorld(true);
+  }
+}
+
+const SIT = {Thigh_L:[-1.5,0.55,0], Shin_L:[0,-2.3,0], Thigh_R:[-1.5,-0.55,0], Shin_R:[0,2.3,0], Spine:[0.1,0,0]};
+const VIEW = {stand: {cam:[1.5,1.8,7.3], look:[0.2,1.12,0.3]}, sit: {cam:[1.4,1.55,5.6], look:[0,0.8,0.35]}};
+const STATES = {
+  all: {who:'tweed', view:'sit', y:-0.78, anim:'Idle', laptop:true, claude:{p:[-0.95,0,0.55], yaw:0.7, anim:'Idle'},
+    bones: ph => { const ty = 0.04 * sin(ph * 3); return {...SIT, UpperArm_L:[-0.75,-0.25,0], Forearm_L:[-0.6+ty,-0.35,0],
+      UpperArm_R:[-0.75,0.25,0], Forearm_R:[-0.6-ty,0.35,0], Head:[0.1,0.08*sin(ph),0]}; }},
+  finance: {who:'tweed', view:'stand', yaw:0.25, anim:'Idle', claude:{p:[1.0,0,0.45], yaw:-0.4, anim:'Idle'},
+    bones: ph => ({UpperArm_R:[-0.2,0,-1.25], Forearm_R:[-0.2,0,-1.25-0.35*sin(ph*2)], UpperArm_L:[0,0,0.15], Head:[0,0,0.1]})},
+  travel: {who:'hiking', view:'stand', yaw:0.6, anim:'Walk', claude:{p:[1.1,0,0.3], yaw:0.6, anim:'Walk'}},
+  body: {who:'hiking', view:'stand', yaw:0.2, anim:'Idle', claude:{p:[1.05,0,0.4], yaw:-0.4, anim:'Run'},
+    bones: ph => { const k = 0.12 * sin(ph * 2); return {UpperArm_R:[0,0,-1.45], Forearm_R:[0,0,-1.5-k], UpperArm_L:[0,0,1.45], Forearm_L:[0,0,1.5+k]}; }},
+};
+
+const M = {};
+let state = STATES.all, visible = true, fly = null;
+const want = name => M[name] || (M[name] = load('models/' + name + '.glb'));
+
+function setView(v, instant){
+  const to = {cam: new THREE.Vector3(...VIEW[v].cam), look: new THREE.Vector3(...VIEW[v].look)};
+  if (instant || reduce){ camera.position.copy(to.cam); controls.target.copy(to.look); controls.update(); return; }
+  fly = {from: camera.position.clone(), fromT: controls.target.clone(), ...to, t: 0};
+}
+
+async function apply(key){
+  const s = STATES[key || 'all'];
+  const [girl, claude, laptop] = await Promise.all([want(s.who), want('claude'), want('laptop')]);
+  if (s !== STATES[current || 'all']) return;           // 그새 다른 걸 눌렀으면 무시
+  for (const n of ['tweed','hiking']) if (M[n] instanceof Object && M[n].root) M[n].root.visible = false;
+  state = s; state.girl = girl; state.buddy = claude;
+  girl.root.visible = true; claude.root.visible = true; claude.root.scale.setScalar(0.5);
+  laptop.root.visible = !!s.laptop;
+  if (s.laptop){ laptop.root.position.set(0, 0, 0.78); laptop.root.rotation.y = PI; laptop.root.scale.setScalar(0.6); }
+  setView(s.view);
+}
+
+// 로드한 모델은 Promise 대신 결과를 저장
+const _want = want;
+function remember(name){ return _want(name).then(m => (M[name] = m)); }
+
+const clock = new THREE.Clock();
+function frame(){
+  requestAnimationFrame(frame);
+  if (!visible || document.hidden || !state.girl) return;
+  const t = reduce ? 0.5 : clock.getElapsedTime(), ph = (t % 2) / 2 * 2 * PI;
+  const g = state.girl, c = state.buddy;
+  g.root.rotation.y = 0; g.root.position.y = state.y || 0;
+  pose(g, state.anim, t); if (state.bones) bend(g, state.bones(ph));
+  g.root.rotation.y = state.yaw || 0;
+  pose(c, state.claude.anim || 'Idle', t);
+  c.root.position.set(...state.claude.p); c.root.rotation.y = state.claude.yaw;
+  if (fly){ fly.t = Math.min(1, fly.t + 0.06); const e = 1 - (1 - fly.t) ** 3;
+    camera.position.lerpVectors(fly.from, fly.cam, e); controls.target.lerpVectors(fly.fromT, fly.look, e); if (fly.t >= 1) fly = null; }
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+window.addEventListener('cat', e => apply(e.detail));
+
+(async () => {
+  try {
+    await Promise.all(['tweed','claude','laptop'].map(remember));
+    setView('sit', true);
+    await apply(null);
+    frame();
+    stage.classList.add('live');
+    (window.requestIdleCallback || setTimeout)(() => remember('hiking'));
+  } catch (err) { console.warn('3D 로드 실패, 이미지로 표시', err); }
+})();
 </script>
 </body>
 </html>
