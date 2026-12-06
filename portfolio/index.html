@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-d="0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -67,7 +67,6 @@ h2{font-size:clamp(22px,3vw,30px);font-weight:500;letter-spacing:-.03em}
 .grid.flow{scroll-snap-type:none}
 .grid.wrapall .clone{display:none}
 .idx{will-change:opacity,transform}
-.pick i{width:1px;height:14px;background:var(--line);margin:6px 5px;display:block}
 .grid.wrapall{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible}
 .card{scroll-snap-align:start;display:block}
 .thumb{aspect-ratio:2/1;background:var(--platform);display:grid;place-items:center;position:relative;overflow:hidden;transition:background .25s}
@@ -92,9 +91,6 @@ footer a:hover{color:var(--text)}
 }
 
 /* ───── 시안 0·1 (?d=1, 머리의 숫자로 전환) ───── */
-.pick{display:flex;gap:2px;font-family:var(--mono);font-size:12px}
-.pick button{width:26px;height:26px;border-radius:50%;color:var(--sub)}
-.pick button[aria-pressed=true]{background:var(--text);color:var(--canvas)}
 html,body{transition:background .3s,color .3s}
 h2,.logo{font-family:var(--display,var(--sans))}
 
@@ -116,20 +112,8 @@ html[data-d="0"]{background:#e8e8e8 url(img/paper.jpg) center/cover;background-b
 [data-d="0"] .thumb span{background:#ececec url(img/paper.jpg) center/300px;box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.9);text-shadow:none}
 [data-d="0"] .bar,[data-d="0"] .projects{border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.1)}
 [data-d="0"] .projects{box-shadow:0 -1px 0 rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.9)}
-[data-d="0"] .pick button[aria-pressed=true]{background:var(--text);color:#e8e8e8;text-shadow:none}
 
-/* 1 Apple neutral — Pretendard, 흰 둥근 카드 */
-[data-d="1"]{--canvas:#F5F5F7;--platform:#FFFFFF;--text:#1D1D1F;--sub:#6E6E73;--accent:#0A2540;--line:#E5E5EA;
-  --sans:Pretendard,-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;--mono:var(--sans)}
-[data-d="1"] .idx small,[data-d="1"] .card small,[data-d="1"] .thumb em{letter-spacing:0;font-variant-numeric:tabular-nums}
-[data-d="1"] h2{font-weight:700;letter-spacing:-.035em}
-[data-d="1"] .card{background:#fff url(img/paper-tile.jpg) 0 0/500px auto;background-blend-mode:multiply;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:10px 10px 12px;margin-bottom:8px}
-[data-d="1"] .thumb{background:#F5F5F7;border-radius:10px;aspect-ratio:5/2}
-[data-d="1"] .thumb span{filter:none;background:#fff}
-[data-d="1"] .card b,[data-d="1"] .card p,[data-d="1"] .card small{padding:0 4px}
-[data-d="1"] .card small{color:var(--accent);font-weight:600}
-
-@media (max-width:759px){ .bar nav a[href="#projects"]{display:none} .bar{gap:10px} .pick{margin-left:auto} .bar nav{gap:0} }
+@media (max-width:759px){ .bar nav a[href="#projects"]{display:none} .bar{gap:10px} .bar nav{gap:0} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -137,7 +121,6 @@ html[data-d="0"]{background:#e8e8e8 url(img/paper.jpg) center/cover;background-b
 <div class="wrap">
   <header class="bar">
     <a class="logo" href="./" aria-label="youngsu">youngsu.<i aria-hidden="true"></i></a>
-    <div class="pick" id="pick" role="group" aria-label="시안"></div>
     <nav><a href="#projects">Projects</a><a href="https://www.instagram.com/zzireation/" rel="noopener">Instagram</a></nav>
   </header>
 
@@ -226,23 +209,6 @@ window.select = function select(i, quiet){
   if (!quiet && !window.live3d && !showAll) g.scrollLeft = A(i);
   if (!quiet) window.dispatchEvent(new CustomEvent('cat', {detail: c.key}));
 };
-// 시안 고르기: 0은 지금 디자인. 원판 색도 같이 바뀐다.
-const PALS = [
-  {top:0xE6E6E4, side:0xCDCDCB, hub:0xF2F2F0, on:0x1B2A4A, onSide:0x111B31},
-  {top:0xFFFFFF, side:0xE2E2E7, hub:0xFAFAFC, on:0x0A2540, onSide:0x06182B},
-];
-function design(d){
-  d = Math.max(0, Math.min(PALS.length - 1, d | 0)); window.PAL = PALS[d]; document.documentElement.dataset.d = d;
-  document.querySelectorAll('#pick [data-d]').forEach((b, k) => b.setAttribute('aria-pressed', k === d));
-  try{ history.replaceState(null, '', d ? '?d=' + d : location.pathname); }catch(_){}
-}
-// 원판 모양: 계단(조각마다 높이가 끊김) / 물결(높이가 이어짐)
-window.SHAPE = new URLSearchParams(location.search).get('s') === 'step' ? 'step' : 'wave';
-$('#pick').innerHTML = PALS.map((_, i) => `<button data-d="${i}">${i}</button>`).join('') + '<i></i><button data-s="step" aria-label="계단 원판">▙</button><button data-s="wave" aria-label="물결 원판">∿</button>';
-const shape = v => { window.SHAPE = v; document.querySelectorAll('#pick [data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v)); };
-$('#pick').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.s ? shape(b.dataset.s) : design(+b.dataset.d); };
-shape(window.SHAPE);
-design(+new URLSearchParams(location.search).get('d') || 0);
 window.SHARE = CATS.map(c => PROJECTS.filter(p => p.cat === c.key).length);
 const share = () => { const n = window.SHARE[cur]; $('#idx-s').textContent = `${n} of ${PROJECTS.length} projects`; };
 share(); draw(); requestAnimationFrame(draw);
@@ -287,29 +253,13 @@ const wedges = [];
     const at = (r, a) => [sin(a) * r, -Math.cos(a) * r];          // 눕혔을 때 x=sin, z=cos 가 되도록
     for (let i = 0; i <= seg; i++){ const [x, y] = at(R, start - len * i / seg); i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
     for (let i = seg; i >= 0; i--){ const [x, y] = at(IN, start - len * i / seg); sh.lineTo(x, y); }
-    const top = flat(0xE5E3DA), side = flat(0xD6D4CA);
+    const top = flat(0xE6E6E4), side = flat(0xCDCDCB);
     const w = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: BASE + n / TOT * RISE, bevelEnabled: false, curveSegments: 1}), [top, side]);
     w.rotation.x = -PI / 2; w.position.y = -BASE; table.add(w);
     wedges.push({mid: start - len / 2, len, top, side, mesh: w, start, h: n / TOT});
     start -= len;
   });
-  // 물결 원판: 조각 가운데 높이를 부드럽게 이어 붙인 띠. 조각마다 따로 만들어 색을 따로 칠한다.
-  const hAt = a => { const n = wedges.length; let i = 0;
-    for (let k = 0; k < n; k++){ let d = (wedges[k].mid - a) % (PI * 2); if (d < 0) d += PI * 2; const span = (wedges[k].len + wedges[(k + 1) % n].len) / 2;
-      if (d <= span){ const u = d / span, e = u * u * (3 - 2 * u); return wedges[k].h * (1 - e) + wedges[(k + 1) % n].h * e; } }
-    return wedges[i].h; };
-  wedges.forEach(wd => {
-    const seg = Math.max(10, Math.round(140 * wd.len / (PI * 2))), pos = [], uv = [], topI = [], sideI = [];
-    for (let i = 0; i <= seg; i++){ const a = wd.start - wd.len * i / seg, y = hAt(a) * RISE * 1.25, sx = sin(a), cz = Math.cos(a);
-      pos.push(sx * R, y, cz * R,  sx * IN, y, cz * IN,  sx * R, -BASE, cz * R,  sx * IN, -BASE, cz * IN);
-      uv.push(sx * R, cz * R,  sx * IN, cz * IN,  a * R, y,  a * IN, y);
-      if (i < seg){ const o = i * 4, q = o + 4; topI.push(o, o + 1, q, o + 1, q + 1, q); sideI.push(o, q, o + 2, q, q + 2, o + 2, o + 1, o + 3, q + 1, q + 1, o + 3, q + 3); } }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    geo.setIndex([...topI, ...sideI]); geo.addGroup(0, topI.length, 0); geo.addGroup(topI.length, sideI.length, 1);
-    const top = flat(0xE5E3DA), side = flat(0xD6D4CA); top.side = side.side = THREE.DoubleSide;
-    wd.wave = {mesh: new THREE.Mesh(geo, [top, side]), top, side}; table.add(wd.wave.mesh);
-  });
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(IN + 0.002, IN + 0.002, BASE, 64), [flat(0xD6D4CA), flat(0xEDEBE3), flat(0xD6D4CA)]);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(IN + 0.002, IN + 0.002, BASE, 64), [flat(0xCDCDCB), flat(0xF2F2F0), flat(0xCDCDCB)]);
   hub.position.y = -BASE / 2; table.add(hub); table.userData.hub = hub.material;
   const shd = new THREE.Mesh(new THREE.CircleGeometry(0.72, 48), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.1, toneMapped: false}));
   shd.rotation.x = -PI / 2; shd.position.y = 0.004; shd.scale.set(1, 0.75, 1); scene.add(shd);
@@ -420,7 +370,6 @@ const drop = e => { const d = turn.drag; if (!d || (e && e.pointerId !== d.id)) 
 };
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 
-const tmpC = new THREE.Color();
 const clock = new THREE.Clock();
 let T = 0, visible = true;
 new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(host);
@@ -437,14 +386,8 @@ function frame(){
   }
   // 원판은 지금 분야의 조각이 정면에 오게, 한 바퀴 도는 동안 옆 조각까지만 돈다
   { const i = KEYS.indexOf((want || state).key), n = KEYS.length, w = wedges[i], o = wedges[(i + (turn.yaw > 0 ? 1 : n - 1)) % n];
-    const R = -w.mid + (turn.still ? 0 : turn.yaw / (PI * 2) * (w.len + o.len) / 2); table.rotation.y = R;
-    const P = window.PAL; { const h = table.userData.hub; h[0].color.setHex(P.side); h[1].color.setHex(P.hub); h[2].color.setHex(P.side); }
-    // 강조색은 조각 경계가 정면을 지날 때 옆 조각으로 번져 간다
-    const wave = window.SHAPE === 'wave';
-    wedges.forEach(x => { let d = (-R - x.mid) % (PI * 2); if (d > PI) d -= PI * 2; if (d < -PI) d += PI * 2;
-      const k = Math.max(0, Math.min(1, (x.len / 2 - Math.abs(d)) / 0.3 + 0.5)), on = k * k * (3 - 2 * k);
-      x.mesh.visible = !wave; x.wave.mesh.visible = wave;
-      for (const q of [x, x.wave]){ q.top.color.setHex(P.top).lerp(tmpC.setHex(P.on), on); q.side.color.setHex(P.side).lerp(tmpC.setHex(P.onSide), on); } }); }
+    table.rotation.y = -w.mid + (turn.still ? 0 : turn.yaw / (PI * 2) * (w.len + o.len) / 2);
+  }
   // 아래 카드와 글씨에 진행도를 알린다
   { const ci = KEYS.indexOf((want || state).key), sg = Math.sign(turn.yaw), moving = !!(turn.drag && turn.drag.on) || turn.target !== null || Math.abs(turn.yaw) > 1e-4;
     if (turn.from == null) turn.from = ci;
