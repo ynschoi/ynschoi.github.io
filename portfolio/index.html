@@ -58,52 +58,46 @@ svg.pie{width:clamp(140px,28vh,250px);height:auto;overflow:visible}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
 
 /* 카드 줄 + 위를 뛰어다니는 Claude */
-.carousel{position:relative;margin:0 -24px}
+.carousel{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
 .hop{position:absolute;left:0;right:0;top:calc(-1 * var(--hop-up,70px));height:calc(var(--hop-h,96px) + var(--hop-up,70px) + 2px);pointer-events:none;z-index:3}
 .hop canvas{display:block;width:100%;height:100%}
-.rail{--cw:clamp(220px,24vw,270px);display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
-  padding:var(--hop-h,96px) calc(50% - var(--cw)/2) 16px;perspective:1200px;cursor:grab;overscroll-behavior-x:contain}
+/* 끝에서 끝까지 이어진 타일 띠: 틈 없이 붙어서 천천히 흘러가고, 끝없이 돈다 */
+.rail{--cw:clamp(200px,19vw,250px);display:flex;overflow-x:auto;scrollbar-width:none;padding-top:var(--hop-h,96px);cursor:grab;overscroll-behavior-x:contain;outline:none}
 .rail::-webkit-scrollbar{display:none}
-.rail.dragging{cursor:grabbing;scroll-snap-type:none}
-.rail.dragging .card{pointer-events:none}
-.card{flex:0 0 var(--cw);scroll-snap-align:center;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);
-  padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);text-decoration:none;
-  will-change:transform,opacity;transform-origin:50% 100%;transition:box-shadow .2s}
-.card.center{box-shadow:0 12px 30px rgba(0,0,0,.12);border-color:var(--line2)}
-.card.hide{display:none}
-.card.enter{animation:enter .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
-@keyframes enter{from{opacity:0;translate:60px 0}to{opacity:1;translate:0 0}}
-.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}
-.status{font-size:11px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:5px;white-space:nowrap}
-.status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--s,var(--idea))}
-.status.live{--s:var(--ok)} .status.wip{--s:var(--accent)} .status.idea{--s:var(--idea)}
-.card .ttl{display:flex;align-items:center;gap:10px}
-.icon{width:36px;height:36px;flex:none;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
-.card h3{font-size:16px;font-weight:700;line-height:1.3}
-.card p{font-size:13px;color:var(--ink2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
-.card .go{font-size:12px;font-weight:600;color:var(--accent)}
-.card .go.off{color:var(--idea)}
-
-.nav{display:flex;align-items:center;justify-content:center;gap:14px}
-.nav button.arrow{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:15px;background:#fff;box-shadow:var(--shadow)}
-.nav button.arrow:disabled{opacity:.3;cursor:default}
-.nav button.arrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.dots{display:flex;gap:7px}
-.dots button{all:unset;cursor:pointer;width:7px;height:7px;border-radius:999px;background:var(--line2);transition:width .25s,background .25s}
-.dots button.on{width:20px;background:var(--accent)}
+.rail.dragging{cursor:grabbing}
+.rail.dragging .tile{pointer-events:none}
+.rail.in{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.tile{flex:0 0 var(--cw);aspect-ratio:1/.92;background:var(--bg-t);color:var(--fg-t);text-decoration:none;padding:14px 16px;
+  display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset -1px 0 0 var(--sep);transition:filter .2s}
+.tile:hover{filter:brightness(1.08)}
+.tile:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tile[data-cat=finance]{--bg-t:#27272a;--fg-t:#fff;--sub:#a1a1aa;--sep:rgba(255,255,255,.1)}
+.tile[data-cat=body]{--bg-t:#52525b;--fg-t:#fff;--sub:#d4d4d8;--sep:rgba(255,255,255,.12)}
+.tile[data-cat=travel]{--bg-t:#e4e4e7;--fg-t:#18181b;--sub:#52525b;--sep:rgba(0,0,0,.08)}
+.tile .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tag{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--sub)}
+.status{font-size:10px;font-weight:600;color:var(--sub);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--s,var(--idea))}
+.status.live{--s:var(--ok)} .status.wip{--s:#60a5fa} .status.idea{--s:var(--idea)}
+.emo{font-size:clamp(34px,4.2vw,46px);line-height:1}
+.tile h3{font-size:15px;font-weight:700;line-height:1.3;display:flex;justify-content:space-between;gap:6px}
+.tile h3 small{font-size:12px;font-weight:600;color:var(--sub)}
+.tile p{font-size:12px;color:var(--sub);line-height:1.4;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .foot{font-size:11px;color:var(--idea);text-align:center;margin-top:4px}
 
 @media (max-width:640px){
   .page{padding:18px 16px max(8px,env(safe-area-inset-bottom))}
-  .carousel{margin:0 -16px}
   .hero{grid-template-columns:.8fr 1.2fr;gap:4px}
   svg.pie{width:min(36vw,170px)}
   .pie-cap{font-size:11px}
   .bubble{font-size:11px;padding:6px 11px}
-  .rail{--cw:66vw;gap:12px}
+  .rail{--cw:46vw}
+  .tile{padding:12px 13px}
+  .tile p{font-size:11px}
 }
-@media (max-height:720px) and (min-width:641px){ .card p{-webkit-line-clamp:1;min-height:0} .foot{display:none} }
+}
+@media (max-height:720px) and (min-width:641px){ .tile p{-webkit-line-clamp:1} .foot{display:none} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -127,16 +121,10 @@ svg.pie{width:clamp(140px,28vh,250px);height:auto;overflow:visible}
 
   <div class="carousel" id="carousel">
     <div class="hop" id="hop" aria-hidden="true"></div>
-    <div class="rail" id="grid" aria-roledescription="carousel" aria-label="프로젝트" tabindex="0"></div>
+    <div class="rail" id="grid" aria-label="프로젝트 (좌우로 넘겨보기)" tabindex="0"></div>
   </div>
-  <div>
-    <div class="nav">
-      <button class="arrow" id="prev" aria-label="이전 프로젝트">←</button>
-      <div class="dots" id="dots"></div>
-      <button class="arrow" id="next" aria-label="다음 프로젝트">→</button>
-    </div>
-    <p class="foot">© 2026 Youngsu · made with Claude</p>
-  </div>
+  <p class="foot">© 2026 Youngsu · made with Claude</p>
+</div>
 </div>
 
 <script>
@@ -192,67 +180,68 @@ keys.forEach(k => { const i = new Image(); i.src = CATS[k].img; });
   });
 })();
 
-// 카드
-$('#grid').innerHTML = PROJECTS.map(p => {
+// 프로젝트 타일 띠
+const tile = p => {
   const tag = p.url ? 'a' : 'div';
-  return `<${tag} class="card" data-cat="${p.cat}" ${p.url ? `href="${p.url}"` : ''}>
+  return `<${tag} class="tile" data-cat="${p.cat}" ${p.url ? `href="${p.url}"` : ''} title="${p.desc}">
     <div class="top"><span class="tag">${CATS[p.cat].name}</span><span class="status ${p.status}">${STATUS[p.status]}</span></div>
-    <div class="ttl"><span class="icon" aria-hidden="true">${p.icon}</span><h3>${p.title}</h3></div>
-    <p>${p.desc}</p>
-    <span class="go ${p.url ? '' : 'off'}">${p.url ? '써보기 →' : '비공개 작업'}</span>
+    <span class="emo" aria-hidden="true">${p.icon}</span>
+    <div><h3>${p.title}${p.url ? '<small>↗</small>' : ''}</h3><p>${p.desc}</p></div>
   </${tag}>`;
-}).join('');
-
-// 캐러셀: 가운데는 크게, 양옆은 작게·기울게
+};
 window.carousel = (() => {
-  const rail = $('#grid'), dots = $('#dots'), prev = $('#prev'), next = $('#next');
-  const cards = () => [...rail.querySelectorAll('.card:not(.hide)')];
-  let idx = 0, raf = 0;
-  function paint(){
-    raf = 0;
-    const mid = rail.scrollLeft + rail.clientWidth / 2, list = cards();
-    let best = 0, bestD = Infinity;
-    list.forEach((c, i) => {
-      const d = (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth, a = Math.min(Math.abs(d), 2);
-      if (Math.abs(d) < bestD){ bestD = Math.abs(d); best = i; }
-      if (!still) c.style.transform = `scale(${1 - 0.12 * a}) rotateY(${Math.max(-1, Math.min(1, d)) * -14}deg)`;
-      c.style.opacity = 1 - 0.4 * Math.min(a, 1);
-    });
-    list.forEach((c, i) => c.classList.toggle('center', i === best));
-    if (best !== idx || dots.children.length !== list.length){ idx = best; drawDots(list.length); }
-    prev.disabled = idx === 0; next.disabled = idx === list.length - 1;
+  const rail = $('#grid');
+  let setW = 0, pos = 0, dir = 1, pauseTill = 0, last = performance.now(), drag = null, touching = false;
+  const SPEED = still ? 0 : 0.03;            // px/ms — 가만히 두면 천천히 흘러감
+  function build(k){
+    const items = PROJECTS.filter(p => !k || p.cat === k), one = items.map(tile).join('');
+    rail.innerHTML = one;
+    const w = rail.scrollWidth, reps = Math.max(1, Math.ceil(rail.clientWidth / w));
+    rail.innerHTML = one.repeat(reps * 3);
+    const n = items.length * reps, kids = rail.children;
+    setW = kids[n].offsetLeft - kids[0].offsetLeft;
+    [...kids].forEach((c, i) => { if (i < n || i >= 2 * n){ c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; } });
+    pos = rail.scrollLeft = setW; dir = 1;
+    rail.classList.remove('in'); void rail.offsetWidth; rail.classList.add('in');
   }
-  function drawDots(n){
-    if (dots.children.length !== n) dots.innerHTML = Array.from({length: n}, (_, i) => `<button aria-label="${i + 1}번째 프로젝트"></button>`).join('');
-    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === idx));
+  function wrap(){
+    if (rail.scrollLeft < setW * 0.5){ rail.scrollLeft += setW; pos += setW; }
+    else if (rail.scrollLeft > setW * 1.5){ rail.scrollLeft -= setW; pos -= setW; }
   }
-  function go(i){
-    const list = cards(); i = Math.max(0, Math.min(list.length - 1, i));
-    const c = list[i]; if (c) rail.scrollTo({left: c.offsetLeft + c.offsetWidth / 2 - rail.clientWidth / 2, behavior: still ? 'auto' : 'smooth'});
-  }
-  rail.addEventListener('scroll', () => { raf ||= requestAnimationFrame(paint); }, {passive: true});
-  addEventListener('resize', () => { raf ||= requestAnimationFrame(paint); });
-  prev.onclick = () => go(idx - 1); next.onclick = () => go(idx + 1);
-  dots.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go([...dots.children].indexOf(b)); });
-  rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.preventDefault(); go(idx + 1); } if (e.key === 'ArrowLeft'){ e.preventDefault(); go(idx - 1); } });
-  let drag = null;   // PC 마우스 끌기
+  rail.addEventListener('scroll', () => {
+    const d = rail.scrollLeft - pos;
+    if (Math.abs(d) > 2){ if (Math.abs(d) < setW / 2) dir = Math.sign(d); pos = rail.scrollLeft; pauseTill = performance.now() + 1800; }
+    wrap();
+  }, {passive: true});
+  (function loop(now){
+    const dt = Math.min(50, now - last); last = now;
+    if (SPEED && !drag && !touching && now > pauseTill && !document.hidden){ pos += dir * SPEED * dt; rail.scrollLeft = pos; wrap(); }
+    requestAnimationFrame(loop);
+  })(last);
+  rail.addEventListener('touchstart', () => { touching = true; }, {passive: true});
+  addEventListener('touchend', () => { touching = false; pauseTill = performance.now() + 1800; }, {passive: true});
+  rail.addEventListener('wheel', e => {          // PC: 휠을 굴리면 옆으로
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!d) return; e.preventDefault(); rail.scrollLeft += d;
+  }, {passive: false});
+  rail.addEventListener('keydown', e => {
+    const step = rail.firstElementChild.offsetWidth;
+    if (e.key === 'ArrowRight'){ e.preventDefault(); rail.scrollBy({left: step, behavior: 'smooth'}); }
+    if (e.key === 'ArrowLeft'){ e.preventDefault(); rail.scrollBy({left: -step, behavior: 'smooth'}); }
+  });
   rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; drag = {x: e.clientX, left: rail.scrollLeft, moved: false}; });
   addEventListener('pointermove', e => {
     if (!drag) return; const dx = e.clientX - drag.x;
     if (!drag.moved && Math.abs(dx) > 5){ drag.moved = true; rail.classList.add('dragging'); }
-    if (drag.moved) rail.scrollLeft = drag.left - dx;
+    if (drag.moved){ rail.scrollLeft = drag.left - dx; drag.left = rail.scrollLeft + dx; }
   });
-  addEventListener('pointerup', () => { if (!drag) return; const m = drag.moved; drag = null; if (m){ rail.classList.remove('dragging'); paint(); go(idx); } });
+  addEventListener('pointerup', () => { if (!drag) return; drag = null; setTimeout(() => rail.classList.remove('dragging')); pauseTill = performance.now() + 1800; });
   rail.addEventListener('click', e => { if (rail.classList.contains('dragging')) e.preventDefault(); }, true);
   rail.addEventListener('dragstart', e => e.preventDefault());
-  rail.addEventListener('animationend', e => e.target.classList.remove('enter'));
-  function reset(){
-    rail.scrollLeft = 0; idx = 0; dots.innerHTML = '';
-    cards().forEach((c, i) => { c.classList.remove('enter'); void c.offsetWidth; c.style.setProperty('--i', i); c.classList.add('enter'); });
-    paint();
-  }
-  reset();
-  return {reset, go};
+  let lastW = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== lastW){ lastW = innerWidth; build(current); } });
+  build(null);
+  return {reset: () => build(current)};
 })();
 
 window.select = function select(k){
@@ -264,7 +253,6 @@ window.select = function select(k){
   $('#pie-text').textContent = k ? CATS[k].name.replace('Bodybuilding', 'Body') : 'ALL';
   $('#pie-sub').textContent = (k ? count(k) : PROJECTS.length) + ' projects';
   $('#pie-cap').textContent = k ? '가운데를 누르면 전체로 돌아가요' : '조각을 누르면 그 분야만 보여요';
-  document.querySelectorAll('.card').forEach(el => el.classList.toggle('hide', !!k && el.dataset.cat !== k));
   carousel.reset();
   const img = $('#char');
   img.classList.add('swap');
@@ -374,7 +362,7 @@ const jump = {v: 0, last: -1e9, dir: 1, ph: 0, yaw: 0, x: 0, squash: 0, big: 0};
 let lastLeft = rail.scrollLeft, lastT = performance.now();
 rail.addEventListener('scroll', () => {
   const now = performance.now(), dt = max(8, now - lastT), v = (rail.scrollLeft - lastLeft) / dt;
-  if (abs(v) > 0.02 && !resetting){ jump.v = jump.v * 0.5 + v * 0.5; jump.last = now; }
+  if (abs(v) > 0.02 && abs(v) < 5 && !resetting){ jump.v = jump.v * 0.5 + v * 0.5; jump.last = now; }
   lastLeft = rail.scrollLeft; lastT = now;
 }, {passive: true});
 let resetting = false;
@@ -422,7 +410,7 @@ function frame(){
     // 스크롤하는 동안 계속 깡총, 멈추면 지금 점프만 마치고 착지
     if (moving || jump.ph % 1 > 0.001){
       const before = jump.ph;
-      jump.ph += dt * (jump.big > 0 ? 1.5 : 2.2 + speed * 1.5);
+      jump.ph += dt * (jump.big > 0 ? 1.5 : 1.5 + speed * 2.5);
       if (Math.floor(jump.ph) > Math.floor(before)){
         jump.squash = 1; jump.big = 0;
         if (!moving) jump.ph = Math.floor(jump.ph);
