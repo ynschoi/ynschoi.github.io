@@ -9,7 +9,7 @@
 <meta property="og:description" content="Always curious. Finance · Travel · Body · Playground">
 <meta property="og:image" content="img/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
 /* 캐릭터는 재미있게, 나머지 UI는 냉정할 정도로 미니멀하게.
@@ -21,7 +21,6 @@
 *{box-sizing:border-box;margin:0;min-width:0}
 /* 종이결: 바탕색에 종이 사진을 곱해 얹는다 (어두운 시안 2는 제외) */
 html{background:var(--canvas) url(img/paper-tile.jpg) center top/max(100%,800px) auto;background-blend-mode:multiply;-webkit-text-size-adjust:100%}
-html[data-d="2"]{background-image:none}
 .thumb{background-image:url(img/paper-tile.jpg);background-size:400px auto;background-blend-mode:multiply}
 body{color:var(--text);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
@@ -89,7 +88,7 @@ footer a:hover{color:var(--text)}
   .idx{left:8%} .next{right:8%}
 }
 
-/* ───── 시안 1~5: 글꼴 · 색 · 프로젝트 영역 (?d=1..5, 머리의 숫자로 전환) ───── */
+/* ───── 시안 0·1 (?d=1, 머리의 숫자로 전환) ───── */
 .pick{display:flex;gap:2px;font-family:var(--mono);font-size:12px}
 .pick button{width:26px;height:26px;border-radius:50%;color:var(--sub)}
 .pick button[aria-pressed=true]{background:var(--text);color:var(--canvas)}
@@ -98,7 +97,7 @@ h2,.logo{font-family:var(--display,var(--sans))}
 
 /* 0 기본 — Draw Me a Heart와 같은 회색 종이 바탕, 타자기 글꼴(Special Elite + DeltaDotumKR), 종이에 눌러 찍은 글씨 */
 @font-face{font-family:"DOSSaemmul";src:url(https://cdn.jsdelivr.net/gh/Project-Noonnu/2611112258@deltadotumkr/deltadotumkr/DeltaDotumKR.woff2) format("woff2");font-display:swap}
-[data-d="0"]{--canvas:#E8E8E8;--platform:rgba(0,0,0,.055);--text:#5E5B56;--sub:#9A9690;--accent:#2563EB;--line:rgba(0,0,0,.1);
+[data-d="0"]{--canvas:#E8E8E8;--platform:rgba(0,0,0,.055);--text:#5E5B56;--sub:#9A9690;--accent:#1B2A4A;--line:rgba(0,0,0,.1);
   --press:0 1px 0 rgba(255,255,255,.95),0 -1px 0 rgba(0,0,0,.13);
   --sans:"Special Elite","DOSSaemmul",Courier,monospace;--mono:var(--sans)}
 html[data-d="0"]{background:#e8e8e8 url(img/paper.jpg) center/cover;background-blend-mode:normal}
@@ -117,7 +116,7 @@ html[data-d="0"]{background:#e8e8e8 url(img/paper.jpg) center/cover;background-b
 [data-d="0"] .pick button[aria-pressed=true]{background:var(--text);color:#e8e8e8;text-shadow:none}
 
 /* 1 Apple neutral — Pretendard, 흰 둥근 카드 */
-[data-d="1"]{--canvas:#F5F5F7;--platform:#FFFFFF;--text:#1D1D1F;--sub:#6E6E73;--accent:#0071E3;--line:#E5E5EA;
+[data-d="1"]{--canvas:#F5F5F7;--platform:#FFFFFF;--text:#1D1D1F;--sub:#6E6E73;--accent:#0A2540;--line:#E5E5EA;
   --sans:Pretendard,-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;--mono:var(--sans)}
 [data-d="1"] .idx small,[data-d="1"] .card small,[data-d="1"] .thumb em{letter-spacing:0;font-variant-numeric:tabular-nums}
 [data-d="1"] h2{font-weight:700;letter-spacing:-.035em}
@@ -127,65 +126,7 @@ html[data-d="0"]{background:#e8e8e8 url(img/paper.jpg) center/cover;background-b
 [data-d="1"] .card b,[data-d="1"] .card p,[data-d="1"] .card small{padding:0 4px}
 [data-d="1"] .card small{color:var(--accent);font-weight:600}
 
-/* 2 Ink — 어두운 바탕 + 라임, Space Grotesk, 번호 매긴 목록 */
-[data-d="2"]{--canvas:#0F0F0E;--platform:#1B1B19;--text:#EFEEE8;--sub:#85847C;--accent:#C8F250;--line:#2A2A27;
-  --sans:"Space Grotesk",Pretendard,sans-serif;--mono:"IBM Plex Mono",monospace}
-[data-d="2"] h2{text-transform:uppercase;font-size:13px;letter-spacing:.2em;font-weight:500;color:var(--sub)}
-[data-d="2"] .grid{grid-auto-flow:row;grid-template-columns:1fr;grid-auto-columns:auto;gap:0;overflow:visible;margin:0;padding:0}
-[data-d="2"] .card{display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
-[data-d="2"] .card small{order:-1;margin:0;overflow:hidden;white-space:nowrap;width:2ch;color:var(--accent)}
-[data-d="2"] .card b{margin:0;font-size:17px;font-weight:500}
-[data-d="2"] .card p{display:none}
-[data-d="2"] .thumb{aspect-ratio:auto;background:none;display:block;order:3}
-[data-d="2"] .thumb span{display:none}
-[data-d="2"] .thumb em{position:static}
-[data-d="2"] .thumb em.live{color:var(--accent)}
-
-/* 3 Editorial — 크림 + 버밀리언, Fraunces 세리프, 썸네일 없는 글 카드 */
-[data-d="3"]{--canvas:#F4EEE3;--platform:#E9E0D0;--text:#1F1A14;--sub:#8A7F70;--accent:#E2532B;--line:#D9CFBE;
-  --display:Fraunces,"Noto Serif KR",serif;--sans:Inter,Pretendard,sans-serif;--mono:"IBM Plex Mono",monospace}
-[data-d="3"] .logo{font-weight:600;letter-spacing:-.03em}
-[data-d="3"] h2{font-style:italic;font-weight:400;font-size:clamp(26px,3.4vw,34px)}
-[data-d="3"] .idx b{font-family:var(--display);font-size:24px;font-weight:500;letter-spacing:-.02em}
-[data-d="3"] .card{border-top:2px solid var(--text);padding-top:10px;display:flex;flex-direction:column}
-[data-d="3"] .thumb{aspect-ratio:auto;background:none;display:block;order:-2;height:18px}
-[data-d="3"] .thumb span{display:none}
-[data-d="3"] .thumb em{right:0;top:0}
-[data-d="3"] .card small{order:-1;margin:-18px 0 0;font-family:var(--display);font-style:italic;font-size:15px;color:var(--accent)}
-[data-d="3"] .card b{font-family:var(--display);font-size:21px;font-weight:500;letter-spacing:-.02em;margin-top:8px}
-[data-d="3"] .card p{font-size:13.5px;-webkit-line-clamp:3}
-
-/* 4 Blueprint — 흰 바탕 + 파랑 한 색, JetBrains Mono, 테두리만 있는 카드 */
-[data-d="4"]{--canvas:#FAFAFA;--platform:#EFEFF1;--text:#18181B;--sub:#71717A;--accent:#2563EB;--line:#E4E4E7;
-  --sans:"JetBrains Mono",Pretendard,monospace;--mono:"JetBrains Mono",monospace}
-[data-d="4"] .logo{font-weight:700;letter-spacing:-.06em}
-[data-d="4"] h2{font-size:15px;font-weight:700;letter-spacing:0}
-[data-d="4"] h2:before{content:"// ";color:var(--accent)}
-[data-d="4"] .grid{gap:8px}
-[data-d="4"] .card{border:1px solid var(--text);padding:10px}
-[data-d="4"] .thumb{aspect-ratio:3/1;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px)}
-[data-d="4"] .thumb span{border-radius:0;border:1px solid var(--text);box-shadow:none;width:44px;height:44px;font-size:20px}
-[data-d="4"] .card b{font-size:14px;font-weight:700}
-[data-d="4"] .card p{font-size:12px}
-[data-d="4"] .card small{color:var(--accent)}
-
-/* 5 Sage — 세이지 + 오렌지, DM Sans, 한 장씩 넘기는 가로 카드 */
-[data-d="5"]{--canvas:#E7ECE2;--platform:#D6DDCF;--text:#1D2A21;--sub:#6F7D70;--accent:#F2691E;--line:#CBD3C4;
-  --sans:"DM Sans",Pretendard,sans-serif;--mono:"DM Mono",monospace}
-[data-d="5"] h2{font-weight:600}
-[data-d="5"] .grid{grid-auto-columns:86%;gap:10px}
-[data-d="5"] .card{display:grid;grid-template-columns:104px 1fr;grid-template-rows:auto auto 1fr;column-gap:14px;background:var(--text);color:var(--canvas);border-radius:22px;padding:12px;min-height:128px}
-[data-d="5"] .thumb{grid-row:1/4;aspect-ratio:auto;height:100%;border-radius:14px;background:var(--accent)}
-[data-d="5"] .thumb span{filter:none;background:none;box-shadow:none;font-size:40px;width:auto;height:auto}
-[data-d="5"] .thumb em{left:8px;right:auto;top:6px;color:var(--text)}
-[data-d="5"] .thumb em.live:before{background:var(--text)}
-[data-d="5"] .card b{margin-top:4px;font-size:17px}
-[data-d="5"] .card p{color:#B9C4B6}
-[data-d="5"] .card small{color:var(--accent);align-self:end}
-[data-d="5"] a.card b:after{color:var(--accent)}
 @media (max-width:759px){ .bar nav a[href="#projects"]{display:none} .bar{gap:10px} .pick{margin-left:auto} .bar nav{gap:0} }
-@media (min-width:760px){ [data-d="5"] .grid{grid-auto-columns:calc((100% - 20px)/3)} [data-d="2"] .card p{display:block;margin:0 24px 0 0;order:1} [data-d="2"] .card{grid-template-columns:34px 220px 1fr auto} }
-
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -266,23 +207,15 @@ window.select = function select(i, quiet){
 };
 // 시안 고르기: 0은 지금 디자인. 원판 색도 같이 바뀐다.
 const PALS = [
-  {top:0xE6E6E4, side:0xCDCDCB, hub:0xF2F2F0, on:0x2563EB, onSide:0x1B4BC0},
-  {top:0xFFFFFF, side:0xE2E2E7, hub:0xFAFAFC, on:0x0071E3, onSide:0x0058B0},
-  {top:0x242422, side:0x191917, hub:0x1D1D1B, on:0xC8F250, onSide:0x9BC030},
-  {top:0xE9E0D0, side:0xD8CDB9, hub:0xEFE8DA, on:0xE2532B, onSide:0xB73F1E},
-  {top:0xEFEFF1, side:0xDCDCE0, hub:0xF6F6F7, on:0x2563EB, onSide:0x1B4BC0},
-  {top:0xD6DDCF, side:0xC2CBBA, hub:0xDEE4D8, on:0xF2691E, onSide:0xC44F10},
-  // 은색 원판 시안 (바탕·글꼴은 0번 그대로): 거울 크롬 / 결 있는 은 / 온통 은색
-  {base:0, metal:1, sheen:0, top:0xFFFFFF, on:0x3D78FF},
-  {base:0, metal:1, sheen:1, top:0xFFFFFF, on:0x3D78FF},
-  {base:0, metal:1, sheen:0, top:0xD2D4D8, on:0xFFFFFF},
+  {top:0xE6E6E4, side:0xCDCDCB, hub:0xF2F2F0, on:0x1B2A4A, onSide:0x111B31},
+  {top:0xFFFFFF, side:0xE2E2E7, hub:0xFAFAFC, on:0x0A2540, onSide:0x06182B},
 ];
 function design(d){
-  d = Math.max(0, Math.min(PALS.length - 1, d | 0)); window.PAL = PALS[d]; document.documentElement.dataset.d = PALS[d].base ?? d;
+  d = Math.max(0, Math.min(PALS.length - 1, d | 0)); window.PAL = PALS[d]; document.documentElement.dataset.d = d;
   document.querySelectorAll('#pick button').forEach((b, k) => b.setAttribute('aria-pressed', k === d));
   try{ history.replaceState(null, '', d ? '?d=' + d : location.pathname); }catch(_){}
 }
-$('#pick').innerHTML = PALS.map((_, i) => `<button data-d="${i}">${i > 5 ? 'ABC'[i - 6] : i}</button>`).join('');
+$('#pick').innerHTML = PALS.map((_, i) => `<button data-d="${i}">${i}</button>`).join('');
 $('#pick').onclick = e => { const b = e.target.closest('button'); if (b) design(+b.dataset.d); };
 design(+new URLSearchParams(location.search).get('d') || 0);
 window.SHARE = CATS.map(c => PROJECTS.filter(p => p.cat === c.key).length);
@@ -297,7 +230,6 @@ share(); draw(false);
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const {sin, PI, min} = Math;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -323,18 +255,6 @@ const wedges = [];
   const paper = new THREE.TextureLoader().load('img/paper-disc.jpg'); paper.colorSpace = THREE.SRGBColorSpace;
   paper.wrapS = paper.wrapT = THREE.RepeatWrapping; paper.repeat.set(0.55, 0.55);
   const flat = c => new THREE.MeshBasicMaterial({color: c, toneMapped: false, map: paper});
-  // 은색 원판용: 주변이 비치는 금속 재질 (캐릭터에는 비치지 않게 원판 재질에만 환경을 건다)
-  const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  const steel = () => new THREE.MeshStandardMaterial({color: 0xffffff, metalness: 1, roughness: 0.12, envMap: env, envMapIntensity: 1.6});
-  // 윗면 광택: 은판에 생기는 부챗살 모양 빛 띠. 원판이 돌아도 빛은 제자리에 있다.
-  const sheen = (stops, rings) => { const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
-    const g = x.createConicGradient(0.35, 512, 512); stops.forEach((v, i) => g.addColorStop(i / (stops.length - 1), `rgb(${v},${v + 1},${v + 4})`));
-    x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
-    for (let r = 4; r < 720; r += 3){ x.strokeStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * rings})`; x.lineWidth = 1 + Math.random() * 2; x.beginPath(); x.arc(512, 512, r, 0, 7); x.stroke(); }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-  const SHEEN = [sheen([250,255,150,236,96,225,255,160,240,104,230,250], 0.07), sheen([226,240,178,222,150,214,238,182,226,156,216,226], 0.2)];
-  table.userData.sheen = SHEEN;
-  const glossTop = i => { const t = SHEEN[i].clone(); t.needsUpdate = true; t.repeat.set(1 / (R * 2), 1 / (R * 2)); t.offset.set(0.5, 0.5); t.center.set(0, 0); return new THREE.MeshBasicMaterial({map: t, toneMapped: false}); };
   const N = window.SHARE, TOT = N.reduce((a, b) => a + b, 0), R = 1.95, IN = 1.0, BASE = 0.09, RISE = 0.5;
   let start = N[0] / TOT * PI;                    // 첫 조각의 가운데가 정면(+z)
   N.forEach(n => {
@@ -344,13 +264,12 @@ const wedges = [];
     for (let i = seg; i >= 0; i--){ const [x, y] = at(IN, start - len * i / seg); sh.lineTo(x, y); }
     const top = flat(0xE5E3DA), side = flat(0xD6D4CA);
     const w = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: BASE + n / TOT * RISE, bevelEnabled: false, curveSegments: 1}), [top, side]);
-    w.userData = {paper: w.material, metal: [0, 1].map(i => [glossTop(i), steel()])};
     w.rotation.x = -PI / 2; w.position.y = -BASE; table.add(w);
     wedges.push({mid: start - len / 2, len, top, side, mesh: w});
     start -= len;
   });
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(IN + 0.002, IN + 0.002, BASE, 64), [flat(0xD6D4CA), flat(0xEDEBE3), flat(0xD6D4CA)]);
-  hub.position.y = -BASE / 2; table.add(hub); table.userData.hub = hub.material; table.userData.hubMesh = hub; hub.userData = {paper: hub.material, metal: [0, 1].map(i => { const t = SHEEN[i].clone(); t.needsUpdate = true; t.center.set(0.5, 0.5); t.repeat.set(IN / R, IN / R); return [steel(), new THREE.MeshBasicMaterial({map: t, toneMapped: false}), steel()]; })};
+  hub.position.y = -BASE / 2; table.add(hub); table.userData.hub = hub.material;
   const shd = new THREE.Mesh(new THREE.CircleGeometry(0.72, 48), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.1, toneMapped: false}));
   shd.rotation.x = -PI / 2; shd.position.y = 0.004; shd.scale.set(1, 0.75, 1); scene.add(shd);
 }
@@ -476,13 +395,9 @@ function frame(){
   // 원판은 지금 분야의 조각이 정면에 오게, 한 바퀴 도는 동안 옆 조각까지만 돈다
   { const i = KEYS.indexOf((want || state).key), n = KEYS.length, w = wedges[i], o = wedges[(i + (turn.yaw > 0 ? 1 : n - 1)) % n];
     const R = -w.mid + (turn.still ? 0 : turn.yaw / (PI * 2) * (w.len + o.len) / 2); table.rotation.y = R;
-    const P = window.PAL, hm = table.userData.hubMesh;
-    if (P.metal){ const h = hm.material = hm.userData.metal[P.sheen]; h[1].map.rotation = -R; h[1].color.setHex(P.top); }
-    else { const h = hm.material = hm.userData.paper; h[0].color.setHex(P.side); h[1].color.setHex(P.hub); h[2].color.setHex(P.side); }
+    const P = window.PAL; { const h = table.userData.hub; h[0].color.setHex(P.side); h[1].color.setHex(P.hub); h[2].color.setHex(P.side); }
     wedges.forEach(x => { let d = (-R - x.mid) % (PI * 2); if (d > PI) d -= PI * 2; if (d < -PI) d += PI * 2;
-      const on = Math.abs(d) <= x.len / 2, u = x.mesh.userData;
-      if (P.metal){ const m = x.mesh.material = u.metal[P.sheen]; m[0].map.rotation = R; m.forEach(k => k.color.setHex(on ? P.on : P.top)); }
-      else { x.mesh.material = u.paper; x.top.color.setHex(on ? P.on : P.top); x.side.color.setHex(on ? P.onSide : P.side); } }); }
+      const on = Math.abs(d) <= x.len / 2; x.top.color.setHex(on ? P.on : P.top); x.side.color.setHex(on ? P.onSide : P.side); }); }
   const spin = turn.yaw;
 
   const m = state.m;
