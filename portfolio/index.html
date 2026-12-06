@@ -190,7 +190,7 @@ const PROJECTS = [
 const $ = s => document.querySelector(s), pad = n => String(n).padStart(2, '0');
 let cur = 0, showAll = false;
 
-// 불 끄기/켜기: 색이 바뀌고 캐릭터가 놀란다. 무대 조명은 켜진 채로 남는다.
+// 불 끄기/켜기: 끄면 색이 바뀌고 무대 조명만 남아 캐릭터가 춤춘다.
 $('#lamp').onclick = () => { const on = document.documentElement.classList.toggle('dark');
   $('#lamp').setAttribute('aria-pressed', on); $('#lamp').textContent = on ? 'Lights on' : 'Lights off';
   window.dispatchEvent(new CustomEvent('lights', {detail: on})); };
@@ -377,7 +377,7 @@ function spinTo(key){
 }
 // 불이 꺼지면(night 0→1) 주변 빛은 줄고 핀 조명만 세진다. 꺼지는 순간 캐릭터가 깜짝 놀란다.
 const night = {on: 0, k: 0, jolt: -1e9, dance: -1e9};
-window.addEventListener('lights', e => { night.on = e.detail ? 1 : 0; if (e.detail){ night.jolt = T; night.dance = -1e9; } else { night.dance = T; night.jolt = -1e9; } });
+window.addEventListener('lights', e => { night.on = e.detail ? 1 : 0; if (e.detail) night.dance = T; });
 const DAY = [0xE6E6E4, 0xCDCDCB, 0xF2F2F0], DUSK = [0x343436, 0x1E1E20, 0x4A4A4C], cA = new THREE.Color(), cB = new THREE.Color();
 window.addEventListener('cat', e => { if (!state || e.detail !== (want || state).key) spinTo(e.detail); });
 // 캐릭터를 톡 치면 같은 분야의 다른 옷으로 갈아입는다
@@ -440,8 +440,8 @@ function frame(){
   m.root.rotation.y = 0; m.root.position.set(0, 0, 0);
   // 놀람: 0.9초 동안 팔을 번쩍 들고 폴짝 뛴다
   const jk = (T - night.jolt) / 0.9, jolt = jk < 1 && !reduce ? sin(Math.min(1, jk * 3) * PI / 2) * (1 - Math.max(0, jk - 0.55) / 0.45) : 0;
-  // 춤: 불이 다시 켜지면 3초쯤 팔을 번갈아 흔들며 들썩인다
-  const DANCE = 3.2, dk = (T - night.dance) / DANCE, dance = dk < 1 && !reduce ? Math.min(1, dk * DANCE / 0.25) * Math.min(1, (1 - dk) * DANCE / 0.45) : 0, beat = (T - night.dance) * PI * 2 * 2.1, sw = sin(beat);
+  // 춤: 불이 꺼져 핀 조명만 남으면, 꺼져 있는 동안 팔을 번갈아 흔들며 들썩인다
+  night.d = (night.d || 0) + ((night.on && !reduce ? 1 : 0) - (night.d || 0)) * Math.min(1, dt * 6); const dance = night.d < 0.002 ? 0 : night.d, beat = (T - night.dance) * PI * 2 * 2.1, sw = sin(beat);
   const act = Math.max(jolt, dance);
   pose(m, act > 0.5 ? 'Idle' : state.anim || 'Idle', t);
   { const b = state.bones ? state.bones(ph) : {}, up = jolt > 0
