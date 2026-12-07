@@ -634,9 +634,9 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
       return {etch: 4, lift: 1}; },
 
     // 4 디오라마: 원판은 수수한 종이, 조각마다 그 분야를 말하는 작은 소품
-    4: () => { const top = basic({color: 0xE9E7E2, map: paperTex()}), side = basic({color: 0xD3D0CA, map: paperTex()});
+    4: () => { const top = basic({color: 0xECEAE6}), side = basic({color: 0xD6D3CD});      // 무늬 없이 매끈한 단색
       wedges.forEach(w => { w.mesh.material = [top, side]; });
-      hubMesh.material = [basic({color: 0xD3D0CA, map: paperTex()}), basic({color: 0xEFEDE8, map: paperTex()}), basic({color: 0xD3D0CA})];
+      hubMesh.material = [basic({color: 0xD6D3CD}), basic({color: 0xF2F0EC}), basic({color: 0xD6D3CD})];
       const B = (x, y, z) => new THREE.BoxGeometry(x, y, z), Cy = (r, h, s = 16) => new THREE.CylinderGeometry(r, r, h, s);
       const [fi, tr, bo, pl] = wedges;
       { const o = spot(fi, 1.72, fi.len * 0.44); [0, 1, 2, 3].forEach(k => { const p = add(o, B(0.3, 0.022, 0.22), lam(k % 2 ? 0xF4F1EA : 0xE7E3DA), 0, 0.011 + k * 0.022, 0); p.rotation.y = (k - 1.5) * 0.12; });     // 서류 더미
@@ -691,7 +691,7 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
       etch.g.children.forEach((me, j) => { const it = etch.items[(j / 3) | 0]; if (it) me.position.y = it.w.h * 0.5 + 0.006 + L[wedges.indexOf(it.w)]; }); }
     if (o.props || idea.v === 4){ [...wedges.map(w => w.mesh.material).flat(), ...hubMesh.material].forEach(m => { if (m.userData.u) return; const c = m.userData.c || (m.userData.c = m.color.clone()); m.color.copy(c).multiplyScalar(1 - 0.72 * n); }); } };
   document.querySelectorAll('#pick button').forEach((b, i) => b.addEventListener('click', () => window.setIdea(i + 1)));
-  const q = new URLSearchParams(location.search); if (q.get('p') === null) window.setIdea(+(q.get('d') || 1));
+  const q = new URLSearchParams(location.search); if (q.get('p') === null) window.setIdea(+(q.get('d') || 4));
 }
 function show(s, instant){
   Object.values(people).forEach(p => p.root.visible = false);
