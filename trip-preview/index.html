@@ -1,4 +1,6 @@
 <title>도트 여행 지구</title>
+<link rel="preload" href="hike.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="body.json" as="fetch" crossorigin="anonymous">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: 차분한 도트 지구 한 개. 위엔 방식 A·B·C 탭과 설명 카드, 아래엔 액션 버튼 줄. 캐릭터는 버튼을 누를 때만 움직임 */
@@ -321,17 +323,8 @@ button:focus-visible, #bubble:focus-visible, .bubX:focus-visible { outline: 2px 
 html, body { background: #1c1410 !important; }
 #app { background: #1c1410 !important; }
 #bridgeHost { background: #1c1410 !important; }
-/* start cover: nothing shows until the globe, her, the picture and the font are all in */
-#boot { position: fixed; inset: 0; z-index: 200; background: #1c1410; display: grid; place-items: center; transition: opacity .5s var(--ease); }
-#boot.off { opacity: 0; pointer-events: none; }
-#boot p { margin: 0; font: 11px "Galmuri11", "Apple SD Gothic Neo", sans-serif; color: #f6e2b4; letter-spacing: .08em; }
-#boot i { display: inline-block; width: 4px; height: 4px; margin-left: 4px; background: var(--accent); vertical-align: middle; animation: bootDot 1.2s steps(1) infinite; }
-#boot i:nth-child(2) { animation-delay: .2s; } #boot i:nth-child(3) { animation-delay: .4s; }
-@keyframes bootDot { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .15; } }
-@media (prefers-reduced-motion: reduce) { #boot i { animation: none; } }
 </style>
 
-<div id="boot" role="status" aria-label="불러오는 중"><p>불러오는 중<i></i><i></i><i></i></p></div>
 <div id="app">
   <div class="sky" id="skyA"></div><div class="sky" id="skyB"></div>
   <div class="mcsky" aria-hidden="true" hidden><i class="mcstar" style="left:32.7%;top:9.9%;width:4px;height:4px;opacity:0.55"></i><i class="mcstar" style="left:8.1%;top:32.6%;width:2px;height:2px;opacity:0.55"></i><i class="mcstar" style="left:90.2%;top:13.7%;width:2px;height:2px;opacity:1"></i><i class="mcstar" style="left:42.0%;top:15.2%;width:3px;height:3px;opacity:1"></i><i class="mcstar" style="left:6.8%;top:34.4%;width:2px;height:2px;opacity:0.55"></i><i class="mcstar" style="left:57.6%;top:24.4%;width:2px;height:2px;opacity:0.55"></i><i class="mcstar" style="left:55.6%;top:8.9%;width:3px;height:3px;opacity:0.7"></i><i class="mcstar" style="left:54.0%;top:34.7%;width:3px;height:3px;opacity:0.7"></i><i class="mcstar" style="left:11.1%;top:34.7%;width:2px;height:2px;opacity:0.85"></i><i class="mcstar" style="left:10.5%;top:43.0%;width:3px;height:3px;opacity:0.55"></i><i class="mcstar" style="left:61.7%;top:30.3%;width:3px;height:3px;opacity:1"></i><i class="mcstar" style="left:77.2%;top:28.5%;width:3px;height:3px;opacity:0.85"></i><i class="mcstar" style="left:30.4%;top:47.9%;width:4px;height:4px;opacity:0.7"></i><i class="mcstar" style="left:9.0%;top:18.7%;width:3px;height:3px;opacity:0.85"></i><i class="mcstar" style="left:72.5%;top:18.0%;width:2px;height:2px;opacity:0.55"></i><i class="mcstar" style="left:51.2%;top:10.7%;width:2px;height:2px;opacity:0.7"></i><i class="mcstar" style="left:92.5%;top:25.9%;width:4px;height:4px;opacity:0.55"></i><i class="mcstar" style="left:75.9%;top:34.8%;width:2px;height:2px;opacity:0.85"></i><i class="mcstar" style="left:69.1%;top:36.1%;width:3px;height:3px;opacity:1"></i><i class="mcstar" style="left:7.7%;top:6.5%;width:2px;height:2px;opacity:1"></i><i class="mcstar" style="left:69.3%;top:4.8%;width:4px;height:4px;opacity:0.85"></i><i class="mcstar" style="left:64.4%;top:59.6%;width:3px;height:3px;opacity:0.85"></i><i class="mcstar" style="left:71.2%;top:53.3%;width:2px;height:2px;opacity:0.55"></i><i class="mcstar" style="left:93.2%;top:22.0%;width:3px;height:3px;opacity:0.55"></i><i class="mcstar" style="left:49.4%;top:13.9%;width:2px;height:2px;opacity:0.7"></i><i class="mcstar" style="left:73.4%;top:24.5%;width:3px;height:3px;opacity:0.55"></i><i class="mcstar" style="left:17.3%;top:24.7%;width:2px;height:2px;opacity:0.7"></i><i class="mcstar" style="left:81.3%;top:52.0%;width:2px;height:2px;opacity:1"></i><i class="mcstar" style="left:97.7%;top:41.3%;width:3px;height:3px;opacity:0.7"></i><i class="mcstar" style="left:15.8%;top:11.4%;width:2px;height:2px;opacity:0.7"></i><i class="mcstar" style="left:2.2%;top:50.0%;width:2px;height:2px;opacity:0.85"></i><i class="mcstar" style="left:28.6%;top:9.6%;width:3px;height:3px;opacity:0.85"></i><i class="mcstar" style="left:60.8%;top:19.8%;width:2px;height:2px;opacity:0.55"></i><i class="mcstar" style="left:45.8%;top:52.4%;width:4px;height:4px;opacity:1"></i><i class="mcstar" style="left:40.0%;top:24.3%;width:3px;height:3px;opacity:1"></i><i class="mcstar" style="left:7.1%;top:5.0%;width:2px;height:2px;opacity:1"></i><i class="mcstar" style="left:16.9%;top:21.1%;width:2px;height:2px;opacity:0.55"></i><i class="mcstar" style="left:1.0%;top:9.9%;width:2px;height:2px;opacity:0.85"></i><i class="mcstar" style="left:61.1%;top:5.1%;width:2px;height:2px;opacity:1"></i><i class="mcstar" style="left:15.6%;top:15.9%;width:2px;height:2px;opacity:0.85"></i><i class="mcstar" style="left:47.5%;top:7.8%;width:3px;height:3px;opacity:1"></i><i class="mcstar" style="left:48.1%;top:19.4%;width:2px;height:2px;opacity:0.55"></i><i class="mcstar" style="left:74.5%;top:44.7%;width:3px;height:3px;opacity:0.7"></i><i class="mcstar" style="left:51.6%;top:13.1%;width:3px;height:3px;opacity:0.85"></i><i class="mcstar" style="left:15.4%;top:33.0%;width:2px;height:2px;opacity:0.85"></i><i class="mcstar" style="left:96.9%;top:51.9%;width:4px;height:4px;opacity:0.85"></i><i class="mcstar" style="left:51.8%;top:54.6%;width:2px;height:2px;opacity:0.7"></i><i class="mcstar" style="left:53.2%;top:47.0%;width:2px;height:2px;opacity:0.7"></i><i class="mcstar" style="left:61.1%;top:47.5%;width:2px;height:2px;opacity:0.7"></i><i class="mcstar" style="left:81.2%;top:44.7%;width:2px;height:2px;opacity:0.7"></i><i class="mcstar" style="left:51.7%;top:22.0%;width:2px;height:2px;opacity:0.55"></i><i class="mcstar" style="left:78.4%;top:28.9%;width:2px;height:2px;opacity:0.85"></i><i class="mcstar" style="left:44.8%;top:56.3%;width:2px;height:2px;opacity:0.85"></i><i class="mcstar" style="left:8.9%;top:7.0%;width:3px;height:3px;opacity:0.7"></i><i class="mcstar" style="left:34.1%;top:29.5%;width:3px;height:3px;opacity:0.55"></i><i class="mcstar" style="left:48.0%;top:39.5%;width:4px;height:4px;opacity:0.55"></i><i class="mcstar" style="left:82.8%;top:8.1%;width:3px;height:3px;opacity:0.7"></i><i class="mcstar" style="left:47.8%;top:11.5%;width:4px;height:4px;opacity:0.85"></i><i class="mcstar" style="left:9.5%;top:56.8%;width:4px;height:4px;opacity:1"></i><i class="mcstar" style="left:46.4%;top:44.9%;width:2px;height:2px;opacity:0.7"></i><i class="mcstar" style="left:17.7%;top:8.5%;width:2px;height:2px;opacity:1"></i><i class="mcstar" style="left:80.0%;top:9.6%;width:3px;height:3px;opacity:1"></i><i class="mcstar" style="left:65.4%;top:21.7%;width:3px;height:3px;opacity:0.7"></i><i class="mcstar" style="left:3.1%;top:48.2%;width:4px;height:4px;opacity:0.55"></i><i class="mcstar" style="left:52.6%;top:56.1%;width:3px;height:3px;opacity:0.7"></i><i class="mcstar" style="left:82.0%;top:13.5%;width:2px;height:2px;opacity:0.7"></i><i class="mcstar" style="left:29.7%;top:15.2%;width:3px;height:3px;opacity:0.85"></i><i class="mcstar" style="left:26.4%;top:25.7%;width:2px;height:2px;opacity:0.55"></i><i class="mcstar" style="left:90.2%;top:21.9%;width:3px;height:3px;opacity:1"></i><i class="mcstar" style="left:82.1%;top:52.8%;width:2px;height:2px;opacity:0.7"></i><div class="mcsun"></div>
@@ -1290,7 +1283,7 @@ async function composeOutfit(cfg) {
   return { scene: base.scene, animations: base.animations };
 }
 /* one body for every outfit: the shaped torso + pelvis from the swimwear model (body.json) replace each model's boxy ones */
-let bodyBufP = null;
+let bodyBufP = fetch("body.json").then(r => r.json()).then(o => b64buf(o.glb)).catch(() => null);      // fetched alongside her outfit, not after it
 async function swapBody(g) {
   if (!bodyBufP) bodyBufP = fetch("body.json").then(r => r.json()).then(o => b64buf(o.glb)).catch(() => null);
   const buf = await bodyBufP; if (!buf) return;
@@ -1321,7 +1314,7 @@ function loadGirl(id) {
   return girlCache[id];
 }
 const girlReady = loadGirl(TRIPS[0].outfit);      // the outfit of the first stop comes first, so she shows up as soon as possible
-girlReady.then(() => loadGirl("sport")).then(() => loadGirl("hike")).then(() => loadGirl("trek")).then(() => loadGirl("fashion")).then(() => loadGirl("box")).then(() => loadGirl("beach")).then(() => loadGirl("kebaya"));          // fetch the other outfit in the background
+girlReady.then(() => TRIPS.reduce((p, t) => p.then(() => loadGirl(t.outfit)), Promise.resolve()));      // the other stops' outfits, one at a time in tour order, after hers
 function makeGirlDoll(outfitId) {
   const root = new THREE.Group(); root.add(shadow());
   const holder = new THREE.Group(); root.add(holder);
@@ -1470,7 +1463,7 @@ function poseVoxel(r, act, k, time) {
 const anchor = new THREE.Group(), facing = new THREE.Group(); anchor.add(facing); globeMesh.add(anchor);
 /* ---- outfit: each trip has its own; changed on arrival with a spin and a puff ---- */
 let CHAR_SCALE = .6;   // twice the earlier size
-facing.scale.setScalar(CHAR_SCALE);
+facing.scale.setScalar(CHAR_SCALE * .01);      // grows in once her model has loaded
 let zoomF = 0, yawLeft = 0;
 let char = makeGirlDoll(TRIPS[0].outfit); facing.add(char);
 let spin = null;
@@ -1871,7 +1864,7 @@ function drawTalk() {
 }
 function syncPortal() {
   /* a speech bubble above her head: "다리를 건너볼까?" */
-  { const show = !overview && !move && !flight && !entering && $("bridgeHost").hidden && !!char, bub = $("bubble");
+  { const show = !overview && !move && !flight && !entering && $("bridgeHost").hidden && !!char && girlIn, bub = $("bubble");
     if (show && bub.dataset.for !== here.id + talk) { bub.dataset.for = here.id + talk; drawTalk(); }
     if (show) { const p = anchor.getWorldPosition(new THREE.Vector3()), top = p.clone().addScaledVector(p.clone().normalize(), H * CHAR_SCALE * 1.4).project(camera);      // well clear of her cap
       bub.style.left = ((top.x + 1) / 2 * stage.clientWidth) + "px"; bub.style.top = ((1 - top.y) / 2 * stage.clientHeight + Math.sin(clock.elapsedTime * 2.4) * 3) + "px"; }
@@ -2114,15 +2107,12 @@ function tick() {
 globeMesh.material = calmPixelMaterial(earthTexture(256));
 syncCard(); markActive(); restoreTraces(); setSky(here.id, true);
 requestAnimationFrame(tick);
-/* everything the first screen needs is waited for together, then shown at once */
-{ const img = (u) => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = u; });
-  const tr0 = TRIPS.find(x => x.id === here.id), fonts = document.fonts ? Promise.all([document.fonts.load('11px "Galmuri11"'), document.fonts.load('700 11px "Galmuri11"')]).catch(() => {}) : null;
-  const ui = ["ui/anim_chest.png?v=2", "ui/anim_compass.png", "ui/anim_globe.png", "ui/compass_s.png?v=2", "ui/polaroid.png?v=5", "ui/coin_dice.png", "ui/coin_float.png", "ui/coin_leap.png", "ui/coin_walk.png"];
-  const need = Promise.all([girlReady.catch(() => {}), fonts, tr0 && tr0.bg ? (bgReady[tr0.bg] || img(tr0.bg)) : null, ...ui.map(img)]);
-  Promise.race([need, new Promise(r => setTimeout(r, 15000))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-    const b = $("boot"); if (b) { b.classList.add("off"); setTimeout(() => b.remove(), 600); }
-    warmBridge();
-  }))); }
+/* the globe shows at once; she drops in the moment her model is in, then the bridge is built quietly in the background */
+let girlIn = false;
+girlReady.then(() => { setTimeout(() => { girlIn = true; }, reduceMotion ? 0 : 450); const t0 = performance.now(), D = reduceMotion ? 1 : 420;
+  const pop = (now) => { const k = Math.min(1, (now - t0) / D), e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);      // a small overshoot, then settles
+    facing.scale.setScalar(CHAR_SCALE * (k >= 1 ? 1 : Math.max(.01, e))); if (k < 1) requestAnimationFrame(pop); };
+  requestAnimationFrame(pop); setTimeout(warmBridge, 600); });
 /* flat globe: the elevation blocks are turned off (buildGlobalTerrain / loadEarth kept but unused) */
 
 })();
