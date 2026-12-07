@@ -107,6 +107,11 @@ html[data-v]:not([data-v="0"]) .idx{display:none}
 .card{scroll-snap-align:start;display:block}
 .thumb{aspect-ratio:2/1;background:var(--platform);display:grid;place-items:center;position:relative;overflow:hidden;transition:background .25s}
 .thumb span{width:54px;height:54px;border-radius:10px;background:var(--canvas);display:grid;place-items:center;color:var(--sub);box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .3s cubic-bezier(.2,.8,.2,1),color .3s}
+/* 실제 화면 캡처가 있는 카드 */
+.thumb.shot{background:none}
+.thumb.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+a.card:hover .thumb.shot img{transform:scale(1.03)}
+.thumb.shot em{left:8px;bottom:8px;right:auto;top:auto;background:rgba(250,249,246,.92);color:#3b3936;padding:2px 7px;border-radius:99px;text-shadow:none}
 a.card:hover .thumb span{transform:translateY(-2px);color:var(--text)}
 .thumb em{position:absolute;right:12px;top:12px;font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--sub)}
 .thumb em.live:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:1px}
@@ -226,14 +231,14 @@ const PROJECTS = [
   {cat:'finance', icon:'radio-tower', title:'Credit Alert', kind:'Automation', desc:'신용평가 3사 리서치·등급 공시를 30분마다 확인해 텔레그램으로 알립니다.', live:1},
   {cat:'finance', icon:'search', title:'SEIBRO Lookup', kind:'Web app', desc:'회사 이름과 기간만 넣으면 발행 정보를 찾아 표로 정리합니다.', live:1},
   {cat:'finance', icon:'chart-column', title:'FISIS Export', kind:'Data tool', desc:'금융감독원 금융통계를 엑셀로 바로 받아옵니다.'},
-  {cat:'travel', icon:'mountain-snow', title:'나의 명산 100', kind:'Web app', desc:'인증 사진을 올리면 100대 명산 완등 지도 카드를 만들어 줍니다.', live:1, url:'../BAC100/'},
+  {cat:'travel', icon:'mountain-snow', title:'나의 명산 100', kind:'Web app', desc:'인증 사진을 올리면 100대 명산 완등 지도 카드를 만들어 줍니다.', live:1, url:'../BAC100/', shot:'bac100'},
   {cat:'travel', icon:'bus', title:'BAC Bus', kind:'Automation', desc:'안내산악회 버스를 한데 모아, 원하는 산·픽업지가 뜨면 알립니다.'},
-  {cat:'body', icon:'dices', title:'MOTI', kind:'Game', desc:'먹고 자고 역도만 하는 주사위 게임. PR을 깨라.', live:1, url:'../moti/'},
+  {cat:'body', icon:'dices', title:'MOTI', kind:'Game', desc:'먹고 자고 역도만 하는 주사위 게임. PR을 깨라.', live:1, url:'../moti/', shot:'moti'},
   {cat:'body', icon:'watch', title:'MyWhoop', kind:'Automation', desc:'WHOOP 데이터를 매일 모아 아침 브리핑을 만듭니다. 서버비 0원.', live:1},
   {cat:'body', icon:'notebook-pen', title:'MyLog', kind:'iOS app · Concept', desc:'운동 계획과 일지를 한 번에 쓰는 기록 앱.'},
   {cat:'body', icon:'library-big', title:'Workout Notes', kind:'Archive', desc:'운동 공부·수업 기록·루틴 구성을 모아 둔 자료실.', live:1},
-  {cat:'play', icon:'camera', title:'Draw Me a Heart', kind:'Web app', desc:'찍으면 필름 사진처럼 현상되는 폴라로이드 카메라.', url:'../heart/'},
-  {cat:'play', icon:'ghost', title:'Random Walk', kind:'Game', desc:'사무실에 나타난 괴물을 물리치는 게임.', live:1, url:'../game2/'},
+  {cat:'play', icon:'camera', title:'Draw Me a Heart', kind:'Web app', desc:'찍으면 필름 사진처럼 현상되는 폴라로이드 카메라.', url:'../heart/', shot:'heart'},
+  {cat:'play', icon:'ghost', title:'Random Walk', kind:'Game', desc:'사무실에 나타난 괴물을 물리치는 게임.', live:1, url:'../game2/', shot:'game2'},
   {cat:'play', icon:'mail-open', title:'Gmail Digest', kind:'Automation', desc:'받은편지함을 매일 아침 정리하고 하루 한 통으로 요약합니다.', live:1},
   {cat:'play', icon:'folder-tree', title:'Explorer Tools', kind:'Windows tool', desc:'탐색기 우클릭에 바로인쇄·첫장보기 같은 기능을 더했습니다.', live:1},
   {cat:'play', icon:'mail', title:'Outlook Export', kind:'Windows tool', desc:'Outlook 폴더를 우클릭해 메일과 첨부를 한 번에 내보냅니다.', live:1},
@@ -251,7 +256,7 @@ $('#all').onclick = () => { showAll = !showAll; document.body.classList.toggle('
 function card(p, i, k, clone){
   const tag = p.url ? 'a' : 'div';
   return `<${tag} class="card${clone ? ' clone' : ''}" data-c="${CATS.findIndex(c => c.key === p.cat)}" ${i ? '' : `data-a="${k}"`} ${p.url ? `href="${p.url}"` : ''} ${clone ? 'aria-hidden="true" tabindex="-1"' : ''}>
-    <div class="thumb"><span aria-hidden="true">${svg(p.icon)}</span><em class="${p.live ? 'live' : ''}">${p.live ? 'Live' : 'In progress'}</em></div>
+    <div class="thumb${p.shot ? ' shot' : ''}">${p.shot ? `<img src="img/shots/${p.shot}.webp" alt="" loading="lazy">` : `<span aria-hidden="true">${svg(p.icon)}</span>`}<em class="${p.live ? 'live' : ''}">${p.live ? 'Live' : 'In progress'}</em></div>
     <b>${p.title}</b><p>${p.desc}</p><small>${pad(i + 1)} — ${p.kind}</small></${tag}>`;
 }
 // 카드는 한 줄로 이어져 있다: [마지막 분야 복제] 분야 0·1·2·3 [첫 분야 복제]. 원판이 도는 만큼 이 줄이 흘러간다.
