@@ -153,7 +153,7 @@ html[data-d="0"]{background:#e8e8e8 url(img/paper.jpg) center/cover;background-b
     <div class="show" id="show">
       <img id="still" src="img/finance.webp" alt="">
       <div class="spot" aria-hidden="true"></div>
-      <div id="pick"><span>시안</span><button>0</button><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
+      <div id="pick"><span>질감</span><button>0</button><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
       <div class="idx" aria-live="polite"><small id="idx-n">01 / 04</small><b id="idx-t">Finance</b><small id="idx-s"></small></div>
       <button class="next" id="next" aria-label="다음 분야">↗</button>
     </div>
@@ -414,10 +414,51 @@ const etch = {v: -1, g: new THREE.Group(), items: []}; table.add(etch.g);
     it.m[0].color.copy(INK[0]).lerp(INK[1], n); it.m[0].opacity = k; it.m[1].color.copy(LIT[0]).lerp(LIT[1], n); it.m[1].opacity = k * (0.95 - 0.35 * n); });
   window.setV = (v, instant) => { v = Math.max(0, Math.min(5, v | 0)); etch.v = v; document.documentElement.dataset.v = v; build(v);
     const [cy, cz, ly] = TILT[v]; ONE.cam = [0.8, cy, cz]; ONE.look = [0, ly, 0]; setView('stand', instant);
-    document.querySelectorAll('#pick button').forEach((b, i) => b.classList.toggle('on', i === v)); };
-  document.querySelectorAll('#pick button').forEach((b, i) => b.addEventListener('click', () => window.setV(i)));
-  const v0 = new URLSearchParams(location.search).get('v'); window.setV(v0 === null ? 1 : +v0, true);
+  };
+  window.setV(4, true);                                                                      // 4번(눈금 다이얼)으로 고정
   document.fonts.load('100px "Special Elite"').then(() => window.setV(etch.v, true));       // 글꼴이 늦게 오면 다시 새긴다
+}
+
+// ── 시안: 원판 질감 (0 = 종이, 1 메탈 · 2 원목 · 3 대리석 · 4 테라조 · 5 유광 세라믹) ──
+const skin = {k: 0, own: []};
+{
+  const rnd = (a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });
+  const cv = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const TEX = {
+    2: () => cv(1024, 1024, (x, W, H) => { const r = rnd(7); x.fillStyle = '#D2AD82'; x.fillRect(0, 0, W, H);            // 원목
+      for (let i = 0; i < 26; i++){ x.fillStyle = `rgba(${r() < .5 ? '150,100,55' : '235,205,165'},${.05 + r() * .08})`; x.fillRect(0, r() * H, W, 20 + r() * 90); }
+      for (let i = 0; i < 300; i++){ const y0 = r() * H, a = 2 + r() * 9, f = .003 + r() * .006, ph = r() * 9; x.strokeStyle = `rgba(96,58,26,${.05 + r() * .2})`; x.lineWidth = .6 + r() * 2;
+        x.beginPath(); for (let X = 0; X <= W; X += 16) x.lineTo(X, y0 + Math.sin(X * f + ph) * a + Math.sin(X * .0021 + 1) * 14); x.stroke(); } }),
+    3: () => cv(1024, 1024, (x, W, H) => { const r = rnd(21); x.fillStyle = '#F3F2EF'; x.fillRect(0, 0, W, H);            // 대리석
+      for (let i = 0; i < 40; i++){ const X = r() * W, Y = r() * H, R = 80 + r() * 220, g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, `rgba(150,155,165,${.05 + r() * .08})`); g.addColorStop(1, 'rgba(150,155,165,0)'); x.fillStyle = g; x.fillRect(X - R, Y - R, R * 2, R * 2); }
+      for (let i = 0; i < 9; i++){ let X = r() * W, Y = -20, d = (r() - .5) * 1.6; const pts = [[X, Y]]; while (Y < H + 20){ d += (r() - .5) * .9; d *= .93; X += d * 26; Y += 14 + r() * 22; pts.push([X, Y]); }
+        [[26, .03], [9, .05], [2, .2]].forEach(([lw, al]) => { x.strokeStyle = `rgba(92,96,108,${al * (.5 + r())})`; x.lineWidth = lw * (.5 + r()); x.lineJoin = 'round'; x.beginPath(); pts.forEach(p => x.lineTo(p[0], p[1])); x.stroke(); }); } }),
+    4: () => cv(1024, 1024, (x, W, H) => { const r = rnd(5), C = ['#8D8F92', '#3C3D40', '#C9B9A2', '#B7BCC2', '#FFFFFF', '#6F7480', '#A8927A']; x.fillStyle = '#E7E4DD'; x.fillRect(0, 0, W, H);   // 테라조
+      for (let i = 0; i < 620; i++){ const X = r() * W, Y = r() * H, R = 3 + r() * r() * 17, n = 4 + (r() * 4 | 0), a0 = r() * 6.28; x.globalAlpha = 0.55; x.fillStyle = C[r() * C.length | 0]; x.beginPath();
+        for (let k = 0; k < n; k++){ const a = a0 + k / n * 6.28, rr = R * (.6 + r() * .5); x.lineTo(X + Math.cos(a) * rr, Y + Math.sin(a) * rr); } x.fill(); } }),
+  };
+  // 메탈·세라믹이 비출 스튜디오: 뒤쪽 위에 큰 조명판, 수평선엔 검은 띠, 바닥엔 밝고 어두운 줄
+  let env = null; const studio = () => env || (env = (() => { const t = cv(1024, 512, (x, W, H) => {
+      let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#F4F6FA'); g.addColorStop(.3, '#C9D0DC'); g.addColorStop(.46, '#6E7A90'); g.addColorStop(.5, '#16181C'); g.addColorStop(.54, '#8E949E'); g.addColorStop(1, '#D9DCE1'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      g = x.createLinearGradient(W * .13, 0, W * .37, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.3, 'rgba(255,255,255,1)'); g.addColorStop(.5, 'rgba(255,255,255,.9)'); g.addColorStop(.62, 'rgba(120,135,165,.55)'); g.addColorStop(1, 'rgba(120,135,165,0)');
+      x.fillStyle = g; x.fillRect(W * .13, H * .12, W * .24, H * .34);
+      for (let i = 0; i < 9; i++){ const X = (i + .5) / 9 * W, wd = W / 9 * .5, gg = x.createLinearGradient(X - wd, 0, X + wd, 0), c = i % 2 ? '255,255,255' : '40,44,52'; gg.addColorStop(0, `rgba(${c},0)`); gg.addColorStop(.5, `rgba(${c},.5)`); gg.addColorStop(1, `rgba(${c},0)`); x.fillStyle = gg; x.fillRect(X - wd, H * .54, wd * 2, H * .46); } });
+    t.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(renderer), e = pm.fromEquirectangular(t).texture; t.dispose(); pm.dispose(); return e; })());
+  const paper0 = wedges[0].top.map;
+  wedges.forEach(w => { const g = w.mesh.geometry, P = g.attributes.position, Nn = g.attributes.normal;      // 둥근 벽은 매끈하게 비치도록 법선을 반지름 방향으로
+    for (let i = 0; i < P.count; i++){ const x = P.getX(i), y = P.getY(i), r = Math.hypot(x, y), d = (Nn.getX(i) * x + Nn.getY(i) * y) / r; if (Math.abs(d) > 0.9) Nn.setXYZ(i, Math.sign(d) * x / r, Math.sign(d) * y / r, 0); } Nn.needsUpdate = true; });
+  const make = (k, c, hubTex, tex) => k === 1 ? new THREE.MeshStandardMaterial({color: c, metalness: 1, roughness: 0.24, envMap: studio(), toneMapped: false})
+    : k === 5 ? new THREE.MeshPhysicalMaterial({color: c, metalness: 0, roughness: 0.6, clearcoat: 1, clearcoatRoughness: 0.05, envMap: studio(), envMapIntensity: 0.9, toneMapped: false})
+    : new THREE.MeshBasicMaterial({color: c, toneMapped: false, map: k ? (hubTex ? tex[1] : tex[0]) : paper0});
+  window.setSkin = k => { k = Math.max(0, Math.min(5, k | 0)); skin.k = k; skin.own.forEach(o => o.dispose()); skin.own = [];
+    let tex = null; if (TEX[k]){ const a = TEX[k](), b = a.clone(); a.repeat.set(0.25, 0.25); a.offset.set(0.5, 0.5); b.center.set(0.5, 0.5); b.repeat.set(0.5, 0.5); b.rotation = -PI / 2; b.needsUpdate = true; tex = [a, b]; skin.own.push(a, b); }
+    wedges.forEach(w => { w.top = make(k, 0xD9D9D7, 0, tex); w.side = make(k, 0xBFBFBD, 0, tex); w.mesh.material = [w.top, w.side]; skin.own.push(w.top, w.side); });
+    const hub = table.children.find(o => o.geometry && o.geometry.type === 'CylinderGeometry' && o.parent === table && Array.isArray(o.material) && o.material.length === 3);
+    hub.material = [make(k, 0, 1, tex), make(k, 0, 1, tex), make(k, 0, 1, tex)]; table.userData.hub = hub.material; skin.own.push(...hub.material);
+    document.querySelectorAll('#pick button').forEach((b, i) => b.classList.toggle('on', i === k)); };
+  skin.tick = n => { if (skin.k === 1 || skin.k === 5){ const e = (skin.k === 1 ? 1 : 0.55) * (1 - 0.8 * n); wedges.forEach(w => { w.top.envMapIntensity = w.side.envMapIntensity = e; }); table.userData.hub.forEach(m => m.envMapIntensity = e); } };
+  document.querySelectorAll('#pick button').forEach((b, i) => b.addEventListener('click', () => window.setSkin(i)));
+  const s0 = new URLSearchParams(location.search).get('s'); window.setSkin(s0 === null ? 1 : +s0);
 }
 function show(s, instant){
   Object.values(people).forEach(p => p.root.visible = false);
@@ -531,7 +572,7 @@ function frame(){
   night.k += (night.on - night.k) * Math.min(1, dt * 5); { const n = night.k;
     hemi.intensity = 2.2 - 1.95 * n; sun.intensity = 2.2 - 2.0 * n; stage.spot.intensity = 410 * n; stage.pool.material.color.setScalar(3.2 * n);
     const tint = (mat, i) => mat.color.copy(cA.setHex(DAY[i])).lerp(cB.setHex(DUSK[i]), n);
-    wedges.forEach(x => { tint(x.top, 0); tint(x.side, 1); }); const h = table.userData.hub; tint(h[0], 1); tint(h[1], 2); tint(h[2], 1); etch.tick(n); }
+    wedges.forEach(x => { tint(x.top, 0); tint(x.side, 1); }); const h = table.userData.hub; tint(h[0], 1); tint(h[1], 2); tint(h[2], 1); etch.tick(n); skin.tick(n); }
   // 등을 보이는 순간 살짝 움츠렸다 펴지며 옷이 바뀐다
   { const b = Math.exp(-((Math.abs(turn.yaw) - PI) ** 2) / 0.35) * (reduce ? 0 : 1); m.root.scale.set(1 + 0.07 * b, 1 - 0.13 * b, 1 + 0.07 * b); }
   if (laptop.visible){ const a = (state.yaw || 0) + spin; laptop.position.set(sin(a) * 0.78, 0, Math.cos(a) * 0.78); laptop.rotation.y = PI + a; }
