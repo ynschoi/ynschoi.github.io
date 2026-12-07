@@ -146,10 +146,10 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .card2 .bk { transform: rotateY(180deg); background: #fffdf6; padding: 14px 12px; color: #2a2a2a; font-family: "Gaegu", "Do Hyeon", cursive; font-size: 17px; line-height: 1.35; overflow: hidden; }
 .card2 .bk small { display: block; font-family: "Galmuri11", monospace; font-size: 11px; color: #8a7a5e; margin-bottom: 6px; }
 /* polaroids: the same instant-photo frame as Draw Me a Heart (frame image with its own soft shadow; photo window and typed caption placed on it) */
-.pola .f { background: url("ui/polaroid.png?v=3") 0 0 / 100% 100% no-repeat; padding: 0; box-shadow: none !important; container-type: inline-size; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }      /* instax mini: 54x86 card, 46x62 window */
+.pola .f { background: url("ui/polaroid.png?v=4") 0 0 / 100% 100% no-repeat; padding: 0; box-shadow: none !important; container-type: inline-size; filter: drop-shadow(0 1px 1px rgba(0,0,0,.28)) drop-shadow(3px 8px 10px rgba(0,0,0,.38)); }      /* instax mini: 54x86 card, 46x62 window */
 .pola .bk { inset: 2.4% 2.9% 2.4% 2.9%; }
 .pola .ph { position: absolute !important; left: 7.41% !important; top: 7.56% !important; width: 85.19% !important; height: 72.09% !important; aspect-ratio: auto !important; }      /* !important: the older .pola .ph rule below would stretch the photo over the frame */
-.pola .cap { position: absolute; left: 7%; right: 7%; top: 82.5%; height: auto !important; display: block !important; text-align: center; font-family: "Gaegu", "Do Hyeon", cursive !important; font-size: 8.5cqw !important; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #26262b !important; line-height: 1; transform: rotate(-1.5deg); }
+.pola .cap { position: absolute; left: 7%; right: 7%; top: 85.5%; height: auto !important; display: block !important; text-align: center; font-family: "Gaegu", "Do Hyeon", cursive !important; font-size: 8.5cqw !important; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #26262b !important; line-height: 1; transform: rotate(-1.5deg); }
 .pola .cap i { display: block; font-style: normal; margin-top: 1.5cqw; font-size: 5.6cqw; letter-spacing: 0; color: #6b6b74; overflow: hidden; text-overflow: ellipsis; }
 .pola.game .cap::before { content: none !important; }
 .pola .ph { width: 100%; aspect-ratio: 1; background: #ddd center / cover no-repeat; }

@@ -720,9 +720,9 @@ requestAnimationFrame(tick);
 { const st = document.createElement("style"); st.textContent = `
 .card { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
 .card.glow { animation: trayGlow 1s ease-in-out 2; }
-.photo figure { position: relative; width: min(78vw, 320px, 44vh) !important; max-width: none !important; aspect-ratio: 54 / 86; background: url("ui/polaroid.png?v=3") 0 0 / 100% 100% no-repeat !important; padding: 0 !important; box-shadow: none !important; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }      /* the Draw Me a Heart polaroid */
+.photo figure { position: relative; width: min(78vw, 320px, 44vh) !important; max-width: none !important; aspect-ratio: 54 / 86; background: url("ui/polaroid.png?v=4") 0 0 / 100% 100% no-repeat !important; padding: 0 !important; box-shadow: none !important; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)) drop-shadow(4px 12px 16px rgba(0,0,0,.5)); }      /* the Draw Me a Heart polaroid */
 .photo canvas { position: absolute; left: 7.41%; top: 7.56%; width: 85.19% !important; height: 72.09% !important; max-height: none !important; object-fit: cover; }
-.photo figcaption { position: absolute; left: 7%; right: 7%; top: 82.5%; padding: 0 !important; text-align: center; font-family: "Gaegu", "Do Hyeon", cursive !important; font-size: 24px !important; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #26262b !important; line-height: 1; transform: rotate(-1.5deg); }
+.photo figcaption { position: absolute; left: 7%; right: 7%; top: 85.5%; padding: 0 !important; text-align: center; font-family: "Gaegu", "Do Hyeon", cursive !important; font-size: 24px !important; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #26262b !important; line-height: 1; transform: rotate(-1.5deg); }
 .photo figcaption small { font-family: "Gaegu", "Do Hyeon", cursive !important; font-size: 15px !important; letter-spacing: 0; color: #6b6b74 !important; margin-top: 4px !important; text-transform: none; }
 #app.pre .card, #app.pre .count { opacity: 0; pointer-events: none; }      /* the tray is not there until the start card goes up into it */
 .card, .count { transition: opacity .2s; }
