@@ -153,7 +153,7 @@ html[data-d="0"]{background:#e8e8e8 url(img/paper.jpg) center/cover;background-b
     <div class="show" id="show">
       <img id="still" src="img/finance.webp" alt="">
       <div class="spot" aria-hidden="true"></div>
-      <div id="pick"><span>질감</span><button>0</button><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
+      <div id="pick"><span>질감</span><button>0</button><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button></div>
       <div class="idx" aria-live="polite"><small id="idx-n">01 / 04</small><b id="idx-t">Finance</b><small id="idx-s"></small></div>
       <button class="next" id="next" aria-label="다음 분야">↗</button>
     </div>
@@ -419,7 +419,7 @@ const etch = {v: -1, g: new THREE.Group(), items: []}; table.add(etch.g);
   document.fonts.load('100px "Special Elite"').then(() => window.setV(etch.v, true));       // 글꼴이 늦게 오면 다시 새긴다
 }
 
-// ── 시안: 원판 질감 (0 = 종이, 1 메탈 · 2 원목 · 3 대리석 · 4 테라조 · 5 유광 세라믹) ──
+// ── 시안: 원판 질감 (0 = 종이, 1 메탈 · 2 원목 · 3 대리석 · 4 테라조 · 5 유광 세라믹 · 6 유리) ──
 const skin = {k: 0, own: []};
 {
   const rnd = (a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });
@@ -449,16 +449,20 @@ const skin = {k: 0, own: []};
     for (let i = 0; i < P.count; i++){ const x = P.getX(i), y = P.getY(i), r = Math.hypot(x, y), d = (Nn.getX(i) * x + Nn.getY(i) * y) / r; if (Math.abs(d) > 0.9) Nn.setXYZ(i, Math.sign(d) * x / r, Math.sign(d) * y / r, 0); } Nn.needsUpdate = true; });
   const make = (k, c, hubTex, tex) => k === 1 ? new THREE.MeshStandardMaterial({color: c, metalness: 1, roughness: 0.24, envMap: studio(), toneMapped: false})
     : k === 5 ? new THREE.MeshPhysicalMaterial({color: c, metalness: 0, roughness: 0.6, clearcoat: 1, clearcoatRoughness: 0.05, envMap: studio(), envMapIntensity: 0.9, toneMapped: false})
+    : k === 6 ? new THREE.MeshPhysicalMaterial({color: c, metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMap: studio(), envMapIntensity: 2.6, transparent: true, opacity: c === 0xBFBFBD ? 0.5 : 0.24,
+        emissive: c === 0xBFBFBD ? 0x7FB8B0 : 0xBFE3E6, emissiveIntensity: c === 0xBFBFBD ? 0.5 : 0.22, depthWrite: false, side: THREE.DoubleSide, toneMapped: false})      // 유리: 옆 단면은 초록빛으로 더 진하게
     : new THREE.MeshBasicMaterial({color: c, toneMapped: false, map: k ? (hubTex ? tex[1] : tex[0]) : paper0});
-  window.setSkin = k => { k = Math.max(0, Math.min(5, k | 0)); skin.k = k; skin.own.forEach(o => o.dispose()); skin.own = [];
+  window.setSkin = k => { k = Math.max(0, Math.min(6, k | 0)); skin.k = k; skin.own.forEach(o => o.dispose()); skin.own = [];
     let tex = null; if (TEX[k]){ const a = TEX[k](), b = a.clone(); a.repeat.set(0.25, 0.25); a.offset.set(0.5, 0.5); b.center.set(0.5, 0.5); b.repeat.set(0.5, 0.5); b.rotation = -PI / 2; b.needsUpdate = true; tex = [a, b]; skin.own.push(a, b); }
     wedges.forEach(w => { w.top = make(k, 0xD9D9D7, 0, tex); w.side = make(k, 0xBFBFBD, 0, tex); w.mesh.material = [w.top, w.side]; skin.own.push(w.top, w.side); });
     const hub = table.children.find(o => o.geometry && o.geometry.type === 'CylinderGeometry' && o.parent === table && Array.isArray(o.material) && o.material.length === 3);
     hub.material = [make(k, 0, 1, tex), make(k, 0, 1, tex), make(k, 0, 1, tex)]; table.userData.hub = hub.material; skin.own.push(...hub.material);
     document.querySelectorAll('#pick button').forEach((b, i) => b.classList.toggle('on', i === k)); };
-  skin.tick = n => { if (skin.k === 1 || skin.k === 5){ const e = (skin.k === 1 ? 1 : 0.55) * (1 - 0.8 * n); wedges.forEach(w => { w.top.envMapIntensity = w.side.envMapIntensity = e; }); table.userData.hub.forEach(m => m.envMapIntensity = e); } };
+  skin.tick = n => { if (skin.k === 1 || skin.k >= 5){ const e = (skin.k === 1 ? 1 : skin.k === 6 ? 2.6 : 0.55) * (1 - 0.8 * n); wedges.forEach(w => { w.top.envMapIntensity = w.side.envMapIntensity = e; }); table.userData.hub.forEach(m => m.envMapIntensity = e); }
+    if (skin.k === 6){ const day = 1 - n, g = (m, r, gg, b, em) => { m.color.r *= 1 - (1 - r) * day; m.color.g *= 1 - (1 - gg) * day; m.color.b *= 1 - (1 - b) * day; m.emissiveIntensity = em * n; };   // 밝을 땐 단면을 초록빛으로 눌러 형태가 보이게
+      wedges.forEach(w => { g(w.top, 0.8, 0.93, 0.92, 0.22); g(w.side, 0.36, 0.62, 0.6, 0.5); w.side.opacity = 0.5 + 0.2 * day; w.top.opacity = 0.24 + 0.1 * day; }); const h = table.userData.hub; g(h[0], 0.36, 0.62, 0.6, 0.5); g(h[1], 0.8, 0.93, 0.92, 0.22); g(h[2], 0.36, 0.62, 0.6, 0.5); } };
   document.querySelectorAll('#pick button').forEach((b, i) => b.addEventListener('click', () => window.setSkin(i)));
-  const s0 = new URLSearchParams(location.search).get('s'); window.setSkin(s0 === null ? 1 : +s0);
+  const s0 = new URLSearchParams(location.search).get('s'); window.setSkin(s0 === null ? 6 : +s0);
 }
 function show(s, instant){
   Object.values(people).forEach(p => p.root.visible = false);
