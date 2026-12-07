@@ -22,7 +22,7 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
-#app { position: relative; height: 100%; overflow: hidden; background: linear-gradient(#05070f 0%, #0a0f22 45%, #121a38 80%, #18224a 100%); }
+#app { position: relative; height: 100%; width: min(100%, 440px, 62vh); margin: 0 auto; container-type: size; overflow: hidden; background: linear-gradient(#05070f 0%, #0a0f22 45%, #121a38 80%, #18224a 100%); }
 .mcsky { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 /* square block moon with a few darker craters */
 .mcsun { position: absolute; right: 14%; top: 9%; width: 48px; height: 48px; background: #e9ecf2; box-shadow: 0 0 0 6px rgba(233,236,242,.12);
@@ -119,8 +119,8 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 .go.open .fan { pointer-events: auto; }
 .go.open .opt { opacity: 1; }
 .pad { gap: 22px !important; }
-.place { width: 150px !important; max-width: calc(100vw - 236px) !important; }
-.chest { flex: 0 1 auto; width: 120px; max-width: calc(100vw - 190px); height: 76px; border: 0; background: none; padding: 0; cursor: pointer; position: relative; display: grid; place-items: end center; padding-bottom: 4px; }
+.place { width: 150px !important; max-width: calc(100cqw - 236px) !important; }
+.chest { flex: 0 1 auto; width: 120px; max-width: calc(100cqw - 190px); height: 76px; border: 0; background: none; padding: 0; cursor: pointer; position: relative; display: grid; place-items: end center; padding-bottom: 4px; }
 .chest img { width: 84px; height: auto; align-self: end; display: block; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); image-rendering: pixelated; }
 .chest .open { display: none; } .chest.isOpen .open { display: block; } .chest.isOpen .shut { display: none; }
 .chest.isOpen img { animation: glow 1.6s cubic-bezier(.22,1,.36,1) infinite; }
@@ -220,7 +220,6 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 #splashTitle .sub { font-size: 11px; letter-spacing: .34em; text-indent: .34em; }
 #splashTitle .sub i { font-style: normal; visibility: hidden; } #splashTitle .sub i.on { visibility: visible; }
 #splashTitle .sub b { display: inline-block; width: 6px; height: 11px; margin: 0 -8px 0 2px; background: currentColor; vertical-align: -1px; transition: opacity .3s; }
-@media (min-aspect-ratio: 7/10) { #splash { background: linear-gradient(90deg, #091024 calc(50% - 28.14vh), rgba(9,16,36,0) calc(50% - 20vh), rgba(9,16,36,0) calc(50% + 20vh), #091024 calc(50% + 28.14vh)), var(--pic) center bottom / auto 100% no-repeat, #091024; } }      /* wide screens: the whole picture, name included, at full height; its sides fade into the night */
 #splashBub { position: absolute; left: 50%; bottom: 40%; transform: translate(-50%, 4px); opacity: 0; padding: 7px 10px 6px; background: #fdf1e1; color: #0a1024; font: 700 11px "Galmuri11", "Apple SD Gothic Neo", sans-serif; letter-spacing: .12em; white-space: nowrap; border-radius: 2px; transition: opacity .25s var(--ease), transform .35s var(--ease); }
 #splashBub::after { content: ""; position: absolute; left: 50%; top: 100%; width: 6px; height: 6px; margin-left: -3px; background: #fdf1e1; clip-path: polygon(0 0, 100% 0, 100% 34%, 67% 34%, 67% 67%, 34% 67%, 34% 100%, 0 100%); }
 #splashBub.on { opacity: 1; transform: translate(-50%, 0); }
@@ -262,7 +261,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .hint { text-align: center; font-size: .75rem; color: var(--on-sky-soft); margin: 0 0 8px; }
 /* ‹ ● › pad */
 .nav-btn { flex: 0 0 auto; }
-.place { flex: 0 1 auto; min-width: 0; width: 200px; max-width: calc(100vw - 190px); padding: 10px 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.place { flex: 0 1 auto; min-width: 0; width: 200px; max-width: calc(100cqw - 190px); padding: 10px 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .place b { font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; font-weight: 400; font-size: .78rem; letter-spacing: .02em; line-height: 1.3; }
 .place span { font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; font-size: .55rem; color: var(--ui-soft); }
 .pad { display: flex; align-items: center; justify-content: center; gap: 22px; }
@@ -289,7 +288,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @keyframes eject { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
 /* album */
 .album { position: absolute; inset: 0; z-index: 10; background: rgba(6,8,22,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.album .big { width: min(320px, 82vw); aspect-ratio: 300 / 470; max-height: 70vh; background: #fff; padding: 8px 8px 44px; position: relative; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
+.album .big { width: min(320px, 82cqw); aspect-ratio: 300 / 470; max-height: 70cqh; background: #fff; padding: 8px 8px 44px; position: relative; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
 .album .big img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .album .big p { position: absolute; left: 10px; right: 10px; bottom: 10px; margin: 0; font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; font-size: 1.05rem; color: var(--ui-fg); text-align: center; }
 .album .anav { display: flex; gap: 14px; align-items: center; font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; font-size: .6rem; color: #fff; }
@@ -300,7 +299,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .pin-label { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; padding: 3px 8px; font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; font-size: .95rem; }
 .pin-label small { font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; font-size: .45rem; margin-left: 6px; color: var(--ui-soft); }
 .pin-label.far { visibility: hidden; }
-@media (max-width: 640px) {
+@container (max-width: 640px) {
   .brand { font-size: 1.2rem; }
   .card { max-width: none; padding: 10px 12px; }
   .act { min-width: 0; flex: 1 1 28%; padding: 8px 6px; font-size: .92rem; }
@@ -341,6 +340,7 @@ button:focus-visible, #bubble:focus-visible, .bubX:focus-visible { outline: 2px 
 
 /* the page colour also paints the viewer's bar above the app: a warm near-black from the chest's ink, not the old night-sky navy */
 html, body { background: #1c1410 !important; }
+/* on a computer the app plays in a phone-sized column in the middle; everything inside sizes to that column, not the window */
 #app { background: #1c1410 !important; }
 #bridgeHost { background: #1c1410 !important; }
 </style>
@@ -1985,7 +1985,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") closeFan(); });
    'up' is always the ground under her (never upside down), and it stays above the surface (never inside). */
 const camRig = {
   az: Math.PI, el: .12, dist: null, distGoal: null,                      // az from north toward east; start south of her, looking north
-  d0: () => innerWidth < 640 ? 1.15 : .95, dMin() { return this.d0() / 2; }, dMax: () => 3.6,
+  d0: () => stage.clientWidth < 640 ? 1.15 : .95, dMin() { return this.d0() / 2; }, dMax: () => 3.6,
   elMin: .08, elMax: 1.35
 };
 camRig.dist = camRig.d0() * .5;   // start close: globe across the lower half, her in front
