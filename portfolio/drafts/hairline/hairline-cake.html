@@ -884,7 +884,7 @@ var HL = (() => {
  * distance. The slider is how far the picked slice slides, in world units.
  */
 const {
-  Cam, clamp, facing, fillet, fit, prism, proj, unproj, circ, tween, tset, tval, tdone,
+  Cam, clamp, facing, fillet, fit, prism, proj, unproj, circ, open, ringAt, run, tween, tset, tval, tdone,
   flatDot, mk, place, pointer, put, register, disposer, solid,
 } = HL;
 
@@ -932,6 +932,7 @@ function mount({ stage, svg, read }, value) {
   // back to front: the slice whose middle lies farthest from the viewer first
   sl.slice().sort((p, q) => p.depth - q.depth).forEach((s) => {
     s.el = solid(g);
+    s.layers = [0.34, 0.62].map(() => mk("path", { class: "nf lo" }, s.el.g));   // the cream between the sponge layers
     s.dots = [];
     for (let k = 0; k < s.n; k++) s.dots.push(flatDot(s.el.g, C, 1.15, "dot off"));
   });
@@ -940,7 +941,10 @@ function mount({ stage, svg, read }, value) {
   function draw(s, o) {
     if (o === s.drawn) return; s.drawn = o;
     const dx = Math.cos(s.mid) * o, dy = Math.sin(s.mid) * o;
-    put(s.el, prism(P, front, shift(s.ring, dx, dy), shift(s.inner, dx, dy), 0, s.h));
+    const ring = shift(s.ring, dx, dy);
+    put(s.el, prism(P, front, ring, shift(s.inner, dx, dy), 0, s.h));
+    const side = run(ring, front);
+    s.layers.forEach((el, k) => el.setAttribute("d", open(ringAt(P, side, s.h * [0.34, 0.62][k]))));
     const spread = (s.a1 - s.a0) * 0.62;
     s.dots.forEach((el, k) => {
       const t = s.n === 1 ? 0.5 : k / (s.n - 1), an = s.mid - spread / 2 + spread * t;
