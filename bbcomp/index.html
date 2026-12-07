@@ -122,8 +122,11 @@ body.cal-half header,body.cal-half #dl,body.cal-half #bar{display:none!important
 .hvx-h .sp{flex:1}
 .hvx-h .ht{border:0;background:none;padding:0 0 1px;font-size:12px;font-weight:700;color:#5f6368;border-bottom:2px solid transparent}
 .hvx-h .ht[aria-pressed="true"]{font-weight:800;color:#1f1f1f;border-bottom-color:#1f1f1f}
-.hvx .legend{display:flex;gap:7px;flex-wrap:wrap;padding:4px 10px 0;font-size:9px;color:#5f6368}
-.hvx .legend span{border-left:3px solid;padding-left:3px;line-height:11px}
+.hvx .legend{display:flex;gap:3px;flex-wrap:wrap;padding:4px 8px 2px}
+.hvx .legend button{font:inherit;font-size:9px;font-weight:600;color:#5f6368;background:#fff;border:1px solid #e3e3e3;border-radius:999px;padding:1px 5px;line-height:13px;cursor:pointer}
+.hvx .legend button[aria-pressed="true"]{background:#1f1f1f;border-color:#1f1f1f;color:#fff}
+.hvx .c.dim{opacity:.2}
+.hvx .c.hi{box-shadow:inset 0 0 0 1.5px #1f1f1f}
 .hvx .w{display:grid;grid-template-columns:34px minmax(0,1fr);border-bottom:1px solid #e3e3e3}
 .hvx .w>b{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:9.5px;font-weight:800;color:#1f1f1f;border-right:1px solid #ebebeb;line-height:1.05}
 .hvx .w>b em{font-style:normal;font-size:9px;font-weight:600;color:#9aa0a6}
@@ -135,8 +138,10 @@ body.cal-half header,body.cal-half #dl,body.cal-half #bar{display:none!important
 .hvx .c{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .hvx .l>u{text-decoration:none;line-height:12px;font-size:9.5px;font-weight:800;color:#1f1f1f;flex:none;width:28px;display:flex;gap:2px;justify-content:flex-end;padding-right:3px}
 .hvx .l>u i{font-style:normal;font-weight:600;color:#9aa0a6}
-.hvx .c{font:inherit;font-size:9px;font-weight:600;color:#3c4043;background:#fff;border:0;box-shadow:inset 0 0 0 1px #dadce0;border-radius:2px 3px 3px 2px;border-left:3px solid #9aa0a6;padding:0 4px 0 3px;line-height:12px;white-space:nowrap;letter-spacing:-0.02em;flex:none;cursor:pointer}
+.hvx .c{font:inherit;font-size:9px;font-weight:500;color:#5f6368;background:#fff;border:0;box-shadow:inset 0 0 0 1px #dadce0;border-radius:2px;padding:0 4px;line-height:12px;white-space:nowrap;letter-spacing:-0.02em;flex:none;cursor:pointer}
+.hvx .c b{font-weight:700;color:#1f1f1f}
 .hvx .c.s{background:#1f1f1f;color:#fff;box-shadow:none;font-weight:800}
+.hvx .c.s b{color:#fff;font-weight:800}
 .hvx .more{font-size:9px;font-weight:700;color:#5f6368;flex:none;border:0;background:none;padding:0 2px;margin:0}
 .hvx .z{color:#d0d0d0;font-size:9px}
 .hvx .off .l{color:#bdbdbd;font-size:9.5px;min-height:22px;align-items:center}
@@ -302,7 +307,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const S={
   tab:'list', scope:LS.get('bb.scope','KR'), q:'',
   feds:new Set(LS.get('bb.feds',[])), divs:new Set(LS.get('bb.divs',[])), openOnly:LS.get('bb.openOnly',false),
-  showPast:false, starOnly:LS.get('bb.starOnly',false), wwAll:false, kinds:new Set(), favs:new Set(LS.get('bb.favs',[])), cal:null, calSel:null, half:null, calMode:LS.get('bb.calMode','half'), limit:60,
+  showPast:false, starOnly:LS.get('bb.starOnly',false), wwAll:false, kinds:new Set(), favs:new Set(LS.get('bb.favs',[])), cal:null, calSel:null, half:null, hvHi:null, calMode:LS.get('bb.calMode','half'), limit:60,
 };
 let DATA={events:[],sources:{},generated:null}, EV=[], FEDS={}, HIST=[];
 const SITE='https://ynschoi.github.io/bbcomp/';
@@ -499,11 +504,10 @@ function renderList(){
   $('#count').textContent=`${list.length}개 대회`;
   $('#view').innerHTML=listHtml(list)+(list.length<=S.limit?ghostHtml(list):'');
 }
-// 단체 → 색 그룹 (애플 시스템 색)
-const HV_COL={g:'#34C759',p:'#007AFF',n:'#AF52DE',z:'#30B0C7',a:'#FF3B30',x:'#FF9500',k:'#8E8E93',o:'#D1D1D6'};
+// 단체 → 그룹 (위 단체 버튼을 누르면 그 그룹 칩만 강조)
 const HV_LEG=[['g','WNGP·MUSA'],['p','PCA'],['n','NPC·AGP'],['z','몬스터짐'],['a','NABBA'],['x','AFEX'],['k','협회'],['o','기타']];
 const HV_UNMO=['WNGP','MUSA','ANBC'];
-// 칩용 짧은 이름: 표처럼 약칭 (색 막대가 단체를 말해주므로 협회는 'KBBF' 생략)
+// 칩용 짧은 이름: 표처럼 약칭 (협회는 'KBBF' 생략)
 function hvShort(t,f,star){
   if(f==='KBBF'){t=t.replace(/^KBBF\s+/,'').split(' / ')[0].replace(/(광역|특별)시장배/,'시장배').replace(/특별자치도/,'').replace(/\s+(생활체육|전국)(?=\s|$).*$/,'')
     .replace(/전국체육(대회)?/,'전국체전').replace(/선발$/,'').trim()}
@@ -560,7 +564,9 @@ function renderCal(){
   const sats=[];const s0=new Date(start);s0.setDate(s0.getDate()-((s0.getDay()+1)%7));
   for(let s=new Date(s0);s<=end;s.setDate(s.getDate()+7)){const su=new Date(s);su.setDate(s.getDate()+1);if(su>=start)sats.push(new Date(s))}
   const chip=c=>{const pre=c.es.length===1&&wkday.get(c.es[0].id)||'';
-    return `<button class="c${c.star?' s':''}" data-ev="${esc(c.es[0].id)}" style="border-left-color:${HV_COL[hvGroup(c.f)]}">${c.star?'★ ':''}${esc(pre+c.text)}</button>`};
+    const g=hvGroup(c.f),sp=c.text.indexOf(' ');
+    const body=g!=='k'&&g!=='o'&&sp>0&&!/^\d/.test(c.text)?`<b>${esc(c.text.slice(0,sp))}</b>${esc(c.text.slice(sp))}`:g!=='k'&&g!=='o'?`<b>${esc(c.text)}</b>`:esc(c.text);
+    return `<button class="c${c.star?' s':''}" data-g="${g}" data-ev="${esc(c.es[0].id)}">${c.star?'★ ':''}${esc(pre)}${body}</button>`};
   const day=(d,su)=>{const es=d>=start&&d<=end?(by.get(ymd(d))||[]):[];
     return `<div class="l${su?' su':''}" data-d="${ymd(d)}"><u>${d.getDate()}<i>${WD[d.getDay()]}</i></u><span class="cs">${es.length?hvChips(es).map(chip).join(''):'<span class="z">–</span>'}</span></div>`};
   const nowSat=(()=>{const w=t.getDay();const s=new Date(t);s.setDate(t.getDate()+(w===0?-1:6-w));return ymd(s)})();
@@ -578,11 +584,15 @@ function renderCal(){
   flush();
   $('#view').innerHTML=`<div class="hvx"><div class="hvx-h"><span class="bn">BoCal</span><button class="rg" id="hvMode" title="월 달력으로">${h===1?'1–6월':'7–12월'} ▴</button><span class="sp"></span>
       <button class="ht" id="hvH1" aria-pressed="${h===1}">상반기</button><button class="ht" id="hvH2" aria-pressed="${h===2}">하반기</button></div>
-    <div class="legend">${HV_LEG.map(([k,n])=>`<span style="border-color:${HV_COL[k]}">${n}</span>`).join('')}</div>
+    <div class="legend">${HV_LEG.map(([k,n])=>`<button data-g="${k}" aria-pressed="false">${n}</button>`).join('')}</div>
     <div>${rows.join('')}</div></div>
     <button class="hvx-mode" id="hvMode2">월 달력으로 보기</button>`;
   const go=hh=>{S.half=[y,hh];render()};
   $('#hvH1').onclick=()=>go(1);$('#hvH2').onclick=()=>go(2);
+  const hi=()=>{document.querySelectorAll('.hvx .legend button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.hvHi));
+    document.querySelectorAll('.hvx .c[data-g]').forEach(c=>{const on=c.dataset.g===S.hvHi;c.classList.toggle('hi',!!S.hvHi&&on);c.classList.toggle('dim',!!S.hvHi&&!on)})};
+  document.querySelectorAll('.hvx .legend button').forEach(b=>b.onclick=()=>{S.hvHi=S.hvHi===b.dataset.g?null:b.dataset.g;hi()});
+  hi();
   $('#hvMode').onclick=$('#hvMode2').onclick=()=>{S.calMode='month';LS.set('bb.calMode','month');render()};
 }
 function renderMonth(){
