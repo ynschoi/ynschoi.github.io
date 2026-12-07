@@ -702,7 +702,7 @@ const idea = {v: 0, em: +(new URLSearchParams(location.search).get('e') || 4), s
       wedges.forEach((w, i) => { const k = front(w), [t, sd] = w.mesh.material;
         let top = cA.setHex(0xF7F6F3), side = cB.setHex(0xE2E0DC);
         if (em === 2){ top.lerp(new THREE.Color(ACC[i]), k); side.lerp(new THREE.Color(ACC[i]).multiplyScalar(0.9), k); }                       // 2 색: 정면 조각만 제 색을 입는다
-        { const op = em === 4 ? 0.5 + 0.5 * k : 1; t.transparent = sd.transparent = em === 4; t.opacity = sd.opacity = op; }                    // 4 나머지 조각은 반투명 (색은 그대로)
+        { const op = em === 4 ? 0.2 + 0.8 * k : 1; t.transparent = sd.transparent = em === 4; t.opacity = sd.opacity = op; }                    // 4 나머지 조각은 반투명 (색은 그대로)
         t.color.copy(top).multiplyScalar(dark); sd.color.copy(side).multiplyScalar(dark);
         const lift = em === 1 ? 0.15 * k : 0, out = em === 3 ? 0.16 * k : 0;                                                                     // 1 들어올림 · 3 밖으로 밀기
         const dx = Math.sin(w.mid) * out, dz = Math.cos(w.mid) * out; w.mesh.position.set(dx, -BASE + lift, dz);
