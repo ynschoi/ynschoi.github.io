@@ -1815,6 +1815,7 @@ function setSky(id, instant, dur) {
 /* ---- stepping into a place: at the Malaga bridge the picture shows a ring; press it and she walks in, and the bridge scene opens ---- */
 const ENTER = { malagahike: { vx: .497, vy: .478, w: 1087, h: 1447 } };          // where on that picture the way in is
 let bridge = null, entering = false, bridgeJs = null;
+const bridgeOff = () => { const h = $("bridgeHost"); return h.hidden || h.style.visibility === "hidden"; };      // being built out of sight still counts as off
 function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
   } return bridgeJs; }
 /* the bridge is built in the background right after start-up, out of sight, so stepping in is instant */
@@ -1880,12 +1881,12 @@ function syncPortal() {
     const f = anchor.getWorldPosition(new THREE.Vector3()), hd = f.clone().addScaledVector(f.clone().normalize(), H * CHAR_SCALE); f.project(camera); hd.project(camera);
     const W = stage.clientWidth, Hh = stage.clientHeight, fx = (f.x + 1) / 2 * W, fy = (1 - f.y) / 2 * Hh, L = Math.hypot(fx - (hd.x + 1) / 2 * W, fy - (1 - hd.y) / 2 * Hh);
     gp.style.width = (0.6077 * L) + "px"; gp.style.left = (fx - 0.2998 * L) + "px"; gp.style.top = (fy - 1.1764 * L) + "px"; } }
-  { const show = !overview && !move && !flight && !entering && $("bridgeHost").hidden && !!char && girlIn, bub = $("bubble");
+  { const show = !overview && !move && !flight && !entering && bridgeOff() && !!char, bub = $("bubble");
     if (show && bub.dataset.for !== here.id + talk) { bub.dataset.for = here.id + talk; drawTalk(); }
     if (show) { const p = anchor.getWorldPosition(new THREE.Vector3()), top = p.clone().addScaledVector(p.clone().normalize(), H * CHAR_SCALE * 1.4).project(camera);      // well clear of her cap
       bub.style.left = ((top.x + 1) / 2 * stage.clientWidth) + "px"; bub.style.top = ((1 - top.y) / 2 * stage.clientHeight + Math.sin(clock.elapsedTime * 2.4) * 3) + "px"; }
     if (show === bub.hidden) bub.hidden = !show; }
-  const on = !!ENTER[here.id] && !move && !flight && !entering && $("bridgeHost").hidden, p = $("portal");
+  const on = !!ENTER[here.id] && !move && !flight && !entering && bridgeOff(), p = $("portal");
   if (on === !p.hidden) { if (on) { const q = portalPoint(); p.style.left = q.x + "px"; p.style.top = (Math.min(q.y, $("app").clientHeight * .42) - 46) + "px"; /* above her head, on the far end of the bridge */ } return; }
   p.hidden = !on; if (on) girlReady.then(() => setTimeout(loadBridge, 2500));      // fetched only after she is up, so it never slows her down
 }
@@ -2016,7 +2017,7 @@ renderer.domElement.addEventListener("pointerup", e => {
   }
   const hit = ray.intersectObjects([...flags.values()].map(f => f.root), true)[0];
   if (hit) tapTrip(hit.object.userData.flagFor);
-  else if (ENTER[here.id] && !move && !flight && !entering && $("bridgeHost").hidden && e.clientY - r.top < stage.clientHeight * .62) enterBridge();   // a tap on the bridge picture: she walks in
+  else if (ENTER[here.id] && !move && !flight && !entering && bridgeOff() && e.clientY - r.top < stage.clientHeight * .62) enterBridge();   // a tap on the bridge picture: she walks in
 });
 
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 640 ? 50 : 40;
