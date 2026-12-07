@@ -171,7 +171,6 @@ html.dark[data-d="0"] .card p{color:#8E8A84}
     <div class="show" id="show">
       <img id="still" src="img/finance.webp" alt="">
       <div class="spot" aria-hidden="true"></div>
-      <div id="pick"><span>강조</span><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
       <div class="idx" aria-live="polite"><small id="idx-n">01 / 04</small><b id="idx-t">Finance</b><small id="idx-s"></small></div>
       <button class="next" id="next" aria-label="다음 분야">↗</button>
     </div>
@@ -545,7 +544,7 @@ const pencil = {v: 0, own: [], lines: []};
 }
 
 // ── 시안: 원판 모양은 그대로, 성격만 바꾼다 (1 레코드 · 2 다이얼 · 3 판지 · 4 디오라마 · 5 무대 조명) ──
-const idea = {v: 0, em: +(new URLSearchParams(location.search).get('e') || 1), shadow: [], g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mats: [], sheets: []}; table.add(idea.g); scene2.add(idea.fixed);
+const idea = {v: 0, em: +(new URLSearchParams(location.search).get('e') || 4), shadow: [], g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mats: [], sheets: []}; table.add(idea.g); scene2.add(idea.fixed);
 {
   const R = 1.95, IN = 1.0, BASE = 0.09, RISE = 0.5, TAU = PI * 2;
   const hemi2 = new THREE.HemisphereLight(0xffffff, 0x8a8580, 0), key2 = new THREE.DirectionalLight(0xffffff, 0); key2.position.set(-2, 5, 4); scene2.add(hemi2, key2);
@@ -703,12 +702,12 @@ const idea = {v: 0, em: +(new URLSearchParams(location.search).get('e') || 1), s
       wedges.forEach((w, i) => { const k = front(w), [t, sd] = w.mesh.material;
         let top = cA.setHex(0xF7F6F3), side = cB.setHex(0xE2E0DC);
         if (em === 2){ top.lerp(new THREE.Color(ACC[i]), k); side.lerp(new THREE.Color(ACC[i]).multiplyScalar(0.9), k); }                       // 2 색: 정면 조각만 제 색을 입는다
-        if (em === 4){ top.lerp(new THREE.Color(0xDAD8D4), 1 - k); side.lerp(new THREE.Color(0xC9C7C3), 1 - k); }                              // 4 나머지 가라앉히기
+        { const op = em === 4 ? 0.5 + 0.5 * k : 1; t.transparent = sd.transparent = em === 4; t.opacity = sd.opacity = op; }                    // 4 나머지 조각은 반투명 (색은 그대로)
         t.color.copy(top).multiplyScalar(dark); sd.color.copy(side).multiplyScalar(dark);
         const lift = em === 1 ? 0.15 * k : 0, out = em === 3 ? 0.16 * k : 0;                                                                     // 1 들어올림 · 3 밖으로 밀기
         const dx = Math.sin(w.mid) * out, dz = Math.cos(w.mid) * out; w.mesh.position.set(dx, -BASE + lift, dz);
         idea.g.children.forEach(g => { if (g.userData.w !== w) return; const b = g.userData.b || (g.userData.b = g.position.clone()); g.position.set(b.x + dx, b.y + lift, b.z + dz);
-          if (em === 4){ const kk = 0.12 + 0.88 * k; g.traverse(m => { if (m.isMesh) m.material.opacity = kk; }); } });
+          if (em === 4){ g.visible = k > 0.01; g.traverse(m => { if (m.isMesh) m.material.opacity = k; }); } else g.visible = true; });      // 4 나머지 조각의 소품은 사라진다
         if (idea.outline) idea.outline[i].material.opacity = em === 5 ? k * 0.9 : 0; });
       idea.shadow.forEach((m, i) => { const k = front(wedges[i]); m.material.opacity = (idea.em === 1 ? 0.2 : idea.em === 3 ? 0.08 : 0) * k * (1 - 0.6 * n);
         m.position.set(Math.sin(wedges[i].mid) * (idea.em === 3 ? 0.16 * k : 0), -BASE + 0.002, Math.cos(wedges[i].mid) * (idea.em === 3 ? 0.16 * k : 0)); }); }
