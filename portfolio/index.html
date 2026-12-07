@@ -553,6 +553,11 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
   const cv = (w, h, draw, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; idea.tex.push(t); return t; };
   const disc = t => { t.repeat.set(0.25, 0.25); t.offset.set(0.5, 0.5); return t; };          // 윗면 무늬는 원판 한 장: 모양 좌표 -2..2 → 0..1
   let paper = null; const paperTex = () => paper || (paper = (() => { const t = new THREE.TextureLoader().load('img/paper-disc.jpg'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.55, 0.55); return t; })());
+  let fine = null; const fineTex = () => fine || (fine = (() => { const t = cv(512, 512, (x, W) => { const r = rnd(17), d = x.createImageData(W, W);
+      for (let i = 0; i < W * W; i++){ const v = 236 + (r() - 0.5) * 22; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; } x.putImageData(d, 0, 0);
+      for (let i = 0; i < 900; i++){ const X = r() * W, Y = r() * W, a = r() * PI, l = 3 + r() * 9; x.strokeStyle = r() < 0.5 ? 'rgba(255,255,255,.5)' : 'rgba(150,145,138,.22)'; x.lineWidth = 0.6 + r() * 0.6;
+        x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); x.stroke(); } });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.2, 2.2); idea.tex.splice(idea.tex.indexOf(t), 1); return t; })());
   const front = w => { let d = (w.mid + table.rotation.y) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; const f = Math.max(0, 1 - Math.abs(d) / Math.max(0.5, w.len * 0.6)); return f * f * (3 - 2 * f); };
   const topY = w => w.h * RISE;
   const hubMesh = table.children.find(o => o.geometry && o.geometry.type === 'CylinderGeometry' && Array.isArray(o.material) && o.material.length === 3);
@@ -634,9 +639,9 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
       return {etch: 4, lift: 1}; },
 
     // 4 디오라마: 원판은 수수한 종이, 조각마다 그 분야를 말하는 작은 소품
-    4: () => { const top = basic({color: 0xECEAE6, map: paperTex()}), side = basic({color: 0xD6D3CD, map: paperTex()});      // 종이결
+    4: () => { const top = basic({color: 0xF6F4F0, map: fineTex()}), side = basic({color: 0xE0DDD7, map: fineTex()});      // 고운 종이결 (무늬 없이)
       wedges.forEach(w => { w.mesh.material = [top, side]; });
-      hubMesh.material = [basic({color: 0xD6D3CD, map: paperTex()}), basic({color: 0xF2F0EC, map: paperTex()}), basic({color: 0xD6D3CD})];
+      hubMesh.material = [basic({color: 0xE0DDD7, map: fineTex()}), basic({color: 0xFBFAF7, map: fineTex()}), basic({color: 0xE0DDD7})];
       const B = (x, y, z) => new THREE.BoxGeometry(x, y, z), Cy = (r, h, s = 16) => new THREE.CylinderGeometry(r, r, h, s);
       const [fi, tr, bo, pl] = wedges;
       { const o = spot(fi, 1.72, fi.len * 0.44); [0, 1, 2, 3].forEach(k => { const p = add(o, B(0.3, 0.022, 0.22), lam(k % 2 ? 0xF4F1EA : 0xE7E3DA), 0, 0.011 + k * 0.022, 0); p.rotation.y = (k - 1.5) * 0.12; });     // 서류 더미
@@ -654,7 +659,7 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
         const s = spot(pl, 1.72, -pl.len * 0.44); add(s, new THREE.SphereGeometry(0.075, 20, 14), lam(0xEDE7D8), 0, 0.075, 0);
         const t = spot(pl, 1.17, 0); add(t, Cy(0.018, 0.08), lam(0x9A7652), 0, 0.04, 0); add(t, new THREE.ConeGeometry(0.08, 0.2, 7), lam(0x7EA36A), 0, 0.17, 0); }          // 공 · 나무
       idea.g.traverse(o => { if (o.isMesh && o.material.isMeshLambertMaterial){ o.material.transparent = true; } });
-      return {etch: 4, props: 1}; },
+      return {etch: 0, props: 1}; },      // 글자는 원판에서 빼고 예전처럼 왼쪽 위에
 
     // 5 무대 조명: 무광 검정 하나. 조각 틈에서 빛이 새고, 정면 조각만 바닥이 켜진다
     5: () => { const tops = wedges.map(() => shade(basic(), `float r = length(vW.xz);
