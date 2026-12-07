@@ -90,9 +90,6 @@ h2{font-size:clamp(22px,3vw,30px);font-weight:500;letter-spacing:-.03em}
 .grid.wrapall .clone{display:none}
 .idx{will-change:opacity,transform}
 html[data-v]:not([data-v="0"]) .idx{display:none}
-#pick{position:absolute;right:0;top:6px;z-index:3;display:flex;gap:4px;align-items:center;font-family:var(--mono);font-size:10.5px;color:var(--sub);text-shadow:none}
-#pick button{all:unset;cursor:pointer;width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px;border:1px solid var(--line);color:var(--sub)}
-#pick button.on{background:var(--text);color:var(--canvas);border-color:transparent}
 .grid.wrapall{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible}
 .card{scroll-snap-align:start;display:block}
 .thumb{aspect-ratio:2/1;background:var(--platform);display:grid;place-items:center;position:relative;overflow:hidden;transition:background .25s}
@@ -171,7 +168,6 @@ html.dark[data-d="0"] .card p{color:#8E8A84}
     <div class="show" id="show">
       <img id="still" src="img/finance.webp" alt="">
       <div class="spot" aria-hidden="true"></div>
-      <div id="pick"><span>시안</span><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
       <div class="idx" aria-live="polite"><small id="idx-n">01 / 04</small><b id="idx-t">Finance</b><small id="idx-s"></small></div>
       <button class="next" id="next" aria-label="다음 분야">↗</button>
     </div>
@@ -681,7 +677,7 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
     renderer2.domElement.classList.remove('pen'); idea.v = v; idea.opt = LOOKS[v]();
     hemi2.intensity = idea.opt.props ? 1.7 : 0; key2.intensity = idea.opt.props ? 1.6 : 0;
     window.setV(idea.opt.etch, true);
-    document.querySelectorAll('#pick button').forEach((b, i) => b.classList.toggle('on', i + 1 === v)); };
+    };
   idea.tick = n => { if (!idea.v) return; const o = idea.opt;
     idea.mats.forEach(m => { if (m.userData.u) m.userData.u.uN.value = n; });
     if (o.props){ hemi2.intensity = 1.7 - 1.1 * n; key2.intensity = 1.6 - 1.3 * n;
@@ -693,7 +689,6 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
       wedges.forEach((w, i) => { const c0 = w.mesh.material[0], c1 = w.mesh.material[1]; [c0, c1].forEach(m => { const c = m.userData.c || (m.userData.c = m.color.clone()); m.color.copy(c).multiplyScalar(1 - 0.55 * n); }); });
       etch.g.children.forEach((me, j) => { const it = etch.items[(j / 3) | 0]; if (it) me.position.y = it.w.h * 0.5 + 0.006 + L[wedges.indexOf(it.w)]; }); }
     if (o.props || idea.v === 4){ [...wedges.map(w => w.mesh.material).flat(), ...hubMesh.material].forEach(m => { if (m.userData.u) return; const c = m.userData.c || (m.userData.c = m.color.clone()); m.color.copy(c).multiplyScalar(1 - 0.72 * n); }); } };
-  document.querySelectorAll('#pick button').forEach((b, i) => b.addEventListener('click', () => window.setIdea(i + 1)));
   const q = new URLSearchParams(location.search); if (q.get('p') === null) window.setIdea(+(q.get('d') || 4));
 }
 function show(s, instant){
