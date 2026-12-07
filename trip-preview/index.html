@@ -81,7 +81,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .sCompass { width: 64px; height: 64px; background: url("ui/anim_compass.png") 0 0 / 512px 64px; }
 .spin .sCompass { animation: spr8 .8s steps(8) 1; }      /* still until pressed: then the needle swings once */
 @keyframes spr8 { to { background-position: -512px 0; } }
-.sChest { width: 86px; height: 86px; background: url("ui/anim_chest.png") 0 0 / 172px 86px; }
+.sChest { width: 86px; height: 86px; background: url("ui/anim_chest.png?v=2") 0 0 / 172px 86px; }
 .chest.isOpen .sChest { background-position: -86px 0; animation: chestPop .35s ease-out; }
 @keyframes chestPop { 40% { transform: scale(1.12) translateY(-3px); } }
 @keyframes chestOpen { from { background-position: -172px 0; } to { background-position: -602px 0; } }
