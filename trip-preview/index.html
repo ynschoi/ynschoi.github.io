@@ -369,7 +369,7 @@ const TRIPS = [   // 내 여행 기록 (시간 순). outfit: sport 운동복 · 
 ];
 /* six-stop tour, in this order; each stop has its own picture behind the globe */
 { const PLAN = [
-    ["malagahike", "hike", "2026.08", "bridge/malaga5s.jpg"], ["rinjani", "trek", "2025.12", "bg/rinjani.jpg"],
+    ["malagahike", "hike", "2026.08", "bridge/malaga5c.jpg"], ["rinjani", "trek", "2025.12", "bg/rinjani.jpg"],
     ["borobudur", "kebaya", "2025.09", "bg/borobudur.jpg"], ["barcelona", "sport", "2026.08", "bg/barcelona.jpg"],
     ["malaga", "fashion", "2026.08", "bg/malaga.jpg"], ["phuketmuaythai", "box", "2026.11", "bg/phuketmuaythai.jpg"]];
   const pick = PLAN.map(([id, outfit, date, bg]) => Object.assign(TRIPS.find(x => x.id === id), { outfit, date, bg }));

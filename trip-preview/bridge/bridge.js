@@ -491,11 +491,7 @@ renderer.domElement.addEventListener("pointerup", e => {
     const spot = rockAt(e.clientX - r.left, e.clientY - r.top);
     if (spot) { climb = { spot, stage: "run", dir: 1 }; ibexMode = "climb"; }
     return; }
-  /* a tap on the railing: she goes to that spot of the railing, leans out and shouts "야호" */
-  { const o = ray.ray.origin, dr = ray.ray.direction, raw = new THREE.Vector3();
-    if (act !== "pickup" && !onArrive && ray.ray.intersectPlane(floor, raw) && raw.z < 0) { const off = raw.x - deckX(raw.z);
-      if (Math.abs(off) > .86) { const side = off > 0 ? 1 : -1, c = deckCx0 / nearZ, tt = (side * .8 + c * o.z - o.x) / (dr.x - c * dr.z), w = walkRange();
-        const z = Math.max(w.zFar, Math.min(w.zNear, o.z + tt * dr.z)); if (tt > 0) goTo = new THREE.Vector3(deckX(z) + side * .58, 0, z); if (tt > 0) { goTo.then = () => yahoo(side); return; } } } }
+  /* (a tap on the railing no longer makes her shout "야호" — it came up far too often; she just walks there. 야호 stays a rare trick when you tap her) */
   const p = floorAt(e); if (p) goTo = p;
 });
 /* the ibex's trail up the mountain from the far end of the bridge, as fractions of the picture: winding up the gully, then round the knoll at the top */
@@ -724,6 +720,10 @@ requestAnimationFrame(tick);
 { const st = document.createElement("style"); st.textContent = `
 .card { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
 .card.glow { animation: trayGlow 1s ease-in-out 2; }
+#app.pre .card, #app.pre .count { opacity: 0; pointer-events: none; }      /* the tray is not there until the start card goes up into it */
+.card, .count { transition: opacity .2s; }
+.intro .go { display: block; margin-top: 12px; font-size: 11px; color: #2b170c; animation: goBlink .9s steps(2) infinite; }
+@keyframes goBlink { 50% { opacity: .25; } }
 .snap { left: 50% !important; margin-left: -43px !important; width: 86px !important; height: 86px !important; bottom: 6px !important; place-items: end center !important;      /* the very spot and size of the treasure chest on the globe screen */
   animation: snapIn .45s cubic-bezier(.3,1.5,.5,1) !important; }
 .snap img { width: 100%; height: auto; display: block; }
@@ -743,17 +743,18 @@ requestAnimationFrame(tick);
 @media (prefers-reduced-motion: reduce) { .intro { animation: none; } .card.glow { animation: none; } }`; root.appendChild(st); }
 { const c = document.createElement("div"); c.id = "count"; c.className = "count"; c.textContent = "찾은 것 0 / 3"; root.querySelector(".card").after(c); }
 function taunt() {
-  if (Object.keys(found).length) return; $("hunt0")?.remove();
+  if (Object.keys(found).length) return; $("hunt0")?.remove(); $("app").classList.add("pre");
   setTimeout(() => {
-    const el = document.createElement("div"); el.id = "hunt0"; el.className = "intro"; el.setAttribute("role", "status");
-    el.innerHTML = `<b>숨은그림 찾기</b><small>이 그림 속에 셋이 숨어 있어요</small><div class="row">${["ibex", "cone", "bag"].map(k => `<div class="islot"><img src="bridge/spr_${k}.png" alt=""></div>`).join("")}</div>`;
+    const el = document.createElement("div"); el.id = "hunt0"; el.className = "intro"; 
+    el.innerHTML = `<b>숨은그림 찾기</b><small>이 그림 속에 셋이 숨어 있어요</small><div class="row">${["ibex", "cone", "bag"].map(k => `<div class="islot"><img src="bridge/spr_${k}.png" alt=""></div>`).join("")}</div><span class="go">눌러서 시작 ▶</span>`;
+    el.setAttribute("role", "button"); el.tabIndex = 0; el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fly(); } });
     $("app").appendChild(el);
     let gone = false; const fly = () => { if (gone) return; gone = true;
       const card = root.querySelector(".card"), c = card.getBoundingClientRect(), r = el.getBoundingClientRect();
       const dx = (c.left + c.width / 2) - (r.left + r.width / 2), dy = (c.top + c.height / 2) - (r.top + r.height / 2);
       el.style.transition = "transform .55s cubic-bezier(.5,0,.6,1), opacity .5s ease-in .1s"; el.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3)`; el.style.opacity = "0";
-      setTimeout(() => { el.remove(); card.classList.remove("glow"); void card.offsetWidth; card.classList.add("glow"); }, 600); };
-    el.addEventListener("click", fly); setTimeout(fly, 2600);      // tap to skip
+      setTimeout(() => { el.remove(); $("app").classList.remove("pre"); card.classList.remove("glow"); void card.offsetWidth; card.classList.add("glow"); }, 560); };
+    el.addEventListener("click", fly);      // it stays until tapped
   }, 900);
 }
 return { show(o) { host.hidden = false; layout(); if (o && o.taunt) taunt(); } };
