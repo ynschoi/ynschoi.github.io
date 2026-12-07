@@ -60,7 +60,7 @@ html.dark[data-d="0"]{--text:#A9A6A0;--sub:#6F6C68;--accent:#FFD98A;--platform:r
 html.dark[data-d="0"] .thumb{box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.05)}
 html.dark[data-d="0"] .thumb span{background:#1a1a1a url(img/paper-dark.jpg) center/300px;box-shadow:0 1px 2px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08)}
 html.dark[data-d="0"] .bar{box-shadow:0 1px 0 rgba(255,255,255,.05),inset 0 -1px 0 rgba(0,0,0,.9)}
-html.dark[data-d="0"] .projects{box-shadow:0 -1px 0 rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
+html.dark[data-d="0"] .projects{box-shadow:none}
 html.dark[data-d="0"] .logo i{box-shadow:0 0 8px 2px rgba(255,217,138,.6)}
 html.dark .show.live .spot{opacity:1}
 .spot{background:rgba(255,238,205,.2);-webkit-mask-composite:source-in;mask-composite:intersect;
@@ -78,7 +78,7 @@ body,.thumb,.thumb span,.bar,.projects{transition:color .7s,background-color .7s
 .next:hover{color:var(--text);transform:translate(2px,-2px)}
 
 /* 프로젝트 */
-.projects{padding:16px 0 calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.projects{padding:16px 0 calc(18px + env(safe-area-inset-bottom))}
 body.all .projects{padding-bottom:56px}
 .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
 h2{font-size:clamp(22px,3vw,30px);font-weight:500;letter-spacing:-.03em}
@@ -136,7 +136,7 @@ html.dark[data-d="0"] .card p{color:#8E8A84}
 [data-d="0"] .thumb{background-image:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.8)}
 [data-d="0"] .thumb span{background:#ececec url(img/paper.jpg) center/300px;box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.9);text-shadow:none}
 [data-d="0"] .bar,[data-d="0"] .projects{border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.1)}
-[data-d="0"] .projects{box-shadow:0 -1px 0 rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.9)}
+[data-d="0"] .projects{box-shadow:none}
 
 @media (max-width:759px){ .bar nav a[href="#projects"]{display:none} .bar{gap:10px} .bar nav{gap:18px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -549,9 +549,11 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
   const cv = (w, h, draw, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; idea.tex.push(t); return t; };
   const disc = t => { t.repeat.set(0.25, 0.25); t.offset.set(0.5, 0.5); return t; };          // 윗면 무늬는 원판 한 장: 모양 좌표 -2..2 → 0..1
   let paper = null; const paperTex = () => paper || (paper = (() => { const t = new THREE.TextureLoader().load('img/paper-disc.jpg'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.55, 0.55); return t; })());
-  // 냉간 압착 수채화지 결: 고르게 오돌토돌한 요철만 (큰 얼룩·무늬 없이)
-  let fine = null; const fineTex = () => fine || (fine = (() => { const t = new THREE.TextureLoader().load('img/paper-grain.jpg'); t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.9, 0.9); t.anisotropy = 8; return t; })());
+  let fine = null; const fineTex = () => fine || (fine = (() => { const t = cv(512, 512, (x, W) => { const r = rnd(17), d = x.createImageData(W, W);
+      for (let i = 0; i < W * W; i++){ const v = 236 + (r() - 0.5) * 22; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; } x.putImageData(d, 0, 0);
+      for (let i = 0; i < 900; i++){ const X = r() * W, Y = r() * W, a = r() * PI, l = 3 + r() * 9; x.strokeStyle = r() < 0.5 ? 'rgba(255,255,255,.5)' : 'rgba(150,145,138,.22)'; x.lineWidth = 0.6 + r() * 0.6;
+        x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); x.stroke(); } });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.2, 2.2); idea.tex.splice(idea.tex.indexOf(t), 1); return t; })());
   const front = w => { let d = (w.mid + table.rotation.y) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; const f = Math.max(0, 1 - Math.abs(d) / Math.max(0.5, w.len * 0.6)); return f * f * (3 - 2 * f); };
   const topY = w => w.h * RISE;
   const hubMesh = table.children.find(o => o.geometry && o.geometry.type === 'CylinderGeometry' && Array.isArray(o.material) && o.material.length === 3);
@@ -633,9 +635,9 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
       return {etch: 4, lift: 1}; },
 
     // 4 디오라마: 원판은 수수한 종이, 조각마다 그 분야를 말하는 작은 소품
-    4: () => { const top = basic({color: 0xFFFFFF, map: fineTex()}), side = basic({color: 0xE6E4E0, map: fineTex()});      // 고운 종이결 (무늬 없이)
+    4: () => { const top = basic({color: 0xF6F4F0, map: fineTex()}), side = basic({color: 0xE0DDD7, map: fineTex()});      // 고운 종이결 (무늬 없이)
       wedges.forEach(w => { w.mesh.material = [top, side]; });
-      hubMesh.material = [basic({color: 0xE6E4E0, map: fineTex()}), basic({color: 0xFFFFFF, map: fineTex()}), basic({color: 0xE6E4E0})];
+      hubMesh.material = [basic({color: 0xE0DDD7, map: fineTex()}), basic({color: 0xFBFAF7, map: fineTex()}), basic({color: 0xE0DDD7})];
       const B = (x, y, z) => new THREE.BoxGeometry(x, y, z), Cy = (r, h, s = 16) => new THREE.CylinderGeometry(r, r, h, s);
       const [fi, tr, bo, pl] = wedges;
       { const o = spot(fi, 1.72, fi.len * 0.44); [0, 1, 2, 3].forEach(k => { const p = add(o, B(0.3, 0.022, 0.22), lam(k % 2 ? 0xF4F1EA : 0xE7E3DA), 0, 0.011 + k * 0.022, 0); p.rotation.y = (k - 1.5) * 0.12; });     // 서류 더미
