@@ -1443,7 +1443,7 @@ $("chest").addEventListener("click", () => {
   const ch = $("chest");
   if (!TROVE[here.id] || !(SNAPS[here.id] || []).length) {     // still shut: a rattle, and a hint
     ch.classList.remove("wiggle"); void ch.offsetWidth; ch.classList.add("wiggle");
-    const tip = $("chestTip"); tip.textContent = TROVE[here.id] ? "다리를 건너 사진을 찍어 오면 열려요" : "아직 잠겨 있어요"; tip.classList.add("on"); clearTimeout(tip._t); tip._t = setTimeout(() => tip.classList.remove("on"), 2200); return; }
+    const tip = $("chestTip"); tip.textContent = "떠난 만큼, 추억이 쌓인다";      // a little saying instead of instructions: memories come from going tip.classList.add("on"); clearTimeout(tip._t); tip._t = setTimeout(() => tip.classList.remove("on"), 2200); return; }
   openTrove(here.id);
 });
 $("troveX").addEventListener("click", () => { $("trove").hidden = true; });
