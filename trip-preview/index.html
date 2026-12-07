@@ -180,6 +180,10 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 #bubOpts button:hover::before, #bubOpts button:focus-visible::before { opacity: 1; animation: bubBlink .9s steps(2) infinite; }
 #bubOpts.row button:hover, #bubOpts.row button:focus-visible { background: #ffe9a8; }
 #bubOpts .ico { width: 13.5px; height: 13.5px; vertical-align: -2px; margin-right: 6px; }
+.bubX { position: absolute; right: 2px; top: 2px; width: 22px; height: 22px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; color: #333; }
+.bubX svg { width: 9px; height: 9px; }
+.bubX:hover { color: #000; background: rgba(0,0,0,.08); }
+.bubX:focus-visible { outline: 2px solid #ffcc33; }
 #bubOpts button:disabled { color: #aaa; cursor: default; }
 #bubOpts button:focus-visible, #bubble:focus-visible { outline: 2px solid #ffcc33; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { #bubble b::after { animation: none; } }
@@ -1777,7 +1781,9 @@ function drawTalk() {
   opts.className = mode === "ask" ? "" : "row"; bub.setAttribute("role", mode === "intro" ? "button" : "group"); bub.tabIndex = mode === "intro" ? 0 : -1;
   const mk = (label, fn, off, ico) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = (ico ? ICO[ico] : "") + "<span></span>"; b.lastChild.textContent = label; b.disabled = !!off;
     b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); return b; };
-  opts.replaceChildren();
+  opts.replaceChildren(); bub.querySelector(".bubX")?.remove();
+  if (talk === "where") { const x = document.createElement("button"); x.type = "button"; x.className = "bubX"; x.setAttribute("aria-label", "닫기");      // a small pixel ✕ at the top right closes 어디 갈까?
+    x.innerHTML = ICO.no; x.addEventListener("click", (e) => { e.stopPropagation(); talk = ""; bub.dataset.for = ""; $("goBtn").setAttribute("aria-expanded", "false"); }); bub.append(x); }
   if (mode === "intro") { line.textContent = (L && L.line) || "다리를 건너볼까-!"; }
   else if (mode === "ask") { line.textContent = "다리 건널까?"; opts.append(mk("응", enterBridge, false, "yes"), mk("아니", () => { talk = "where"; drawTalk(); }, false, "no")); }
   else { line.innerHTML = mode === "locked" ? LOCK + "아직 잠겨 있어요 · 어디 갈까?" : "어디 갈까?";
