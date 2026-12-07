@@ -22,13 +22,14 @@ const GIRL_OUTFITS = {      // each outfit is its own dressed model (compressed 
 };
 const girlOf = (id) => GIRL_OUTFITS[id] ? id : "sport";
 const girlCache = {};
+const glbBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => b64buf(o.glb)).catch(() => null));
 const b64buf = (s) => { const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; };
 const parseGlb = (buf) => new Promise((res) => new THREE.GLTFLoader().parse(buf, "", res, () => res(null)));
 const stripN = (n) => n.replace(/_\d+$/, "");
 /* an outfit can be a base model with some groups hidden plus separate garment parts bound to its skeleton */
 async function composeOutfit(cfg) {
-  const [baseJ, partsJ] = await Promise.all([fetch(cfg.file).then(r => r.json()), fetch(cfg.parts).then(r => r.json())]);
-  const base = await parseGlb(b64buf(baseJ.glb)); if (!base) return null;
+  const [baseB, partsJ] = await Promise.all([glbBuf(cfg.file), fetch(cfg.parts).then(r => r.json())]); if (!baseB) return null;
+  const base = await parseGlb(baseB.slice(0)); if (!base) return null;
   const bones = {};
   base.scene.traverse(o => { if (o.isBone) bones[stripN(o.name)] = bones[stripN(o.name)] || o; if (o.name && cfg.hide.test(o.name)) o.visible = false; });
   base.scene.updateMatrixWorld(true);
@@ -52,9 +53,9 @@ async function composeOutfit(cfg) {
   return { scene: base.scene, animations: base.animations };
 }
 /* one body for every outfit: the shaped torso + pelvis from the swimwear model (body.json) replace each model's boxy ones */
-let bodyBufP = fetch("body.json").then(r => r.json()).then(o => b64buf(o.glb)).catch(() => null);   // starts downloading at once, alongside the outfit
+let bodyBufP = glbBuf("body.json");   // starts downloading at once, alongside the outfit
 async function swapBody(g) {
-  if (!bodyBufP) bodyBufP = fetch("body.json").then(r => r.json()).then(o => b64buf(o.glb)).catch(() => null);
+  
   const buf = await bodyBufP; if (!buf) return;
   const body = await parseGlb(buf.slice(0)); if (!body) return;
   const bones = {}; g.scene.traverse(o => { if (o.isBone) bones[stripN(o.name)] = bones[stripN(o.name)] || o; });
@@ -74,8 +75,8 @@ function loadGirl(id) {
       if (!THREE.GLTFLoader) return null;
       const cfg = GIRL_OUTFITS[id];
       if (cfg.parts) return await composeOutfit(cfg);
-      const o = await fetch(cfg.file).then(r => r.json());
-      const g = await parseGlb(b64buf(o.glb));
+      const buf = await glbBuf(cfg.file); if (!buf) return null;
+      const g = await parseGlb(buf.slice(0));
       if (g && id !== "beach" && id !== "kebaya") await swapBody(g);   // these two already have the shaped body
       return g;
     } catch (e) { return null; }
@@ -292,9 +293,8 @@ function makeCone() {
 const cone = new THREE.Group(); scene.add(cone);
 const coneFallback = makeCone(); cone.add(coneFallback);
 const LOADS = [];
-const loadJsonGlb = (url) => { const pr = fetch(url).then(r => r.json()).then(o => new Promise((res) => {
-  const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  new THREE.GLTFLoader().parse(u8.buffer, "", res, () => res(null));
+const loadJsonGlb = (url) => { const pr = glbBuf(url).then(buf => new Promise((res) => {
+  if (!buf) return res(null); new THREE.GLTFLoader().parse(buf.slice(0), "", res, () => res(null));
 })).catch(() => null); LOADS.push(pr.then(() => new Promise(r => setTimeout(r, 0)))); return pr; };
 /* the real pinecone model replaces the block one once it has loaded */
 loadJsonGlb("bridge/cone.json").then(g => { if (!g) return; cone.remove(coneFallback); g.scene.scale.setScalar(1.5); g.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); cone.add(g.scene); });

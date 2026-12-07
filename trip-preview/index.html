@@ -384,6 +384,15 @@ html, body { background: #1c1410 !important; }
 <script>
 document.documentElement.lang = "ko";
 /* ---- small sounds and a tap of vibration: synthesised on the spot (no files), quiet, only after the first touch ---- */
+/* model files are fetched and unpacked off the main thread (so nothing stutters while they come in) and shared by the globe and the bridge */
+window.glbBuf = (() => { const cache = {}, wait = {}; let w = null, n = 0;
+  const main = (url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; });
+  const fail = () => { w = null; for (const k in wait) { wait[k](null); delete wait[k]; } };
+  try { const src = 'onmessage = async (e) => { const d = e.data; try { const o = await (await fetch(d.url)).json(); const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); postMessage({ id: d.id, buf: u8.buffer }, [u8.buffer]); } catch (err) { postMessage({ id: d.id, buf: null }); } };';
+    w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    w.onmessage = (e) => { const f = wait[e.data.id]; if (f) { delete wait[e.data.id]; f(e.data.buf); } }; w.onerror = fail; } catch (e) { w = null; }
+  return (url) => cache[url] || (cache[url] = (w ? new Promise(res => { const id = ++n; wait[id] = res; w.postMessage({ id, url: new URL(url, document.baseURI).href }); }).then(b => b || main(url)) : main(url)).catch(() => null)); })();
+window.glbBuf("hike.json"); window.glbBuf("body.json");
 window.sfx = (() => {
   let ac = null, master = null;
   const wake = () => { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .22; master.connect(ac.destination); } if (ac.state === "suspended") ac.resume(); } catch (e) {} };
@@ -1261,8 +1270,8 @@ const parseGlb = (buf) => new Promise((res) => new THREE.GLTFLoader().parse(buf,
 const stripN = (n) => n.replace(/_\d+$/, "");
 /* an outfit can be a base model with some groups hidden plus separate garment parts bound to its skeleton */
 async function composeOutfit(cfg) {
-  const [baseJ, partsJ] = await Promise.all([fetch(cfg.file).then(r => r.json()), fetch(cfg.parts).then(r => r.json())]);
-  const base = await parseGlb(b64buf(baseJ.glb)); if (!base) return null;
+  const [baseB, partsJ] = await Promise.all([glbBuf(cfg.file), fetch(cfg.parts).then(r => r.json())]); if (!baseB) return null;
+  const base = await parseGlb(baseB.slice(0)); if (!base) return null;
   const bones = {};
   base.scene.traverse(o => { if (o.isBone) bones[stripN(o.name)] = bones[stripN(o.name)] || o; if (o.name && cfg.hide.test(o.name)) o.visible = false; });
   base.scene.updateMatrixWorld(true);
@@ -1286,9 +1295,9 @@ async function composeOutfit(cfg) {
   return { scene: base.scene, animations: base.animations };
 }
 /* one body for every outfit: the shaped torso + pelvis from the swimwear model (body.json) replace each model's boxy ones */
-let bodyBufP = fetch("body.json").then(r => r.json()).then(o => b64buf(o.glb)).catch(() => null);      // fetched alongside her outfit, not after it
+let bodyBufP = glbBuf("body.json");      // fetched alongside her outfit, not after it
 async function swapBody(g) {
-  if (!bodyBufP) bodyBufP = fetch("body.json").then(r => r.json()).then(o => b64buf(o.glb)).catch(() => null);
+  
   const buf = await bodyBufP; if (!buf) return;
   const body = await parseGlb(buf.slice(0)); if (!body) return;
   const bones = {}; g.scene.traverse(o => { if (o.isBone) bones[stripN(o.name)] = bones[stripN(o.name)] || o; });
@@ -1308,8 +1317,8 @@ function loadGirl(id) {
       if (!THREE.GLTFLoader) return null;
       const cfg = GIRL_OUTFITS[id];
       if (cfg.parts) return await composeOutfit(cfg);
-      const o = await fetch(cfg.file).then(r => r.json());
-      const g = await parseGlb(b64buf(o.glb));
+      const buf = await glbBuf(cfg.file); if (!buf) return null;
+      const g = await parseGlb(buf.slice(0));
       if (g && id !== "beach" && id !== "kebaya" && id !== "run") await swapBody(g);   // these already have the shaped body
       return g;
     } catch (e) { return null; }
@@ -1317,7 +1326,6 @@ function loadGirl(id) {
   return girlCache[id];
 }
 const girlReady = loadGirl(TRIPS[0].outfit);      // the outfit of the first stop comes first, so she shows up as soon as possible
-girlReady.then(() => TRIPS.reduce((p, t) => p.then(() => loadGirl(t.outfit)), Promise.resolve()));      // the other stops' outfits, one at a time in tour order, after hers
 function makeGirlDoll(outfitId) {
   const root = new THREE.Group(); root.add(shadow());
   const holder = new THREE.Group(); root.add(holder);
@@ -2118,7 +2126,11 @@ requestAnimationFrame(tick);
 /* the globe shows at once; she drops in the moment her model is in, then the bridge is built quietly in the background */
 let girlIn = false;
 girlReady.then(() => { facing.scale.setScalar(CHAR_SCALE); requestAnimationFrame(() => requestAnimationFrame(() => { girlIn = true; const gp = $("girlPre"); if (gp) gp.remove(); }));      // the real model takes the picture's place
-  setTimeout(warmBridge, 600); });
+  /* the rest is spread out over quiet moments so nothing stutters: the bridge first, then the other stops' outfits one by one */
+  const idle = (f, ms) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : f()), ms);
+  idle(() => Promise.resolve(warmBridge()).catch(() => {}).then(() => {
+    TRIPS.forEach(t => { const c = GIRL_OUTFITS[girlOf(t.outfit)]; if (c && c.file) glbBuf(c.file); });          // downloaded and unpacked in the background
+    TRIPS.slice(1).reduce((p, t) => p.then(() => new Promise(r => idle(() => loadGirl(t.outfit).then(r, r), 2500))), Promise.resolve()); }), 1200); });
 /* flat globe: the elevation blocks are turned off (buildGlobalTerrain / loadEarth kept but unused) */
 
 })();
