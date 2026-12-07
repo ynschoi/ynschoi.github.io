@@ -498,7 +498,7 @@ renderer.domElement.addEventListener("pointerup", e => {
 /* the ibex's trail up the mountain from the far end of the bridge, as fractions of the picture: winding up the gully, then round the knoll at the top */
 const ROUTE = [[.466, .425], [.511, .386], [.46, .339], [.494, .296], [.449, .275], [.523, .232], [.477, .21], [.506, .167], [.466, .15], [.4375, .176]];
 /* juggling: her pinecone and two more go round in a three-ball cascade, hand to hand */
-const SIMPLE = { bite: 2.2, view: 3.6, stretch: 3.8, shake: 2.6, lie: 5 }; let tapN = 0, bitten = false, shakeT0 = -9, lastTrick = "";
+const SIMPLE = { bite: 2.2, view: 3.6, stretch: 3.8, shake: 2.6, lie: 5, flex: 2, jump: 1.1, squat: 2.2 }; let tapN = 0, bitten = false, shakeT0 = -9, lastTrick = "";
 const extraCones = []; let juggleT0 = 0;
 function startJuggle() {
   while (extraCones.length < 2) { const c = cone.clone(); c.visible = false; scene.add(c); extraCones.push(c); }
@@ -514,7 +514,7 @@ function juggleTick(time) {
   });
   if (t >= DUR) { extraCones.forEach(c => { c.visible = false; }); cone.scale.setScalar(1); hr.attach(cone); cone.position.set(0, 0, 0); cone.rotation.set(0, .5, 0); act = "idle"; }
 }
-let yahooSide = 1, climb = null, rockCv = null;
+let yahooSide = 1, climb = null, rockCv = null, idleAt = 0, idleWait = 4, idleLast = "";
 /* is this screen point rock or forest (not sky / cloud)? Sky taps slide down to the first bit of mountain below them */
 function rockAt(sx, sy) {
   if (!rockCv && bgImg.complete && bgImg.naturalWidth) { rockCv = document.createElement("canvas"); rockCv.width = 109; rockCv.height = 145; rockCv.getContext("2d", { willReadFrequently: true }).drawImage(bgImg, 0, 0, 109, 145); }
@@ -590,6 +590,15 @@ function tick() {
     const d = walk.to.clone().sub(walk.from); her.rotation.y = Math.atan2(d.x, d.z);
     if (k >= 1) { walk = null; act = "idle"; faceFront = true; const f = onArrive; onArrive = null; f && f(); }
   } else if (posing || (faceFront && (act === "idle" || act === "wave"))) { let d = 0 - her.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); her.rotation.y += d * .2; }   // only for the photo does she turn to the lens
+  /* she never just stands there: after a few quiet seconds she stretches, looks at the view, waves, hops, flexes or wanders a few steps */
+  { const calm = act === "idle" && !walk && !goTo && !steering && !posing && !onArrive && !fetchJob && $("photo").hidden && !flights.length;
+    if (!calm || reduceMotion) idleAt = time;
+    else if (time - idleAt > idleWait) { idleAt = time; idleWait = 3 + Math.random() * 3;
+      const pool = [["stretch", 3], ["view", 2], ["wave", 2], ["jump", 2], ["flex", 1], ["squat", 1], ["stroll", 3]].filter(o => o[0] !== idleLast);
+      let r = Math.random() * pool.reduce((a, o) => a + o[1], 0), what = pool[0][0]; for (const o of pool) { if ((r -= o[1]) < 0) { what = o[0]; break; } }
+      idleLast = what;
+      if (what === "stroll") { const R = walkRange(), z = Math.max(R.zFar * .5 + R.zNear * .5, Math.min(R.zNear, her.position.z + (Math.random() - .5) * .8)); goTo = new THREE.Vector3(deckX(z) + (Math.random() - .5) * .7, 0, z); }
+      else { act = what; actT0 = time; } } }
   let k = 0;
   if (act === "pickup") {
     k = (time - actT0) / 2.6; { let d = 0 - her.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); her.rotation.y += d * .2; }

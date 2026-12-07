@@ -1547,7 +1547,7 @@ for (const id in GIRL_OUTFITS) {
 }
 
 /* ---- action state ---- */
-let act = "idle", actT0 = 0, here = TRIPS[0], move = null, flight = null;
+let act = "idle", actT0 = 0, here = TRIPS[0], move = null, flight = null, idleNext = 0, idleLast = "";
 function play(a) {
   if (a === "walk") { const i = TRIPS.indexOf(here); goTo(TRIPS[(i + 1) % TRIPS.length].id); return; }
   if (move) return;
@@ -2045,6 +2045,11 @@ function tick() {
   // action progress
   let k = 0;
   if (act !== "idle" && act !== "walk") { k = (time - actT0) / (reduceMotion ? .01 : DUR[act]); if (k >= 1) { act = "idle"; k = 0; markActive(); } }
+  /* she never just stands there: after a few quiet seconds she does a little something on her own */
+  if (act === "idle" && !move && !flight && !spin && !entering && !reduceMotion) {
+    if (!idleNext) idleNext = time + 3 + Math.random() * 3;
+    else if (time > idleNext) { const pool = ["wave", "jump", "flex", "squat", "wave", "jump"].filter(a => a !== idleLast); act = idleLast = pool[Math.floor(Math.random() * pool.length)]; actT0 = time; idleNext = 0; }
+  } else if (act !== "idle") idleNext = 0;
   if (spin) {
     const sk = (time - spin.t0) / .7;
     char.rotation.y = Math.min(1, sk) * Math.PI * 2;
