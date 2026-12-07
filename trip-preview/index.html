@@ -1859,7 +1859,8 @@ const FAN = { dice: [-178, 72], walk: [-150, 74], leap: [-122, 76], float: [-94,
 function openFan() { $("goWrap").classList.add("open"); $("goBtn").setAttribute("aria-expanded", "true"); syncMoves();
   document.querySelectorAll(".opt").forEach((b, i) => { const [a, r] = FAN[b.dataset.k], x = Math.cos(a * Math.PI / 180) * r, y = Math.sin(a * Math.PI / 180) * r; b.style.transitionDelay = (i * 35) + "ms"; b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(1)`; }); }
 function closeFan() { $("goWrap").classList.remove("open"); $("goBtn").setAttribute("aria-expanded", "false"); document.querySelectorAll(".opt").forEach(b => { b.style.transitionDelay = "0ms"; b.style.transform = ""; }); }
-$("goBtn").addEventListener("click", (e) => { e.stopPropagation(); $("goWrap").classList.contains("open") ? closeFan() : openFan(); });
+$("goBtn").addEventListener("click", (e) => { e.stopPropagation(); if (move || flight || entering) return;      // the compass asks her "어디 갈까?" in the bubble (tap again to go back)
+  talk = talk === "where" ? "" : "where"; $("bubble").dataset.for = ""; $("goBtn").setAttribute("aria-expanded", String(talk === "where")); });
 document.querySelectorAll(".opt").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); goBy(b.dataset.k); }));
 document.addEventListener("pointerdown", (e) => { if (!$("goWrap").contains(e.target)) closeFan(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape") closeFan(); });
