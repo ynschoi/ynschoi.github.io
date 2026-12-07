@@ -264,7 +264,7 @@ function shoot(){if(!camOn||!cam.videoWidth)return false;const slot=cam.parentNo
  shot.width=W;shot.height=H;const x=shot.getContext('2d',{willReadFrequently:true});x.save();if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
  x.drawImage(cam,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();
  setRot(false);setState('shot');window.__lock&&window.__lock();stampNow();commit();keepHeart();
- setTimeout(()=>{try{window.__film&&window.__film(shot);}catch(e){}slot.classList.add('dev');try{shot.toBlob(b=>{if(R&&b){R.photo=b;commit();}},'image/jpeg',.92);}catch(e){}outside();},30);return true;}
+ setTimeout(()=>{try{window.__film&&window.__film(shot,{soft:0,look:.45,vignette:.4,smooth:.7});}catch(e){}slot.classList.add('dev');try{shot.toBlob(b=>{if(R&&b){R.photo=b;commit();}},'image/jpeg',.92);}catch(e){}outside();},30);return true;}
 // after US the outside camera opens and plays behind the card, ready for HERE
 async function outside(){facing='environment';busy=true;try{await openCam();const v=$('bgv');v.srcObject=cam.srcObject;await v.play().catch(()=>{});if(st==='shot')v.classList.add('on');}catch(e){}busy=false;}
 // HERE: the place, taken with the outside camera, laid behind the card
