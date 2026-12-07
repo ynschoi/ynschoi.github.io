@@ -223,8 +223,10 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 #splashTitle h1 { margin: 20px 0 22px; font-size: 44px; line-height: 1.14; font-weight: 700; letter-spacing: .1em; text-indent: .1em; }
 #splashTitle .sub { font-size: 11px; letter-spacing: .34em; text-indent: .34em; }
 #splashTitle .sub i { font-style: normal; visibility: hidden; } #splashTitle .sub i.on { visibility: visible; }
-#splashTitle .sub b { display: inline-block; width: 6px; height: 11px; margin: 0 -8px 0 2px; background: currentColor; vertical-align: -1px; animation: tapBlink .8s steps(1) infinite; }
-#splashTitle .tap { margin-top: 44px; font-size: 11px; letter-spacing: .3em; text-indent: .3em; color: #8f9bb8; animation: tapBlink 1.6s steps(1) infinite; }
+#splashTitle .sub b { display: inline-block; width: 6px; height: 11px; margin: 0 -8px 0 2px; background: currentColor; vertical-align: -1px; transition: opacity .3s; }
+#splashTitle .tap { margin-top: 44px; font-size: 11px; letter-spacing: .3em; text-indent: .3em; color: #8f9bb8; opacity: 0; transition: opacity 1s var(--ease); }
+#splashTitle .tap.on { opacity: 1; animation: tapBreathe 3s ease-in-out 1s infinite; }
+@keyframes tapBreathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes tapBlink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0; } }
 #splashTap { position: absolute; inset: 0; z-index: 60; background: none; border: 0; padding: 0; cursor: pointer; }
 #girlDot { position: absolute; z-index: 2; left: -999px; top: 0; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -235,7 +237,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 #app.splashing #girlPre { display: none; }
 #app:not(.splashing) #splash { opacity: 0; pointer-events: none; }
 #app:not(.splashing) #splashTitle { opacity: 0; transform: translateY(-10px); }
-@media (prefers-reduced-motion: reduce) { #splashTitle .tap { animation: none; } #girlDot.go { animation: none; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #splashTitle .tap.on { animation: none; } #girlDot.go { animation: none; opacity: 0; } }
 #girlPre { position: absolute; z-index: 2; left: -999px; top: 0; height: auto; pointer-events: none; image-rendering: auto; }
 #stage canvas { display: block; width: 100%; height: 100%; outline: none; }
 #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
@@ -2157,8 +2159,9 @@ let girlIn = false;
 { /* the subtitle types itself out, one letter at a time, with a block cursor */
   const el = $("splashSub"), txt = "ON A TINY GLOBE"; el.innerHTML = [...txt].map(c => "<i>" + (c === " " ? "&nbsp;" : c) + "</i>").join("");
   const ls = el.querySelectorAll("i"), cur = document.createElement("b"); let n = 0; el.prepend(cur);
-  if (reduceMotion) { ls.forEach(x => x.classList.add("on")); el.append(cur); }
-  else { const go = () => { const t = setInterval(() => { if (!el.isConnected || n >= ls.length) return clearInterval(t); ls[n].classList.add("on"); ls[n].after(cur); n++; }, 85); };
+  const done = () => { cur.style.opacity = "0"; const t = document.querySelector("#splashTitle .tap"); if (t) t.classList.add("on"); };      // one thing at a time: the cursor goes, then the hint comes in quietly
+  if (reduceMotion) { ls.forEach(x => x.classList.add("on")); done(); }
+  else { const go = () => { const t = setInterval(() => { if (!el.isConnected || n >= ls.length) { clearInterval(t); setTimeout(done, 500); return; } ls[n].classList.add("on"); ls[n].after(cur); n++; }, 85); };
     (document.fonts ? document.fonts.load('11px "Galmuri11"').catch(() => {}) : Promise.resolve()).then(() => setTimeout(go, 500)); } }
 $("splashTap").addEventListener("click", () => { const tapBtn = $("splashTap"), gd = $("girlDot"); tapBtn.remove(); sfx("select");
   $("app").classList.remove("splashing");
