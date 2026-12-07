@@ -226,7 +226,6 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 #splashBub::after { content: ""; position: absolute; left: 50%; top: 100%; width: 6px; height: 6px; margin-left: -3px; background: #fdf1e1; clip-path: polygon(0 0, 100% 0, 100% 34%, 67% 34%, 67% 67%, 34% 67%, 34% 100%, 0 100%); }
 #splashBub.on { opacity: 1; transform: translate(-50%, 0); }
 #splashTap { position: absolute; inset: 0; z-index: 60; background: none; border: 0; padding: 0; cursor: pointer; }
-#app > .top, #app > .actions, #app > #labels, #app > #hearts { transition: opacity .5s var(--ease); }
 #app.splashing > .top, #app.splashing > .actions, #app.splashing > #labels, #app.splashing > #hearts, #app.splashing > .mcsky { opacity: 0 !important; pointer-events: none !important; }
 #app.splashing #girlPre, #app.mosaic #girlPre { display: none; }
 #app:not(.splashing) #splash { opacity: 0; pointer-events: none; }
@@ -2160,25 +2159,15 @@ let girlIn = false;
 { /* her bubble sits just above her head; the picture is "center bottom / cover", so its place follows the picture's scale */
   const put = () => { const a = $("splash"), b = $("splashBub"); if (!a || !b) return removeEventListener("resize", put); const k = Math.max(a.clientWidth / 941, a.clientHeight / 1672); b.style.bottom = Math.round(546 * k + 8) + "px"; };
   addEventListener("resize", put); put(); }
-/* a tap is one gesture: the whole title page leaves together, pushing a little toward the dot girl as it fades (the old view goes before the new one shows, so the two girls are never on screen at once);
-   then the real doll rises in on her spot, the controls fade in with her, and she waves */
+/* a tap dips to black: the title page goes dark, the globe screen is set up behind the dark with her already standing there, and it comes back up; then she waves */
 $("splashTap").addEventListener("click", () => { $("splashTap").remove(); sfx("select");
-  const a = $("splash"), t = $("splashTitle"), fast = reduceMotion, app = $("app");
-  const land = () => { app.classList.remove("splashing", "mosaic"); splashing = false; };
-  if (t) { t.style.transition = "opacity .16s var(--ease)"; t.style.opacity = "0"; }
-  if (!a || fast) { if (a) { a.style.transition = "opacity .2s"; a.style.opacity = "0"; } land(); setTimeout(() => { if (a) a.remove(); if (t) t.remove(); }, 300); return; }
-  const W = a.clientWidth, Hh = a.clientHeight, k = Math.max(W / 941, Hh / 1672);
-  const f = anchor.getWorldPosition(new THREE.Vector3()); f.project(camera);
-  const fx = (f.x + 1) / 2 * W, fy = (1 - f.y) / 2 * Hh, ox = W / 2, oy = Hh - 366 * k;
-  facing.visible = false; app.classList.add("mosaic");                                   // she (or her still) stays out until the title page has gone
-  a.style.transformOrigin = ox + "px " + oy + "px"; a.style.willChange = "transform, opacity";
-  a.style.transition = "transform .36s var(--ease), opacity .28s var(--ease) .06s";
-  requestAnimationFrame(() => { a.style.transform = `translate(${(fx - ox) * .35}px, ${(fy - oy) * .35}px) scale(1.5)`; a.style.opacity = "0"; });
-  setTimeout(() => { land(); facing.visible = true; const t0 = performance.now(), D = 320;        // the handoff overlaps the last of the fade
-    const rise = (now) => { const q = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - q, 3); facing.scale.setScalar(CHAR_SCALE * (.72 + .28 * e)); if (q < 1) requestAnimationFrame(rise); };
-    if (girlIn) requestAnimationFrame(rise); }, 200);
-  setTimeout(() => { if (girlIn) { act = "wave"; actT0 = clock.elapsedTime; } }, 540);
-  setTimeout(() => { if (a) a.remove(); if (t) t.remove(); }, 700); });
+  const a = $("splash"), t = $("splashTitle"), app = $("app"), fast = reduceMotion;
+  const swap = () => { if (a) a.remove(); if (t) t.remove(); app.classList.remove("splashing"); splashing = false; };
+  if (fast) { swap(); return; }
+  const k = document.createElement("div"); k.style.cssText = "position:absolute;inset:0;z-index:70;background:#000;opacity:0;transition:opacity .28s var(--ease)";
+  app.appendChild(k); requestAnimationFrame(() => requestAnimationFrame(() => { k.style.opacity = "1"; }));
+  setTimeout(() => { swap(); k.style.transition = "opacity .45s var(--ease)"; requestAnimationFrame(() => requestAnimationFrame(() => { k.style.opacity = "0"; })); }, 380);
+  setTimeout(() => { k.remove(); if (girlIn) { act = "wave"; actT0 = clock.elapsedTime; } }, 900); });
 girlReady.then(() => { facing.scale.setScalar(CHAR_SCALE); requestAnimationFrame(() => requestAnimationFrame(() => { girlIn = true; const gp = $("girlPre"); if (gp) gp.remove(); }));      // the real model takes the picture's place
   /* the rest is spread out over quiet moments so nothing stutters: the bridge first, then the other stops' outfits one by one */
   const idle = (f, ms) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : f()), ms);
