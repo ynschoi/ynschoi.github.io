@@ -110,9 +110,9 @@ html[data-v]:not([data-v="0"]) .idx{display:none}
 /* 실제 화면 캡처가 있는 카드 */
 .thumb.shot{background:none}
 .thumb.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-a.card:hover .thumb.shot img{transform:scale(1.03)}
+@media (hover:hover){a.card:hover .thumb.shot img{transform:scale(1.03)}}
 .thumb.shot em{left:8px;bottom:8px;right:auto;top:auto;background:rgba(250,249,246,.92);color:#3b3936;padding:2px 7px;border-radius:99px;text-shadow:none}
-a.card:hover .thumb span{transform:translateY(-2px);color:var(--text)}
+@media (hover:hover){a.card:hover .thumb span{transform:translateY(-2px);color:var(--text)}}
 .thumb em{position:absolute;right:12px;top:12px;font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--sub)}
 .thumb em.live:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:1px}
 .card b{display:block;font-size:15px;font-weight:600;margin-top:10px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -274,6 +274,8 @@ const idx = $('.idx'), ease = x => x * x * (3 - 2 * x);
 window.flow = (p, from, to, active, yaw) => {
   const c = Math.cos(yaw / 2) ** 2; idx.style.opacity = c; idx.style.transform = `translateY(${(1 - c) * -8}px)`;
   if (showAll) return;
+  if (hand){ if (!active){ hand = false; s0 = null; g.classList.remove('flow'); } return; }   // 손으로 민 경우: 카드는 손가락에 맡기고 원판만 돈다
+  if (touching && active){ hand = true; s0 = null; g.classList.remove('flow'); return; }
   if (!active){ if (s0 !== null){ g.scrollLeft = from === to ? s0 : A(to); s0 = null; g.classList.remove('flow'); } return; }
   if (from === to) return;
   if (s0 === null){ s0 = g.scrollLeft; g.classList.add('flow'); }
@@ -281,17 +283,23 @@ window.flow = (p, from, to, active, yaw) => {
   g.scrollLeft = s0 + (A(dest) - s0) * ease(p);
 };
 // 카드를 손으로 밀어 다른 분야까지 가면 원판도 따라 돈다
-let st = 0;
-g.addEventListener('scroll', () => { clearTimeout(st); if (s0 !== null || showAll) return;
-  st = setTimeout(() => { if (s0 !== null || showAll) return; const x = g.scrollLeft + g.firstElementChild.offsetLeft + 12;
-    const el = [...g.children].find(e => e.offsetLeft + e.offsetWidth > x); if (el && +el.dataset.c !== cur) select(+el.dataset.c); }, 160); });
+let st = 0, touching = false, hand = false;
+const settle = () => { clearTimeout(st); if (touching || s0 !== null || showAll) return;
+  st = setTimeout(() => { if (touching || s0 !== null || showAll) return; const x = g.scrollLeft + g.firstElementChild.offsetLeft + 12;
+    const el = [...g.children].find(e => e.offsetLeft + e.offsetWidth > x); if (!el || +el.dataset.c === cur) return;
+    if (el.classList.contains('clone')){   // 양 끝 복제 칸에 멈췄으면 같은 모양의 진짜 칸으로 몰래 옮긴다
+      g.classList.add('flow'); g.scrollLeft += g.scrollLeft > A(0) ? A(0) - A(4) : A(3) - A(-1); g.classList.remove('flow'); }
+    hand = true; select(+el.dataset.c); }, 160); };
+g.addEventListener('scroll', settle, {passive: true});
+g.addEventListener('touchstart', () => { touching = true; clearTimeout(st); }, {passive: true});
+['touchend', 'touchcancel'].forEach(t => g.addEventListener(t, () => { touching = false; settle(); }, {passive: true}));
 addEventListener('resize', () => { if (s0 === null && !showAll) g.scrollLeft = A(cur); });
 window.select = function select(i, quiet){
   if (i === cur) return;
   cur = i; const c = CATS[i];
   $('#idx-n').textContent = `${pad(i + 1)} / ${pad(CATS.length)}`; $('#idx-t').textContent = c.name;
   $('#still').src = c.still; share();
-  if (!quiet && !window.live3d && !showAll) g.scrollLeft = A(i);
+  if (!quiet && !window.live3d && !showAll){ if (hand) hand = false; else g.scrollLeft = A(i); }
   if (!quiet) window.dispatchEvent(new CustomEvent('cat', {detail: c.key}));
 };
 window.SHARE = CATS.map(c => PROJECTS.filter(p => p.cat === c.key).length);
