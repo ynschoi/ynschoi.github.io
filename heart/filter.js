@@ -31,7 +31,12 @@ const SL=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;SL[i]=c<=.04
 const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4),gam=c=>c<=.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-.055;
 const fL=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,iL=f=>{const t=f*f*f;return t>.008856?t:(f-16/116)/7.787;};
 // soften crease lines inside wrinkle zones only (port of the design team's polaroid-retouch)
-function soften(C,w,h,faces,strength){
+// gaussian approximated by three box passes (running sums), for wide radii
+function boxg(a,w,h,s){const r=Math.max(1,Math.round((Math.sqrt(4*s*s+1)-1)/2)),t=new Float32Array(a.length);let b=a;
+ for(let p=0;p<3;p++){for(let y=0;y<h;y++){const q=y*w;let v=0;for(let j=-r;j<=r;j++)v+=b[q+(j<0?0:j>=w?w-1:j)];for(let x=0;x<w;x++){t[q+x]=v/(2*r+1);const i=x+r+1,o=x-r;v+=b[q+(i>=w?w-1:i)]-b[q+(o<0?0:o)];}}
+  const u=new Float32Array(a.length);for(let x=0;x<w;x++){let v=0;for(let j=-r;j<=r;j++)v+=t[(j<0?0:j>=h?h-1:j)*w+x];for(let y=0;y<h;y++){u[y*w+x]=v/(2*r+1);const i=y+r+1,o=y-r;v+=t[(i>=h?h-1:i)*w+x]-t[(o<0?0:o)*w+x];}}b=u;}
+ return b;}
+function soften(C,w,h,faces,strength,smooth){
  for(const pts of faces){let ox0=1e9,ox1=-1e9,bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9;for(const i of OVAL){ox0=Math.min(ox0,pts[i][0]);ox1=Math.max(ox1,pts[i][0]);}
   for(const p of pts){bx0=Math.min(bx0,p[0]);bx1=Math.max(bx1,p[0]);by0=Math.min(by0,p[1]);by1=Math.max(by1,p[1]);}
   const fw=ox1-ox0;if(fw<20)continue;const pad=Math.ceil(fw*.22),X0=Math.max(0,Math.floor(bx0-pad)),Y0=Math.max(0,Math.floor(by0-pad)),X1=Math.min(w,Math.ceil(bx1+pad)),Y1=Math.min(h,Math.ceil(by1+pad)),bw=X1-X0,bh=Y1-Y0,n=bw*bh;if(bw<8||bh<8)continue;
@@ -70,11 +75,17 @@ function soften(C,w,h,faces,strength){
    const r=lin(C[0][j]),g=lin(C[1][j]),b=lin(C[2][j]),Xx=(.412453*r+.35758*g+.180423*b)/.950456,Yy=.212671*r+.71516*g+.072169*b,Zz=(.019334*r+.119193*g+.950227*b)/1.088754;
    const fy=fL(Yy),fx=fL(Xx),fz=fL(Zz),fy2=fy+d/116,X2=iL(fx-fy+fy2)*.950456,Y2=iL(fy2),Z2=iL(fz-fy+fy2)*1.088754;
    const cl=v=>{v=gam(v<0?0:v);return v>1?1:v;};
-   C[0][j]=cl(3.240479*X2-1.53715*Y2-.498535*Z2);C[1][j]=cl(-.969256*X2+1.875991*Y2+.041556*Z2);C[2][j]=cl(.055648*X2-.204043*Y2+1.057311*Z2);}}}
+   C[0][j]=cl(3.240479*X2-1.53715*Y2-.498535*Z2);C[1][j]=cl(-.969256*X2+1.875991*Y2+.041556*Z2);C[2][j]=cl(.055648*X2-.204043*Y2+1.057311*Z2);}
+  // even out skin tone: take out the blotchy middle band, keep fine texture and features; a touch brighter
+  if(smooth>0){const s0=Math.max(.8,fw*.006),s1=Math.max(2,fw*.035),k0=boxg(skin,bw,bh,s0),k1=boxg(skin,bw,bh,s1),a=new Float32Array(n);
+   for(let c=0;c<3;c++){for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x;a[i]=C[c][(y+Y0)*w+x+X0]*skin[i];}
+    const m=boxg(a,bw,bh,s0),l=boxg(a,bw,bh,s1);
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x,k=skin[i];if(k<.02||k0[i]<.05||k1[i]<.05)continue;const j=(y+Y0)*w+x+X0;
+     let v=C[c][j]-smooth*k*(m[i]/k0[i]-l[i]/k1[i]);v+=.16*smooth*k*v*(1-v);C[c][j]=v<0?0:v>1?1:v;}}}}}
 // polaroid look: soft base through the 3D LUT + reduced detail, radial vignette
-function look(C,w,h,strength,vig){const T=lutOf(),n=w*h,sc=Math.max(w,h)/2448,K=P.V.length,N1=N-1,N2=N*N;
+function look(C,w,h,strength,vig,soft){const T=lutOf(),n=w*h,sc=Math.max(w,h)/2448,K=P.V.length,N1=N-1,N2=N*N;
  const r2=new Float32Array(n);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=(x-w/2)/(w/2),b=(y-h/2)/(h/2);r2[y*w+x]=Math.sqrt(a*a+b*b)/Math.SQRT2;}
- const B=C.map(c=>gauss(c,w,h,P.base*sc)),D=C.map(c=>gauss(c,w,h,Math.max(.3,P.det*sc)));
+ const B=soft>0?C.map(c=>gauss(c,w,h,P.base*sc*soft)):C,D=soft>0?C.map(c=>gauss(c,w,h,Math.max(.3,P.det*sc))):C;
  for(let i=0;i<n;i++){let fr=B[0][i],fg=B[1][i],fb=B[2][i];fr=(fr<0?0:fr>1?1:fr)*N1;fg=(fg<0?0:fg>1?1:fg)*N1;fb=(fb<0?0:fb>1?1:fb)*N1;
   let r0=fr|0,g0=fg|0,b0=fb|0;if(r0>N-2)r0=N-2;if(g0>N-2)g0=N-2;if(b0>N-2)b0=N-2;const tr=fr-r0,tg=fg-g0,tb=fb-b0,o=(b0*N2+g0*N+r0)*3;
   // vignette: table lookup by radius, np.interp style
@@ -82,13 +93,13 @@ function look(C,w,h,strength,vig){const T=lutOf(),n=w*h,sc=Math.max(w,h)/2448,K=
   for(let c=0;c<3;c++){const c000=T[o+c],c001=T[o+3+c],c010=T[o+N*3+c],c011=T[o+N*3+3+c],c100=T[o+N2*3+c],c101=T[o+N2*3+3+c],c110=T[o+N2*3+N*3+c],c111=T[o+N2*3+N*3+3+c];
    const x00=c000+(c001-c000)*tr,x01=c010+(c011-c010)*tr,x10=c100+(c101-c100)*tr,x11=c110+(c111-c110)*tr,y0=x00+(x01-x00)*tg,y1=x10+(x11-x10)*tg,lv=y0+(y1-y0)*tb;
    const vm=1+vig*(P.V[j][c]+(P.V[j+1][c]-P.V[j][c])*u-1),lk=lv*vm+P.gain*(D[c][i]-B[c][i])*vm,s=C[c][i],v=s+strength*(lk-s);C[c][i]=v<0?0:v>1?1:v;}}}
-window.__film=function(cv,opt){opt=opt||{};const wr=opt.wrinkle===undefined?0.7:opt.wrinkle,lk=opt.look===undefined?1:opt.look,vg=opt.vignette===undefined?1:opt.vignette;
+window.__film=function(cv,opt){opt=opt||{};const wr=opt.wrinkle===undefined?0.7:opt.wrinkle,lk=opt.look===undefined?1:opt.look,vg=opt.vignette===undefined?1:opt.vignette,sf=opt.soft===undefined?1:opt.soft,sm=opt.smooth||0;
  const w=cv.width,h=cv.height,n=w*h,cx=cv.getContext('2d',{willReadFrequently:true});
- let faces=[];if(FACE&&wr>0){try{const r=FACE.detect(cv);faces=(r.faceLandmarks||[]).map(f=>f.map(p=>[p.x*w,p.y*h]));}catch(e){faces=[];}}
+ let faces=[];if(FACE&&(wr>0||sm>0)){try{const r=FACE.detect(cv);faces=(r.faceLandmarks||[]).map(f=>f.map(p=>[p.x*w,p.y*h]));}catch(e){faces=[];}}
  const img=cx.getImageData(0,0,w,h),d=img.data,C=[new Float32Array(n),new Float32Array(n),new Float32Array(n)];
  for(let i=0;i<n;i++){C[0][i]=d[i*4]/255;C[1][i]=d[i*4+1]/255;C[2][i]=d[i*4+2]/255;}
- if(faces.length&&wr>0){try{soften(C,w,h,faces,wr);}catch(e){}}
- if(lk>0)look(C,w,h,lk,vg);
+ if(faces.length){try{soften(C,w,h,faces,wr,sm);}catch(e){}}
+ if(lk>0)look(C,w,h,lk,vg,sf);
  for(let i=0;i<n;i++){d[i*4]=Math.round(C[0][i]*255);d[i*4+1]=Math.round(C[1][i]*255);d[i*4+2]=Math.round(C[2][i]*255);}
  cx.putImageData(img,0,0);window.__filmFaces=faces.length;return cv;};
 })();
