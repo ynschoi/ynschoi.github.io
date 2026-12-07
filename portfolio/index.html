@@ -94,9 +94,9 @@ html[data-v]:not([data-v="0"]) .idx{display:none}
 .grid.wrapall{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible}
 .card{scroll-snap-align:start;display:block}
 .thumb{aspect-ratio:2/1;background:var(--platform);display:grid;place-items:center;position:relative;overflow:hidden;transition:background .25s}
-.thumb span{width:54px;height:54px;border-radius:10px;background:var(--canvas);display:grid;place-items:center;font-size:24px;filter:grayscale(1) contrast(.9);box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
-a.card:hover .thumb span{transform:translateY(-3px);filter:none}
-.thumb em{position:absolute;right:10px;top:10px;font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--sub)}
+.thumb span{width:54px;height:54px;border-radius:10px;background:var(--canvas);display:grid;place-items:center;color:var(--sub);box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .3s cubic-bezier(.2,.8,.2,1),color .3s}
+a.card:hover .thumb span{transform:translateY(-2px);color:var(--text)}
+.thumb em{position:absolute;right:12px;top:12px;font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--sub)}
 .thumb em.live:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:1px}
 .card b{display:block;font-size:15px;font-weight:600;margin-top:10px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card p{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.45;font-family:Pretendard,var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -129,9 +129,11 @@ html[data-d="0"]{background:#e8e8e8 url(img/paper.jpg) center/cover;background-b
 [data-d="0"] .logo i{top:-1px;box-shadow:0 1px 0 rgba(255,255,255,.9)}
 [data-d="0"] h2{font-weight:400;letter-spacing:.01em}
 [data-d="0"] .idx b{font-weight:400;font-size:20px;letter-spacing:.02em}
-[data-d="0"] .idx small,[data-d="0"] .card small,[data-d="0"] .thumb em{letter-spacing:.12em}
+[data-d="0"] .idx small,[data-d="0"] .card small{letter-spacing:.06em}
+[data-d="0"] .thumb em{letter-spacing:.02em}
 [data-d="0"] .card b{font-weight:400;font-size:16px}
-[data-d="0"] .card p{font-family:var(--sans);font-size:12.5px;line-height:1.5}
+[data-d="0"] .card p{font-family:var(--sans);font-size:13px;line-height:1.6;color:#77736D;word-break:keep-all;overflow-wrap:anywhere}
+html.dark[data-d="0"] .card p{color:#8E8A84}
 [data-d="0"] .thumb{background-image:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.8)}
 [data-d="0"] .thumb span{background:#ececec url(img/paper.jpg) center/300px;box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.9);text-shadow:none}
 [data-d="0"] .bar,[data-d="0"] .projects{border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.1)}
@@ -175,22 +177,40 @@ const CATS = [
   {key:'body', name:'Body', still:'img/body.webp'},
   {key:'play', name:'Playground', still:'img/all.webp'},
 ];
+// 선 아이콘 (lucide, ISC) — 이모지 대신 한 벌, 한 굵기
+const ICONS = {
+  'radio-tower': '<path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/>',
+  'search': '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  'chart-column': '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  'mountain-snow': '<path d="m8 3 4 8 5-5 5 15H2z"/><path d="M4.14 15.08q3.93-2.355 7.86.42c2.74 1.94 5.49 2 8.23.19"/>',
+  'bus': '<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+  'dices': '<rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/>',
+  'watch': '<path d="M12 10v2.2l1.6 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/><circle cx="12" cy="12" r="6"/>',
+  'notebook-pen': '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
+  'library-big': '<rect width="8" height="18" x="3" y="3" rx="1"/><path d="M7 3v18"/><path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z"/>',
+  'camera': '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+  'ghost': '<path d="M15 10v1"/><path d="M7.528 20.472a1.6 1.6 0 0 1 2.277 0l1.057 1.056a1.6 1.6 0 0 0 2.276 0l1.057-1.056a1.6 1.6 0 0 1 2.277 0l1.114 1.114a1.4 1.4 0 0 0 2.414-1V10a8 8 0 0 0-16 0v10.586a1.4 1.4 0 0 0 2.414 1z"/><path d="M9 10v1"/>',
+  'mail-open': '<path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>',
+  'folder-tree': '<path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M3 5a2 2 0 0 0 2 2h3"/><path d="M3 3v13a2 2 0 0 0 2 2h3"/>',
+  'mail': '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>'
+};
+const svg = n => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
 // 실제 만든 것 기준 (회사 내부용 업무 도구는 제외)
 const PROJECTS = [
-  {cat:'finance', icon:'📡', title:'Credit Alert', kind:'Automation', desc:'신용평가 3사 리서치·등급 공시를 30분마다 확인해 텔레그램으로 알립니다.', live:1},
-  {cat:'finance', icon:'🔎', title:'SEIBRO Lookup', kind:'Web app', desc:'회사 이름과 기간만 넣으면 발행 정보를 찾아 표로 정리합니다.', live:1},
-  {cat:'finance', icon:'📊', title:'FISIS Export', kind:'Data tool', desc:'금융감독원 금융통계를 엑셀로 바로 받아옵니다.'},
-  {cat:'travel', icon:'⛰️', title:'나의 명산 100', kind:'Web app', desc:'인증 사진을 올리면 100대 명산 완등 지도 카드를 만들어 줍니다.', live:1, url:'../BAC100/'},
-  {cat:'travel', icon:'🚌', title:'BAC Bus', kind:'Automation', desc:'안내산악회 버스를 한데 모아, 원하는 산·픽업지가 뜨면 알립니다.'},
-  {cat:'body', icon:'🎲', title:'MOTI', kind:'Game', desc:'먹고 자고 역도만 하는 주사위 게임. PR을 깨라.', live:1, url:'../moti/'},
-  {cat:'body', icon:'⌚', title:'MyWhoop', kind:'Automation', desc:'WHOOP 데이터를 매일 모아 아침 브리핑을 만듭니다. 서버비 0원.', live:1},
-  {cat:'body', icon:'📝', title:'MyLog', kind:'iOS app · Concept', desc:'운동 계획과 일지를 한 번에 쓰는 기록 앱.'},
-  {cat:'body', icon:'📚', title:'Workout Notes', kind:'Archive', desc:'운동 공부·수업 기록·루틴 구성을 모아 둔 자료실.', live:1},
-  {cat:'play', icon:'📷', title:'Draw Me a Heart', kind:'Web app', desc:'찍으면 필름 사진처럼 현상되는 폴라로이드 카메라.', url:'../heart/'},
-  {cat:'play', icon:'👾', title:'Random Walk', kind:'Game', desc:'사무실에 나타난 괴물을 물리치는 게임.', live:1, url:'../game2/'},
-  {cat:'play', icon:'📬', title:'Gmail Digest', kind:'Automation', desc:'받은편지함을 매일 아침 정리하고 하루 한 통으로 요약합니다.', live:1},
-  {cat:'play', icon:'🗂️', title:'Explorer Tools', kind:'Windows tool', desc:'탐색기 우클릭에 바로인쇄·첫장보기 같은 기능을 더했습니다.', live:1},
-  {cat:'play', icon:'✉️', title:'Outlook Export', kind:'Windows tool', desc:'Outlook 폴더를 우클릭해 메일과 첨부를 한 번에 내보냅니다.', live:1},
+  {cat:'finance', icon:'radio-tower', title:'Credit Alert', kind:'Automation', desc:'신용평가 3사 리서치·등급 공시를 30분마다 확인해 텔레그램으로 알립니다.', live:1},
+  {cat:'finance', icon:'search', title:'SEIBRO Lookup', kind:'Web app', desc:'회사 이름과 기간만 넣으면 발행 정보를 찾아 표로 정리합니다.', live:1},
+  {cat:'finance', icon:'chart-column', title:'FISIS Export', kind:'Data tool', desc:'금융감독원 금융통계를 엑셀로 바로 받아옵니다.'},
+  {cat:'travel', icon:'mountain-snow', title:'나의 명산 100', kind:'Web app', desc:'인증 사진을 올리면 100대 명산 완등 지도 카드를 만들어 줍니다.', live:1, url:'../BAC100/'},
+  {cat:'travel', icon:'bus', title:'BAC Bus', kind:'Automation', desc:'안내산악회 버스를 한데 모아, 원하는 산·픽업지가 뜨면 알립니다.'},
+  {cat:'body', icon:'dices', title:'MOTI', kind:'Game', desc:'먹고 자고 역도만 하는 주사위 게임. PR을 깨라.', live:1, url:'../moti/'},
+  {cat:'body', icon:'watch', title:'MyWhoop', kind:'Automation', desc:'WHOOP 데이터를 매일 모아 아침 브리핑을 만듭니다. 서버비 0원.', live:1},
+  {cat:'body', icon:'notebook-pen', title:'MyLog', kind:'iOS app · Concept', desc:'운동 계획과 일지를 한 번에 쓰는 기록 앱.'},
+  {cat:'body', icon:'library-big', title:'Workout Notes', kind:'Archive', desc:'운동 공부·수업 기록·루틴 구성을 모아 둔 자료실.', live:1},
+  {cat:'play', icon:'camera', title:'Draw Me a Heart', kind:'Web app', desc:'찍으면 필름 사진처럼 현상되는 폴라로이드 카메라.', url:'../heart/'},
+  {cat:'play', icon:'ghost', title:'Random Walk', kind:'Game', desc:'사무실에 나타난 괴물을 물리치는 게임.', live:1, url:'../game2/'},
+  {cat:'play', icon:'mail-open', title:'Gmail Digest', kind:'Automation', desc:'받은편지함을 매일 아침 정리하고 하루 한 통으로 요약합니다.', live:1},
+  {cat:'play', icon:'folder-tree', title:'Explorer Tools', kind:'Windows tool', desc:'탐색기 우클릭에 바로인쇄·첫장보기 같은 기능을 더했습니다.', live:1},
+  {cat:'play', icon:'mail', title:'Outlook Export', kind:'Windows tool', desc:'Outlook 폴더를 우클릭해 메일과 첨부를 한 번에 내보냅니다.', live:1},
 ];
 const $ = s => document.querySelector(s), pad = n => String(n).padStart(2, '0');
 let cur = 0, showAll = false;
@@ -205,7 +225,7 @@ $('#all').onclick = () => { showAll = !showAll; document.body.classList.toggle('
 function card(p, i, k, clone){
   const tag = p.url ? 'a' : 'div';
   return `<${tag} class="card${clone ? ' clone' : ''}" data-c="${CATS.findIndex(c => c.key === p.cat)}" ${i ? '' : `data-a="${k}"`} ${p.url ? `href="${p.url}"` : ''} ${clone ? 'aria-hidden="true" tabindex="-1"' : ''}>
-    <div class="thumb"><span aria-hidden="true">${p.icon}</span><em class="${p.live ? 'live' : ''}">${p.live ? 'LIVE' : 'WIP'}</em></div>
+    <div class="thumb"><span aria-hidden="true">${svg(p.icon)}</span><em class="${p.live ? 'live' : ''}">${p.live ? 'Live' : 'In progress'}</em></div>
     <b>${p.title}</b><p>${p.desc}</p><small>${pad(i + 1)} — ${p.kind}</small></${tag}>`;
 }
 // 카드는 한 줄로 이어져 있다: [마지막 분야 복제] 분야 0·1·2·3 [첫 분야 복제]. 원판이 도는 만큼 이 줄이 흘러간다.
