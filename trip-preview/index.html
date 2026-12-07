@@ -146,11 +146,11 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .card2 .bk { transform: rotateY(180deg); background: #fffdf6; padding: 14px 12px; color: #2a2a2a; font-family: "Gaegu", "Do Hyeon", cursive; font-size: 17px; line-height: 1.35; overflow: hidden; }
 .card2 .bk small { display: block; font-family: "Galmuri11", monospace; font-size: 11px; color: #8a7a5e; margin-bottom: 6px; }
 /* polaroids: the same instant-photo frame as Draw Me a Heart (frame image with its own soft shadow; photo window and typed caption placed on it) */
-.pola .f { background: url("ui/polaroid.png?v=4") 0 0 / 100% 100% no-repeat; padding: 0; box-shadow: none !important; container-type: inline-size; filter: drop-shadow(0 1px 1px rgba(0,0,0,.28)) drop-shadow(3px 8px 10px rgba(0,0,0,.38)); }      /* instax mini: 54x86 card, 46x62 window */
+.pola .f { background: url("ui/polaroid.png?v=5") 0 0 / 100% 100% no-repeat; padding: 0; box-shadow: none !important; container-type: inline-size; }
 .pola .bk { inset: 2.4% 2.9% 2.4% 2.9%; }
-.pola .ph { position: absolute !important; left: 7.41% !important; top: 7.56% !important; width: 85.19% !important; height: 72.09% !important; aspect-ratio: auto !important; }      /* !important: the older .pola .ph rule below would stretch the photo over the frame */
-.pola .cap { position: absolute; left: 7%; right: 7%; top: 85.5%; height: auto !important; display: block !important; text-align: center; font-family: "Gaegu", "Do Hyeon", cursive !important; font-size: 8.5cqw !important; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #26262b !important; line-height: 1; transform: rotate(-1.5deg); }
-.pola .cap i { display: block; font-style: normal; margin-top: 1.5cqw; font-size: 5.6cqw; letter-spacing: 0; color: #6b6b74; overflow: hidden; text-overflow: ellipsis; }
+.pola .ph { position: absolute !important; left: 9.54% !important; top: 8.84% !important; width: 80.93% !important; height: 61.58% !important; aspect-ratio: auto !important; }      /* !important: the older .pola .ph rule below would stretch the photo over the frame */
+.pola .cap { position: absolute; left: 6%; right: 6%; top: 79.5%; height: auto !important; display: block !important; text-align: center; font-family: "Special Elite", "Galmuri11", monospace !important; font-size: 4.6cqw !important; letter-spacing: .15cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #3a2e22 !important; text-transform: uppercase; line-height: 1; }
+.pola .cap i { display: block; font-style: normal; margin-top: 3cqw; font-size: 3.8cqw; letter-spacing: .1cqw; color: #8a7a63; overflow: hidden; text-overflow: ellipsis; }
 .pola.game .cap::before { content: none !important; }
 .pola .ph { width: 100%; aspect-ratio: 1; background: #ddd center / cover no-repeat; }
 .pola .ph.empty { background: repeating-linear-gradient(45deg, #e9e2d2 0 8px, #f3ede0 8px 16px); display: grid; place-items: center; font-family: "Galmuri11", monospace; font-size: 11px; color: #8a7a5e; text-align: center; line-height: 1.5; }
@@ -1462,7 +1462,7 @@ function openTrove(id) {
   (SNAPS[id] || []).slice().reverse().forEach(s => { const d = new Date(s.t); const M = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]; items.push({ kind: "pola game", html: `<div class="ph" style="background-image:url('${s.src}')"></div><div class="cap">${(PLACE_LINE[id] && PLACE_LINE[id].name) || (EN[id] || "")}<i>${String(d.getDate()).padStart(2, "0")} ${M[d.getMonth()]} ${d.getFullYear()}</i></div>`, back: "<small>IN GAME</small>다리 위에서 찍은 사진이에요." }); });
   let z = 1;
   items.forEach((it, i) => {
-    const el = document.createElement("div"), note = it.kind === "note", w = note ? cw * 1.05 : cw, h = note ? cw * 1.1 : cw * 86 / 54;      // polaroids keep the frame's shape
+    const el = document.createElement("div"), note = it.kind === "note", w = note ? cw * 1.05 : cw, h = note ? cw * 1.1 : cw * 412 / 340;      // polaroids keep the frame's shape
     el.className = "card2 " + it.kind; el.style.width = w + "px"; el.style.height = h + "px";
     el.innerHTML = `<div class="in"><div class="f">${it.html}</div><div class="bk">${it.back}</div></div>`;
     const top = i === items.length - 1, x = top ? (W - w) / 2 : rnd(0, W - w), y = top ? (Hh - h) / 2 - 10 : rnd(0, Hh - h), r = top ? rnd(-4, 4) : rnd(-24, 24);
