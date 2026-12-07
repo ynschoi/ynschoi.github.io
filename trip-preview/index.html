@@ -98,7 +98,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .globeBtn { display: none !important; }
 /* the compass is back, small: 40px, and its coins open in a tighter fan */
 #goBtn { width: 44px; height: 44px; }
-#goBtn .sCompass { width: 40px; height: 40px; background-size: 320px 40px; }
+#goBtn .sCompass { width: 40px; height: 40px; background-image: url("ui/compass_s.png"); background-size: 320px 40px; image-rendering: auto; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }      /* a smooth 2× sheet made for this size, so it isn't jagged */
 #goBtn.spin .sCompass { animation-name: spr8s; }
 @keyframes spr8s { to { background-position: -320px 0; } }
 #goWrap .opt { left: -22px; top: -22px; width: 44px; height: 44px; }
