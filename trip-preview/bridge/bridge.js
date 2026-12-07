@@ -720,10 +720,10 @@ requestAnimationFrame(tick);
 { const st = document.createElement("style"); st.textContent = `
 .card { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
 .card.glow { animation: trayGlow 1s ease-in-out 2; }
-.photo figure { position: relative; width: min(86vw, 360px) !important; max-width: none !important; aspect-ratio: 340 / 412; background: url("ui/polaroid.png") 0 0 / 100% 100% no-repeat !important; padding: 0 !important; box-shadow: none !important; }      /* the Draw Me a Heart polaroid */
-.photo canvas { position: absolute; left: 9.54%; top: 8.84%; width: 80.93% !important; height: 61.58% !important; max-height: none !important; object-fit: cover; }
-.photo figcaption { position: absolute; left: 6%; right: 6%; top: 78%; padding: 0 !important; font-family: "Special Elite", "Galmuri11", monospace !important; font-size: 11.5px !important; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #3a2e22 !important; text-transform: uppercase; line-height: 1; }
-.photo figcaption small { font-family: "Special Elite", "Galmuri11", monospace !important; font-size: 10px !important; letter-spacing: .5px; color: #8a7a63 !important; margin-top: 9px !important; text-transform: none; }
+.photo figure { position: relative; width: min(78vw, 320px, 44vh) !important; max-width: none !important; aspect-ratio: 54 / 86; background: url("ui/polaroid.png?v=3") 0 0 / 100% 100% no-repeat !important; padding: 0 !important; box-shadow: none !important; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }      /* the Draw Me a Heart polaroid */
+.photo canvas { position: absolute; left: 7.41%; top: 7.56%; width: 85.19% !important; height: 72.09% !important; max-height: none !important; object-fit: cover; }
+.photo figcaption { position: absolute; left: 7%; right: 7%; top: 82.5%; padding: 0 !important; text-align: center; font-family: "Gaegu", "Do Hyeon", cursive !important; font-size: 24px !important; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #26262b !important; line-height: 1; transform: rotate(-1.5deg); }
+.photo figcaption small { font-family: "Gaegu", "Do Hyeon", cursive !important; font-size: 15px !important; letter-spacing: 0; color: #6b6b74 !important; margin-top: 4px !important; text-transform: none; }
 #app.pre .card, #app.pre .count { opacity: 0; pointer-events: none; }      /* the tray is not there until the start card goes up into it */
 .card, .count { transition: opacity .2s; }
 .intro .go { display: block; margin-top: 12px; font-size: 11px; color: #2b170c; animation: goBlink .9s steps(2) infinite; }
