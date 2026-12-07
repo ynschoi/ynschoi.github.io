@@ -576,7 +576,7 @@ function tick() {
   const time = clock.getElapsedTime(), dtS = Math.min(.05, time - lastT); lastT = time;
   let mx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), mz = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
   if (mx || mz) goTo = null;
-  else if (goTo) { const dx = goTo.x - her.position.x, dz = goTo.z - her.position.z, d = Math.hypot(dx, dz); if (d < .06) { const f = goTo.then; goTo = null; if (f) { steering = false; f(); } } else { const s = Math.min(1, d / (1.6 * dtS)); mx = dx / d * s; mz = dz / d * s; } }
+  else if (goTo) { const dx = goTo.x - her.position.x, dz = goTo.z - her.position.z, d = Math.hypot(dx, dz); if (d < .06) { const f = goTo.then; goTo = null; if (f) { steering = false; f(); } } else { const s = Math.min(1, d / (1.6 * dtS)) * (goTo.slow || 1); mx = dx / d * s; mz = dz / d * s; } }
   const mag = Math.min(1, Math.hypot(mx, mz));
   if (mag > .001 && act !== "pickup" && !posing && $("photo").hidden) {
     walk = null; onArrive = null; steering = true; act = "walk";
@@ -594,10 +594,12 @@ function tick() {
   { const calm = act === "idle" && !walk && !goTo && !steering && !posing && !onArrive && !fetchJob && $("photo").hidden && !flights.length;
     if (!calm || reduceMotion) idleAt = time;
     else if (time - idleAt > idleWait) { idleAt = time; idleWait = 3 + Math.random() * 3;
-      const pool = [["stretch", 3], ["view", 2], ["wave", 2], ["jump", 2], ["flex", 1], ["squat", 1], ["stroll", 3]].filter(o => o[0] !== idleLast);
+      const pool = [["stretch", 3], ["view", 2], ["wave", 2], ["jump", 2], ["flex", 1], ["squat", 1], ["stroll", 6]].filter(o => o[0] !== idleLast);
       let r = Math.random() * pool.reduce((a, o) => a + o[1], 0), what = pool[0][0]; for (const o of pool) { if ((r -= o[1]) < 0) { what = o[0]; break; } }
       idleLast = what;
-      if (what === "stroll") { const R = walkRange(), z = Math.max(R.zFar * .5 + R.zNear * .5, Math.min(R.zNear, her.position.z + (Math.random() - .5) * .8)); goTo = new THREE.Vector3(deckX(z) + (Math.random() - .5) * .7, 0, z); }
+      if (what === "stroll") { const R = walkRange(), zA = R.zNear, zB = R.zNear + (R.zFar - R.zNear) * .45, mid = (zA + zB) / 2;      // out along the bridge and back toward us, not sideways
+        const z = her.position.z < mid ? zA + (zB - zA) * (.05 + Math.random() * .25) : zB - (zB - zA) * (.05 + Math.random() * .25);
+        goTo = new THREE.Vector3(deckX(z) + (Math.random() - .5) * .25, 0, z); goTo.slow = .55; }
       else { act = what; actT0 = time; } } }
   let k = 0;
   if (act === "pickup") {
@@ -672,7 +674,7 @@ function tick() {
     if (Math.abs(her.position.x + ibexSide * .8 - cx) > .72 && Math.abs(her.position.x - ibexSide * .8 - cx) <= .72) ibexSide = -ibexSide;
     tmpV.set(Math.max(cx - .72, Math.min(cx + .72, her.position.x + ibexSide * (petting ? .5 : act === "take" || act === "feed" ? .92 : .8))), 0, her.position.z + .05);
     if (act === "feed") { const dx = Math.max(cx - .72, Math.min(cx + .72, her.position.x + ibexSide * 1.2)) - her.position.x; tmpV.set(her.position.x + dx, 0, her.position.z + Math.sqrt(Math.max(.01, 1.44 - dx * dx))); }
-    let speed = 2.2;
+    let speed = 1.2;      // an easy amble at her side (it only hurries to fetch the pinecone)
     if (fetchJob && fetchJob.stage !== "hold") {
       speed = 5; ibexGo = true;
       if (fetchJob.stage === "run") tmpV.set(cone.position.x, 0, cone.position.z + .35);
