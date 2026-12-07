@@ -90,6 +90,9 @@ h2{font-size:clamp(22px,3vw,30px);font-weight:500;letter-spacing:-.03em}
 .grid.wrapall .clone{display:none}
 .idx{will-change:opacity,transform}
 html[data-v]:not([data-v="0"]) .idx{display:none}
+#pick{position:absolute;right:0;top:6px;z-index:3;display:flex;gap:4px;align-items:center;font-family:var(--mono);font-size:10.5px;color:var(--sub);text-shadow:none}
+#pick button{all:unset;cursor:pointer;width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px;border:1px solid var(--line);color:var(--sub)}
+#pick button.on{background:var(--text);color:var(--canvas);border-color:transparent}
 .grid.wrapall{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible}
 .card{scroll-snap-align:start;display:block}
 .thumb{aspect-ratio:2/1;background:var(--platform);display:grid;place-items:center;position:relative;overflow:hidden;transition:background .25s}
@@ -168,6 +171,7 @@ html.dark[data-d="0"] .card p{color:#8E8A84}
     <div class="show" id="show">
       <img id="still" src="img/finance.webp" alt="">
       <div class="spot" aria-hidden="true"></div>
+      <div id="pick"><span>강조</span><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
       <div class="idx" aria-live="polite"><small id="idx-n">01 / 04</small><b id="idx-t">Finance</b><small id="idx-s"></small></div>
       <button class="next" id="next" aria-label="다음 분야">↗</button>
     </div>
@@ -322,7 +326,7 @@ const wedges = [];
   const paper = new THREE.TextureLoader().load('img/paper-disc.jpg'); paper.colorSpace = THREE.SRGBColorSpace;
   paper.wrapS = paper.wrapT = THREE.RepeatWrapping; paper.repeat.set(0.55, 0.55);
   const flat = c => new THREE.MeshBasicMaterial({color: c, toneMapped: false, map: paper});
-  const N = window.SHARE, TOT = N.reduce((a, b) => a + b, 0), R = 1.95, IN = 1.0, BASE = 0.09, RISE = 0.5;
+  const N = window.SHARE, TOT = N.reduce((a, b) => a + b, 0), R = 1.95, IN = 1.0, BASE = 0.09, RISE = 0.5, FLAT = 0.22;   // 높낮이 없이 한 두께
   let start = N[0] / TOT * PI;                    // 첫 조각의 가운데가 정면(+z)
   N.forEach(n => {
     const len = n / TOT * PI * 2, seg = Math.max(8, Math.round(96 * n / TOT)), sh = new THREE.Shape();
@@ -330,9 +334,9 @@ const wedges = [];
     for (let i = 0; i <= seg; i++){ const [x, y] = at(R, start - len * i / seg); i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
     for (let i = seg; i >= 0; i--){ const [x, y] = at(IN, start - len * i / seg); sh.lineTo(x, y); }
     const top = flat(0xD9D9D7), side = flat(0xBFBFBD);
-    const w = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: BASE + n / TOT * RISE, bevelEnabled: false, curveSegments: 1}), [top, side]);
+    const w = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: BASE + FLAT * RISE, bevelEnabled: false, curveSegments: 1}), [top, side]);
     w.rotation.x = -PI / 2; w.position.y = -BASE; table.add(w);
-    wedges.push({mid: start - len / 2, len, top, side, mesh: w, start, h: n / TOT});
+    wedges.push({mid: start - len / 2, len, top, side, mesh: w, start, h: FLAT});
     start -= len;
   });
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(IN + 0.002, IN + 0.002, BASE, 64), [flat(0xBFBFBD), flat(0xE2E2E0), flat(0xBFBFBD)]);
@@ -541,7 +545,7 @@ const pencil = {v: 0, own: [], lines: []};
 }
 
 // ── 시안: 원판 모양은 그대로, 성격만 바꾼다 (1 레코드 · 2 다이얼 · 3 판지 · 4 디오라마 · 5 무대 조명) ──
-const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mats: [], sheets: []}; table.add(idea.g); scene2.add(idea.fixed);
+const idea = {v: 0, em: +(new URLSearchParams(location.search).get('e') || 1), shadow: [], g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mats: [], sheets: []}; table.add(idea.g); scene2.add(idea.fixed);
 {
   const R = 1.95, IN = 1.0, BASE = 0.09, RISE = 0.5, TAU = PI * 2;
   const hemi2 = new THREE.HemisphereLight(0xffffff, 0x8a8580, 0), key2 = new THREE.DirectionalLight(0xffffff, 0); key2.position.set(-2, 5, 4); scene2.add(hemi2, key2);
@@ -554,6 +558,7 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
       for (let i = 0; i < 900; i++){ const X = r() * W, Y = r() * W, a = r() * PI, l = 3 + r() * 9; x.strokeStyle = r() < 0.5 ? 'rgba(255,255,255,.5)' : 'rgba(150,145,138,.22)'; x.lineWidth = 0.6 + r() * 0.6;
         x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); x.stroke(); } });
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.2, 2.2); idea.tex.splice(idea.tex.indexOf(t), 1); return t; })());
+  const polar = (a, r, y) => new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r);
   const front = w => { let d = (w.mid + table.rotation.y) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; const f = Math.max(0, 1 - Math.abs(d) / Math.max(0.5, w.len * 0.6)); return f * f * (3 - 2 * f); };
   const topY = w => w.h * RISE;
   const hubMesh = table.children.find(o => o.geometry && o.geometry.type === 'CylinderGeometry' && Array.isArray(o.material) && o.material.length === 3);
@@ -635,9 +640,8 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
       return {etch: 4, lift: 1}; },
 
     // 4 디오라마: 원판은 수수한 종이, 조각마다 그 분야를 말하는 작은 소품
-    4: () => { const top = basic({color: 0xF6F4F0, map: fineTex()}), side = basic({color: 0xE0DDD7, map: fineTex()});      // 고운 종이결 (무늬 없이)
-      wedges.forEach(w => { w.mesh.material = [top, side]; });
-      hubMesh.material = [basic({color: 0xE0DDD7, map: fineTex()}), basic({color: 0xFBFAF7, map: fineTex()}), basic({color: 0xE0DDD7})];
+    4: () => { wedges.forEach(w => { w.mesh.material = [basic(), basic()]; w.mesh.material.forEach(m => { m.userData.own = 1; }); });      // 깔끔한 무광 단색 (조각마다 따로 칠한다)
+      hubMesh.material = [basic({color: 0xE2E0DC}), basic({color: 0xF7F6F3}), basic({color: 0xE2E0DC})];
       const B = (x, y, z) => new THREE.BoxGeometry(x, y, z), Cy = (r, h, s = 16) => new THREE.CylinderGeometry(r, r, h, s);
       const [fi, tr, bo, pl] = wedges;
       { const o = spot(fi, 1.72, fi.len * 0.44); [0, 1, 2, 3].forEach(k => { const p = add(o, B(0.3, 0.022, 0.22), lam(k % 2 ? 0xF4F1EA : 0xE7E3DA), 0, 0.011 + k * 0.022, 0); p.rotation.y = (k - 1.5) * 0.12; });     // 서류 더미
@@ -655,6 +659,11 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
         const s = spot(pl, 1.72, -pl.len * 0.44); add(s, new THREE.SphereGeometry(0.075, 20, 14), lam(0xEDE7D8), 0, 0.075, 0);
         const t = spot(pl, 1.17, 0); add(t, Cy(0.018, 0.08), lam(0x9A7652), 0, 0.04, 0); add(t, new THREE.ConeGeometry(0.08, 0.2, 7), lam(0x7EA36A), 0, 0.17, 0); }          // 공 · 나무
       idea.g.traverse(o => { if (o.isMesh && o.material.isMeshLambertMaterial){ o.material.transparent = true; } });
+      idea.shadow = wedges.map(w => { const m = new THREE.Mesh(new THREE.ShapeGeometry(w.mesh.geometry.parameters.shapes), basic({color: 0x000000, transparent: true, opacity: 0, depthWrite: false})); m.rotation.x = -PI / 2; idea.fixed.add(m); return m; });
+      // 정면 조각 테두리 선 (시안 5)
+      idea.outline = wedges.map(w => { const seg = Math.max(8, Math.round(96 * w.len / TAU)), pts = [], y = topY(w) + 0.003, at = (r, a) => polar(a, r, y);
+        for (let i = 0; i <= seg; i++) pts.push(at(R - 0.012, w.start - w.len * i / seg)); for (let i = seg; i >= 0; i--) pts.push(at(IN + 0.012, w.start - w.len * i / seg)); pts.push(pts[0].clone());
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: 0x3E3B37, transparent: true, opacity: 0, toneMapped: false})); idea.g.add(l); idea.mats.push(l.material); return l; });
       return {etch: 0, props: 1}; },      // 글자는 원판에서 빼고 예전처럼 왼쪽 위에
 
     // 5 무대 조명: 무광 검정 하나. 조각 틈에서 빛이 새고, 정면 조각만 바닥이 켜진다
@@ -673,7 +682,7 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
       return {etch: 1, stage: 1}; },
   };
   const clear = () => { [idea.g, idea.fixed].forEach(g => { g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); g.clear(); });
-    idea.mats.forEach(m => m.dispose()); idea.tex.forEach(t => t.dispose()); idea.mats = []; idea.tex = []; idea.sheets = []; idea.glows = null; wedges.forEach(w => { w.glow = null; }); restore(); };
+    idea.mats.forEach(m => m.dispose()); idea.tex.forEach(t => t.dispose()); idea.mats = []; idea.tex = []; idea.sheets = []; idea.glows = null; idea.outline = null; idea.shadow = []; wedges.forEach(w => { w.glow = null; }); restore(); };
   window.setIdea = v => { v = Math.max(1, Math.min(5, v | 0)); clear();
     pencil.own.forEach(o => { o.parent && o.parent.remove(o); o.geometry && o.geometry.dispose(); }); pencil.own = []; pencil.lines = []; wedges.forEach(w => { w.edge = null; }); pencil.v = 0; skin.k = -1;
     renderer2.domElement.classList.remove('pen'); idea.v = v; idea.opt = LOOKS[v]();
@@ -690,7 +699,22 @@ const idea = {v: 0, g: new THREE.Group(), fixed: new THREE.Group(), tex: [], mat
         const c = sheet.material[0].userData.c || (sheet.material[0].userData.c = sheet.material[0].color.clone()); sheet.material[0].color.copy(c).multiplyScalar(1 - 0.55 * n); L.push(0.028 + up); });
       wedges.forEach((w, i) => { const c0 = w.mesh.material[0], c1 = w.mesh.material[1]; [c0, c1].forEach(m => { const c = m.userData.c || (m.userData.c = m.color.clone()); m.color.copy(c).multiplyScalar(1 - 0.55 * n); }); });
       etch.g.children.forEach((me, j) => { const it = etch.items[(j / 3) | 0]; if (it) me.position.y = it.w.h * 0.5 + 0.006 + L[wedges.indexOf(it.w)]; }); }
-    if (o.props || idea.v === 4){ [...wedges.map(w => w.mesh.material).flat(), ...hubMesh.material].forEach(m => { if (m.userData.u) return; const c = m.userData.c || (m.userData.c = m.color.clone()); m.color.copy(c).multiplyScalar(1 - 0.72 * n); }); } };
+    if (idea.v === 4){ const em = idea.em, ACC = [0xD5E1EC, 0xD9E6D2, 0xF0D9CE, 0xF1E4C2], dark = 1 - 0.72 * n, cA = new THREE.Color(), cB = new THREE.Color();
+      wedges.forEach((w, i) => { const k = front(w), [t, sd] = w.mesh.material;
+        let top = cA.setHex(0xF7F6F3), side = cB.setHex(0xE2E0DC);
+        if (em === 2){ top.lerp(new THREE.Color(ACC[i]), k); side.lerp(new THREE.Color(ACC[i]).multiplyScalar(0.9), k); }                       // 2 색: 정면 조각만 제 색을 입는다
+        if (em === 4){ top.lerp(new THREE.Color(0xDAD8D4), 1 - k); side.lerp(new THREE.Color(0xC9C7C3), 1 - k); }                              // 4 나머지 가라앉히기
+        t.color.copy(top).multiplyScalar(dark); sd.color.copy(side).multiplyScalar(dark);
+        const lift = em === 1 ? 0.15 * k : 0, out = em === 3 ? 0.16 * k : 0;                                                                     // 1 들어올림 · 3 밖으로 밀기
+        const dx = Math.sin(w.mid) * out, dz = Math.cos(w.mid) * out; w.mesh.position.set(dx, -BASE + lift, dz);
+        idea.g.children.forEach(g => { if (g.userData.w !== w) return; const b = g.userData.b || (g.userData.b = g.position.clone()); g.position.set(b.x + dx, b.y + lift, b.z + dz);
+          if (em === 4){ const kk = 0.12 + 0.88 * k; g.traverse(m => { if (m.isMesh) m.material.opacity = kk; }); } });
+        if (idea.outline) idea.outline[i].material.opacity = em === 5 ? k * 0.9 : 0; });
+      idea.shadow.forEach((m, i) => { const k = front(wedges[i]); m.material.opacity = (idea.em === 1 ? 0.2 : idea.em === 3 ? 0.08 : 0) * k * (1 - 0.6 * n);
+        m.position.set(Math.sin(wedges[i].mid) * (idea.em === 3 ? 0.16 * k : 0), -BASE + 0.002, Math.cos(wedges[i].mid) * (idea.em === 3 ? 0.16 * k : 0)); }); }
+    if (o.props || idea.v === 4){ [...wedges.map(w => w.mesh.material).flat(), ...hubMesh.material].forEach(m => { if (m.userData.u || m.userData.own) return; const c = m.userData.c || (m.userData.c = m.color.clone()); m.color.copy(c).multiplyScalar(1 - 0.72 * n); }); } };
+  window.setEm = e => { idea.em = Math.max(1, Math.min(5, e | 0)); document.querySelectorAll('#pick button').forEach((b, i) => b.classList.toggle('on', i + 1 === idea.em)); };
+  document.querySelectorAll('#pick button').forEach((b, i) => b.addEventListener('click', () => window.setEm(i + 1))); window.setEm(idea.em);
   const q = new URLSearchParams(location.search); if (q.get('p') === null) window.setIdea(+(q.get('d') || 4));
 }
 function show(s, instant){
