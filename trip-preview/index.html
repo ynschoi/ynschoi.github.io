@@ -1882,7 +1882,7 @@ function goList(list) { if (move || flight || entering || !list.length) return; 
 function drawTalk() {
   const bub = $("bubble"), L = PLACE_LINE[here.id], opts = $("bubOpts"), line = $("bubLine");
   $("bubName").textContent = (L && L.name) || (EN[here.id] || here.name).toUpperCase();
-  let mode = talk || (ENTER[here.id] ? (crossed() ? "ask" : "intro") : "locked");
+  let mode = talk || (ENTER[here.id] ? "intro" : "locked");      // always the place's own line, also after a crossing (the 응 / 아니 ask is gone)
   bub.classList.toggle("locked", mode === "locked"); bub.classList.toggle("choosing", mode !== "intro");
   opts.className = mode === "ask" ? "" : "row"; bub.setAttribute("role", mode === "intro" ? "button" : "group"); bub.tabIndex = mode === "intro" ? 0 : -1;
   const mk = (label, fn, off, ico) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = (ico ? ICO[ico] : "") + "<span></span>"; b.lastChild.textContent = label; b.disabled = !!off;
