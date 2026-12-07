@@ -291,10 +291,11 @@ function makeCone() {
 }
 const cone = new THREE.Group(); scene.add(cone);
 const coneFallback = makeCone(); cone.add(coneFallback);
-const loadJsonGlb = (url) => fetch(url).then(r => r.json()).then(o => new Promise((res) => {
+const LOADS = [];
+const loadJsonGlb = (url) => { const pr = fetch(url).then(r => r.json()).then(o => new Promise((res) => {
   const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
   new THREE.GLTFLoader().parse(u8.buffer, "", res, () => res(null));
-})).catch(() => null);
+})).catch(() => null); LOADS.push(pr.then(() => new Promise(r => setTimeout(r, 0)))); return pr; };
 /* the real pinecone model replaces the block one once it has loaded */
 loadJsonGlb("bridge/cone.json").then(g => { if (!g) return; cone.remove(coneFallback); g.scene.scale.setScalar(1.5); g.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); cone.add(g.scene); });
 
@@ -591,7 +592,7 @@ function tick() {
     if (k >= 1) { walk = null; act = "idle"; faceFront = true; const f = onArrive; onArrive = null; f && f(); }
   } else if (posing || (faceFront && (act === "idle" || act === "wave"))) { let d = 0 - her.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); her.rotation.y += d * .2; }   // only for the photo does she turn to the lens
   /* she never just stands there: after a few quiet seconds she stretches, looks at the view, waves, hops, flexes or wanders a few steps */
-  { const calm = act === "idle" && !walk && !goTo && !steering && !posing && !onArrive && !fetchJob && $("photo").hidden && !flights.length;
+  { const calm = introDone && act === "idle" && !walk && !goTo && !steering && !posing && !onArrive && !fetchJob && $("photo").hidden && !flights.length;
     if (!calm || reduceMotion) idleAt = time;
     else if (time - idleAt > idleWait) { idleAt = time; idleWait = 3 + Math.random() * 3;
       const pool = [["stretch", 3], ["view", 2], ["wave", 2], ["jump", 2], ["flex", 1], ["squat", 1], ["stroll", 6]].filter(o => o[0] !== idleLast);
@@ -726,7 +727,10 @@ function tick() {
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
-doll.userData.ready.then(() => { intro(); const gh = null; if (gh) requestAnimationFrame(() => requestAnimationFrame(() => gh.remove())); });
+/* the scene is built ahead of time, out of sight; she only steps in when the bridge is first shown */
+let shown = false, dollReady = false, introDone = false;
+const runIntro = () => { if (shown && dollReady && !introDone) { introDone = true; intro(); } };
+doll.userData.ready.then(() => { dollReady = true; runIntro(); });
 requestAnimationFrame(tick);
 /* the start card: "숨은그림 찾기" with the three to find, shown in the middle, then it flies up into the tray at the top centre */
 { const st = document.createElement("style"); st.textContent = `
@@ -793,6 +797,11 @@ function taunt() {
     el.addEventListener("click", fly);      // it stays until tapped
   }, 900);
 }
-return { show(o) { host.hidden = false; layout(); if (o && o.taunt) taunt(); } };
+return {
+  show(o) { host.hidden = false; layout(); shown = true; runIntro(); if (o && o.taunt) taunt(); },
+  /* everything loaded and drawn once (shaders compiled, textures uploaded), so the first real visit is instant */
+  warm() { const pic = bgImg.decode ? bgImg.decode().catch(() => {}) : Promise.resolve();
+    return Promise.all([doll.userData.ready, pic, ...LOADS].map(p => Promise.resolve(p).catch(() => {}))).then(() => { layout(); try { renderer.compile(scene, camera); renderer.render(scene, camera); } catch (e) {} }); }
+};
 };
 })();
