@@ -157,6 +157,9 @@ html.dark[data-d="0"] .card p{color:#8E8A84}
 [data-d="0"] .projects{box-shadow:none}
 
 @media (max-width:759px){ .bar nav a[href="#projects"]{display:none} .bar{gap:10px} .bar nav{gap:18px} }
+/* 폰: 카드를 크게 (한 화면에 1.3장쯤), 썸네일은 16:10 — 무대는 그만큼 작아진다 */
+@media (max-width:759px){ .grid:not(.wrapall){grid-auto-columns:72%} .grid:not(.wrapall) .thumb{aspect-ratio:16/10} }
+@media (max-width:759px) and (max-height:700px){ .grid:not(.wrapall){grid-auto-columns:60%} }
 @media (max-width:359px){ .logo{font-size:20px} .bar nav{gap:10px} .lamp{font-size:12px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
