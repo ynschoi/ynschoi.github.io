@@ -773,6 +773,9 @@ requestAnimationFrame(tick);
 .intro b { font-weight: 700 !important; font-size: 17px !important; }
 .intro small, .intro .go { color: var(--ink-soft) !important; }
 .intro .go { animation: none !important; }
+.intro b { font-weight: 400 !important; font-size: 17px !important; }      /* the regular pixel face: the bold one smeared into blobs on a phone */
+.back { width: 48px !important; height: 48px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: url("ui/btn_globe.png") center / 40px 40px no-repeat !important; image-rendering: pixelated; font-size: 0 !important; color: transparent !important; filter: drop-shadow(0 2px 0 rgba(0,0,0,.45)); }      /* back to the globe: just the little pixel globe, no word box */
 .count { display: none !important; }
 .card.glow { animation: trayGlow 1.2s var(--ease) 1 !important; }
 @keyframes trayGlow { 40% { box-shadow: var(--lift), 0 0 0 3px var(--accent); } }
