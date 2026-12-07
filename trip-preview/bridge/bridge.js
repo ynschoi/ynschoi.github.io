@@ -722,8 +722,8 @@ requestAnimationFrame(tick);
 .card.glow { animation: trayGlow 1s ease-in-out 2; }
 .photo figure { position: relative; width: min(86vw, 360px) !important; max-width: none !important; aspect-ratio: 340 / 412; background: url("ui/polaroid.png") 0 0 / 100% 100% no-repeat !important; padding: 0 !important; box-shadow: none !important; }      /* the Draw Me a Heart polaroid */
 .photo canvas { position: absolute; left: 9.54%; top: 8.84%; width: 80.93% !important; height: 61.58% !important; max-height: none !important; object-fit: cover; }
-.photo figcaption { position: absolute; left: 6%; right: 6%; top: 78%; padding: 0 !important; font-family: "Special Elite", "Galmuri11", monospace !important; font-size: 12.5px !important; letter-spacing: 2.5px; color: #1f1d1a !important; text-transform: uppercase; line-height: 1; }
-.photo figcaption small { font-family: "Special Elite", "Galmuri11", monospace !important; font-size: 10px !important; letter-spacing: 1px; color: #7d776c !important; margin-top: 9px !important; text-transform: none; }
+.photo figcaption { position: absolute; left: 6%; right: 6%; top: 78%; padding: 0 !important; font-family: "Special Elite", "Galmuri11", monospace !important; font-size: 11.5px !important; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #3a2e22 !important; text-transform: uppercase; line-height: 1; }
+.photo figcaption small { font-family: "Special Elite", "Galmuri11", monospace !important; font-size: 10px !important; letter-spacing: .5px; color: #8a7a63 !important; margin-top: 9px !important; text-transform: none; }
 #app.pre .card, #app.pre .count { opacity: 0; pointer-events: none; }      /* the tray is not there until the start card goes up into it */
 .card, .count { transition: opacity .2s; }
 .intro .go { display: block; margin-top: 12px; font-size: 11px; color: #2b170c; animation: goBlink .9s steps(2) infinite; }
