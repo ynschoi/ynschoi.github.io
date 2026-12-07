@@ -228,7 +228,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 #splashTap { position: absolute; inset: 0; z-index: 60; background: none; border: 0; padding: 0; cursor: pointer; }
 #app > .top, #app > .actions, #app > #labels, #app > #hearts { transition: opacity .5s var(--ease); }
 #app.splashing > .top, #app.splashing > .actions, #app.splashing > #labels, #app.splashing > #hearts, #app.splashing > .mcsky { opacity: 0 !important; pointer-events: none !important; }
-#app.splashing #girlPre { display: none; }
+#app.splashing #girlPre, #app.mosaic #girlPre { display: none; }
 #app:not(.splashing) #splash { opacity: 0; pointer-events: none; }
 #app:not(.splashing) #splashTitle { opacity: 0; }
 
@@ -2093,7 +2093,7 @@ function tick() {
   let k = 0;
   if (act !== "idle" && act !== "walk") { k = (time - actT0) / (reduceMotion ? .01 : DUR[act]); if (k >= 1) { act = "idle"; k = 0; markActive(); } }
   /* she never just stands there: after a few quiet seconds she does a little something on her own */
-  if (act === "idle" && !move && !flight && !spin && !entering && !reduceMotion) {
+  if (act === "idle" && !move && !flight && !spin && !entering && !reduceMotion && !splashing) {
     if (!idleNext) idleNext = time + 3 + Math.random() * 3;
     else if (time > idleNext) { const pool = ["wave", "jump", "flex", "squat", "wave", "jump"].filter(a => a !== idleLast); act = idleLast = pool[Math.floor(Math.random() * pool.length)]; actT0 = time; idleNext = 0; }
   } else if (act !== "idle") idleNext = 0;
@@ -2160,19 +2160,32 @@ let girlIn = false;
 { /* her bubble sits just above her head; the picture is "center bottom / cover", so its place follows the picture's scale */
   const put = () => { const a = $("splash"), b = $("splashBub"); if (!a || !b) return removeEventListener("resize", put); const k = Math.max(a.clientWidth / 941, a.clientHeight / 1672); b.style.bottom = Math.round(546 * k + 8) + "px"; };
   addEventListener("resize", put); put(); }
-/* a tap lands us on the tiny globe: the name leaves, the picture pushes in until the dot girl is exactly as big as the real doll and standing on her spot, and only then gives way to her */
+/* a tap lands us on the tiny globe: the name leaves and the picture pushes in toward the dot girl; as she reaches the real doll's size she is replaced by a coarse dot picture of the real doll, which sharpens step by step into the doll herself */
+const PRE_IMG = new Image(); PRE_IMG.src = $("girlPre").src;
 $("splashTap").addEventListener("click", () => { $("splashTap").remove(); sfx("select");
-  const a = $("splash"), t = $("splashTitle"), bub = $("splashBub"), fast = reduceMotion;
+  const a = $("splash"), t = $("splashTitle"), bub = $("splashBub"), fast = reduceMotion, app = $("app");
   if (t) t.style.opacity = "0"; if (bub) { bub.style.transition = "none"; bub.style.opacity = "0"; }
-  if (a && !fast) { const W = a.clientWidth, Hh = a.clientHeight, k = Math.max(W / 941, Hh / 1672);
-    const f = anchor.getWorldPosition(new THREE.Vector3()), hd = f.clone().addScaledVector(f.clone().normalize(), H * CHAR_SCALE); f.project(camera); hd.project(camera);
-    const fx = (f.x + 1) / 2 * W, fy = (1 - f.y) / 2 * Hh, len = Math.hypot(fx - (hd.x + 1) / 2 * W, fy - (1 - hd.y) / 2 * Hh), ox = W / 2, oy = Hh - 366 * k, S = 1.19 * len / (176 * k);
-    a.style.imageRendering = "pixelated"; a.style.transformOrigin = ox + "px " + oy + "px"; a.style.willChange = "transform, opacity";
-    a.style.transition = "transform .7s var(--ease), opacity .35s var(--ease) .4s";
-    requestAnimationFrame(() => { a.style.transform = `translate(${fx - ox}px, ${fy - oy}px) scale(${S})`; a.style.opacity = "0"; }); }
-  else if (a) { a.style.transition = "opacity .2s"; a.style.opacity = "0"; }
-  setTimeout(() => { $("app").classList.remove("splashing"); splashing = false; if (girlIn && !fast) { act = "wave"; actT0 = clock.elapsedTime; } }, fast ? 0 : 560);      // the controls come in once we have landed, and she waves
-  setTimeout(() => { if (a) a.remove(); if (t) t.remove(); }, fast ? 300 : 1000); });
+  const land = () => { app.classList.remove("splashing"); splashing = false; };
+  if (!a || fast) { if (a) { a.style.transition = "opacity .2s"; a.style.opacity = "0"; } land(); setTimeout(() => { if (a) a.remove(); if (t) t.remove(); }, 300); return; }
+  const W = a.clientWidth, Hh = a.clientHeight, k = Math.max(W / 941, Hh / 1672);
+  const f = anchor.getWorldPosition(new THREE.Vector3()), hd = f.clone().addScaledVector(f.clone().normalize(), H * CHAR_SCALE); f.project(camera); hd.project(camera);
+  const fx = (f.x + 1) / 2 * W, fy = (1 - f.y) / 2 * Hh, len = Math.hypot(fx - (hd.x + 1) / 2 * W, fy - (1 - hd.y) / 2 * Hh), ox = W / 2, oy = Hh - 366 * k, S = 1.19 * len / (176 * k);
+  a.style.imageRendering = "pixelated"; a.style.transformOrigin = ox + "px " + oy + "px"; a.style.willChange = "transform, opacity";
+  a.style.transition = "transform .6s var(--ease), opacity .25s var(--ease) .42s";
+  requestAnimationFrame(() => { a.style.transform = `translate(${fx - ox}px, ${fy - oy}px) scale(${S})`; a.style.opacity = "0"; });
+  /* the dot picture of the real doll: the same still that stands in for her while her model loads, drawn in big blocks */
+  const mw = Math.round(.6077 * len), mh = Math.round(mw * 590 / 296), cv = document.createElement("canvas"), sm = document.createElement("canvas");
+  cv.width = mw; cv.height = mh; cv.style.cssText = `position:absolute;z-index:56;pointer-events:none;image-rendering:pixelated;left:${Math.round(fx - .2998 * len)}px;top:${Math.round(fy - 1.1764 * len)}px;width:${mw}px;height:${mh}px;opacity:0;transition:opacity .2s var(--ease)`;
+  const draw = (b) => { const w = Math.max(1, Math.round(mw / b)), h = Math.max(1, Math.round(mh / b)), g = sm.getContext("2d", { willReadFrequently: true }), c = cv.getContext("2d");
+    sm.width = w; sm.height = h; g.imageSmoothingQuality = "high"; g.drawImage(PRE_IMG, 0, 0, w, h);
+    try { const d = g.getImageData(0, 0, w, h), q = d.data; for (let i = 3; i < q.length; i += 4) q[i] = q[i] > 110 ? 255 : 0; g.putImageData(d, 0, 0); } catch (e) {}
+    c.clearRect(0, 0, mw, mh); c.imageSmoothingEnabled = false; c.drawImage(sm, 0, 0, mw, mh); };
+  const ok = PRE_IMG.complete && PRE_IMG.naturalWidth;
+  if (ok) { draw(7); app.appendChild(cv); facing.visible = false; app.classList.add("mosaic"); }
+  setTimeout(() => { cv.style.opacity = "1"; }, 400);                                    // she takes over from the dot girl as the push ends
+  setTimeout(land, 520);
+  [[700, 5], [800, 3.5], [900, 2.4], [1000, 1.6]].forEach(([ms, b]) => setTimeout(() => ok && draw(b), ms));
+  setTimeout(() => { facing.visible = true; app.classList.remove("mosaic"); cv.remove(); if (a) a.remove(); if (t) t.remove(); if (girlIn) { act = "wave"; actT0 = clock.elapsedTime; } }, 1100); });
 girlReady.then(() => { facing.scale.setScalar(CHAR_SCALE); requestAnimationFrame(() => requestAnimationFrame(() => { girlIn = true; const gp = $("girlPre"); if (gp) gp.remove(); }));      // the real model takes the picture's place
   /* the rest is spread out over quiet moments so nothing stutters: the bridge first, then the other stops' outfits one by one */
   const idle = (f, ms) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : f()), ms);
