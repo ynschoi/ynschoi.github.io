@@ -1,4 +1,4 @@
-<title>여행 지구 새 캐릭터</title>
+<title>도트 여행 지구</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Special+Elite&family=Do+Hyeon&family=Press+Start+2P&family=Silkscreen&display=swap">
@@ -285,6 +285,14 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .card { max-width: none; padding: 10px 12px; }
   .act { min-width: 0; flex: 1 1 28%; padding: 8px 6px; font-size: .92rem; }
 }
+
+/* unslop pass: no dev title over the picture; motion only when it says something; no text under 11px; Korean breaks by word */
+.brand { display: none !important; }
+body { word-break: keep-all; overflow-wrap: anywhere; }
+#portal::before, #portal::after { box-shadow: none !important; animation-iteration-count: 3 !important; }
+.apin.here .pinI { animation-iteration-count: 3 !important; }
+.chest.isOpen img { animation: none !important; }
+.heartCount, .pin-label .hc, .pin-label small, #portal span { font-size: 11px !important; }
 </style>
 
 <div id="app">
@@ -323,7 +331,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       <div class="atlasMap"><img src="tex/earth_1024.png" alt=""><div id="atlasPins"></div></div>
       <p class="atlasHelp">이름을 누르면 그곳으로 가요</p></div>
   </div>
-  <div id="bubble" role="button" tabindex="0" hidden><small><svg viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 10h1v1h-1zM5 11h1v1h-1zM5 12h1v1h-1z"/><path fill="#e0312b" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#a81c1c" d="M7 4h1v1h-1zM8 3h1v1h-1zM7 5h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM5 6h1v1h-1zM8 4h1v1h-1z"/><path fill="#ff8a80" d="M4 2h1v1h-1zM3 3h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1z"/><path fill="#fff" d="M4 2h1v1h-1z"/></svg><span id="bubName">EL SALTILLO, SPAIN</span></small><b id="bubLine">다리를 건너볼까-!</b><div id="bubOpts"></div></div>
+  <div id="bubble" role="button" tabindex="0" hidden><small><svg viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 10h1v1h-1zM5 11h1v1h-1zM5 12h1v1h-1z"/><path fill="#e0312b" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#a81c1c" d="M7 4h1v1h-1zM8 3h1v1h-1zM7 5h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM5 6h1v1h-1zM8 4h1v1h-1z"/><path fill="#ff8a80" d="M4 2h1v1h-1zM3 3h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1z"/><path fill="#fff" d="M4 2h1v1h-1z"/></svg><span id="bubName">EL SALTILLO, SPAIN</span></small><b id="bubLine">다리를 건너볼까?</b><div id="bubOpts"></div></div>
   <div class="trove" id="trove" hidden role="dialog" aria-modal="true" aria-label="말라가 보물상자 속">
     <div class="troveIn" id="troveIn"></div>
     <p class="troveHelp">밀어서 뒤적이기 · 톡 누르면 뒷면</p>
@@ -341,6 +349,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
+document.documentElement.lang = "ko";
 (function () {
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -1767,7 +1776,7 @@ function drawAtlas() {
   box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const id = b.dataset.id; setOverview(false); if (id !== here.id) { hideInstant(); goTo(id); } }));
 }
 const PIN = '<svg class="pinI" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v6H5z"/><path fill="#e0312b" d="M4 0h3v1H4zM3 1h5v1H3zM2 2h7v4H2zM3 6h5v1H3z"/><path fill="#a81c1c" d="M7 4h1v2H7zM6 5h1v1H6z"/><path fill="#ff8a80" d="M4 2h1v1H4zM3 3h1v1H3z"/><path fill="#fff" d="M4 2h1v1H4z"/></svg>';
-const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까-!" } };
+const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까?" } };
 const LOCK = '<svg class="lock" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#555" d="M2 0h5v1H2zM1 1h1v3H1zM7 1h1v3H7z"/><path fill="#e2a400" d="M0 4h9v6H0z"/><path fill="#7a5200" d="M4 6h1v2H4z"/></svg>';
 /* the bubble talks like a dating-sim: before the first crossing it just invites her onto the bridge;
    after that it asks "다리 건널까?" 응 / 아니, and 아니 asks where to go next: 근처 · 멀리 · 아무데나 */
@@ -1790,7 +1799,7 @@ function drawTalk() {
   opts.replaceChildren(); bub.querySelector(".bubX")?.remove();
   if (talk === "where") { const x = document.createElement("button"); x.type = "button"; x.className = "bubX"; x.setAttribute("aria-label", "닫기");      // a small pixel ✕ at the top right closes 어디 갈까?
     x.innerHTML = ICO.no; x.addEventListener("click", (e) => { e.stopPropagation(); talk = ""; bub.dataset.for = ""; $("goBtn").setAttribute("aria-expanded", "false"); }); bub.append(x); }
-  if (mode === "intro") { line.textContent = (L && L.line) || "다리를 건너볼까-!"; }
+  if (mode === "intro") { line.textContent = (L && L.line) || "다리를 건너볼까?"; }
   else if (mode === "ask") { line.textContent = "다리 건널까?"; opts.append(mk("응", enterBridge, false, "yes"), mk("아니", () => { talk = "where"; drawTalk(); }, false, "no")); }
   else { line.innerHTML = mode === "locked" ? LOCK + "아직 잠겨 있어요 · 어디 갈까?" : "어디 갈까?";
     opts.append(mk("근처", () => goList(nearList()), !nearList().length, "near"), mk("멀리", () => goList(farList()), !farList().length, "far"), mk("아무데나", () => goList(choices("dice")), !choices("dice").length, "any")); }
