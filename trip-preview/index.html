@@ -1,7 +1,7 @@
 <title>여행 지구 새 캐릭터</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Do+Hyeon&family=Press+Start+2P&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Special+Elite&family=Do+Hyeon&family=Press+Start+2P&family=Silkscreen&display=swap">
 <style>
 /* Layout: 차분한 도트 지구 한 개. 위엔 방식 A·B·C 탭과 설명 카드, 아래엔 액션 버튼 줄. 캐릭터는 버튼을 누를 때만 움직임 */
 :root {
@@ -145,7 +145,13 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .card2.drag .f, .card2.drag .bk { box-shadow: 0 16px 26px rgba(0,0,0,.6); }
 .card2 .bk { transform: rotateY(180deg); background: #fffdf6; padding: 14px 12px; color: #2a2a2a; font-family: "Gaegu", "Do Hyeon", cursive; font-size: 17px; line-height: 1.35; overflow: hidden; }
 .card2 .bk small { display: block; font-family: "Galmuri11", monospace; font-size: 11px; color: #8a7a5e; margin-bottom: 6px; }
-.pola .f { background: #fffdf6; padding: 8px 8px 0; }
+/* polaroids: the same instant-photo frame as Draw Me a Heart (frame image with its own soft shadow; photo window and typed caption placed on it) */
+.pola .f { background: url("ui/polaroid.png") 0 0 / 100% 100% no-repeat; padding: 0; box-shadow: none !important; container-type: inline-size; }
+.pola .bk { inset: 2.4% 2.9% 2.4% 2.9%; }
+.pola .ph { position: absolute !important; left: 9.54% !important; top: 8.84% !important; width: 80.93% !important; height: 61.58% !important; aspect-ratio: auto !important; }      /* !important: the older .pola .ph rule below would stretch the photo over the frame */
+.pola .cap { position: absolute; left: 6%; right: 6%; top: 77%; height: auto !important; display: block !important; text-align: center; font-family: "Special Elite", "Galmuri11", monospace !important; font-size: 5.6cqw !important; letter-spacing: .5cqw; white-space: nowrap; color: #1f1d1a !important; text-transform: uppercase; line-height: 1; }
+.pola .cap i { display: block; font-style: normal; margin-top: 3.5cqw; font-size: 4.4cqw; letter-spacing: .3cqw; color: #7d776c; }
+.pola.game .cap::before { content: none !important; }
 .pola .ph { width: 100%; aspect-ratio: 1; background: #ddd center / cover no-repeat; }
 .pola .ph.empty { background: repeating-linear-gradient(45deg, #e9e2d2 0 8px, #f3ede0 8px 16px); display: grid; place-items: center; font-family: "Galmuri11", monospace; font-size: 11px; color: #8a7a5e; text-align: center; line-height: 1.5; }
 .pola .cap { height: 34px; display: grid; place-items: center; font-family: "Gaegu", "Do Hyeon", cursive; font-size: 16px; color: #333; white-space: nowrap; overflow: hidden; }
@@ -1453,10 +1459,10 @@ function openTrove(id) {
   const rnd = (a, b) => a + Math.random() * (b - a);
   T.real.forEach(r => items.push({ kind: "pola", html: `<div class="ph empty">내 사진<br>자리</div><div class="cap">${r.cap}</div>`, back: `<small>${r.cap}</small>${r.note}`, src: r.src }));
   items.push({ kind: "note", html: "<b>TRAVEL NOTE</b>" + T.info.join("<br>"), back: "<small>메모</small>여기에 이 여행에 대한 짧은 이야기를 써요." });
-  (SNAPS[id] || []).slice().reverse().forEach(s => { const d = new Date(s.t); items.push({ kind: "pola game", html: `<div class="ph" style="background-image:url('${s.src}')"></div><div class="cap">${d.getMonth() + 1}.${d.getDate()} 게임에서 찰칵</div>`, back: "<small>IN GAME</small>다리 위에서 찍은 사진이에요." }); });
+  (SNAPS[id] || []).slice().reverse().forEach(s => { const d = new Date(s.t); const M = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]; items.push({ kind: "pola game", html: `<div class="ph" style="background-image:url('${s.src}')"></div><div class="cap">${(PLACE_LINE[id] && PLACE_LINE[id].name) || (EN[id] || "")}<i>${String(d.getDate()).padStart(2, "0")} ${M[d.getMonth()]} ${d.getFullYear()}</i></div>`, back: "<small>IN GAME</small>다리 위에서 찍은 사진이에요." }); });
   let z = 1;
   items.forEach((it, i) => {
-    const el = document.createElement("div"), note = it.kind === "note", w = note ? cw * 1.05 : cw, h = note ? cw * 1.1 : cw + 50;
+    const el = document.createElement("div"), note = it.kind === "note", w = note ? cw * 1.05 : cw, h = note ? cw * 1.1 : cw * 412 / 340;      // polaroids keep the frame's shape
     el.className = "card2 " + it.kind; el.style.width = w + "px"; el.style.height = h + "px";
     el.innerHTML = `<div class="in"><div class="f">${it.html}</div><div class="bk">${it.back}</div></div>`;
     const top = i === items.length - 1, x = top ? (W - w) / 2 : rnd(0, W - w), y = top ? (Hh - h) / 2 - 10 : rnd(0, Hh - h), r = top ? rnd(-4, 4) : rnd(-24, 24);
