@@ -87,6 +87,10 @@ h2{font-size:clamp(22px,3vw,30px);font-weight:500;letter-spacing:-.03em}
 .grid.flow{scroll-snap-type:none}
 .grid.wrapall .clone{display:none}
 .idx{will-change:opacity,transform}
+html[data-v]:not([data-v="0"]) .idx{display:none}
+#pick{position:absolute;right:0;top:6px;z-index:3;display:flex;gap:4px;align-items:center;font-family:var(--mono);font-size:10.5px;color:var(--sub);text-shadow:none}
+#pick button{all:unset;cursor:pointer;width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px;border:1px solid var(--line);color:var(--sub)}
+#pick button.on{background:var(--text);color:var(--canvas);border-color:transparent}
 .grid.wrapall{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible}
 .card{scroll-snap-align:start;display:block}
 .thumb{aspect-ratio:2/1;background:var(--platform);display:grid;place-items:center;position:relative;overflow:hidden;transition:background .25s}
@@ -149,6 +153,7 @@ html[data-d="0"]{background:#e8e8e8 url(img/paper.jpg) center/cover;background-b
     <div class="show" id="show">
       <img id="still" src="img/finance.webp" alt="">
       <div class="spot" aria-hidden="true"></div>
+      <div id="pick"><span>시안</span><button>0</button><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
       <div class="idx" aria-live="polite"><small id="idx-n">01 / 04</small><b id="idx-t">Finance</b><small id="idx-s"></small></div>
       <button class="next" id="next" aria-label="다음 분야">↗</button>
     </div>
@@ -360,6 +365,60 @@ function setView(v, instant){
   if (instant || reduce){ cam.position.copy(to.cam); look.copy(to.look); return; }
   fly = {from: cam.position.clone(), fromT: look.clone(), ...to, t: 0};
 }
+
+// ── 시안: 원판을 더 기울이고 분야 이름을 원판에 새긴다 (0 = 지금 그대로, 1~5) ──
+const etch = {v: -1, g: new THREE.Group(), items: []}; table.add(etch.g);
+{
+  const NAMES = ['FINANCE', 'TRAVEL', 'BODY', 'PLAYGROUND'], R = 1.95, IN = 1.0, S = 400, C = 800, SZ = 1600, FONT = '"Special Elite","Courier New",monospace';
+  const TILT = [[2.4, 8.9, 1.3], [3.7, 8.45, 1.05], [4.7, 7.9, 0.95], [2.9, 8.8, 1.2], [4.1, 8.25, 1.0], [4.4, 8.1, 1.0]];   // 카메라 높이·거리·보는 높이
+  const TOT = window.SHARE.reduce((a, b) => a + b, 0);
+  const pair = (w, h, draw) => [0, 1].map(hi => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    x.fillStyle = x.strokeStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; draw(x, hi); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t; });
+  const mats = tex => tex.map((map, hi) => new THREE.MeshBasicMaterial({map, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 - (hi ? 0 : 1)}));
+  // 원호를 따라 글자를 놓는다 (글자 머리가 중심 쪽)
+  const arc = (x, txt, rad, mid, size, track, maxArc, dy) => { let px = size * S, ws, tot;
+    const meas = () => { x.font = `${px}px ${FONT}`; ws = [...txt].map(ch => x.measureText(ch).width + track * px); tot = ws.reduce((a, b) => a + b, 0); };
+    meas(); const lim = maxArc * rad * S; if (tot > lim){ px *= lim / tot; meas(); }
+    let a = mid - tot / (rad * S) / 2;
+    [...txt].forEach((ch, i) => { a += ws[i] / 2 / (rad * S); x.save(); x.translate(C + sin(a) * rad * S, C + Math.cos(a) * rad * S); x.rotate(-a); x.fillText(ch, 0, dy * px); x.restore(); a += ws[i] / 2 / (rad * S); }); };
+  const TOPS = {
+    1: (x, w, i, dy) => { arc(x, NAMES[i], 1.58, w.mid, 0.32, 0.16, w.len * 0.84, dy); arc(x, `${window.SHARE[i]} / ${TOT}`, 1.17, w.mid, 0.14, 0.2, w.len * 0.7, dy); },   // 림 각인
+    2: (x, w, i, dy) => arc(x, NAMES[i], 1.46, w.mid, 0.62, 0.04, w.len * 0.86, dy * 0.6),                                                                           // 꽉 찬 큰 글자
+    4: (x, w, i, dy) => { const n = window.SHARE[i];                                                                                                                  // 눈금 다이얼: 프로젝트 하나에 눈금 하나
+      for (let k = 0; k < n; k++){ const a = w.mid + (k - (n - 1) / 2) * 0.085; x.save(); x.translate(C + sin(a) * 1.78 * S, C + Math.cos(a) * 1.78 * S); x.rotate(-a); x.fillRect(-6, -0.13 * S + dy * 60, 12, 0.26 * S); x.restore(); }
+      arc(x, NAMES[i], 1.33, w.mid, 0.28, 0.2, w.len * 0.82, dy); },
+    5: (x, w, i, dy) => { x.save(); x.translate(C + sin(w.mid) * 1.47 * S, C + Math.cos(w.mid) * 1.47 * S); x.rotate(-w.mid);                                          // 도장
+      let px = 0.3 * S; const lim = 2 * Math.tan(Math.min(w.len, 2.2) / 2) * 1.12 * S * 0.78; x.font = `${px}px ${FONT}`; let tw = x.measureText(NAMES[i]).width; if (tw + 70 > lim){ px *= (lim - 70) / tw; x.font = `${px}px ${FONT}`; tw = x.measureText(NAMES[i]).width; }
+      const o = dy * px, bw = tw + 70, bh = px * 2.15; x.lineWidth = 7; x.beginPath(); x.roundRect(-bw / 2, -bh / 2 + o, bw, bh, 14); x.stroke();
+      x.fillText(NAMES[i], 0, px * 0.34 + o); x.font = `${px * 0.42}px ${FONT}`; x.fillText(`NO.0${i + 1}  ·  ${window.SHARE[i]} OF ${TOT}`, 0, -px * 0.58 + o); x.restore(); },
+  };
+  const build = v => {
+    etch.g.clear(); etch.items.forEach(it => { it.geo.dispose(); it.m.forEach(m => m.dispose()); }); etch.tex?.forEach(t => t.dispose()); etch.items = []; etch.tex = [];
+    table.scale.y = v === 3 ? 1.75 : 1; if (!v) return;
+    if (v === 3){ wedges.forEach((w, i) => { const H = 0.09 + w.h * 0.5, AW = w.len * R, cw = Math.round(AW * S), chh = Math.round(H * 1.75 * S);      // 옆면 각인: 계단 벽에 새긴다
+        const tex = pair(cw, chh, (x, hi) => { let px = Math.min(chh * 0.52, 110); x.font = `${px}px ${FONT}`; const sp = px * 0.28, ws = [...NAMES[i]].map(ch => x.measureText(ch).width + sp); let tot = ws.reduce((a, b) => a + b, 0);
+          const k = Math.min(1, cw * 0.8 / tot); let X = cw / 2 - tot * k / 2; x.font = `${px * k}px ${FONT}`; [...NAMES[i]].forEach((ch, j) => { X += ws[j] * k / 2; x.fillText(ch, X, chh / 2 + (hi ? px * 0.045 : 0)); X += ws[j] * k / 2; }); });
+        const geo = new THREE.CylinderGeometry(R + 0.004, R + 0.004, H, 48, 1, true, w.start - w.len, w.len), m = mats(tex);
+        m.forEach((mm, hi) => { const me = new THREE.Mesh(geo, mm); me.renderOrder = hi ? 1 : 2; me.position.y = -0.09 + H / 2; etch.g.add(me); }); etch.tex.push(...tex); etch.items.push({w, m, geo}); }); return; }
+    const tex = pair(SZ, SZ, (x, hi) => wedges.forEach((w, i) => TOPS[v](x, w, i, hi ? 0.04 : 0))); etch.tex.push(...tex);
+    tex.forEach(t => { t.repeat.set(S / SZ, S / SZ); t.offset.set(0.5, 0.5); });
+    wedges.forEach(w => { const seg = Math.max(8, Math.round(96 * w.len / (PI * 2))), sh = new THREE.Shape(), at = (r, a) => [sin(a) * r, -Math.cos(a) * r];
+      for (let i = 0; i <= seg; i++){ const [x, y] = at(R, w.start - w.len * i / seg); i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
+      for (let i = seg; i >= 0; i--){ const [x, y] = at(IN, w.start - w.len * i / seg); sh.lineTo(x, y); }
+      const geo = new THREE.ShapeGeometry(sh, 1), m = mats(tex);
+      m.forEach((mm, hi) => { const me = new THREE.Mesh(geo, mm); me.renderOrder = hi ? 1 : 2; me.rotation.x = -PI / 2; me.position.y = w.h * 0.5 + 0.003; etch.g.add(me); }); etch.items.push({w, m, geo}); });
+  };
+  const INK = [new THREE.Color(0x2B2927), new THREE.Color(0xE4DCCB)], LIT = [new THREE.Color(0xFFFFFF), new THREE.Color(0x000000)];
+  etch.tick = n => etch.items.forEach(it => { let d = (it.w.mid + table.rotation.y) % (PI * 2); if (d > PI) d -= PI * 2; if (d < -PI) d += PI * 2;
+    const f = Math.max(0, 1 - Math.abs(d) / Math.max(0.5, it.w.len * 0.6)), k = 0.42 + 0.58 * f * f * (3 - 2 * f);       // 정면에 온 분야만 진하게
+    it.m[0].color.copy(INK[0]).lerp(INK[1], n); it.m[0].opacity = k; it.m[1].color.copy(LIT[0]).lerp(LIT[1], n); it.m[1].opacity = k * (0.95 - 0.35 * n); });
+  window.setV = (v, instant) => { v = Math.max(0, Math.min(5, v | 0)); etch.v = v; document.documentElement.dataset.v = v; build(v);
+    const [cy, cz, ly] = TILT[v]; ONE.cam = [0.8, cy, cz]; ONE.look = [0, ly, 0]; setView('stand', instant);
+    document.querySelectorAll('#pick button').forEach((b, i) => b.classList.toggle('on', i === v)); };
+  document.querySelectorAll('#pick button').forEach((b, i) => b.addEventListener('click', () => window.setV(i)));
+  const v0 = new URLSearchParams(location.search).get('v'); window.setV(v0 === null ? 1 : +v0, true);
+  document.fonts.load('100px "Special Elite"').then(() => window.setV(etch.v, true));       // 글꼴이 늦게 오면 다시 새긴다
+}
 function show(s, instant){
   Object.values(people).forEach(p => p.root.visible = false);
   s.m.root.visible = true; laptop.visible = !!s.laptop; buddy.root.visible = !!s.buddy;
@@ -472,7 +531,7 @@ function frame(){
   night.k += (night.on - night.k) * Math.min(1, dt * 5); { const n = night.k;
     hemi.intensity = 2.2 - 1.95 * n; sun.intensity = 2.2 - 2.0 * n; stage.spot.intensity = 410 * n; stage.pool.material.color.setScalar(3.2 * n);
     const tint = (mat, i) => mat.color.copy(cA.setHex(DAY[i])).lerp(cB.setHex(DUSK[i]), n);
-    wedges.forEach(x => { tint(x.top, 0); tint(x.side, 1); }); const h = table.userData.hub; tint(h[0], 1); tint(h[1], 2); tint(h[2], 1); }
+    wedges.forEach(x => { tint(x.top, 0); tint(x.side, 1); }); const h = table.userData.hub; tint(h[0], 1); tint(h[1], 2); tint(h[2], 1); etch.tick(n); }
   // 등을 보이는 순간 살짝 움츠렸다 펴지며 옷이 바뀐다
   { const b = Math.exp(-((Math.abs(turn.yaw) - PI) ** 2) / 0.35) * (reduce ? 0 : 1); m.root.scale.set(1 + 0.07 * b, 1 - 0.13 * b, 1 + 0.07 * b); }
   if (laptop.visible){ const a = (state.yaw || 0) + spin; laptop.position.set(sin(a) * 0.78, 0, Math.cos(a) * 0.78); laptop.rotation.y = PI + a; }
