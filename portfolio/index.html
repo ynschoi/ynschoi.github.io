@@ -231,20 +231,20 @@ const ICONS = {
 const svg = n => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
 // 실제 만든 것 기준 (회사 내부용 업무 도구는 제외)
 const PROJECTS = [
-  {cat:'finance', icon:'radio-tower', title:'Credit Alert', kind:'Automation', desc:'신용평가 3사 리서치·등급 공시를 30분마다 확인해 텔레그램으로 알립니다.', live:1},
-  {cat:'finance', icon:'search', title:'SEIBRO Lookup', kind:'Web app', desc:'회사 이름과 기간만 넣으면 발행 정보를 찾아 표로 정리합니다.', live:1},
-  {cat:'finance', icon:'chart-column', title:'FISIS Export', kind:'Data tool', desc:'금융감독원 금융통계를 엑셀로 바로 받아옵니다.'},
+  {cat:'finance', icon:'radio-tower', title:'Credit Alert', kind:'Automation', desc:'신용평가 3사 리서치·등급 공시를 30분마다 확인해 텔레그램으로 알립니다.', live:1, shot:'credit'},
+  {cat:'finance', icon:'search', title:'SEIBRO Lookup', kind:'Web app', desc:'회사 이름과 기간만 넣으면 발행 정보를 찾아 표로 정리합니다.', live:1, shot:'seibro'},
+  {cat:'finance', icon:'chart-column', title:'FISIS Export', kind:'Data tool', desc:'금융감독원 금융통계를 엑셀로 바로 받아옵니다.', shot:'fisis'},
   {cat:'travel', icon:'mountain-snow', title:'나의 명산 100', kind:'Web app', desc:'인증 사진을 올리면 100대 명산 완등 지도 카드를 만들어 줍니다.', live:1, url:'../BAC100/', shot:'bac100'},
-  {cat:'travel', icon:'bus', title:'BAC Bus', kind:'Automation', desc:'안내산악회 버스를 한데 모아, 원하는 산·픽업지가 뜨면 알립니다.'},
+  {cat:'travel', icon:'bus', title:'BAC Bus', kind:'Automation', desc:'안내산악회 버스를 한데 모아, 원하는 산·픽업지가 뜨면 알립니다.', shot:'bacbus'},
   {cat:'body', icon:'dices', title:'MOTI', kind:'Game', desc:'먹고 자고 역도만 하는 주사위 게임. PR을 깨라.', live:1, url:'../moti/', shot:'moti'},
-  {cat:'body', icon:'watch', title:'MyWhoop', kind:'Automation', desc:'WHOOP 데이터를 매일 모아 아침 브리핑을 만듭니다. 서버비 0원.', live:1},
-  {cat:'body', icon:'notebook-pen', title:'MyLog', kind:'iOS app · Concept', desc:'운동 계획과 일지를 한 번에 쓰는 기록 앱.'},
-  {cat:'body', icon:'library-big', title:'Workout Notes', kind:'Archive', desc:'운동 공부·수업 기록·루틴 구성을 모아 둔 자료실.', live:1},
+  {cat:'body', icon:'watch', title:'MyWhoop', kind:'Automation', desc:'WHOOP 데이터를 매일 모아 아침 브리핑을 만듭니다. 서버비 0원.', live:1, shot:'mywhoop'},
+  {cat:'body', icon:'notebook-pen', title:'MyLog', kind:'iOS app · Concept', desc:'운동 계획과 일지를 한 번에 쓰는 기록 앱.', shot:'mylog'},
+  {cat:'body', icon:'library-big', title:'Workout Notes', kind:'Archive', desc:'운동 공부·수업 기록·루틴 구성을 모아 둔 자료실.', live:1, shot:'notes'},
   {cat:'play', icon:'camera', title:'Draw Me a Heart', kind:'Web app', desc:'찍으면 필름 사진처럼 현상되는 폴라로이드 카메라.', url:'../heart/', shot:'heart'},
   {cat:'play', icon:'ghost', title:'Random Walk', kind:'Game', desc:'사무실에 나타난 괴물을 물리치는 게임.', live:1, url:'../game2/', shot:'game2'},
-  {cat:'play', icon:'mail-open', title:'Gmail Digest', kind:'Automation', desc:'받은편지함을 매일 아침 정리하고 하루 한 통으로 요약합니다.', live:1},
-  {cat:'play', icon:'folder-tree', title:'Explorer Tools', kind:'Windows tool', desc:'탐색기 우클릭에 바로인쇄·첫장보기 같은 기능을 더했습니다.', live:1},
-  {cat:'play', icon:'mail', title:'Outlook Export', kind:'Windows tool', desc:'Outlook 폴더를 우클릭해 메일과 첨부를 한 번에 내보냅니다.', live:1},
+  {cat:'play', icon:'mail-open', title:'Gmail Digest', kind:'Automation', desc:'받은편지함을 매일 아침 정리하고 하루 한 통으로 요약합니다.', live:1, shot:'gmail'},
+  {cat:'play', icon:'folder-tree', title:'Explorer Tools', kind:'Windows tool', desc:'탐색기 우클릭에 바로인쇄·첫장보기 같은 기능을 더했습니다.', live:1, shot:'explorer'},
+  {cat:'play', icon:'mail', title:'Outlook Export', kind:'Windows tool', desc:'Outlook 폴더를 우클릭해 메일과 첨부를 한 번에 내보냅니다.', live:1, shot:'outlook'},
 ];
 const $ = s => document.querySelector(s), pad = n => String(n).padStart(2, '0');
 let cur = 0, showAll = false;
