@@ -95,7 +95,14 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .go { position: absolute !important; right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); }
 .go { position: relative; }
 /* bottom bar keeps only the treasure chest for now; the globe and compass are hidden */
-.globeBtn, #goWrap { display: none !important; }
+.globeBtn { display: none !important; }
+/* the compass is back, small: 40px, and its coins open in a tighter fan */
+#goBtn { width: 44px; height: 44px; }
+#goBtn .sCompass { width: 40px; height: 40px; background-size: 320px 40px; }
+#goBtn.spin .sCompass { animation-name: spr8s; }
+@keyframes spr8s { to { background-position: -320px 0; } }
+#goWrap .opt { left: -22px; top: -22px; width: 44px; height: 44px; }
+#goWrap .opt img { width: 42px; }
 /* a pixel arcade joystick; pushed down (with a little spark) while the fan is open */
 /* pixel coins: a yellow one to press, cream ones that fan out */
 .goBtn { width: 66px; height: 66px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; transition: transform .15s; }
@@ -1848,7 +1855,7 @@ function goBy(kind) { if (move || flight || entering) return; if (overview) setO
   const how = kind !== "dice" ? kind : countryOf(t) === countryOf(here) ? "walk" : degTo(t) < NEAR ? "leap" : "float";
   goTo(t.id, how); }
 function syncMoves() { document.querySelectorAll(".opt").forEach(b => { b.disabled = !choices(b.dataset.k).length; }); }
-const FAN = { dice: [-178, 100], walk: [-150, 102], leap: [-122, 104], float: [-94, 106] };      // the fan opens up and to the left, so it stays on screen      // angle (deg, from the right) and radius
+const FAN = { dice: [-178, 72], walk: [-150, 74], leap: [-122, 76], float: [-94, 78] };      // the fan opens up and to the left, so it stays on screen      // angle (deg, from the right) and radius
 function openFan() { $("goWrap").classList.add("open"); $("goBtn").setAttribute("aria-expanded", "true"); syncMoves();
   document.querySelectorAll(".opt").forEach((b, i) => { const [a, r] = FAN[b.dataset.k], x = Math.cos(a * Math.PI / 180) * r, y = Math.sin(a * Math.PI / 180) * r; b.style.transitionDelay = (i * 35) + "ms"; b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(1)`; }); }
 function closeFan() { $("goWrap").classList.remove("open"); $("goBtn").setAttribute("aria-expanded", "false"); document.querySelectorAll(".opt").forEach(b => { b.style.transitionDelay = "0ms"; b.style.transform = ""; }); }
