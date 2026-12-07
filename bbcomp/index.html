@@ -17,8 +17,7 @@
 <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardVariable.woff2") format("woff2-variations")}</style>
 <style>
-/* Layout: 한 열 모바일 우선. 주말(토·일) 단위 섹션 → 촘촘한 행. 상단 '마감 임박' 가로 띠, 하단 고정 탭.
-   Palette: 무대 조명 아래 탄(tan) — 따뜻한 종이색 바탕, 잉크 남색 글자, 브론즈 강조, 마감 경고는 붉은 주황 */
+/* 한 열 모바일 우선. 흰 바탕·검정 글자, 단체 색은 반기 달력 칩에만. 마감 경고는 주황 */
 :root{
   --bg:#ffffff; --surface:#ffffff; --surface2:#f3f3f3; --line:#e3e3e3;
   --ink:#1f1f1f; --muted:#5f6368; --accent:#1f1f1f; --accent-soft:#f1f1f1; --accent-ink:#ffffff;
@@ -462,7 +461,7 @@ function weekLabel(sat){
   return `${rel?rel:`${d.getMonth()+1}월 ${wom}주`}<small class="mono">${md(sat)}–${md(addD(sat,1))}</small>`;
 }
 function listHtml(list){
-  if(!list.length) return `<div class="empty">조건에 맞는 대회가 없어요.<br>필터를 줄이거나 지난 대회를 포함해 보세요.</div>`;
+  if(!list.length) return `<div class="empty">조건에 맞는 대회가 없어요</div>`;
   const shown=list.slice(0,S.limit);
   const g=new Map();shown.forEach(e=>{const k=weekKey(e.date);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
   let h='';let lastMonth=null;
@@ -688,7 +687,7 @@ function renderFeds(){
       <td class="mono" style="font-size:12px;color:var(--muted)">${f.min&&f.max&&f.min!==f.max?`${man(f.min)}–${man(f.max)}`:''}</td>
       <td style="font-size:12px">${esc(fe.extra||'')}</td><td style="font-size:12px">${i.natural===true?'내추럴':i.natural==='mixed'?'일부':''}</td></tr>`}).join('')}
     </tbody></table></div>
-    <p class="src" style="margin-top:8px">수집한 대회 공지의 참가비와 단체 안내를 기준으로 합니다. 얼리버드·회원 여부에 따라 달라질 수 있어요.</p></section>`;
+    <p class="src" style="margin-top:8px">대회 공지·단체 안내 기준. 얼리버드·회원가는 다를 수 있어요.</p></section>`;
 }
 function openFed(fed){
   const i=FEDS[fed]||{}, st=fedStats().find(f=>f.fed===fed)||{};
@@ -717,7 +716,7 @@ function renderFav(){
   const up=list.filter(e=>endOf(e)>=TODAY),past=list.filter(e=>endOf(e)<TODAY);
   $('#view').innerHTML=`<section class="wk"><div class="wk-h"><h3>내 대회</h3><span class="c">${up.length}개 예정</span></div>
     ${up.length?`<div class="acts" style="margin-top:10px"><button class="btn pri" data-share="fav">인스타 공유 이미지</button><button class="btn" data-ics="fav">캘린더에 모두 추가</button></div>`+up.map(rowHtml).join('')
-      :'<div class="empty">대회 목록에서 ♡를 눌러 출전·관심 대회를 모아두세요.<br>모은 대회는 이미지로 공유하거나 캘린더에 한 번에 넣을 수 있어요.</div>'}</section>
+      :'<div class="empty">♡ 누른 대회가 여기 모여요</div>'}</section>
     ${past.length?`<section class="wk"><div class="wk-h"><h3>지난 대회</h3><span class="c">${past.length}개</span></div>${past.map(rowHtml).join('')}</section>`:''}
     <section class="wk"><div class="wk-h"><h3>전체 일정 공유</h3></div>
       <div class="acts" style="margin-top:10px"><button class="btn" data-share="weeks">다가오는 4주 일정 이미지</button><button class="btn" data-share="month">이번 달 일정 이미지</button><button class="btn pri" data-share="year">연간 한눈에 보기</button></div></section>`;
@@ -730,19 +729,19 @@ function renderInfo(){
   const gen=DATA.generated?DATA.generated.replace('T',' ').slice(0,16):'-';
   const chg=(DATA.changelog||[]).slice(0,30);
   const feeds=CAL_FEEDS.concat(Object.entries(CAL_FED).filter(([f])=>EV.some(e=>e.fed===f&&!e._ww)).map(([f,s])=>[`fed-${s}.ics`,fedName(f)]));
-  $('#view').innerHTML=`<section class="wk"><div class="wk-h"><h3>캘린더 구독</h3><span class="c">일정이 바뀌면 자동 반영</span></div>
-    <p class="src">아이폰: 링크를 누르면 ‘구독’ 창이 떠요. 삼성·구글 캘린더: 주소를 복사해 구글 캘린더 ‘URL로 추가’에 붙여 넣으면 삼성 캘린더에도 함께 보여요.</p>
+  $('#view').innerHTML=`<section class="wk"><div class="wk-h"><h3>캘린더 구독</h3><span class="c">자동 업데이트</span></div>
+    <p class="src">구글·삼성은 주소를 복사해 구글 캘린더 ‘URL로 추가’에 붙여 넣으세요.</p>
     ${feeds.map(([f,l])=>{const u=SITE+'cal/'+f;return `<div class="sub-row"><span>${esc(l)}</span><span class="a">
       <a href="${esc(u.replace(/^https:/,'webcal:'))}">아이폰</a><a href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(u.replace(/^https:/,'webcal:'))}" target="_blank" rel="noopener">구글·삼성</a><button data-copy="${esc(u)}">주소 복사</button></span></div>`}).join('')}</section>
     <section class="wk"><div class="wk-h"><h3>최근 바뀐 일정</h3><span class="c">최근 90일</span></div>
     ${chg.length?chg.map(c=>{const e=EV.find(x=>x.id===c.id);const nm=e?title(e):`${fedName(c.fed)} ${c.name||''}`;
       return `<div class="chg-row"${e?` data-id="${esc(e.id)}" role="button"`:''}><span class="w">${md(c.at)}</span><span>${c.kind==='new'?`<b>새 대회</b> ${esc(nm)}`:`<b>${esc(nm)}</b> ${esc(c.label)} ${esc(fmtVal(c.field,c.from))} → <b>${esc(fmtVal(c.field,c.to))}</b>`}</span></div>`}).join('')
-      :'<p class="src">아직 바뀐 일정이 없어요. 매주 수집할 때 날짜·장소·참가비·마감이 바뀌면 여기에 남아요.</p>'}</section>
+      :'<p class="src">아직 바뀐 일정이 없어요</p>'}</section>
     <section class="wk"><div class="wk-h"><h3>데이터 출처</h3><span class="c">${EV.length}개 대회</span></div>
-    <p class="src">각 연맹·협회의 공식 페이지를 매주 월요일 자동으로 다시 읽어 옵니다. 마지막 수집 <span class="mono">${esc(gen)}</span>.</p>
+    <p class="src">매주 월요일 공식 페이지에서 수집 · 마지막 <span class="mono">${esc(gen)}</span></p>
     ${src.map(([k,s])=>`<div class="src-row"><span>${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`:esc(s.label)}</span>
       <span class="mono">${s.count}건 ${s.ok?'':'<span class="bad">· 최근 수집 실패</span>'}</span></div>`).join('')}
-    <p class="src" style="margin-top:12px">일정·장소·참가비는 주최 측 사정으로 바뀔 수 있어요. 출전 전에는 대회 상세의 ‘원문’ 링크로 꼭 확인하세요.</p></section>`;
+    <p class="src" style="margin-top:12px">출전 전엔 상세의 ‘원문’에서 확인하세요.</p></section>`;
 }
 const CAL_FED={"PCA":"pca","NPCA":"npca","WNGP":"wngp","MUSA":"musa","ANBC":"anbc","NPC":"npc","IFBB PRO":"ifbbpro","KBBF":"kbbf","NABBA":"nabba","AFEX":"afex","케이클래식":"kclassic","MUSCLEMANIA":"musclemania"};
 const fmtVal=(f,v)=>/date|end|deadline/.test(f)&&/^\d{4}-\d\d-\d\d$/.test(v||'')?mdw(v):v;
@@ -875,7 +874,7 @@ async function drawYear(){
   });
   g.fillStyle=C.line;g.fillRect(pad,H-74,W-pad*2,2);
   g.font=`600 20px ${F}`;g.fillStyle=C.star;g.fillText('★',pad,H-38);g.fillStyle=C.mut;g.font=`500 20px ${F}`;
-  g.fillText('프로카드 획득 대회   일정은 주최 측 사정으로 바뀔 수 있어요',pad+26,H-38);
+  g.fillText('프로카드 획득 대회',pad+26,H-38);
   g.textAlign='right';g.font=`600 20px ${M}`;g.fillStyle=C.acc;const u='ynschoi.github.io/bbcomp';g.fillText(u,W-pad,H-38);const uw=g.measureText(u+'  ').width;g.font=`800 22px ${F}`;g.fillStyle=C.ink;g.fillText('BoCal',W-pad-uw,H-38);g.textAlign='left';
   return c;
 }
@@ -884,14 +883,14 @@ async function openShare(kind){
   $('#sheet').innerHTML=`<div class="grab"></div><h2>공유 이미지</h2>
     <div class="seg" role="group"><button data-sfmt="feed" aria-pressed="${SHARE.fmt==='feed'}">피드 4:5</button><button data-sfmt="story" aria-pressed="${SHARE.fmt==='story'}">스토리 9:16</button></div>
     <img class="share-prev" id="sImg" alt="공유 이미지 미리보기">
-    ${SHARE.kind==='year'?`<p class="src" style="text-align:center">지금 걸린 필터가 그대로 들어가요. ‘★ 프로카드 대회만’을 켜면 프로카드 획득 대회만 담겨요.</p>`:''}
-    <p class="src" style="text-align:center">휴대폰에서는 이미지를 길게 눌러 저장한 뒤 인스타에 올리세요.</p>
+    ${SHARE.kind==='year'?`<p class="src" style="text-align:center">지금 필터 그대로 담겨요</p>`:''}
+    <p class="src" style="text-align:center">이미지를 길게 눌러 저장</p>
     <div class="acts"><button class="btn pri" id="sShare">공유하기</button><button class="btn" id="sSave">이미지 저장</button><button class="btn" id="sClose">닫기</button></div>`;
   $('#scrim').hidden=false;$('#sheet').hidden=false;$('#sClose').onclick=closeSheet;
   const c=await (SHARE.kind==='year'?drawYear():drawShare());$('#sImg').src=c.toDataURL('image/png');
   const file=()=>new Promise(r=>c.toBlob(b=>r(new File([b],'bocal-schedule.png',{type:'image/png'})),'image/png'));
-  $('#sShare').onclick=async()=>{try{const f=await file();if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'BoCal · 보디빌딩 대회 캘린더'})}else toast('이미지를 길게 눌러 저장해 주세요')}catch(e){}};
-  $('#sSave').onclick=async()=>{try{const f=await file();const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){toast('이미지를 길게 눌러 저장해 주세요')}};
+  $('#sShare').onclick=async()=>{try{const f=await file();if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'BoCal · 보디빌딩 대회 캘린더'})}else toast('이미지를 길게 눌러 저장하세요')}catch(e){}};
+  $('#sSave').onclick=async()=>{try{const f=await file();const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){toast('이미지를 길게 눌러 저장하세요')}};
 }
 
 /* ───────── 상세 시트 ───────── */
@@ -954,7 +953,7 @@ function filterSheet(){
     <div class="fgroup"><h4>접수</h4><div class="chips"><button class="chip" data-f-open aria-pressed="${S.openOnly}">접수 가능한 대회만</button></div></div>
     <div class="fgroup"><h4>대회 성격</h4><div class="chips">
       ${[['pq','프로카드 (퀄리파이어)'],['pro','프로쇼·메이저'],['nat','내추럴 (도핑검사)']].map(([k,l])=>`<button class="chip" data-f-kind="${k}" aria-pressed="${S.kinds.has(k)}">${l}</button>`).join('')}</div></div>
-    <div class="fgroup"><h4>내 종목 <span>종목 정보가 있는 대회만 걸러져요</span></h4><div class="chips">
+    <div class="fgroup"><h4>내 종목 <span>종목 정보 있는 대회만</span></h4><div class="chips">
       ${cats.map(c=>`<button class="chip" data-f-div="${esc(c)}" aria-pressed="${S.divs.has(c)}">${esc(c)}<small>${catCount[c]}</small></button>`).join('')||'<span class="src">종목 정보가 아직 없어요</span>'}</div></div>
     <div class="fgroup"><h4>연맹·협회</h4><div class="chips">
       ${groups.map(([g,c])=>`<button class="chip" data-f-fed="${esc(g)}" aria-pressed="${S.feds.has(g)}">${esc(g)}<small>${c}</small></button>`).join('')}</div></div>
