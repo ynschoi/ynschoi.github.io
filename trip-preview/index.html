@@ -135,7 +135,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .troveIn { position: absolute; inset: 14px; border: 10px solid #8a5228; outline: 4px solid #2a1a10; box-shadow: inset 0 0 0 4px #5e3418, inset 0 30px 60px rgba(0,0,0,.6), inset 0 -20px 50px rgba(0,0,0,.5);
   background: radial-gradient(circle at 50% 40%, #5a2030, #2c0c16 75%); overflow: hidden; }
 .troveIn::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 6px); pointer-events: none; }
-.troveHelp { position: absolute; left: 0; right: 0; bottom: 22px; margin: 0; text-align: center; font-family: "Galmuri11", monospace; font-size: 11px; color: #f3e3c3; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.troveHelp { position: absolute; left: 0; right: 0; bottom: 22px; margin: 0; text-align: center; font-family: "Galmuri11", monospace; font-size: 11px; color: #f3e3c3; text-shadow: 0 1px 2px #000; pointer-events: none; padding: 0 16px; line-height: 1.6; word-break: keep-all; }
 .troveX { position: absolute; right: 22px; top: 22px; z-index: 2000; width: 44px; height: 40px; font-family: var(--px); font-size: .8rem; padding: 0; }
 .card2 { position: absolute; left: 0; top: 0; perspective: 700px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .card2.drag { cursor: grabbing; }
@@ -149,8 +149,8 @@ body { background: var(--sky); color: var(--on-sky); font-family: var(--body); o
 .pola .f { background: url("ui/polaroid.png") 0 0 / 100% 100% no-repeat; padding: 0; box-shadow: none !important; container-type: inline-size; }
 .pola .bk { inset: 2.4% 2.9% 2.4% 2.9%; }
 .pola .ph { position: absolute !important; left: 9.54% !important; top: 8.84% !important; width: 80.93% !important; height: 61.58% !important; aspect-ratio: auto !important; }      /* !important: the older .pola .ph rule below would stretch the photo over the frame */
-.pola .cap { position: absolute; left: 6%; right: 6%; top: 77%; height: auto !important; display: block !important; text-align: center; font-family: "Special Elite", "Galmuri11", monospace !important; font-size: 5.6cqw !important; letter-spacing: .5cqw; white-space: nowrap; color: #1f1d1a !important; text-transform: uppercase; line-height: 1; }
-.pola .cap i { display: block; font-style: normal; margin-top: 3.5cqw; font-size: 4.4cqw; letter-spacing: .3cqw; color: #7d776c; }
+.pola .cap { position: absolute; left: 6%; right: 6%; top: 77%; height: auto !important; display: block !important; text-align: center; font-family: "Special Elite", "Galmuri11", monospace !important; font-size: 4.6cqw !important; letter-spacing: .15cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #3a2e22 !important; text-transform: uppercase; line-height: 1; }
+.pola .cap i { display: block; font-style: normal; margin-top: 3cqw; font-size: 3.8cqw; letter-spacing: .1cqw; color: #8a7a63; overflow: hidden; text-overflow: ellipsis; }
 .pola.game .cap::before { content: none !important; }
 .pola .ph { width: 100%; aspect-ratio: 1; background: #ddd center / cover no-repeat; }
 .pola .ph.empty { background: repeating-linear-gradient(45deg, #e9e2d2 0 8px, #f3ede0 8px 16px); display: grid; place-items: center; font-family: "Galmuri11", monospace; font-size: 11px; color: #8a7a5e; text-align: center; line-height: 1.5; }
@@ -326,7 +326,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   <div id="bubble" role="button" tabindex="0" hidden><small><svg viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 10h1v1h-1zM5 11h1v1h-1zM5 12h1v1h-1z"/><path fill="#e0312b" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#a81c1c" d="M7 4h1v1h-1zM8 3h1v1h-1zM7 5h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM5 6h1v1h-1zM8 4h1v1h-1z"/><path fill="#ff8a80" d="M4 2h1v1h-1zM3 3h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1z"/><path fill="#fff" d="M4 2h1v1h-1z"/></svg><span id="bubName">EL SALTILLO, SPAIN</span></small><b id="bubLine">다리를 건너볼까-!</b><div id="bubOpts"></div></div>
   <div class="trove" id="trove" hidden role="dialog" aria-modal="true" aria-label="말라가 보물상자 속">
     <div class="troveIn" id="troveIn"></div>
-    <p class="troveHelp">손가락으로 밀어서 뒤적여 보세요 · 톡 누르면 뒷면</p>
+    <p class="troveHelp">밀어서 뒤적이기 · 톡 누르면 뒷면</p>
     <button class="x px-box troveX" id="troveX" type="button" aria-label="닫기">X</button>
   </div>
   <div id="bridgeHost" hidden></div><div id="dim"></div>
