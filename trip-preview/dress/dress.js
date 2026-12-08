@@ -251,6 +251,7 @@ function loadStyle(id) {
         for (const sm of sk) { const bs = sm.skeleton.bones.map(b => bones[b.name.replace(/_\d+$/, "")]); if (bs.some(x => !x)) continue;
           sc.attach(sm); sm.updateMatrixWorld(true); const skel = new T.Skeleton(bs); skel.calculateInverses(); sm.bind(skel, sm.matrixWorld); } } }
     const byMat = {}; sc.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; for (const m of [].concat(o.material)) { (byMat[m.name] = byMat[m.name] || { mat: m, meshes: [] }).meshes.push(o); } });
+    for (const k in byMat) if (/^Bali \| sash/.test(k)) { const m = byMat[k].mat; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -6; }      // the sash always wins over the top it lies on
     const info = {};      // material name → { mat, base (linear), u }
     for (const k in byMat) { const { mat, meshes } = byMat[k]; info[k] = { mat, base: baseOf(mat, meshes), u: rig(mat) }; }
     const face = makeFace(sc, bones);
@@ -369,6 +370,6 @@ return {
   warm() { return loadStyle(S.style); },
   show() { host.hidden = false; layout(); if (!cur) wear(S.style); else applyAll(cur, S.style); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame); },
   hide() { shown = false; $("photo").hidden = true; },
-  _debug: { get cur() { return cur; }, S, STYLES, models }
+  _debug: { get cur() { return cur; }, S, STYLES, models, setRot(a) { rotY = a; vel = 0; drag = { x: 0, r: a }; } }
 };
 };
