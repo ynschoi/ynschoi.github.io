@@ -22,7 +22,8 @@ const FLOWER = ["#fbfaf3", "#f6d24a", "#f48fb1", "#d8323c", "#a77cd0"];
 /* only the big pieces change colour: top, skirt, shoes (the trims, sash, embroidery and brooch stay as made) */
 const SHOE = { k: "shoe", label: "구두", mats: ["Sunda | shoe"], pal: CLOTH };
 const STYLES = {
-  jawa: { name: "자와", file: "kebaya.json", parts: [
+  jawa: { name: "자와", file: "kebaya.json", extra: "dress/jawahead.json", baked: true,      // her Jawa head: paes hair, big eyes and the makeup painted in
+    hide: /^(Head_shell_and_ears|Face_expression|Gold_hoop_|Bun_|Lowbun_|Swept_fringe_)/, parts: [
     { k: "top", label: "상의", mats: ["lace", "sleevelace"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["batik"], pal: BATIK, mode: 2 },
     { k: "shoe", label: "구두", mats: ["black"], pal: CLOTH }] },
@@ -41,7 +42,7 @@ const ORDER = ["jawa", "sunda", "bali", "encim"];
 /* her own look: the same on every style */
 const LOOK = [
   { k: "skin", label: "피부", mats: ["Skin | warm peach | tonal vertex shades", "Sunda | skin"], pal: SKIN },
-  { k: "hair", label: "머리", mats: ["Hair | dark espresso brown | tonal vertex shades", "hair", "hairlight"], pal: HAIR },
+  { k: "hair", label: "머리", mats: ["Jawa | dark espresso brown", "Hair | dark espresso brown | tonal vertex shades", "hair", "hairlight"], pal: HAIR },
   { k: "lip", label: "립", mats: ["Smile | muted brick rose"], pal: LIP },
   { k: "blush", label: "볼터치", decal: "blush", pal: BLUSH, none: true },
   { k: "shadow", label: "아이섀도", decal: "shadow", pal: SHADOW, none: true },
@@ -145,22 +146,24 @@ function layout() {
 new ResizeObserver(layout).observe(stage); new ResizeObserver(layout).observe(root.querySelector(".panel"));
 
 /* ---------- recolour shader: brightness kept, colour replaced (1) or the whole pattern hue-shifted (2) ---------- */
-const DECL = `uniform float uMode; uniform vec3 uTint; uniform float uBase; uniform vec3 uShift; uniform float uHue;
+const DECL = `uniform float uMode; uniform vec3 uTint; uniform float uBase; uniform vec3 uShift; uniform float uHue; uniform vec3 uRef;
 vec3 dz_hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); float e=1e-6; return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x); }
 vec3 dz_rgb(vec3 c){ vec4 K=vec4(1.,2./3.,1./3.,3.); vec3 p=abs(fract(c.xxx+K.xyz)*6.-K.www); return c.z*mix(K.xxx,clamp(p-K.xxx,0.,1.),c.y); }
 `;
 const BODY = `
 if (uMode > .5) { vec3 c = diffuseColor.rgb;
-  if (uMode < 1.5) { float l = dot(c, vec3(.2126, .7152, .0722)); diffuseColor.rgb = min(uTint * (l / max(uBase, 1e-4)), vec3(1.)); }
+  if (uMode > 2.5) { float l = dot(c, vec3(.2126, .7152, .0722)); float w = 1. - smoothstep(.05, .14, length(c - uRef));      // a painted face: only the skin moves, eyes and makeup stay
+    diffuseColor.rgb = mix(c, min(uTint * (l / max(uBase, 1e-4)), vec3(1.)), w); }
+  else if (uMode < 1.5) { float l = dot(c, vec3(.2126, .7152, .0722)); diffuseColor.rgb = min(uTint * (l / max(uBase, 1e-4)), vec3(1.)); }
   else { vec3 h = dz_hsv(c); float w = 1. - smoothstep(uHue * 1.35, uHue * 2.2, h.z);      // only the ground colour moves; the lighter motif (gold leaf, cream flowers) stays
     h.x = fract(h.x + uShift.x * w); h.y = clamp(h.y * mix(1., uShift.y, w), 0., 1.); h.z = clamp(h.z * mix(1., uShift.z, w), 0., 1.); diffuseColor.rgb = dz_rgb(h); } }
 `;
-function rig(m) {
+function rig(m, share) {
   if (m.userData.dz) return m.userData.dz;
-  const u = m.userData.dz = { uMode: { value: 0 }, uTint: { value: new T.Color() }, uBase: { value: .5 }, uShift: { value: new T.Vector3(0, 1, 1) }, uHue: { value: 0 } };
+  const u = m.userData.dz = share || { uMode: { value: 0 }, uTint: { value: new T.Color() }, uBase: { value: .5 }, uShift: { value: new T.Vector3(0, 1, 1) }, uHue: { value: 0 }, uRef: { value: new T.Color() } };
   m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, u);
     sh.fragmentShader = sh.fragmentShader.replace("void main() {", DECL + "void main() {").replace("#include <map_fragment>", "#include <map_fragment>" + BODY); };
-  m.customProgramCacheKey = () => "dress1"; m.needsUpdate = true; return u;
+  m.customProgramCacheKey = () => "dress2"; m.needsUpdate = true; return u;
 }
 /* the mean colour (linear) each material actually shows: read off its texture at its own UVs */
 const texCache = new Map();
@@ -183,6 +186,13 @@ function baseOf(mat, meshes) {
   const out = avg(S3), lm = lum(out);
   out.ground = avg(S3.filter(c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2] <= lm * 1.05).concat([[out.r, out.g, out.b]]));      // the darker ground of a patterned cloth, without its motif
   return out;
+}
+/* the colour most of a painted texture shows (its skin), for masking */
+function domOf(mat) {
+  const d = mat.map && texData(mat.map); if (!d) return null; const H = {};
+  for (let i = 0; i < d.px.length; i += 16) { const k = (d.px[i] >> 4) * 256 + (d.px[i + 1] >> 4) * 16 + (d.px[i + 2] >> 4); const b = H[k] = H[k] || [0, 0, 0, 0]; b[0] += d.px[i]; b[1] += d.px[i + 1]; b[2] += d.px[i + 2]; b[3]++; }
+  let best = null; for (const k in H) if (!best || H[k][3] > best[3]) best = H[k];
+  return new T.Color(lin(best[0] / best[3] / 255), lin(best[1] / best[3] / 255), lin(best[2] / best[3] / 255));
 }
 const lum = (c) => .2126 * c.r + .7152 * c.g + .0722 * c.b;
 const hsvOf = (c) => { const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), d = mx - mn; let h = 0;
@@ -236,16 +246,19 @@ function loadStyle(id) {
     const g = await parseGlb(buf.slice(0)); if (!g) return null;
     const sc = g.scene || g.scenes[0]; sc.updateMatrixWorld(true);
     const bones = {}; sc.traverse(o => { if (o.isBone) bones[o.name.replace(/_\d+$/, "")] = bones[o.name.replace(/_\d+$/, "")] || o; });
-    if (st.extra) {      // the frangipani is its own file: bind it to this body's bones
+    if (st.hide) { const off = []; sc.traverse(o => { if (o.isMesh && st.hide.test(o.name)) off.push(o); }); off.forEach(o => o.parent.remove(o)); }      // the head this style swaps out
+    if (st.extra) {      // parts in their own file (the frangipani, the Jawa head): bind them to this body's bones
       const eb = await getBuf(st.extra), e = eb && await parseGlb(eb.slice(0));
       if (e) { const es = e.scene || e.scenes[0]; es.updateMatrixWorld(true); const sk = []; es.traverse(o => { if (o.isSkinnedMesh) sk.push(o); });
         for (const sm of sk) { const bs = sm.skeleton.bones.map(b => bones[b.name.replace(/_\d+$/, "")]); if (bs.some(x => !x)) continue;
           sc.attach(sm); sm.updateMatrixWorld(true); const skel = new T.Skeleton(bs); skel.calculateInverses(); sm.bind(skel, sm.matrixWorld); } } }
-    const byMat = {}; sc.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; for (const m of [].concat(o.material)) { (byMat[m.name] = byMat[m.name] || { mat: m, meshes: [] }).meshes.push(o); } });
+    const byMat = {}; sc.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; for (const m of [].concat(o.material)) { const b = byMat[m.name] = byMat[m.name] || { mat: m, meshes: [], twins: new Set() }; if (m !== b.mat) b.twins.add(m); else b.meshes.push(o); } });
     for (const k in byMat) if (/^Bali \| sash/.test(k)) { const m = byMat[k].mat; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -6; }      // the sash always wins over the top it lies on
     const info = {};      // material name → { mat, base (linear), u }
-    for (const k in byMat) { const { mat, meshes } = byMat[k]; info[k] = { mat, base: baseOf(mat, meshes), u: rig(mat) }; }
-    const face = makeFace(sc, bones);
+    for (const k in byMat) { const { mat, meshes } = byMat[k]; info[k] = { mat, base: baseOf(mat, meshes), u: rig(mat) }; byMat[k].twins.forEach(m => rig(m, info[k].u)); }      // a same-named material in an added part (the Jawa head's skin) moves with it
+    for (const k in info) if (/baked/i.test(k)) { const r = domOf(info[k].mat); if (r) { info[k].base = r; info[k].masked = true; } }
+    for (const k in info) if (/baked/i.test(k)) LOOK[0].mats.includes(k) || LOOK[0].mats.push(k);      // the painted face follows the skin colour
+    const face = st.baked ? null : makeFace(sc, bones);
     const mixer = new T.AnimationMixer(sc), idle = g.animations.find(a => a.name === "Idle"); if (idle) mixer.clipAction(idle).play();
     return { scene: sc, info, face, mixer, flowerNodes: (() => { const out = []; if (st.flower) sc.traverse(o => { if (o.isMesh && (st.flower.hide.test(o.name) || st.flower.hide.test(o.parent && o.parent.name || ""))) out.push(o); }); return out; })() };
   })());
@@ -259,6 +272,7 @@ function paint(M, mats, mode, hex) {
     const u = it.u;
     if (hex == null) { u.uMode.value = 0; continue; }
     const t = toLin(hex);
+    if (it.masked) { u.uMode.value = 3; u.uTint.value.copy(t); u.uBase.value = Math.max(.02, lum(it.base)); u.uRef.value.copy(it.base); continue; }
     if (mode === 2) { const a = hsvOf(b0.ground || b0), z = hsvOf(t); u.uMode.value = 2; u.uHue.value = a.v; u.uShift.value.set(z.h - a.h, a.s > .05 ? Math.min(3, z.s / a.s) : 1, a.v > .01 ? Math.min(4, z.v / a.v) : 1); }
     else { u.uMode.value = 1; u.uTint.value.copy(t); u.uBase.value = Math.max(.02, lum(b0)); }
   }
@@ -289,7 +303,7 @@ function drawPanel() {
   const st = STYLES[S.style], rows = $("rows"); rows.replaceChildren();
   $("tCloth").setAttribute("aria-selected", String(tab === "cloth")); $("tLook").setAttribute("aria-selected", String(tab === "look"));
   const M = models[S.style];
-  const origBg = (mats, ground) => { const it = M && mats && M.info[mats[0]]; return it ? srgbHex(ground && it.base.ground || it.base) : "#ddd"; };
+  const origBg = (mats, ground) => { const it = M && mats && M.info[mats.find(n => M.info[n])]; return it ? srgbHex(ground && it.base.ground || it.base) : "#ddd"; };
   const mkRow = (label) => { const r = document.createElement("div"); r.className = "row"; const s = document.createElement("span"); s.textContent = label; r.append(s); rows.append(r); return r; };
   if (tab === "cloth") {
     const c = cloth(S.style);
@@ -297,6 +311,7 @@ function drawPanel() {
   } else {
     for (const p of LOOK) {
       if (p.flower && !st.flower) continue;
+      if (st.baked && (p.decal || p.k === "lip")) continue;      // her Jawa makeup is painted on
       if (p.flower) { const c = cloth(S.style); swatches(mkRow(p.label), p.pal, c.flower ?? -1, (i) => { c.flower = i; save(); refresh(); }, { none: true, origBg: origBg(st.flower.mats) }); continue; }
       if (p.decal) { swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -2, (i) => { S.look[p.k] = i; save(); refresh(); }, { none: true, orig: false }); continue; }
       swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -1, (i) => { S.look[p.k] = i; save(); refresh(); }, { origBg: origBg(p.mats) });
