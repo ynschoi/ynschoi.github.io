@@ -693,7 +693,7 @@ const ACTIONS = [
   ["flex", "근육자랑", "FLEX"], ["squat", "스쿼트", "SQUAT"], ["walk", "다음 여행지", "WALK"]
 ];
 let moveKind = null, flyLift = 0;
-const DUR = { leap: 1.5, float: 2.3, jump: 1.0, wave: 1.8, flex: 2.0, squat: 2.2, signature: 2.6 };
+const DUR = { juggle: 5, leap: 1.5, float: 2.3, jump: 1.0, wave: 1.8, flex: 2.0, squat: 2.2, signature: 2.6 };
 
 function joint(x, y, z, child) { const g = new THREE.Group(); g.position.set(x, y, z); if (child) g.add(child); return g; }
 function shadow() { const s = new THREE.Mesh(new THREE.CircleGeometry(H * .2, 16), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .28, depthWrite: false })); s.rotation.x = -Math.PI / 2; s.scale.y = .6; s.position.y = .003; return s; }
@@ -1403,6 +1403,7 @@ function makeGirlDoll(outfitId) {
     loadGirl(id).then(g => { if (g && root.userData.outfit === id) use(g); });
   }
   root.userData.setOutfit = setOutfit;
+  root.userData.bone = (n) => bones[n];
   root.userData.outfit = girlOf(outfitId);
   root.userData.pose = (act, k, time) => {
     if (!mixer) return;
@@ -1444,6 +1445,10 @@ function makeGirlDoll(outfitId) {
         aim(B.UpperArm_L, B.Forearm_L, V(.2, .6, .8), knee * .6); aim(B.UpperArm_R, B.Forearm_R, V(-.2, .6, .8), knee * .6);   // pull the head down (clinch)
       }
     } else if (act === "signature") { const u = upE(.15, .85); turnZ(B.UpperArm_R, -1.75 * u); turnZ(B.Forearm_R, (-.55 + Math.sin(time * 12) * .4) * u); }   // other outfits: wave until their move is made
+    else if (act === "juggle") {         // the bridge's pinecone trick: elbows in, forearms out in front, hands bobbing in turn
+      const u = bump(.03, .12, .92, 1.01), bob = Math.sin(time * 11.4) * .22;
+      if (u) { aim(B.UpperArm_R, B.Forearm_R, V(-.3, -.9, .25), u); aim(B.Forearm_R, B.Hand_R, V(-.05, .1 + bob, 1), u);
+        aim(B.UpperArm_L, B.Forearm_L, V(.3, -.9, .25), u); aim(B.Forearm_L, B.Hand_L, V(.05, .1 - bob, 1), u); } }
     else if (act === "wave") { const u = upE(.15, .85); turnZ(B.UpperArm_R, -1.75 * u); turnZ(B.Forearm_R, (-.55 + Math.sin(time * 12) * .4) * u); }   // arm out to the side, clear of the hair
     else if (act === "flex") { const u = upE(.2, .85); turnZ(B.UpperArm_R, -.95 * u); turnZ(B.UpperArm_L, .95 * u); turnZ(B.Forearm_R, -1.5 * u); turnZ(B.Forearm_L, 1.5 * u); }
     else if (act === "jump") {
@@ -1534,6 +1539,28 @@ let CHAR_SCALE = .6;   // twice the earlier size
 facing.scale.setScalar(CHAR_SCALE * .01);      // grows in once her model has loaded
 let zoomF = 0, yawLeft = 0;
 let char = makeGirlDoll(TRIPS[0].outfit); facing.add(char);
+/* ---- the pinecone circus (from the bridge): on the Malaga hike she juggles three pinecones in a cascade, hand to hand ---- */
+let cones = null;
+glbBuf("bridge/cone.json").then(b => b && parseGlb(b.slice(0))).then(g => { if (!g) return;      // the same file the bridge uses, so it is only fetched once
+  const box = new THREE.Box3().setFromObject(g.scene), sz = box.getSize(new THREE.Vector3()), c0 = box.getCenter(new THREE.Vector3());
+  g.scene.position.sub(c0); g.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+  const unit = new THREE.Group(); unit.add(g.scene); unit.userData.h = sz.y;
+  cones = [0, 1, 2].map(i => { const c = i ? unit.clone() : unit; c.visible = false; scene.add(c); return c; }); }).catch(() => {});
+function juggleTick(t) {
+  if (!cones) return;
+  if (t < 0 || !char.userData.bone) { if (cones[0].visible) cones.forEach(c => { c.visible = false; }); return; }
+  const hr = char.userData.bone("Hand_R"), hl = char.userData.bone("Hand_L"); if (!hr || !hl) return;
+  char.updateMatrixWorld(true); const R = hr.getWorldPosition(new THREE.Vector3()), L = hl.getWorldPosition(new THREE.Vector3()), DUR = 5;
+  const up = anchor.getWorldPosition(new THREE.Vector3()).sub(globeMesh.getWorldPosition(new THREE.Vector3())).normalize();
+  const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(char.getWorldQuaternion(new THREE.Quaternion())).normalize();
+  const d = Math.max(1e-4, R.distanceTo(L)), show = Math.max(0, Math.min(1, (t - .35) / .25, (DUR - .3 - t) / .25)), sc = d * .3 / cones[0].userData.h;
+  cones.forEach((c, i) => {
+    const u = Math.max(0, t - .5) / .5 + i * 2 / 3, n = Math.floor(u), f = u - n, a = n % 2 ? L : R, b = n % 2 ? R : L;
+    c.position.lerpVectors(a, b, f).addScaledVector(up, Math.sin(Math.PI * f) * d * .7 - d * .05).addScaledVector(fwd, d * .6);      // a low arc in front of her chest
+    c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up); c.rotateZ(u * 3);
+    c.visible = show > 0; c.scale.setScalar(sc * show);
+  });
+}
 let spin = null;
 const puffs = new THREE.Group(); anchor.add(puffs);
 function puff() {
@@ -2137,7 +2164,7 @@ function tick() {
   /* she never just stands there: after a few quiet seconds she does a little something on her own */
   if (act === "idle" && !move && !flight && !spin && !entering && !reduceMotion && !splashing) {
     if (!idleNext) idleNext = time + 3 + Math.random() * 3;
-    else if (time > idleNext) { const pool = ["wave", "jump", "flex", "squat", "wave", "jump"].filter(a => a !== idleLast); act = idleLast = pool[Math.floor(Math.random() * pool.length)]; actT0 = time; idleNext = 0; }
+    else if (time > idleNext) { const pool = ["wave", "jump", "flex", "squat", "wave", "jump"].concat(here.id === "malagahike" && cones ? ["juggle", "juggle"] : []).filter(a => a !== idleLast); act = idleLast = pool[Math.floor(Math.random() * pool.length)]; actT0 = time; idleNext = 0; }
   } else if (act !== "idle") idleNext = 0;
   if (spin) {
     const sk = (time - spin.t0) / .7;
@@ -2154,6 +2181,7 @@ function tick() {
   if (false && camRig.elGoal != null) { camRig.el += (camRig.elGoal - camRig.el) * .06; if (Math.abs(camRig.el - camRig.elGoal) < .003) { camRig.el = camRig.elGoal; camRig.elGoal = null; } }      // the overview looks down on the globe from above
   if (char) { const want = entering ? Math.PI : 0; char.rotation.y += (want - char.rotation.y) * .15; }      // stepping into the picture: she turns her back to us
   if (char) char.userData.pose(act, Math.max(0, Math.min(1, k)), time);
+  juggleTick(act === "juggle" ? (time - actT0) : -1);
   // flag labels
   // flag labels: nearest first; a label that would overlap one already placed stays hidden
   const w = stage.clientWidth, h = stage.clientHeight, cand = [];
@@ -2213,7 +2241,8 @@ $("splashTap").addEventListener("click", () => { $("splashTap").remove(); sfx("s
   const k = document.createElement("div"); k.style.cssText = "position:absolute;inset:0;z-index:70;background:#000;opacity:0;transition:opacity .28s var(--ease)";
   app.appendChild(k); requestAnimationFrame(() => requestAnimationFrame(() => { k.style.opacity = "1"; }));
   setTimeout(() => { swap(); k.style.transition = "opacity .45s var(--ease)"; requestAnimationFrame(() => requestAnimationFrame(() => { k.style.opacity = "0"; })); }, 380);
-  setTimeout(() => { k.remove(); if (girlIn) { act = "wave"; actT0 = clock.elapsedTime; } }, 900); });
+  setTimeout(() => { k.remove(); if (girlIn) { act = "wave"; actT0 = clock.elapsedTime; } }, 900);
+  setTimeout(() => { if (girlIn && cones && act === "idle" && here.id === "malagahike" && !move && !entering) { act = idleLast = "juggle"; actT0 = clock.elapsedTime; idleNext = 0; } }, 900 + 1900); });      // then, while the bridge is still being built behind the scenes, a little pinecone circus
 girlReady.then(() => { facing.scale.setScalar(CHAR_SCALE); requestAnimationFrame(() => requestAnimationFrame(() => { girlIn = true; const gp = $("girlPre"); if (gp) gp.remove(); }));      // the real model takes the picture's place
   /* the rest is spread out over quiet moments so nothing stutters: the bridge first, then the other stops' outfits one by one */
   const idle = (f, ms) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : f()), ms);
