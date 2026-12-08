@@ -778,7 +778,7 @@ requestAnimationFrame(tick);
 .intro small, .intro .go { color: var(--ink-soft) !important; }
 .intro .go { animation: none !important; }
 .intro b { font-weight: 400 !important; font-size: 17px !important; }      /* the regular pixel face: the bold one smeared into blobs on a phone */
-.back { left: 34px !important; top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important; width: 44px !important; height: 44px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+.back { left: 12px !important; top: 10px !important; bottom: auto !important; width: 44px !important; height: 44px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
   padding: 4px !important; background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box !important; background-origin: content-box !important; font-size: 0 !important; color: transparent !important; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
 .back.spin { animation: gSpin .8s steps(16) 1; }      /* back to the globe: the same little turning earth, in the same corner as on the globe screen */
 @keyframes gSpin { to { background-position: -576px 0; } }      /* painted only inside the 36px middle, so the next frame never peeks out */
