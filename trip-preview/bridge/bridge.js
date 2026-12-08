@@ -796,7 +796,7 @@ const LINES = {
   taunt: [["찾았어?", "Found it?"], ["난 벌써 찾았지~", "Too easy~"]],
   ibex: ["위를 봐!", "Look up!"],
   cone: ["발밑!", "Look down!"],
-  bag: ["왼쪽 바위!", "Left rocks!"],
+  bag: ["바게뜨는 왼쪽!", "Baguette, left!"],      // the third one is a baguette (key kept as "bag")
   done: ["다 찾았다!", "All found!"] };
 const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
 let sayAt = 0, sayN = 0, sayOff = 0, saidDone = false;
