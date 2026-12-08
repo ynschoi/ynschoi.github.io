@@ -242,6 +242,17 @@ function makeFace(g, bones) {
   return { shadow };
 }
 
+/* a soft sky-and-sun picture for shiny metal to mirror (equirectangular, so any renderer can use it) */
+let shineTex = null;
+function shine() {
+  if (shineTex) return shineTex;
+  const W = 256, H = 128, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#fff4d6"); g.addColorStop(.45, "#e0bf78"); g.addColorStop(.55, "#5e4020"); g.addColorStop(1, "#1e140a");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (const [cx, cy, r] of [[64, 34, 22], [180, 28, 16], [120, 52, 10]]) { const s = x.createRadialGradient(cx, cy, 0, cx, cy, r); s.addColorStop(0, "rgba(255,255,255,1)"); s.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = s; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+  shineTex = new T.CanvasTexture(c); shineTex.mapping = T.EquirectangularReflectionMapping; shineTex.encoding = T.sRGBEncoding; return shineTex;
+}
+
 /* ---------- one model per style ---------- */
 const parseGlb = (buf) => new Promise((res) => new T.GLTFLoader().parse(buf, "", res, () => res(null)));
 const getBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; }).catch(() => null));
@@ -268,6 +279,7 @@ function build(id) {
         if (g2.index) { const a = g2.index.array; for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } }
         const m = new T.SkinnedMesh(g2, o.material); m.name = o.name + "_mirror"; m.frustumCulled = false; o.parent.add(m); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); m.updateMatrixWorld(true); m.bind(o.skeleton, o.bindMatrix); } }
     const byMat = {}; sc.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; for (const m of [].concat(o.material)) { const b = byMat[m.name] = byMat[m.name] || { mat: m, meshes: [], twins: new Set() }; if (m !== b.mat) b.twins.add(m); else b.meshes.push(o); } });
+    for (const k in byMat) if (/^Bali crown \| polished/.test(k)) { const m = byMat[k].mat; m.metalness = 1; m.roughness = .2; m.color.setRGB(1, .7, .16); m.envMap = shine(); m.envMapIntensity = 2; m.needsUpdate = true; }      // the crown and earrings: polished gold that catches the light
     for (const k in byMat) if (/^Bali \| sash/.test(k) || k === "trim") { const m = byMat[k].mat; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -6; }      // the sash always wins over the top it lies on
     const info = {};      // material name → { mat, base (linear), u }
     for (const k in byMat) { const { mat, meshes } = byMat[k]; info[k] = { mat, base: baseOf(mat, meshes), u: rig(mat) }; byMat[k].twins.forEach(m => rig(m, info[k].u)); }      // a same-named material in an added part (the Jawa head's skin) moves with it
