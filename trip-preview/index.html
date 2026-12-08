@@ -2032,7 +2032,7 @@ $("bubble").addEventListener("click", () => { if (!$("bubble").classList.contain
 $("bubble").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !$("bubble").classList.contains("choosing")) { e.preventDefault(); stepIn(); } });
 /* ---- the kebaya fitting at Borobudur: its own little scene (dress/dress.js), fetched the first time ---- */
 let dress = null, dressJs = null;
-function loadDress() { return dressJs || (dressJs = new Promise((res) => { const s = document.createElement("script"); s.src = "dress/dress.js?v=9"; s.onload = () => res(true); s.onerror = () => { dressJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadDress() { return dressJs || (dressJs = new Promise((res) => { const s = document.createElement("script"); s.src = "dress/dress.js?v=10"; s.onload = () => res(true); s.onerror = () => { dressJs = null; res(false); }; document.body.appendChild(s); })); }
 function openDress() {
   if (entering) return; entering = true; const host = $("dressHost");
   $("dim").classList.add("on");

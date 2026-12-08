@@ -32,10 +32,11 @@ const STYLES = {
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup)/, flower: { mats: ["Jasmine | ivory petals", "Jasmine | warm white petals"], hide: /^Sunda_jasmine/ }, parts: [
     { k: "top", label: "상의", mats: ["Sunda | ivory"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Sunda | batik"], pal: BATIK, mode: 2 }, SHOE] },
-  bali: { name: "발리", file: "dress/bali.json", extra: "dress/frangi.json", parts: [
+  bali: { name: "발리", file: "dress/bali.json", extra: "dress/balihead.json?v=1", baked: true,      // her Bali head: gold flower crown, jasmine garland, frangipani, forehead jewel, the makeup painted in
+    hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup|Gold_hoop_)/, parts: [
     { k: "top", label: "상의", mats: ["Bali | yellow"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2 }, SHOE],
-    flower: { mats: ["Bali hair | petal"], hide: /frangipani/i } },
+    flower: { mats: ["Frangipani | yellow ivory gradient", "Jasmine | ivory"], hide: /^Bali_(frangipani|jasmine|gold_floral)/ } },
   encim: { name: "엔침", file: "dress/encim.json", extra: "dress/encimhead.json?v=1", baked: true, blush: -1, blushOut: 0,      // her Encim head: swept hair, hibiscus hairpiece, ruby earrings, the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup|Gold_hoop_|Encim_(hair_flower|gold_stamen|stamen_tip))/, parts: [
     { k: "top", label: "상의", mats: ["Encim | cream floral embroidery", "Encim | embroidered sleeve cuffs"], pal: CLOTH },
@@ -269,8 +270,9 @@ function build(id) {
     for (const k in byMat) if (/^Bali \| sash/.test(k) || k === "trim") { const m = byMat[k].mat; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -6; }      // the sash always wins over the top it lies on
     const info = {};      // material name → { mat, base (linear), u }
     for (const k in byMat) { const { mat, meshes } = byMat[k]; info[k] = { mat, base: baseOf(mat, meshes), u: rig(mat) }; byMat[k].twins.forEach(m => rig(m, info[k].u)); }      // a same-named material in an added part (the Jawa head's skin) moves with it
-    for (const k in info) if (/baked/i.test(k)) { const r = domOf(info[k].mat); if (r) { info[k].base = r; info[k].masked = true; } }
-    for (const k in info) if (/baked/i.test(k)) LOOK[0].mats.includes(k) || LOOK[0].mats.push(k);      // the painted face follows the skin colour
+    for (const k in info) if (/baked|reference makeup/i.test(k)) { const r = domOf(info[k].mat); if (r) { info[k].base = r; info[k].masked = true; } }
+    if (info["Blush | baked wide"]) info["Blush | baked wide"].base = new T.Color(.9003, .4518, .2002);      // the Encim skin under the painted cheeks (its own texture is mostly see-through)
+    for (const k in info) if (/baked|reference makeup/i.test(k)) LOOK[0].mats.includes(k) || LOOK[0].mats.push(k);      // the painted face follows the skin colour
     const face = st.baked ? null : makeFace(sc, bones);
     const blushNodes = []; sc.traverse(o => { if (o.isMesh && /^Encim_blush/.test(o.name)) { blushNodes.push(o); o.renderOrder = 2; o.visible = false;
       const out = (st.blushOut ?? .006) / new T.Vector3().setFromMatrixScale(o.bindMatrix).x;      // other heads sit a little proud of the Encim face it was made on: lift it clear
