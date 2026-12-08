@@ -13,7 +13,7 @@ const CLOTH = ["#f4ecd8", "#f6d24a", "#e98a3a", "#c8323c", "#b8337a", "#f0a3b6",
 const BATIK = ["#6b4330", "#5e2f6e", "#2c3e7a", "#2f6b4f", "#8e2a2a", "#2a2428", "#b07a2a"];
 const GOLD = ["#d4a537", "#e8e2d0", "#c0c0c8", "#b87333"];
 const HAIR = ["#1e1a1a", "#3b2a24", "#6b4230", "#8a4b2a", "#b98a4a", "#e2c27a", "#d98fb0", "#8e8e96"];
-const SKIN = ["#f7dcc6", "#e9b896", "#d39a6f", "#b07548", "#86542f", "#5c3820"];
+const SKIN = ["#efcbad", "#e9b896", "#d39a6f", "#b07548", "#86542f", "#5c3820"];
 const LIP = ["#e67a8c", "#ef7d5a", "#b3202e", "#7e2c4f", "#c98a7a"];
 const BLUSH = ["#f48fa6", "#f6a582", "#ef6f73", "#d873a8"];
 const SHADOW = ["#c9a24a", "#8a5a3c", "#e08aa6", "#7d4f8f", "#5b8fc9"];
@@ -22,8 +22,8 @@ const FLOWER = ["#fbfaf3", "#f6d24a", "#f48fb1", "#d8323c", "#a77cd0"];
 /* only the big pieces change colour: top, skirt, shoes (the trims, sash, embroidery and brooch stay as made) */
 const SHOE = { k: "shoe", label: "구두", mats: ["Sunda | shoe"], pal: CLOTH };
 const STYLES = {
-  jawa: { name: "자와", file: "kebaya.json", extra: "dress/jawahead.json?v=3", baked: true,      // her Jawa head: paes hair, big eyes and the makeup painted in
-    hide: /^(Head_shell_and_ears|Face_expression|Gold_hoop_|Bun_|Lowbun_|Swept_fringe_)/, parts: [
+  jawa: { name: "자와", file: "kebaya.json", extra: "dress/jawahead.json?v=4", baked: true,      // her Jawa head: paes hair, big eyes and the makeup painted in
+    hide: /^(Head_shell_and_ears|Face_expression|Gold_hoop_|Bun_|Lowbun_|Swept_fringe_)/, mirror: /^Jawa_gold_floral/, parts: [
     { k: "top", label: "상의", mats: ["lace", "sleevelace"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["batik"], pal: BATIK, mode: 2 },
     { k: "shoe", label: "구두", mats: ["black"], pal: CLOTH }] },
@@ -252,6 +252,10 @@ function loadStyle(id) {
       if (e) { const es = e.scene || e.scenes[0]; es.updateMatrixWorld(true); const sk = []; es.traverse(o => { if (o.isSkinnedMesh) sk.push(o); });
         for (const sm of sk) { const bs = sm.skeleton.bones.map(b => bones[b.name.replace(/_\d+$/, "")]); if (bs.some(x => !x)) continue;
           sc.attach(sm); sm.updateMatrixWorld(true); const skel = new T.Skeleton(bs); skel.calculateInverses(); sm.bind(skel, sm.matrixWorld); } } }
+    if (st.mirror) { const src = []; sc.traverse(o => { if (o.isSkinnedMesh && st.mirror.test(o.name)) src.push(o); });      // the same piece on the other side of her head
+      for (const o of src) { const g2 = o.geometry.clone(); g2.scale(-1, 1, 1);
+        if (g2.index) { const a = g2.index.array; for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } }
+        const m = new T.SkinnedMesh(g2, o.material); m.name = o.name + "_mirror"; m.frustumCulled = false; o.parent.add(m); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); m.updateMatrixWorld(true); m.bind(o.skeleton, o.bindMatrix); } }
     const byMat = {}; sc.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; for (const m of [].concat(o.material)) { const b = byMat[m.name] = byMat[m.name] || { mat: m, meshes: [], twins: new Set() }; if (m !== b.mat) b.twins.add(m); else b.meshes.push(o); } });
     for (const k in byMat) if (/^Bali \| sash/.test(k)) { const m = byMat[k].mat; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -6; }      // the sash always wins over the top it lies on
     const info = {};      // material name → { mat, base (linear), u }
