@@ -777,7 +777,7 @@ requestAnimationFrame(tick);
 .intro small, .intro .go { color: var(--ink-soft) !important; }
 .intro .go { animation: none !important; }
 .intro b { font-weight: 400 !important; font-size: 17px !important; }      /* the regular pixel face: the bold one smeared into blobs on a phone */
-.back { left: 34px !important; top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 32px) !important; width: 44px !important; height: 44px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+.back { left: 34px !important; top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important; width: 44px !important; height: 44px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
   padding: 4px !important; background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box !important; background-origin: content-box !important; font-size: 0 !important; color: transparent !important; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
 .back.spin { animation: gSpin .8s steps(16) 1; }      /* back to the globe: the same little turning earth, in the same corner as on the globe screen */
 @keyframes gSpin { to { background-position: -576px 0; } }      /* painted only inside the 36px middle, so the next frame never peeks out */
@@ -793,11 +793,11 @@ requestAnimationFrame(tick);
 { const c = document.createElement("div"); c.id = "count"; c.className = "count"; c.textContent = "찾은 것 0 / 3"; root.querySelector(".card").after(c); }
 /* while you search she teases you, and now and then lets slip a hint about one you have not found yet (Korean, with the English under it) */
 const LINES = {
-  taunt: [["나보다 빨리 찾을 수 있어?", "Bet you can't beat me to it!"], ["아직이야? 난 벌써 다 봤는데~", "Still looking? I spotted them ages ago~"]],
-  ibex: ["저 위에서 누가 쳐다보는 것 같은데…", "Someone's watching from up high…"],
-  cone: ["발밑도 잘 봐!", "Mind your feet!"],
-  bag: ["누가 바위에 뭘 두고 갔나 봐", "Someone left something on the rocks…"],
-  done: ["다 찾았다! 찰칵 해볼까?", "All found! Say cheese?"] };
+  taunt: [["찾았어?", "Found it?"], ["난 벌써 찾았지~", "Too easy~"]],
+  ibex: ["위를 봐!", "Look up!"],
+  cone: ["발밑!", "Look down!"],
+  bag: ["왼쪽 바위!", "Left rocks!"],
+  done: ["다 찾았다!", "All found!"] };
 const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
 let sayAt = 0, sayN = 0, sayOff = 0, saidDone = false;
 const sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.setAttribute("aria-live", "polite"); sayEl.innerHTML = "<b></b><small></small>";
