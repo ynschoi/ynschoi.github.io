@@ -768,7 +768,8 @@ requestAnimationFrame(tick);
 :host { --paper: rgba(251,248,241,.92); --ink: #2b241e; --ink-soft: #74695d; --line: rgba(43,36,30,.55); --lift: 0 6px 20px rgba(20,12,6,.25); --r: 6px; --accent: #e3a535; --ease: cubic-bezier(.22,1,.36,1); }
 .back, .card, .intro { background: var(--paper) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; border-radius: var(--r) !important; box-shadow: var(--lift) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .back { height: 40px !important; padding: 0 12px !important; font-size: 13px !important; transition: transform .15s var(--ease); }
-.back:active, .intro:active { transform: scale(.97); }
+.intro:active { transform: translate(-50%, -50%) scale(.97); }      /* keep it centred while pressed */
+:host { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }      /* a long press must not start a text selection (the iPhone magnifier) */
 .card { padding: 6px !important; }
 .slot, .islot { border: 1px solid var(--line) !important; border-radius: 4px; background: rgba(43,36,30,.05) !important; }
 .intro b { font-weight: 700 !important; font-size: 17px !important; }
@@ -776,9 +777,9 @@ requestAnimationFrame(tick);
 .intro .go { animation: none !important; }
 .intro b { font-weight: 400 !important; font-size: 17px !important; }      /* the regular pixel face: the bold one smeared into blobs on a phone */
 .back { left: 34px !important; top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 32px) !important; width: 44px !important; height: 44px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
-  background: url("ui/globe_spin.png?v=1") 4px 4px / 576px 36px no-repeat !important; font-size: 0 !important; color: transparent !important; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+  padding: 4px !important; background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box !important; background-origin: content-box !important; font-size: 0 !important; color: transparent !important; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
 .back.spin { animation: gSpin .8s steps(16) 1; }      /* back to the globe: the same little turning earth, in the same corner as on the globe screen */
-@keyframes gSpin { from { background-position: 4px 4px; } to { background-position: -572px 4px; } }
+@keyframes gSpin { to { background-position: -576px 0; } }      /* painted only inside the 36px middle, so the next frame never peeks out */
 @media (prefers-reduced-motion: reduce) { .back.spin { animation: none; } }
 .count { display: none !important; }
 .card.glow { animation: trayGlow 1.2s var(--ease) 1 !important; }
