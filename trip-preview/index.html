@@ -1319,8 +1319,11 @@ const GIRL_OUTFITS = {      // each outfit is its own dressed model (compressed 
   trek: { name: "트레킹", file: "trek.json" },
   box: { name: "무에타이", file: "box.json" },
   beach: { name: "수영복", file: "beach.json" },
-  kebaya: { name: "케바야", file: "kebaya.json" }   // v24: complete neon-lime swimwear model
+  kebaya: { name: "케바야", file: "kebaya.json" },   // v24: complete neon-lime swimwear model
+  makeover: { name: "케바야", look: true }      // what she put on in the kebaya fitting (Borobudur only)
 };
+const wearsLook = () => { try { return localStorage.getItem("dressWear") === "1"; } catch (e) { return false; } };
+const outfitAt = (t) => t.id === "borobudur" && wearsLook() ? "makeover" : t.outfit;      // the fitting's look stays at Borobudur, not round the globe
 const girlOf = (id) => GIRL_OUTFITS[id] ? id : "sport";
 const girlCache = {};
 const b64buf = (s) => { const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; };
@@ -1374,6 +1377,9 @@ function loadGirl(id) {
     try {
       if (!THREE.GLTFLoader) return null;
       const cfg = GIRL_OUTFITS[id];
+      if (cfg.look) { const [ok, base] = await Promise.all([loadDress(), loadGirl("kebaya")]); if (!ok || !window.startDress) return base;
+        if (!dress) dress = window.startDress($("dressHost"), closeDress);
+        const sc = await dress.look(); return sc ? { scene: sc, animations: base ? base.animations : [] } : base; }      // her own clips drive the fitted model (same skeleton)
       if (cfg.parts) return await composeOutfit(cfg);
       const buf = await glbBuf(cfg.file); if (!buf) return null;
       const g = await parseGlb(buf.slice(0));
@@ -2021,7 +2027,7 @@ $("bubble").addEventListener("click", () => { if (!$("bubble").classList.contain
 $("bubble").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !$("bubble").classList.contains("choosing")) { e.preventDefault(); stepIn(); } });
 /* ---- the kebaya fitting at Borobudur: its own little scene (dress/dress.js), fetched the first time ---- */
 let dress = null, dressJs = null;
-function loadDress() { return dressJs || (dressJs = new Promise((res) => { const s = document.createElement("script"); s.src = "dress/dress.js?v=7"; s.onload = () => res(true); s.onerror = () => { dressJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadDress() { return dressJs || (dressJs = new Promise((res) => { const s = document.createElement("script"); s.src = "dress/dress.js?v=8"; s.onload = () => res(true); s.onerror = () => { dressJs = null; res(false); }; document.body.appendChild(s); })); }
 function openDress() {
   if (entering) return; entering = true; const host = $("dressHost");
   $("dim").classList.add("on");
@@ -2031,9 +2037,11 @@ function openDress() {
     host.hidden = false; dress.show(); requestAnimationFrame(() => { host.classList.add("on"); $("dim").classList.remove("on"); });
   });
 }
-function closeDress() {
+function closeDress(wear) {
   const host = $("dressHost"); $("dim").classList.add("on");
-  setTimeout(() => { host.classList.remove("on"); host.hidden = true; dress && dress.hide(); $("dim").classList.remove("on"); entering = false; talk = ""; $("bubble").dataset.for = ""; }, reduceMotion ? 0 : 450);
+  setTimeout(() => { host.classList.remove("on"); host.hidden = true; dress && dress.hide(); $("dim").classList.remove("on"); entering = false; talk = ""; $("bubble").dataset.for = "";
+    if (wear === true && here.id === "borobudur") { delete girlCache.makeover; char.userData.outfit = ""; changeOutfit("makeover"); }      // she comes out in what she chose, with a twirl
+  }, reduceMotion ? 0 : 450);
 }
 
 // height under her is eased, so crossing block steps feels like a smooth slope instead of a jolt
@@ -2165,7 +2173,7 @@ function tick() {
     const prev = anchor.position.clone(); placeAnchor(slerpDir(move.a, move.b, e).normalize());
     if (move.kind === "fly") { const air = k > .15 && k < .9 ? Math.sin((k - .15) / .75 * Math.PI) : 0; anchor.position.addScaledVector(anchor.position.clone().normalize(), air * move.lift); flyLift = air * move.lift; } else flyLift = 0;
     travelDir = anchor.position.clone().sub(prev); if (travelDir.lengthSq() < 1e-12) travelDir = null;
-    if (k >= 1) { const t = move.trip; move = null; markSeen(here.id); flyLift = 0; act = "signature"; actT0 = time + .7; markActive(); changeOutfit(t.outfit); syncCard(); }
+    if (k >= 1) { const t = move.trip; move = null; markSeen(here.id); flyLift = 0; act = "signature"; actT0 = time + .7; markActive(); changeOutfit(outfitAt(t)); syncCard(); }
   }
   placeCamera();
   for (const f of flags.values()) f.root.visible = false;   // signposts off (preview)

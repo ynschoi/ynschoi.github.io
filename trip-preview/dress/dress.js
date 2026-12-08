@@ -22,9 +22,9 @@ const FLOWER = ["#fbfaf3", "#f6d24a", "#f48fb1", "#d8323c", "#a77cd0"];
 /* only the big pieces change colour: top, skirt, shoes (the trims, sash, embroidery and brooch stay as made) */
 const SHOE = { k: "shoe", label: "구두", mats: ["Sunda | shoe"], pal: CLOTH };
 const STYLES = {
-  jawa: { name: "자와", file: "kebaya.json", extra: "dress/jawahead.json?v=4", baked: true,      // her Jawa head: paes hair, big eyes and the makeup painted in
+  jawa: { name: "자와", file: "dress/jawa.json", extra: "dress/jawahead.json?v=4", baked: true,      // her Jawa head: paes hair, big eyes and the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Gold_hoop_|Bun_|Lowbun_|Swept_fringe_)/, mirror: /^Jawa_gold_floral/, parts: [
-    { k: "top", label: "상의", mats: ["lace", "sleevelace"], pal: CLOTH },
+    { k: "top", label: "상의", mats: ["lace", "sleevelace", "trim"], pal: CLOTH },      // the sash, ties and cuffs follow the top
     { k: "skirt", label: "치마", mats: ["batik"], pal: BATIK, mode: 2 },
     { k: "shoe", label: "구두", mats: ["black"], pal: CLOTH }] },
   sunda: { name: "순다", file: "dress/sunda.json", extra: "dress/sundahead.json?v=1", baked: true,      // her Sunda head: half-up hair with a jasmine cluster, the makeup painted in
@@ -71,6 +71,8 @@ root.innerHTML = `<style>
 .title { position: absolute; z-index: 3; left: 50%; top: 20px; transform: translateX(-50%); margin: 0; padding: 6px 12px 5px; white-space: nowrap;
   background: var(--paper); border-radius: var(--r); box-shadow: var(--lift); font-size: 12px; font-weight: 400; }
 .snap { position: absolute; z-index: 3; right: 10px; bottom: calc(var(--panel) + 2px); width: 64px; height: 50px; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+.wearOut { position: absolute; z-index: 3; right: 12px; top: 16px; height: 30px; padding: 0 10px; border: 0; border-radius: var(--r); background: var(--ink); color: var(--paper); font: 12px var(--px); cursor: pointer; box-shadow: var(--lift); }
+.wearOut:active { transform: translateY(1px); }
 .snap img { width: 64px; height: auto; image-rendering: pixelated; }
 .wait { position: absolute; z-index: 2; left: 50%; top: 40%; transform: translateX(-50%); padding: 6px 12px 5px; background: var(--paper); border-radius: var(--r); font-size: 12px; box-shadow: var(--lift); }
 .panel { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--panel); display: flex; flex-direction: column; background: var(--paper); border-radius: 14px 14px 0 0; box-shadow: 0 -4px 18px rgba(20,12,6,.22);
@@ -108,6 +110,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
   <p class="title">케바야 입어보기</p>
   <p class="wait" id="wait" hidden>갈아입는 중…</p>
+  <button class="wearOut" id="wearOut" type="button">입고 나가기</button>
   <button class="snap" id="snap" type="button" aria-label="사진 찍기"><img src="bridge/camera.png?v=3" alt=""></button>
   <div class="panel">
     <div class="styles" id="styles" role="group" aria-label="스타일"></div>
@@ -118,6 +121,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="flash" id="flash"></div>
 </div>`;
 const $ = (id) => root.getElementById(id);
+$("wearOut").addEventListener("click", () => { window.sfx?.("select"); try { localStorage.setItem("dressWear", "1"); } catch (e) {} onExit(true); });      // this look goes out with her to Borobudur
 $("back").addEventListener("click", () => { const b = $("back"); if (b.classList.contains("spin")) return; window.sfx?.("tap"); b.classList.add("spin");
   setTimeout(() => { b.classList.remove("spin"); onExit(); }, reduceMotion ? 0 : 420); });
 
@@ -240,8 +244,12 @@ function makeFace(g, bones) {
 const parseGlb = (buf) => new Promise((res) => new T.GLTFLoader().parse(buf, "", res, () => res(null)));
 const getBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; }).catch(() => null));
 const cache = {};
-function loadStyle(id) {
-  return cache[id] || (cache[id] = (async () => {
+function loadStyle(id, fresh) {
+  if (fresh) return build(id);
+  return cache[id] || (cache[id] = build(id));
+}
+function build(id) {
+  return (async () => {
     const st = STYLES[id], buf = await getBuf(st.file); if (!buf) return null;
     const g = await parseGlb(buf.slice(0)); if (!g) return null;
     const sc = g.scene || g.scenes[0]; sc.updateMatrixWorld(true);
@@ -257,7 +265,7 @@ function loadStyle(id) {
         if (g2.index) { const a = g2.index.array; for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } }
         const m = new T.SkinnedMesh(g2, o.material); m.name = o.name + "_mirror"; m.frustumCulled = false; o.parent.add(m); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); m.updateMatrixWorld(true); m.bind(o.skeleton, o.bindMatrix); } }
     const byMat = {}; sc.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; for (const m of [].concat(o.material)) { const b = byMat[m.name] = byMat[m.name] || { mat: m, meshes: [], twins: new Set() }; if (m !== b.mat) b.twins.add(m); else b.meshes.push(o); } });
-    for (const k in byMat) if (/^Bali \| sash/.test(k)) { const m = byMat[k].mat; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -6; }      // the sash always wins over the top it lies on
+    for (const k in byMat) if (/^Bali \| sash/.test(k) || k === "trim") { const m = byMat[k].mat; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -6; }      // the sash always wins over the top it lies on
     const info = {};      // material name → { mat, base (linear), u }
     for (const k in byMat) { const { mat, meshes } = byMat[k]; info[k] = { mat, base: baseOf(mat, meshes), u: rig(mat) }; byMat[k].twins.forEach(m => rig(m, info[k].u)); }      // a same-named material in an added part (the Jawa head's skin) moves with it
     for (const k in info) if (/baked/i.test(k)) { const r = domOf(info[k].mat); if (r) { info[k].base = r; info[k].masked = true; } }
@@ -265,7 +273,7 @@ function loadStyle(id) {
     const face = st.baked ? null : makeFace(sc, bones);
     const mixer = new T.AnimationMixer(sc), idle = g.animations.find(a => a.name === "Idle"); if (idle) mixer.clipAction(idle).play();
     return { scene: sc, info, face, mixer, flowerNodes: (() => { const out = []; if (st.flower) sc.traverse(o => { if (o.isMesh && (st.flower.hide.test(o.name) || st.flower.hide.test(o.parent && o.parent.name || ""))) out.push(o); }); return out; })() };
-  })());
+  })();
 }
 
 /* ---------- apply the saved choices to a loaded model ---------- */
@@ -378,6 +386,7 @@ function frame() {
 drawStyles(); drawPanel();
 return {
   warm() { return loadStyle(S.style); },
+  async look() { const M = await loadStyle(S.style, true); if (!M) return null; applyAll(M, S.style); M.mixer.stopAllAction(); return M.scene; },      // a fresh copy of her as dressed now, for the scene outside
   show() { host.hidden = false; layout(); if (!cur) wear(S.style); else applyAll(cur, S.style); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame); },
   hide() { shown = false; $("photo").hidden = true; },
   _debug: { get cur() { return cur; }, S, STYLES, models, setRot(a) { rotY = a; vel = 0; drag = { x: 0, r: a }; } }
