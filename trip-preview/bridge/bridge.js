@@ -404,7 +404,7 @@ function throwCone(upPx, sidePx, at) {
 }
 function find(key) {
   if (!found[key]) window.sfx?.("find");
-  if (found[key]) return; found[key] = true;
+  if (found[key]) return; found[key] = true; onFound();
   const s = SPOTS[key]; $(s.el).classList.add("pop"); $(s.slot).classList.add("got"); $(PATCH[key][0]).classList.add("on");      // the drawing is wiped from the picture: it is out here now
   const r = walkRange();
   if (key === "ibex") {
@@ -793,31 +793,46 @@ requestAnimationFrame(tick);
 { const c = document.createElement("div"); c.id = "count"; c.className = "count"; c.textContent = "찾은 것 0 / 3"; root.querySelector(".card").after(c); }
 /* while you search she teases you, and now and then lets slip a hint about one you have not found yet (Korean, with the English under it) */
 const LINES = {
-  taunt: [["찾았어?", "Found it?"], ["난 벌써 찾았지~", "Too easy~"]],
-  ibex: ["위를 봐!", "Look up!"],
-  cone: ["발밑!", "Look down!"],
-  bag: ["바게뜨는 왼쪽!", "Baguette, left!"],      // the third one is a baguette (key kept as "bag")
+  taunt: [["난 벌써 찾았지롱~", "Found 'em already~"], ["찾았어?", "Found it yet?"]],
+  ibex: ["고개를 들어 산을 보라!", "Lift your eyes to the mountain!"],
+  cone: ["발밑이 어둡다.", "It's darkest under your feet."],
+  bag: ["누가 바위에 뭘 두고 갔나 봐!", "Someone left something on the rocks!"],      // the baguette
+  stuck: ["힌트 줄까?", "Want a hint?"],
+  fast: [["벌써?! 눈 좋다!", "Already?! Sharp eyes!"], ["헉, 빠른데?", "Whoa, that was quick!"]],
+  record: ["신기록이야!", "That's a record!"],
   done: ["다 찾았다!", "All found!"] };
 const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
-let sayAt = 0, sayN = 0, sayOff = 0, saidDone = false;
+let sayAt = 0, sayN = 0, sayOff = 0, saidDone = false, huntT0 = 0, lastFindT = 0, asking = false;
 const sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.setAttribute("aria-live", "polite"); sayEl.innerHTML = "<b></b><small></small>";
-function say(line, ms) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = line[1]; sayEl.classList.add("on"); sayOff = clock.elapsedTime + ms / 1000; }
+function say(line, ms, ask) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = line[1]; sayEl.classList.add("on"); sayEl.classList.toggle("ask", !!ask); asking = !!ask; sayOff = clock.elapsedTime + ms / 1000; }
+/* stuck for a while → "힌트 줄까?"; tap it and one she has not found glints for a moment */
+sayEl.addEventListener("click", () => { if (!asking) return; asking = false; sayEl.classList.remove("on", "ask"); window.sfx?.("select");
+  const left = ["ibex", "cone", "bag"].filter(k => !found[k]); if (!left.length) return;
+  const el = $(SPOTS[left[Math.floor(Math.random() * left.length)]].el); el.classList.remove("hintme"); void el.offsetWidth; el.classList.add("hintme");
+  setTimeout(() => el.classList.remove("hintme"), 2600); lastFindT = clock.elapsedTime; });
+function onFound() {      // called from find(): too quick → she is impressed
+  const t = clock.elapsedTime, n = Object.keys(found).length, quick = t - (lastFindT || huntT0) < 6; lastFindT = t;
+  if (n === TOTAL) { if (t - huntT0 < 25) { saidDone = true; say(LINES.record, 2800); } return; }
+  if (quick) { say(LINES.fast[n % 2], 2400); sayAt = t + 6; } }
 function sayTick(time) {
   if (!sayEl.isConnected) $("app").appendChild(sayEl);
   const n = Object.keys(found).length;
   if (n === TOTAL && !saidDone && $("photo").hidden) { saidDone = true; say(LINES.done, 3200); }
-  if (!hunting()) { if (n < TOTAL) sayAt = 0; }
-  else if (!sayAt) sayAt = time + 4;      // a moment after the hunt starts
+  if (!hunting()) { if (n < TOTAL) { sayAt = 0; huntT0 = 0; } }
+  else if (!huntT0) { huntT0 = lastFindT = time; sayAt = time + 4; }      // a moment after the hunt starts
+  else if (!asking && time - lastFindT > 25 && time > sayOff + .5) say(LINES.stuck, 6000, true);      // nothing found for a while
   else if (time > sayAt && time > sayOff + 1) { const left = ["ibex", "cone", "bag"].filter(k => !found[k]);
     say(sayN % 2 === 0 ? LINES.taunt[(sayN / 2) % 2] : LINES[left[Math.floor(Math.random() * left.length)]], 3400); sayN++; sayAt = time + 7 + Math.random() * 3; }
   if (sayEl.classList.contains("on")) {
-    if (time > sayOff || !$("photo").hidden) sayEl.classList.remove("on");
+    if (time > sayOff || !$("photo").hidden) { sayEl.classList.remove("on", "ask"); if (asking) { asking = false; lastFindT = time - 10; } }      // unanswered: ask again a bit later
     const hd = doll.userData.bone("Head"), p = (hd ? hd.getWorldPosition(new THREE.Vector3()) : her.position.clone().setY(1.9)).project(camera), r = renderer.domElement.getBoundingClientRect();
     const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height; sayEl.style.left = Math.max(96, Math.min(r.width - 96, x)) + "px"; sayEl.style.top = Math.max(150, y - 56) + "px"; }
 }
 { const st = document.createElement("style"); st.textContent = `
-.say { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% + 4px)); opacity: 0; pointer-events: none; max-width: 190px; padding: 7px 10px 6px; text-align: center; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--lift); font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; transition: opacity .25s var(--ease), transform .3s var(--ease); }
+.say { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% + 4px)); opacity: 0; pointer-events: none; max-width: 200px; padding: 7px 10px 6px; text-align: center; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--lift); font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; transition: opacity .25s var(--ease), transform .3s var(--ease); }
 .say.on { opacity: 1; transform: translate(-50%, -100%); }
+.say.ask { pointer-events: auto; cursor: pointer; border-color: var(--accent); }
+.say.ask b::after { content: " ▶"; color: var(--accent); }
 .say::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 6px; margin-left: -4px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .say b { display: block; font-weight: 400; font-size: 12px; line-height: 1.35; word-break: keep-all; }
 .say small { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-soft); }
