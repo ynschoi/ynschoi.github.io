@@ -1,0 +1,374 @@
+/* 케바야 꾸미기 — Borobudur. Four kebaya styles (자와 · 순다 · 발리 · 엔침); every garment part, her skin, hair, lips,
+   blush, eye shadow and the hair flower can be recoloured. One model per style (same skeleton), loaded on demand.
+   Recolouring keeps each part's own shading: the texel's brightness is kept and the hue replaced (or, for batik, the
+   whole pattern is hue-shifted so the motif survives). */
+window.startDress = function (host, onExit) {
+"use strict";
+const T = THREE;
+const root = host.attachShadow({ mode: "open" });
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- palettes (sRGB). null = "없음" ---------- */
+const CLOTH = ["#f4ecd8", "#f6d24a", "#e98a3a", "#c8323c", "#b8337a", "#f0a3b6", "#9b7cc8", "#3c4f9a", "#2a8c82", "#5d8f3e", "#6b4330", "#2a2428"];
+const BATIK = ["#6b4330", "#5e2f6e", "#2c3e7a", "#2f6b4f", "#8e2a2a", "#2a2428", "#b07a2a"];
+const GOLD = ["#d4a537", "#e8e2d0", "#c0c0c8", "#b87333"];
+const HAIR = ["#1e1a1a", "#3b2a24", "#6b4230", "#8a4b2a", "#b98a4a", "#e2c27a", "#d98fb0", "#8e8e96"];
+const SKIN = ["#f7dcc6", "#e9b896", "#d39a6f", "#b07548", "#86542f", "#5c3820"];
+const LIP = ["#e67a8c", "#ef7d5a", "#b3202e", "#7e2c4f", "#c98a7a"];
+const BLUSH = ["#f48fa6", "#f6a582", "#ef6f73", "#d873a8"];
+const SHADOW = ["#c9a24a", "#8a5a3c", "#e08aa6", "#7d4f8f", "#5b8fc9"];
+const FLOWER = ["#fbfaf3", "#f6d24a", "#f48fb1", "#d8323c", "#a77cd0"];
+
+const SHOE = { k: "shoe", label: "구두", mats: ["Sunda | shoe"], pal: CLOTH };
+const STYLES = {
+  jawa: { name: "자와", file: "kebaya.json", parts: [
+    { k: "top", label: "케바야", mats: ["lace"], pal: CLOTH },
+    { k: "sleeve", label: "소매 레이스", mats: ["sleevelace"], pal: CLOTH },
+    { k: "sash", label: "허리띠", mats: ["trim"], pal: CLOTH },
+    { k: "batik", label: "바틱", mats: ["batik"], pal: BATIK, mode: 2 },
+    { k: "hem", label: "금단", mats: ["border"], pal: GOLD, mode: 2 },
+    { k: "shoe", label: "샌들", mats: ["black"], pal: CLOTH }] },
+  sunda: { name: "순다", file: "dress/sunda.json", parts: [
+    { k: "top", label: "케바야", mats: ["Sunda | ivory"], pal: CLOTH },
+    { k: "edge", label: "앞단", mats: ["Sunda | edge"], pal: CLOTH },
+    { k: "inner", label: "안감", mats: ["Sunda | inner"], pal: CLOTH },
+    { k: "emb", label: "자수", mats: ["Sunda | embroidery"], pal: CLOTH },
+    { k: "brooch", label: "브로치", mats: ["Sunda | gold", "Sunda | gold_light"], pal: GOLD, mode: 2 },
+    { k: "batik", label: "바틱", mats: ["Sunda | batik"], pal: BATIK, mode: 2 },
+    { k: "band", label: "허리단", mats: ["Sunda | brown"], pal: CLOTH }, SHOE] },
+  bali: { name: "발리", file: "dress/bali.json", extra: "dress/frangi.json", parts: [
+    { k: "top", label: "상의", mats: ["Bali | yellow"], pal: CLOTH },
+    { k: "trim", label: "앞단 · 단추", mats: ["Bali | yellow_trim"], pal: CLOTH },
+    { k: "sash", label: "허리띠", mats: ["Bali | sash", "Bali | sash_dark"], pal: CLOTH },
+    { k: "batik", label: "바틱", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2 },
+    { k: "edge", label: "치마단", mats: ["Bali | skirt_edge"], pal: CLOTH }, SHOE],
+    flower: { mats: ["Bali hair | petal"], hide: /frangipani/i } },
+  encim: { name: "엔침", file: "dress/encim.json", parts: [
+    { k: "top", label: "블라우스", mats: ["Encim | cream floral embroidery"], pal: CLOTH },
+    { k: "cuff", label: "소매 자수", mats: ["Encim | embroidered sleeve cuffs"], pal: CLOTH },
+    { k: "batik", label: "바틱", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2, def: 3 },     // a green batik by default, so it reads apart from 발리
+    { k: "edge", label: "치마단", mats: ["Bali | skirt_edge"], pal: CLOTH }, SHOE],
+    flower: { mats: ["Encim | rose pink petals", "Encim | pink petal highlights"], hide: /^Encim_(hair_flower|gold_stamen|stamen_tip)/ } } };
+const ORDER = ["jawa", "sunda", "bali", "encim"];
+/* her own look: the same on every style */
+const LOOK = [
+  { k: "skin", label: "피부", mats: ["Skin | warm peach | tonal vertex shades", "Sunda | skin"], pal: SKIN },
+  { k: "hair", label: "머리색", mats: ["Hair | dark espresso brown | tonal vertex shades", "hair", "hairlight"], pal: HAIR },
+  { k: "lip", label: "립", mats: ["Smile | muted brick rose"], pal: LIP },
+  { k: "blush", label: "볼터치", decal: "blush", pal: BLUSH, none: true },
+  { k: "shadow", label: "아이섀도", decal: "shadow", pal: SHADOW, none: true },
+  { k: "flower", label: "머리꽃", flower: true, pal: FLOWER, none: true, orig: true }];
+
+/* ---------- saved choices ---------- */
+let S = (() => { try { return JSON.parse(localStorage.getItem("dress") || "{}"); } catch (e) { return {}; } })();
+S.style = STYLES[S.style] ? S.style : "jawa"; S.look = S.look || {}; S.cloth = S.cloth || {};
+const save = () => { try { localStorage.setItem("dress", JSON.stringify(S)); } catch (e) {} };
+const cloth = (st) => S.cloth[st] = S.cloth[st] || {};
+let tab = "cloth";
+
+/* ---------- markup ---------- */
+root.innerHTML = `<style>
+:host { --paper: #fbf8f1; --ink: #2b241e; --ink-soft: #74695d; --line: rgba(43,36,30,.2); --lift: 0 6px 20px rgba(20,12,6,.25); --r: 6px; --accent: #e3a535; --ease: cubic-bezier(.22,1,.36,1);
+  --px: "Galmuri11", "Apple SD Gothic Neo", sans-serif; --panel: 47%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+#app { position: absolute; inset: 0; overflow: hidden; font-family: var(--px); color: var(--ink); background: #2a1d14 url("bg/borobudur.jpg") center top / cover no-repeat; -webkit-tap-highlight-color: transparent; }
+#stage { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--panel) - 14px); touch-action: none; cursor: grab; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+.back { position: absolute; z-index: 3; left: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px); width: 44px; height: 44px; padding: 4px; border: 0; cursor: pointer;
+  background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box; background-origin: content-box; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+.back.spin { animation: gSpin .8s steps(16) 1; }
+@keyframes gSpin { to { background-position: -576px 0; } }
+.title { position: absolute; z-index: 3; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 18px); transform: translateX(-50%); margin: 0; padding: 6px 12px 5px; white-space: nowrap;
+  background: var(--paper); border-radius: var(--r); box-shadow: var(--lift); font-size: 12px; font-weight: 400; }
+.snap { position: absolute; z-index: 3; right: 10px; bottom: calc(var(--panel) + 2px); width: 64px; height: 50px; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+.snap img { width: 64px; height: auto; image-rendering: pixelated; }
+.wait { position: absolute; z-index: 2; left: 50%; top: 40%; transform: translateX(-50%); padding: 6px 12px 5px; background: var(--paper); border-radius: var(--r); font-size: 12px; box-shadow: var(--lift); }
+.panel { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--panel); display: flex; flex-direction: column; background: var(--paper); border-radius: 14px 14px 0 0; box-shadow: 0 -4px 18px rgba(20,12,6,.22);
+  padding: 12px 0 env(safe-area-inset-bottom, 0px); }
+.styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 14px; }
+.styles button { height: 38px; border: 1px solid var(--line); border-radius: var(--r); background: transparent; color: var(--ink); font: 12px var(--px); cursor: pointer; transition: background .15s, color .15s; }
+.styles button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tabs { display: flex; gap: 18px; padding: 12px 16px 2px; border-bottom: 1px solid var(--line); }
+.tabs button { position: relative; padding: 4px 0 9px; border: 0; background: none; color: var(--ink-soft); font: 12px var(--px); cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--ink); }
+.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+.rows { flex: 1; overflow-y: auto; padding: 2px 0 16px; overscroll-behavior: contain; }
+.row { padding: 10px 0 0; }
+.row > span { display: block; padding: 0 16px 6px; font-size: 10px; color: var(--ink-soft); }
+.sw { display: flex; gap: 8px; overflow-x: auto; padding: 3px 16px 4px; scrollbar-width: none; }
+.sw::-webkit-scrollbar { display: none; }
+.sw button { flex: 0 0 auto; position: relative; width: 34px; height: 34px; padding: 0; border: 1px solid rgba(0,0,0,.16); border-radius: var(--r); cursor: pointer; transition: transform .15s var(--ease); }
+.sw button:active { transform: scale(.92); }
+.sw button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.sw button.orig::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.sw button.none { background: var(--paper) linear-gradient(135deg, transparent 46%, #c8323c 46% 54%, transparent 54%); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.flash { position: absolute; inset: 0; z-index: 6; background: #fff; opacity: 0; pointer-events: none; transition: opacity .5s; }
+.flash.on { opacity: 1; transition: none; }
+.photo { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(8,10,20,.72); padding: 16px; cursor: pointer; }
+.photo figure { margin: 0; background: #fffdf6; padding: 12px 12px 10px; box-shadow: 0 10px 30px rgba(0,0,0,.5); transform: rotate(-2deg); animation: develop .5s var(--ease); width: min(78%, 320px); }
+.photo canvas { display: block; width: 100%; height: auto; }
+.photo figcaption { padding-top: 10px; text-align: center; font-size: 12px; letter-spacing: 1px; color: #3a2e22; }
+.photo figcaption small { display: block; margin-top: 6px; font-size: 10px; color: var(--ink-soft); letter-spacing: 0; }
+@keyframes develop { from { transform: rotate(4deg) translateY(40px) scale(.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .photo figure, .back.spin { animation: none; } }
+</style>
+<div id="app">
+  <div id="stage" aria-label="케바야를 입은 나. 끌면 돌아가요."></div>
+  <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
+  <p class="title">케바야 입어보기</p>
+  <p class="wait" id="wait" hidden>갈아입는 중…</p>
+  <button class="snap" id="snap" type="button" aria-label="사진 찍기"><img src="bridge/camera.png?v=3" alt=""></button>
+  <div class="panel">
+    <div class="styles" id="styles" role="group" aria-label="스타일"></div>
+    <div class="tabs" role="tablist"><button type="button" role="tab" id="tCloth">옷</button><button type="button" role="tab" id="tLook">화장 · 헤어</button></div>
+    <div class="rows" id="rows" role="tabpanel"></div>
+  </div>
+  <div class="photo" id="photo" hidden><figure><canvas id="shot"></canvas><figcaption>BOROBUDUR, INDONESIA<small>SEP 2025 · 눌러서 닫기</small></figcaption></figure></div>
+  <div class="flash" id="flash"></div>
+</div>`;
+const $ = (id) => root.getElementById(id);
+$("back").addEventListener("click", () => { const b = $("back"); if (b.classList.contains("spin")) return; window.sfx?.("tap"); b.classList.add("spin");
+  setTimeout(() => { b.classList.remove("spin"); onExit(); }, reduceMotion ? 0 : 420); });
+
+/* ---------- three ---------- */
+const stage = $("stage");
+const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.outputEncoding = T.sRGBEncoding; renderer.setClearColor(0, 0);
+stage.appendChild(renderer.domElement);
+const scene = new T.Scene();
+scene.add(new T.HemisphereLight(0xfff6ea, 0x8a7a6a, 1.1));
+const sun = new T.DirectionalLight(0xffffff, .8); sun.position.set(2, 4, 5); scene.add(sun);
+const camera = new T.PerspectiveCamera(26, 1, .1, 50);
+const spot = new T.Mesh(new T.CircleGeometry(.42, 28), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .28, depthWrite: false }));
+spot.rotation.x = -Math.PI / 2; spot.scale.y = .55; spot.position.y = .003; scene.add(spot);
+const holder = new T.Group(); scene.add(holder);
+const clock = new T.Clock();
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  const top = Math.min(.24, 64 / h), bot = .1, fit = 2.45 / (1 - top - bot), cy = 1.225 + (top - bot) / 2 * fit;      // her whole height, clear of the title above and the panel below
+  const dist = (fit / 2) / Math.tan(T.MathUtils.degToRad(camera.fov / 2)) / Math.min(1, camera.aspect / .42);
+  camera.position.set(0, cy, dist); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix();
+}
+new ResizeObserver(layout).observe(stage);
+
+/* ---------- recolour shader: brightness kept, colour replaced (1) or the whole pattern hue-shifted (2) ---------- */
+const DECL = `uniform float uMode; uniform vec3 uTint; uniform float uBase; uniform vec3 uShift; uniform float uHue;
+vec3 dz_hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); float e=1e-6; return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x); }
+vec3 dz_rgb(vec3 c){ vec4 K=vec4(1.,2./3.,1./3.,3.); vec3 p=abs(fract(c.xxx+K.xyz)*6.-K.www); return c.z*mix(K.xxx,clamp(p-K.xxx,0.,1.),c.y); }
+`;
+const BODY = `
+if (uMode > .5) { vec3 c = diffuseColor.rgb;
+  if (uMode < 1.5) { float l = dot(c, vec3(.2126, .7152, .0722)); diffuseColor.rgb = min(uTint * (l / max(uBase, 1e-4)), vec3(1.)); }
+  else { vec3 h = dz_hsv(c); float w = 1. - smoothstep(uHue * 1.35, uHue * 2.2, h.z);      // only the ground colour moves; the lighter motif (gold leaf, cream flowers) stays
+    h.x = fract(h.x + uShift.x * w); h.y = clamp(h.y * mix(1., uShift.y, w), 0., 1.); h.z = clamp(h.z * mix(1., uShift.z, w), 0., 1.); diffuseColor.rgb = dz_rgb(h); } }
+`;
+function rig(m) {
+  if (m.userData.dz) return m.userData.dz;
+  const u = m.userData.dz = { uMode: { value: 0 }, uTint: { value: new T.Color() }, uBase: { value: .5 }, uShift: { value: new T.Vector3(0, 1, 1) }, uHue: { value: 0 } };
+  m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, u);
+    sh.fragmentShader = sh.fragmentShader.replace("void main() {", DECL + "void main() {").replace("#include <map_fragment>", "#include <map_fragment>" + BODY); };
+  m.customProgramCacheKey = () => "dress1"; m.needsUpdate = true; return u;
+}
+/* the mean colour (linear) each material actually shows: read off its texture at its own UVs */
+const texCache = new Map();
+const lin = (c) => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+function texData(tex) {
+  if (texCache.has(tex)) return texCache.get(tex);
+  let d = null; try { const im = tex.image, w = Math.min(512, im.width), h = Math.min(512, im.height), c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h); d = { w, h, px: x.getImageData(0, 0, w, h).data }; } catch (e) {}
+  texCache.set(tex, d); return d;
+}
+const unq = (a, x) => (a.normalized && Math.abs(x) > 1.0001) ? x / (a.array instanceof Uint16Array ? 65535 : a.array instanceof Uint8Array ? 255 : a.array instanceof Int16Array ? 32767 : 1) : x;
+function baseOf(mat, meshes) {
+  const d = mat.map && texData(mat.map); if (!d) return mat.color.clone();
+  const S3 = [];
+  for (const m of meshes) { const uv = m.geometry.attributes.uv; if (!uv) continue; const step = Math.max(1, Math.floor(uv.count / 400));
+    for (let i = 0; i < uv.count; i += step) { let u = unq(uv, uv.getX(i)), v = unq(uv, uv.getY(i)); u -= Math.floor(u); v -= Math.floor(v);
+      const k = (Math.min(d.h - 1, Math.floor(v * d.h)) * d.w + Math.min(d.w - 1, Math.floor(u * d.w))) * 4; S3.push([lin(d.px[k] / 255), lin(d.px[k + 1] / 255), lin(d.px[k + 2] / 255)]); } }
+  if (!S3.length) return mat.color.clone();
+  const avg = (L) => new T.Color(L.reduce((s, c) => s + c[0], 0) / L.length, L.reduce((s, c) => s + c[1], 0) / L.length, L.reduce((s, c) => s + c[2], 0) / L.length).multiply(mat.color);
+  const out = avg(S3), lm = lum(out);
+  out.ground = avg(S3.filter(c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2] <= lm * 1.05).concat([[out.r, out.g, out.b]]));      // the darker ground of a patterned cloth, without its motif
+  return out;
+}
+const lum = (c) => .2126 * c.r + .7152 * c.g + .0722 * c.b;
+const hsvOf = (c) => { const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), d = mx - mn; let h = 0;
+  if (d > 1e-6) h = mx === c.r ? ((c.g - c.b) / d) % 6 : mx === c.g ? (c.b - c.r) / d + 2 : (c.r - c.g) / d + 4; return { h: ((h / 6) + 1) % 1, s: mx ? d / mx : 0, v: mx }; };
+const linColor = (hex) => new T.Color(hex);      // three r147: Color(hex) is sRGB in, converted only with ColorManagement… do it by hand below
+const toLin = (hex) => { const c = new T.Color(hex); return new T.Color(lin(c.r), lin(c.g), lin(c.b)); };
+
+/* ---------- makeup decals: soft pads on the face, riding on her head bone ---------- */
+let padTex = null;
+function pad() {
+  if (padTex) return padTex;
+  const c = document.createElement("canvas"); c.width = 128; c.height = 64; const x = c.getContext("2d");
+  const g = x.createRadialGradient(64, 32, 4, 64, 32, 46); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.55, "rgba(255,255,255,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.save(); x.scale(1, .62); x.fillStyle = g; x.fillRect(0, 0, 128, 104); x.restore();
+  padTex = new T.CanvasTexture(c); padTex.encoding = T.sRGBEncoding; return padTex;
+}
+/* eye shadow: a soft patch around the eye with the eye itself cut out, so it never covers her eye */
+let ringTex = null;
+function ring(fw, fh, fy) {
+  if (ringTex) return ringTex;
+  const W = 128, H = 128, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const g = x.createRadialGradient(W / 2, H * .42, 6, W / 2, H * .42, W * .5); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.7, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = "destination-out"; x.fillStyle = "#000";
+  x.fillRect(W * (1 - fw) / 2, H * (1 - fh) / 2 + H * fy, W * fw, H * fh);
+  ringTex = new T.CanvasTexture(c); ringTex.encoding = T.sRGBEncoding; return ringTex;
+}
+/* where things are on her face, measured off the model (world units, standing at the origin): every style shares this head */
+const FACE = { z: .226, eye: { x: .14, y: 1.93, w: .075, h: .113 }, cheek: { x: .17, y: 1.848, w: .11, h: .056 } };
+function makeFace(g, bones) {
+  const head = bones.Head; if (!head) return null;
+  const hq = head.getWorldQuaternion(new T.Quaternion()).invert(), hs = head.getWorldScale(new T.Vector3());
+  const mk = (x, y, w, h, z, op, tex) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex || pad(), transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    m.position.copy(head.worldToLocal(new T.Vector3(x, y, z))); m.quaternion.copy(hq); m.scale.set(1 / hs.x, 1 / hs.y, 1 / hs.z); m.visible = false; m.renderOrder = 2; head.add(m); return m; };
+  const blush = [], shadow = [], E = FACE.eye, C = FACE.cheek;
+  for (const sx of [-1, 1]) {
+    blush.push(mk(sx * C.x, C.y, C.w, C.h, FACE.z + .001, .6));
+    const sw = E.w * 1.9, sh = E.h * 1.45, up = E.h * .2;      // the patch reaches past the eye mostly upward
+    shadow.push(mk(sx * E.x, E.y + up, sw, sh, FACE.z + .001, .8, ring((E.w + .02) / sw, (E.h + .024) / sh, (up - .012) / sh)));      // the hole takes in her brow too
+  }
+  return { blush, shadow };
+}
+
+/* ---------- one model per style ---------- */
+const parseGlb = (buf) => new Promise((res) => new T.GLTFLoader().parse(buf, "", res, () => res(null)));
+const getBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; }).catch(() => null));
+const cache = {};
+function loadStyle(id) {
+  return cache[id] || (cache[id] = (async () => {
+    const st = STYLES[id], buf = await getBuf(st.file); if (!buf) return null;
+    const g = await parseGlb(buf.slice(0)); if (!g) return null;
+    const sc = g.scene || g.scenes[0]; sc.updateMatrixWorld(true);
+    const bones = {}; sc.traverse(o => { if (o.isBone) bones[o.name.replace(/_\d+$/, "")] = bones[o.name.replace(/_\d+$/, "")] || o; });
+    if (st.extra) {      // the frangipani is its own file: bind it to this body's bones
+      const eb = await getBuf(st.extra), e = eb && await parseGlb(eb.slice(0));
+      if (e) { const es = e.scene || e.scenes[0]; es.updateMatrixWorld(true); const sk = []; es.traverse(o => { if (o.isSkinnedMesh) sk.push(o); });
+        for (const sm of sk) { const bs = sm.skeleton.bones.map(b => bones[b.name.replace(/_\d+$/, "")]); if (bs.some(x => !x)) continue;
+          sc.attach(sm); sm.updateMatrixWorld(true); const skel = new T.Skeleton(bs); skel.calculateInverses(); sm.bind(skel, sm.matrixWorld); } } }
+    const byMat = {}; sc.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; for (const m of [].concat(o.material)) { (byMat[m.name] = byMat[m.name] || { mat: m, meshes: [] }).meshes.push(o); } });
+    const info = {};      // material name → { mat, base (linear), u }
+    for (const k in byMat) { const { mat, meshes } = byMat[k]; info[k] = { mat, base: baseOf(mat, meshes), u: rig(mat) }; }
+    const face = makeFace(sc, bones);
+    const mixer = new T.AnimationMixer(sc), idle = g.animations.find(a => a.name === "Idle"); if (idle) mixer.clipAction(idle).play();
+    return { scene: sc, info, face, mixer, flowerNodes: (() => { const out = []; if (st.flower) sc.traverse(o => { if (o.isMesh && (st.flower.hide.test(o.name) || st.flower.hide.test(o.parent && o.parent.name || ""))) out.push(o); }); return out; })() };
+  })());
+}
+
+/* ---------- apply the saved choices to a loaded model ---------- */
+function paint(M, mats, mode, hex) {
+  const list = mats.map(n => M.info[n]).filter(Boolean); if (!list.length) return;
+  const b0 = list[0].base;
+  for (const it of list) {
+    const u = it.u;
+    if (hex == null) { u.uMode.value = 0; continue; }
+    const t = toLin(hex);
+    if (mode === 2) { const a = hsvOf(b0.ground || b0), z = hsvOf(t); u.uMode.value = 2; u.uHue.value = a.v; u.uShift.value.set(z.h - a.h, a.s > .05 ? Math.min(3, z.s / a.s) : 1, a.v > .01 ? Math.min(4, z.v / a.v) : 1); }
+    else { u.uMode.value = 1; u.uTint.value.copy(t); u.uBase.value = Math.max(.02, lum(b0)); }
+  }
+}
+function applyAll(M, id) {
+  const st = STYLES[id], c = cloth(id);
+  for (const p of st.parts) { const i = c[p.k] ?? p.def ?? -1; paint(M, p.mats, p.mode || 1, i >= 0 ? p.pal[i] : null); }
+  for (const p of LOOK) {
+    const i = S.look[p.k] ?? -1;
+    if (p.mats) paint(M, p.mats, 1, i >= 0 ? p.pal[i] : null);
+    else if (p.decal && M.face) { for (const m of M.face[p.decal]) { m.visible = i >= 0; if (i >= 0) m.material.color.set(p.pal[i]); } }
+    else if (p.flower && st.flower) { const fi = c.flower ?? -1;      // -2 = none, -1 = as made, n = colour
+      M.flowerNodes.forEach(o => { o.visible = fi !== -2; }); paint(M, st.flower.mats, 1, fi >= 0 ? p.pal[fi] : null); }
+  }
+}
+
+/* ---------- the panel ---------- */
+function swatches(row, pal, cur, pick, opt) {
+  const sw = document.createElement("div"); sw.className = "sw"; row.append(sw);
+  const add = (cls, bg, idx, label) => { const b = document.createElement("button"); b.type = "button"; if (cls) b.className = cls; if (bg) b.style.background = bg;
+    b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", String(cur === idx)); b.addEventListener("click", () => { window.sfx?.("tap"); pick(idx); }); sw.append(b); };
+  if (opt.none) add("none", "", -2, "없음");
+  if (opt.orig !== false) add("orig", opt.origBg || "#ddd", -1, "원래 색");
+  pal.forEach((hex, i) => add("", hex, i, hex));
+}
+const srgbHex = (c) => "#" + new T.Color(Math.pow(c.r, 1 / 2.2), Math.pow(c.g, 1 / 2.2), Math.pow(c.b, 1 / 2.2)).getHexString();
+function drawPanel() {
+  const st = STYLES[S.style], rows = $("rows"); rows.replaceChildren();
+  $("tCloth").setAttribute("aria-selected", String(tab === "cloth")); $("tLook").setAttribute("aria-selected", String(tab === "look"));
+  const M = models[S.style];
+  const origBg = (mats, ground) => { const it = M && mats && M.info[mats[0]]; return it ? srgbHex(ground && it.base.ground || it.base) : "#ddd"; };
+  const mkRow = (label) => { const r = document.createElement("div"); r.className = "row"; const s = document.createElement("span"); s.textContent = label; r.append(s); rows.append(r); return r; };
+  if (tab === "cloth") {
+    const c = cloth(S.style);
+    for (const p of st.parts) swatches(mkRow(p.label), p.pal, c[p.k] ?? p.def ?? -1, (i) => { c[p.k] = i; save(); refresh(); }, { origBg: origBg(p.mats, p.mode === 2) });
+  } else {
+    for (const p of LOOK) {
+      if (p.flower && !st.flower) continue;
+      if (p.flower) { const c = cloth(S.style); swatches(mkRow(p.label), p.pal, c.flower ?? -1, (i) => { c.flower = i; save(); refresh(); }, { none: true, origBg: origBg(st.flower.mats) }); continue; }
+      if (p.decal) { swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -2, (i) => { S.look[p.k] = i; save(); refresh(); }, { none: true, orig: false }); continue; }
+      swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -1, (i) => { S.look[p.k] = i; save(); refresh(); }, { origBg: origBg(p.mats) });
+    }
+  }
+}
+function drawStyles() {
+  const box = $("styles"); box.replaceChildren();
+  for (const id of ORDER) { const b = document.createElement("button"); b.type = "button"; b.textContent = STYLES[id].name; b.setAttribute("aria-pressed", String(S.style === id));
+    b.addEventListener("click", () => { if (S.style === id) return; window.sfx?.("select"); S.style = id; save(); drawStyles(); wear(id, true); }); box.append(b); }
+}
+$("tCloth").addEventListener("click", () => { tab = "cloth"; drawPanel(); });
+$("tLook").addEventListener("click", () => { tab = "look"; drawPanel(); });
+const models = {};
+let cur = null, twirl = 0;
+function refresh() { if (cur) { for (const p of LOOK) if (p.decal && (S.look[p.k] ?? -2) === -2) S.look[p.k] = -2; applyAll(cur, S.style); } drawPanel(); }
+function wear(id, spin) {
+  $("wait").hidden = !!models[id];
+  loadStyle(id).then(M => { if (!M || S.style !== id) return; models[id] = M; $("wait").hidden = true;
+    if (cur && cur.scene.parent) holder.remove(cur.scene); cur = M; holder.add(M.scene);
+    if (!(S.look.blush >= -2)) S.look.blush = -2; if (!(S.look.shadow >= -2)) S.look.shadow = -2;
+    applyAll(M, id); drawPanel(); if (spin && !reduceMotion) twirl = 1; });
+  drawPanel();
+}
+
+/* ---------- turn her by dragging ---------- */
+let rotY = 0, vel = 0, drag = null;
+stage.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, r: rotY }; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; });
+stage.addEventListener("pointermove", (e) => { if (!drag) return; const nr = drag.r + (e.clientX - drag.x) * .012; vel = nr - rotY; rotY = nr; });
+const endDrag = () => { drag = null; stage.style.cursor = ""; };
+stage.addEventListener("pointerup", endDrag); stage.addEventListener("pointercancel", endDrag);
+
+/* ---------- photo ---------- */
+const bgImg = new Image(); bgImg.src = "bg/borobudur.jpg";
+$("snap").addEventListener("click", () => {
+  window.sfx?.("snap");
+  const app = $("app"), W = app.clientWidth, Hh = app.clientHeight, sw = stage.clientWidth, sh = stage.clientHeight, side = Math.min(sw, sh), sx = (sw - side) / 2, sy = (sh - side) / 2;
+  const c = $("shot"), pr = 2, x = c.getContext("2d"); c.width = c.height = Math.round(side * pr); x.setTransform(pr, 0, 0, pr, -sx * pr, -sy * pr);
+  if (bgImg.complete && bgImg.naturalWidth) { const s = Math.max(W / bgImg.naturalWidth, Hh / bgImg.naturalHeight), dw = bgImg.naturalWidth * s; x.drawImage(bgImg, (W - dw) / 2, 0, dw, bgImg.naturalHeight * s); }
+  else { x.fillStyle = "#2a1d14"; x.fillRect(0, 0, W, Hh); }
+  renderer.render(scene, camera); x.drawImage(renderer.domElement, 0, 0, sw, sh);
+  $("flash").classList.add("on"); requestAnimationFrame(() => requestAnimationFrame(() => $("flash").classList.remove("on")));
+  $("photo").hidden = false;
+  const t = document.createElement("canvas"), n = 420; t.width = t.height = n; t.getContext("2d").drawImage(c, 0, 0, n, n);      // a small copy goes into the treasure chest
+  host.dispatchEvent(new CustomEvent("snap", { detail: t.toDataURL("image/jpeg", .82) }));
+});
+$("photo").addEventListener("click", () => { $("photo").hidden = true; });
+
+/* ---------- loop ---------- */
+let shown = false, raf = 0;
+function frame() {
+  raf = shown ? requestAnimationFrame(frame) : 0;
+  const dt = Math.min(.05, clock.getDelta());
+  if (cur) cur.mixer.update(dt);
+  if (!drag) { rotY += vel; vel *= .92; if (Math.abs(vel) < 1e-4) { vel = 0; rotY += (Math.round(rotY / (Math.PI * 2)) * Math.PI * 2 - rotY) * .04; } }      // she eases back to face you
+  if (twirl > 0) { twirl = Math.max(0, twirl - dt / .7); }
+  holder.rotation.y = rotY + (1 - Math.pow(1 - twirl, 3)) * Math.PI * 2 * (twirl > 0 ? 1 : 0);
+  renderer.render(scene, camera);
+}
+drawStyles(); drawPanel();
+return {
+  warm() { return loadStyle(S.style); },
+  show() { host.hidden = false; layout(); if (!cur) wear(S.style); else applyAll(cur, S.style); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame); },
+  hide() { shown = false; $("photo").hidden = true; },
+  _debug: { get cur() { return cur; }, S, STYLES, models }
+};
+};

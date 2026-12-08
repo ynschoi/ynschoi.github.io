@@ -196,8 +196,9 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 @keyframes bubIn { from { opacity: 0; transform: translate(-50%, -85%); } }
 #dim { position: absolute; inset: 0; z-index: 21; background: #05060f; opacity: 0; pointer-events: none; transition: opacity .55s cubic-bezier(.22,1,.36,1); }
 #dim.on { opacity: 1; }
-#bridgeHost { position: absolute; inset: 0; z-index: 20; opacity: 0; background: #0b0f1e; }
-#bridgeHost.on { opacity: 1; }
+#bridgeHost, #dressHost { position: absolute; inset: 0; z-index: 20; opacity: 0; background: #0b0f1e; }
+#bridgeHost.on, #dressHost.on { opacity: 1; transition: opacity .45s cubic-bezier(.22,1,.36,1); }
+#dressHost { background: #2a1d14; }
 #app.entering #stage, #app.entering .actions, #app.entering .top, #app.entering #labels { transition: opacity .9s cubic-bezier(.22,1,.36,1), transform 1.2s cubic-bezier(.22,1,.36,1); opacity: 0; transform: translateY(22%); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { #portal::before, #portal::after, #portal span { animation: none; } #portal::before { transform: none; opacity: 1; } }
 /* hearts */
@@ -427,7 +428,7 @@ html, body { background: #1c1410 !important; }
     <p class="troveHelp">밀어서 뒤적이기 · 톡 누르면 뒷면</p>
     <button class="x px-box troveX" id="troveX" type="button" aria-label="닫기">X</button>
   </div>
-  <div id="bridgeHost" hidden></div><div id="dim"></div>
+  <div id="bridgeHost" hidden></div><div id="dressHost" hidden></div><div id="dim"></div>
   <div class="album" id="album" hidden role="dialog" aria-modal="true" aria-label="여행 앨범">
     <button class="x px-box" id="albumX" type="button" aria-label="닫기">X</button>
     <div class="big"><img id="albumImg" alt=""><p id="albumCap"></p></div>
@@ -1596,13 +1597,18 @@ function showPlace() { $("placeName").textContent = EN[here.id] || here.name; $(
   const hasChest = true; $("place").hidden = true; $("chest").hidden = false;      // where there is a place to step into, a treasure chest stands in for the card
   $("chest").classList.toggle("isOpen", !!TROVE[here.id] && (SNAPS[here.id] || []).length > 0); }
 /* ---- treasure chest: shut until you have been in and taken a photo; then it opens, and inside are your photos to rummage through ---- */
-const TROVE = { malagahike: {
+const TROVE = { borobudur: { real: [], info: ["BOROBUDUR, INDONESIA", "2025.09", "케바야 입어보기"] }, malagahike: {
   real: [   // her own photos from the trip: send them over and they go here (file, caption, the note on the back)
     { src: "photos/spain1.jpg", cap: "El Saltillo", note: "여기에 이 사진에 대한 내 코멘트가 들어가요." },
     { src: "photos/spain2.jpg", cap: "출렁다리 위에서", note: "여기에 이 사진에 대한 내 코멘트가 들어가요." },
     { src: "photos/spain3.jpg", cap: "산양 만난 날", note: "여기에 이 사진에 대한 내 코멘트가 들어가요." }],
   info: ["EL SALTILLO, SPAIN", "2026.08", "코스 · (여기에 코스)", "소요 · (여기에 시간)", "가는 법 · (여기에 교통)", "문의 · (여기에 연락처)"] } };
 const SNAPS = (() => { try { return JSON.parse(localStorage.getItem("tripSnaps") || "{}"); } catch (e) { return {}; } })();
+$("dressHost").addEventListener("snap", (e) => {      // a photo from the kebaya fitting goes into Borobudur's chest
+  const a = SNAPS.borobudur = SNAPS.borobudur || []; a.unshift({ src: e.detail, t: Date.now() }); a.length = Math.min(a.length, 6);
+  try { localStorage.setItem("tripSnaps", JSON.stringify(SNAPS)); } catch (err) {}
+  showPlace();
+});
 $("bridgeHost").addEventListener("snap", (e) => {
   const a = SNAPS.malagahike = SNAPS.malagahike || []; a.unshift({ src: e.detail, t: Date.now() }); a.length = Math.min(a.length, 6);
   try { localStorage.setItem("tripSnaps", JSON.stringify(SNAPS)); } catch (err) {}
@@ -1903,7 +1909,8 @@ function setSky(id, instant, dur) {
 }
 
 /* ---- stepping into a place: at the Malaga bridge the picture shows a ring; press it and she walks in, and the bridge scene opens ---- */
-const ENTER = { malagahike: { vx: .497, vy: .478, w: 1087, h: 1447 } };          // where on that picture the way in is
+const ENTER = { malagahike: { vx: .497, vy: .478, w: 1087, h: 1447 } };
+const DRESS_AT = { borobudur: true };          // places whose bubble opens a little game instead of a picture to walk into          // where on that picture the way in is
 let bridge = null, entering = false, bridgeJs = null, splashing = true;
 const bridgeOff = () => { const h = $("bridgeHost"); return h.hidden || h.style.visibility === "hidden"; };      // being built out of sight still counts as off
 function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
@@ -1944,7 +1951,7 @@ function drawAtlas() {
   fresh = "";
 }
 const PIN = '<svg class="pinI" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v6H5z"/><path fill="#e0312b" d="M4 0h3v1H4zM3 1h5v1H3zM2 2h7v4H2zM3 6h5v1H3z"/><path fill="#a81c1c" d="M7 4h1v2H7zM6 5h1v1H6z"/><path fill="#ff8a80" d="M4 2h1v1H4zM3 3h1v1H3z"/><path fill="#fff" d="M4 2h1v1H4z"/></svg>';
-const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까?" } };
+const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까?" }, borobudur: { name: "BOROBUDUR, INDONESIA", line: "케바야 입어볼까?" } };
 const LOCK = '<svg class="lock" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#555" d="M2 0h5v1H2zM1 1h1v3H1zM7 1h1v3H7z"/><path fill="#e2a400" d="M0 4h9v6H0z"/><path fill="#7a5200" d="M4 6h1v2H4z"/></svg>';
 /* the bubble talks like a dating-sim: before the first crossing it just invites her onto the bridge;
    after that it asks "다리 건널까?" 응 / 아니, and 아니 asks where to go next: 근처 · 멀리 · 아무데나 */
@@ -1959,7 +1966,7 @@ function goList(list) { if (move || flight || entering || !list.length) return; 
 function drawTalk() {
   const bub = $("bubble"), L = PLACE_LINE[here.id], opts = $("bubOpts"), line = $("bubLine");
   $("bubName").textContent = (L && L.name) || (EN[here.id] || here.name).toUpperCase();
-  let mode = talk || (ENTER[here.id] ? "intro" : "locked");      // always the place's own line, also after a crossing (the 응 / 아니 ask is gone)
+  let mode = talk || (ENTER[here.id] || DRESS_AT[here.id] ? "intro" : "locked");      // always the place's own line, also after a crossing (the 응 / 아니 ask is gone)
   bub.classList.toggle("locked", mode === "locked"); bub.classList.toggle("choosing", mode !== "intro");
   opts.className = mode === "ask" ? "" : "row"; bub.setAttribute("role", mode === "intro" ? "button" : "group"); bub.tabIndex = mode === "intro" ? 0 : -1;
   const mk = (label, fn, off, ico) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = (ico ? ICO[ico] : "") + "<span></span>"; b.lastChild.textContent = label; b.disabled = !!off;
@@ -2009,8 +2016,25 @@ function leaveBridge() {
   if (bridge) try { localStorage.setItem("crossed", "1"); } catch (e) {} talk = ""; $("bubble").dataset.for = "";      // from now on the bubble asks 응 / 아니
 }
 $("portal").addEventListener("click", enterBridge);
-$("bubble").addEventListener("click", () => { if (!$("bubble").classList.contains("choosing")) { sfx("select"); enterBridge(); } });
-$("bubble").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !$("bubble").classList.contains("choosing")) { e.preventDefault(); enterBridge(); } });
+const stepIn = () => DRESS_AT[here.id] ? openDress() : enterBridge();
+$("bubble").addEventListener("click", () => { if (!$("bubble").classList.contains("choosing")) { sfx("select"); stepIn(); } });
+$("bubble").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !$("bubble").classList.contains("choosing")) { e.preventDefault(); stepIn(); } });
+/* ---- the kebaya fitting at Borobudur: its own little scene (dress/dress.js), fetched the first time ---- */
+let dress = null, dressJs = null;
+function loadDress() { return dressJs || (dressJs = new Promise((res) => { const s = document.createElement("script"); s.src = "dress/dress.js?v=1"; s.onload = () => res(true); s.onerror = () => { dressJs = null; res(false); }; document.body.appendChild(s); })); }
+function openDress() {
+  if (entering) return; entering = true; const host = $("dressHost");
+  $("dim").classList.add("on");
+  Promise.all([loadDress(), new Promise(r => setTimeout(r, reduceMotion ? 0 : 450))]).then(([ok]) => {
+    if (!ok || !window.startDress) { $("dim").classList.remove("on"); entering = false; return; }
+    if (!dress) dress = window.startDress(host, closeDress);
+    host.hidden = false; dress.show(); requestAnimationFrame(() => { host.classList.add("on"); $("dim").classList.remove("on"); });
+  });
+}
+function closeDress() {
+  const host = $("dressHost"); $("dim").classList.add("on");
+  setTimeout(() => { host.classList.remove("on"); host.hidden = true; dress && dress.hide(); $("dim").classList.remove("on"); entering = false; talk = ""; $("bubble").dataset.for = ""; }, reduceMotion ? 0 : 450);
+}
 
 // height under her is eased, so crossing block steps feels like a smooth slope instead of a jolt
 let groundSm = null;
