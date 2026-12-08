@@ -113,7 +113,7 @@ function makeGirlDoll(outfitId) {
     // three's mixer skips writing a bone when its animated value hasn't changed, so offsets added last frame would
     // pile up (the arm spins away). Undo last frame's offsets first, then let the mixer write.
     for (const [o, v] of touched) { o.quaternion.copy(v.q); o.position.copy(v.p); } touched.clear();
-    play(act === "walk" ? "Walk" : (acts.Boxing_Guard ? "Boxing_Guard" : "Idle"));   // the boxing model stands in its guard
+    play(act === "walk" ? (root.userData.run && acts.Run ? "Run" : "Walk") : (acts.Boxing_Guard ? "Boxing_Guard" : "Idle"));   // the boxing model stands in its guard; "나 잡아봐라~" is a run
     mixer.update(dt);
     holder.position.y = 0; holder.scale.setScalar(S);
     const B = bones, upE = (a, b) => Math.min(1, k / a) * (1 - Math.max(0, (k - b) / (1 - b)));
@@ -579,10 +579,10 @@ function tick() {
   let mx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), mz = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
   if (mx || mz) goTo = null;
   else if (goTo) { const dx = goTo.x - her.position.x, dz = goTo.z - her.position.z, d = Math.hypot(dx, dz); if (d < .06) { const f = goTo.then; goTo = null; if (f) { steering = false; f(); } } else { const s = Math.min(1, d / (1.6 * dtS)) * (goTo.slow || 1); mx = dx / d * s; mz = dz / d * s; } }
-  const mag = Math.min(1, Math.hypot(mx, mz));
+  const mag = Math.min(1, Math.hypot(mx, mz)), spd = (goTo && goTo.fast) || 1; doll.userData.run = spd > 1.2 && mag > .001;
   if (mag > .001 && act !== "pickup" && !posing && $("photo").hidden) {
     walk = null; onArrive = null; steering = true; act = "walk";
-    const r = walkRange(), p = her.position; p.z = Math.max(r.zFar, Math.min(r.zNear, p.z + mz * 1.6 * dtS)); p.x += mx * 1.6 * dtS;
+    const r = walkRange(), p = her.position; p.z = Math.max(r.zFar, Math.min(r.zNear, p.z + mz * 1.6 * spd * dtS)); p.x += mx * 1.6 * spd * dtS;
     const cx = deckX(p.z); p.x = Math.max(cx - .6, Math.min(cx + .6, p.x));
     let d = Math.atan2(mx, mz) - her.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); her.rotation.y += d * .25;
   } else if (steering) { steering = false; faceFront = true; if (act === "walk") act = "idle"; }
@@ -595,11 +595,13 @@ function tick() {
   /* she never just stands there: after a few quiet seconds she stretches, looks at the view, waves, hops, flexes or wanders a few steps */
   { const calm = introDone && act === "idle" && !walk && !goTo && !steering && !posing && !onArrive && !fetchJob && $("photo").hidden && !flights.length;
     if (!calm || reduceMotion) idleAt = time;
-    else if (time - idleAt > idleWait) { idleAt = time; const hunt = hunting(); idleWait = hunt ? 1.5 + Math.random() * 2 : 3 + Math.random() * 3;      // while you search she keeps moving about, so the picture stays alive
-      const pool = [["stretch", 3], ["view", 2], ["wave", 2], ["jump", 2], ["flex", 1], ["squat", 1], ["stroll", hunt ? 14 : 6]].filter(o => o[0] !== idleLast || o[0] === "stroll");
+    else if (time - idleAt > idleWait) { idleAt = time; const hunt = hunting(); idleWait = hunt ? .8 + Math.random() * 1.5 : 1.8 + Math.random() * 2.2;      // while you search she keeps moving about, so the picture stays alive
+      const pool = [["stretch", 3], ["view", 2], ["wave", 2], ["jump", 2], ["flex", 1], ["squat", 1], ["stroll", hunt ? 14 : 8], ["dash", hunt ? 4 : 2], ["rail", 3]].filter(o => o[0] !== idleLast || o[0] === "stroll") ;
       let r = Math.random() * pool.reduce((a, o) => a + o[1], 0), what = pool[0][0]; for (const o of pool) { if ((r -= o[1]) < 0) { what = o[0]; break; } }
       idleLast = what;
-      if (what === "stroll") { const R = walkRange(), zA = R.zNear, zB = R.zNear + (R.zFar - R.zNear) * .45, mid = (zA + zB) / 2;      // out along the bridge and back toward us, not sideways
+      if (what === "dash") runAway(.35 + Math.random() * .35);
+      else if (what === "rail") { const cx = deckX(her.position.z), side = her.position.x >= cx ? 1 : -1; goTo = new THREE.Vector3(cx + side * .58, 0, her.position.z); goTo.then = () => yahoo(side); }      // to the nearer railing: 야호~
+      else if (what === "stroll") { const R = walkRange(), zA = R.zNear, zB = R.zNear + (R.zFar - R.zNear) * .6, mid = (zA + zB) / 2;      // out along the bridge and back toward us, not sideways
         const z = her.position.z < mid ? zA + (zB - zA) * (.05 + Math.random() * .25) : zB - (zB - zA) * (.05 + Math.random() * .25);
         goTo = new THREE.Vector3(deckX(z) + (Math.random() - .5) * .25, 0, z); goTo.slow = .55; }
       else { act = what; actT0 = time; } } }
@@ -800,12 +802,13 @@ const LINES = {
   hello: [["안녕\n엘 살티요 다리에 온 걸 환영해", "Hi! Welcome to El Saltillo bridge"], ["여기는 스페인 남부, 말라가야", "This is southern Spain — Malaga"]],      // her greeting, once
   trip: [["8월 말라가, 진짜 더웠어", "Malaga in August was hot!"],
     ["여기서 진짜 산양 만났어!", "I really met an ibex here!"], ["산염소는 진짜 절벽을 기어올라!", "Those goats climb straight up cliffs!"], ["다리가 흔들흔들~", "The bridge is swaying~"], ["유럽 와본 건 이번이 처음이야", "My very first time in Europe!"], ["바람 시원하다~", "What a breeze~"], ["다음엔 이탈리아 가고 싶어", "Italy next, I hope!"]],      // about this trip
+  catchme: ["나 잡아봐라~", "Catch me if you can~"],
   stuck: ["힌트 줄까?", "Want a hint?"],
   found: ["역시 빠르군!", "Quick as ever!"],
   record: ["신기록이야!", "That's a record!"],
   done: ["다 찾았다!", "All found!"] };
 const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
-let sayAt = 0, sayN = 0, tripN = 0, helloN = 0, sayOff = 0, saidDone = false, huntT0 = 0, lastFindT = 0, asking = false;
+let saidCatch = false, sayAt = 0, sayN = 0, tripN = 0, helloN = 0, sayOff = 0, saidDone = false, huntT0 = 0, lastFindT = 0, asking = false;
 const sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.setAttribute("aria-live", "polite"); sayEl.innerHTML = "<b></b><small></small>";
 function say(line, ms, ask) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = line[1]; sayEl.classList.add("on"); sayEl.classList.toggle("ask", !!ask); asking = !!ask; sayOff = clock.elapsedTime + ms / 1000; }
 /* stuck for a while → "힌트 줄까?"; tap it and one she has not found glints for a moment */
@@ -813,6 +816,17 @@ sayEl.addEventListener("click", () => { if (!asking) return; asking = false; say
   const left = ["ibex", "cone", "bag"].filter(k => !found[k]); if (!left.length) return;
   const el = $(SPOTS[left[Math.floor(Math.random() * left.length)]].el); el.classList.remove("hintme"); void el.offsetWidth; el.classList.add("hintme");
   setTimeout(() => el.classList.remove("hintme"), 2600); lastFindT = clock.elapsedTime; });
+/* "나 잡아봐라~": she runs off along the bridge (share = how far out, 0…1 of the walkable deck), looks back, and comes running back */
+function runAway(share) {
+  if (posing || fetchJob || act === "pickup") return;
+  const R = walkRange(), far = R.zNear + (R.zFar - R.zNear) * share, back = R.zNear + (R.zFar - R.zNear) * (.05 + Math.random() * .2);
+  walk = null; onArrive = null; act = "idle";
+  goTo = new THREE.Vector3(deckX(far) + (Math.random() - .5) * .4, 0, far); goTo.fast = 1.7;
+  const home = () => { if (goTo || posing) return; goTo = new THREE.Vector3(deckX(back) + (Math.random() - .5) * .3, 0, back); goTo.fast = 1.5; goTo.then = () => { faceFront = true; act = "wave"; actT0 = clock.elapsedTime; }; };
+  goTo.then = () => {      // out there she skips to the railing and calls "야호~" to the mountains, then comes running back
+    const z = her.position.z, cx = deckX(z), side = Math.random() < .5 ? -1 : 1;
+    goTo = new THREE.Vector3(cx + side * .58, 0, z); goTo.then = () => { yahoo(side); setTimeout(home, 3200); }; };
+}
 function onFound() {      // called from find(): every find gets a "역시 빠르군!"
   const t = clock.elapsedTime, n = Object.keys(found).length, quick = t - (lastFindT || huntT0) < 6; lastFindT = t; void quick;
   if (n === TOTAL) { if (t - huntT0 < 25) { saidDone = true; say(LINES.record, 2800); } return; }
@@ -825,7 +839,9 @@ function sayTick(time) {
     else if ($("photo").hidden && time > sayOff + 14) say(LINES.trip[tripN++ % LINES.trip.length], 3400); }      // hunt over: now and then she just talks about the trip
   else if (!huntT0) { huntT0 = lastFindT = time; sayAt = time + (helloN ? 4 : 1.2); }      // a moment after the hunt starts
   else if (!asking && time - lastFindT > 100 && time > sayOff + .5) say(LINES.stuck, 6000, true);      // nothing found for 100 s
-  else if (helloN < LINES.hello.length && time > sayAt && time > sayOff + .6) { say(LINES.hello[helloN++], 3400); sayAt = time + (helloN < LINES.hello.length ? 0 : 7 + Math.random() * 3); }      // first, she says hello
+  else if (helloN < LINES.hello.length && time > sayAt && time > sayOff + .6) { if (!helloN && act === "idle" && !walk && !goTo) { act = "wave"; actT0 = time; faceFront = true; }      // first she waves hello
+    say(LINES.hello[helloN++], 3400); sayAt = time; }
+  else if (!saidCatch && helloN >= LINES.hello.length && time > sayAt && time > sayOff + .5) { saidCatch = true; say(LINES.catchme, 2800); runAway(.8); sayAt = time + 8 + Math.random() * 3; }      // then off she runs
   else if (time > sayAt && time > sayOff + 1) { const left = ["ibex", "cone", "bag"].filter(k => !found[k]);
     const m = sayN % 3; say(m === 0 ? LINES.taunt[(sayN / 3) % 2] : m === 1 ? LINES.trip[tripN++ % LINES.trip.length] : LINES[left[Math.floor(Math.random() * left.length)]], 3400); sayN++; sayAt = time + 7 + Math.random() * 3; }      // tease → the trip → a hint, in turn
   if (sayEl.classList.contains("on")) {
@@ -834,7 +850,7 @@ function sayTick(time) {
     const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height; sayEl.style.left = Math.max(96, Math.min(r.width - 96, x)) + "px"; sayEl.style.top = Math.max(150, y - 56) + "px"; }
 }
 { const st = document.createElement("style"); st.textContent = `
-.say { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% + 4px)); opacity: 0; pointer-events: none; max-width: 200px; padding: 7px 10px 6px; text-align: center; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--lift); font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; transition: opacity .25s var(--ease), transform .3s var(--ease); }
+.say { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% + 4px)); opacity: 0; pointer-events: none; width: 196px; box-sizing: border-box; padding: 7px 10px 6px; text-align: center; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--lift); font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; transition: opacity .25s var(--ease), transform .3s var(--ease); }
 .say.on { opacity: 1; transform: translate(-50%, -100%); }
 .say.ask { pointer-events: auto; cursor: pointer; border-color: var(--accent); }
 .say.ask b::after { content: " ▶"; color: var(--accent); }
