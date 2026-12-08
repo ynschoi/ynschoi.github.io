@@ -161,7 +161,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 @media (prefers-reduced-motion: reduce) { .trove, .chest.isOpen img, .chest.wiggle img, .card2 .in { animation: none; transition: none; } }
 /* the line above her head: a plain white card with a thin dark edge, square corners, in the Galmuri pixel font (SIL OFL, subset to the few letters used) */
 @font-face { font-family: "Galmuri11"; src: url("bridge/galmuri11.woff2?v=2") format("woff2"); font-display: swap; }
-#kebayaBtn { position: absolute; z-index: 5; right: max(14px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); padding: 8px 12px 9px; border: 1.5px solid rgba(40,40,40,.8); border-radius: 0; background: rgba(255,255,255,.78); color: #111; font: 12px var(--px); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.35); }      /* TEMP: El Saltillo → the kebaya fitting */
+#kebayaBtn { position: absolute; z-index: 5; right: max(14px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); padding: 8px 12px 9px; border: 1.5px solid rgba(40,40,40,.8); border-radius: 0; background: rgba(255,255,255,.78); color: #111; font: 12px var(--px); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.35); }      /* TEMP: El Saltillo → straight to Jogja (Borobudur) */
 #kebayaBtn:active { transform: translateY(calc(-50% + 2px)); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
 #bubble { position: absolute; z-index: 4; left: 0; top: 0; transform: translate(-50%, -100%); background: rgba(255,255,255,.78); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); color: #111; border: 1.5px solid rgba(40,40,40,.8); border-radius: 0; padding: 7px 14px 8px; text-align: center; white-space: nowrap; cursor: pointer;
   font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; -webkit-font-smoothing: none; font-smooth: never; word-spacing: .35em; line-height: 1.25; animation: bubIn .35s cubic-bezier(.22,1,.36,1); }
@@ -424,7 +424,7 @@ html, body { background: #1c1410 !important; }
       <div class="dex" id="dex"></div>
       <p class="atlasHelp">카드를 누르면 그곳으로 가요 · 가본 곳은 색이 채워져요</p></div>
   </div>
-  <button id="kebayaBtn" type="button" hidden>케바야</button>
+  <button id="kebayaBtn" type="button" hidden>족자</button>
   <div id="bubble" role="button" tabindex="0" hidden><small><svg viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 10h1v1h-1zM5 11h1v1h-1zM5 12h1v1h-1z"/><path fill="#e0312b" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#a81c1c" d="M7 4h1v1h-1zM8 3h1v1h-1zM7 5h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM5 6h1v1h-1zM8 4h1v1h-1z"/><path fill="#ff8a80" d="M4 2h1v1h-1zM3 3h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1z"/><path fill="#fff" d="M4 2h1v1h-1z"/></svg><span id="bubName">EL SALTILLO, SPAIN</span></small><b id="bubLine">다리를 건너볼까?</b><div id="bubOpts"></div></div>
   <div class="trove" id="trove" hidden role="dialog" aria-modal="true" aria-label="말라가 보물상자 속">
     <div class="troveIn" id="troveIn"></div>
@@ -2026,7 +2026,7 @@ function leaveBridge() {
   if (bridge) try { localStorage.setItem("crossed", "1"); } catch (e) {} talk = ""; $("bubble").dataset.for = "";      // from now on the bubble asks 응 / 아니
 }
 $("portal").addEventListener("click", enterBridge);
-$("kebayaBtn").addEventListener("click", () => { if (move) return; sfx("select"); openDress(); });      // TEMP: a way into the fitting from El Saltillo
+$("kebayaBtn").addEventListener("click", () => { if (move) return; sfx("select"); tapTrip("borobudur"); });      // TEMP: a shortcut from El Saltillo to Jogja
 const stepIn = () => DRESS_AT[here.id] ? openDress() : enterBridge();
 $("bubble").addEventListener("click", () => { if (!$("bubble").classList.contains("choosing")) { sfx("select"); stepIn(); } });
 $("bubble").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !$("bubble").classList.contains("choosing")) { e.preventDefault(); stepIn(); } });
