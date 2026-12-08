@@ -1326,7 +1326,13 @@ const GIRL_OUTFITS = {      // each outfit is its own dressed model (compressed 
   makeover: { name: "케바야", look: true }      // what she put on in the kebaya fitting (Borobudur only)
 };
 const wearsLook = () => { try { return localStorage.getItem("dressWear") === "1"; } catch (e) { return false; } };
-const outfitAt = (t) => t.id === "borobudur" && wearsLook() ? "makeover" : t.outfit;      // the fitting's look stays at Borobudur, not round the globe
+let lookReady = false;      // the fitted look is heavy (the dress models): until it is built she arrives in her usual kebaya, then twirls into it
+const outfitAt = (t) => t.id === "borobudur" && wearsLook() && lookReady ? "makeover" : t.outfit;      // the fitting's look stays at Borobudur, not round the globe
+function warmLook() {
+  if (!wearsLook() || lookReady) return;
+  loadGirl("makeover").then(g => { if (!g || lookReady) return; lookReady = true;
+    if (here.id === "borobudur" && !move && char.userData.outfit === "kebaya") changeOutfit("makeover"); });
+}
 const girlOf = (id) => GIRL_OUTFITS[id] ? id : "sport";
 const girlCache = {};
 const b64buf = (s) => { const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; };
@@ -2045,7 +2051,7 @@ function openDress() {
 function closeDress(wear) {
   const host = $("dressHost"); $("dim").classList.add("on");
   setTimeout(() => { host.classList.remove("on"); host.hidden = true; dress && dress.hide(); $("dim").classList.remove("on"); entering = false; talk = ""; $("bubble").dataset.for = "";
-    if (wear === true && here.id === "borobudur") { delete girlCache.makeover; char.userData.outfit = ""; changeOutfit("makeover"); }      // she comes out in what she chose, with a twirl
+    if (wear === true && here.id === "borobudur") { delete girlCache.makeover; lookReady = true; char.userData.outfit = ""; changeOutfit("makeover"); }      // she comes out in what she chose, with a twirl
   }, reduceMotion ? 0 : 450);
 }
 
@@ -2066,6 +2072,7 @@ function goTo(id, force) {
   move = { a, b, t0: performance.now(), dur: reduceMotion ? 1 : (kind === "walk" ? 1700 + Math.min(900, deg * 120) : kind === "run" ? 1500 + Math.min(1100, deg * 40) : how === "leap" ? 1500 + Math.min(600, deg * 15) : how === "float" ? 2300 + Math.min(900, deg * 6) : 1700 + Math.min(700, deg * 6)), pose: how === "leap" ? "leap" : how === "float" ? "float" : "jump", trip: t, kind,
            lift: how === "leap" ? Math.min(.16, .1 + deg * .002) : how === "float" ? Math.min(.3, .22 + deg * .0008) : Math.min(.24, .17 + deg * .0008) }; moveKind = kind;
   camRig.distGoal = camRig.dMin() * 1.1;   // walking zooms in close
+  if (t.id === "borobudur") warmLook();      // start building her fitted look while she travels
   here = t; act = move.kind === "fly" ? move.pose : "walk"; actT0 = clock.elapsedTime; DUR[move.pose] = move.dur / 1000; markActive(); syncCard();
   // background now changes on arrival, together with the outfit (see changeOutfit / the spin)
 }
