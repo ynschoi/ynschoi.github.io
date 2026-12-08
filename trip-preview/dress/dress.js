@@ -152,8 +152,7 @@ vec3 dz_rgb(vec3 c){ vec4 K=vec4(1.,2./3.,1./3.,3.); vec3 p=abs(fract(c.xxx+K.xy
 `;
 const BODY = `
 if (uMode > .5) { vec3 c = diffuseColor.rgb;
-  if (uMode > 2.5) { float l = dot(c, vec3(.2126, .7152, .0722)); float w = 1. - smoothstep(.05, .14, length(c - uRef));      // a painted face: only the skin moves, eyes and makeup stay
-    diffuseColor.rgb = mix(c, min(uTint * (l / max(uBase, 1e-4)), vec3(1.)), w); }
+  if (uMode > 2.5) { diffuseColor.rgb = min(c * uTint / max(uRef, vec3(.02)), vec3(1.)); }      // a painted face: every pixel moves by skin → new skin, so the makeup edges blend with no halo
   else if (uMode < 1.5) { float l = dot(c, vec3(.2126, .7152, .0722)); diffuseColor.rgb = min(uTint * (l / max(uBase, 1e-4)), vec3(1.)); }
   else { vec3 h = dz_hsv(c); float w = 1. - smoothstep(uHue * 1.35, uHue * 2.2, h.z);      // only the ground colour moves; the lighter motif (gold leaf, cream flowers) stays
     h.x = fract(h.x + uShift.x * w); h.y = clamp(h.y * mix(1., uShift.y, w), 0., 1.); h.z = clamp(h.z * mix(1., uShift.z, w), 0., 1.); diffuseColor.rgb = dz_rgb(h); } }
@@ -163,7 +162,7 @@ function rig(m, share) {
   const u = m.userData.dz = share || { uMode: { value: 0 }, uTint: { value: new T.Color() }, uBase: { value: .5 }, uShift: { value: new T.Vector3(0, 1, 1) }, uHue: { value: 0 }, uRef: { value: new T.Color() } };
   m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, u);
     sh.fragmentShader = sh.fragmentShader.replace("void main() {", DECL + "void main() {").replace("#include <map_fragment>", "#include <map_fragment>" + BODY); };
-  m.customProgramCacheKey = () => "dress2"; m.needsUpdate = true; return u;
+  m.customProgramCacheKey = () => "dress3"; m.needsUpdate = true; return u;
 }
 /* the mean colour (linear) each material actually shows: read off its texture at its own UVs */
 const texCache = new Map();
