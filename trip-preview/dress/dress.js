@@ -37,7 +37,7 @@ const STYLES = {
     { k: "top", label: "상의", mats: ["Bali | yellow"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2 }, SHOE],
     flower: { mats: ["Frangipani | yellow ivory gradient", "Jasmine | ivory"], hide: /^Bali_(frangipani|jasmine)/ } },
-  encim: { name: "엔침", file: "dress/encim.json", extra: "dress/encimhead.json?v=1", baked: true, blush: -1, blushOut: 0,      // her Encim head: swept hair, hibiscus hairpiece, ruby earrings, the makeup painted in
+  encim: { name: "엔침", file: "dress/encim.json", extra: "dress/encimhead.json?v=2", baked: true, blush: -1, blushOut: 0,      // her Encim head: long side-swept waves, hibiscus hairpiece, pearl drop earrings, the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup|Gold_hoop_|Encim_(hair_flower|gold_stamen|stamen_tip))/, parts: [
     { k: "top", label: "상의", mats: ["Encim | cream floral embroidery", "Encim | embroidered sleeve cuffs"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2, def: 3 }, SHOE],     // a green batik by default, so it reads apart from 발리
@@ -46,7 +46,7 @@ const ORDER = ["jawa", "sunda", "bali", "encim"];
 /* her own look: the same on every style */
 const LOOK = [
   { k: "skin", label: "피부", mats: ["Skin | warm peach | tonal vertex shades", "Sunda | skin"], pal: SKIN },
-  { k: "hair", label: "머리", mats: ["Jawa | dark espresso brown", "Hair | dark espresso brown | tonal vertex shades", "Bali hair | espresso satin", "hair", "hairlight"], pal: HAIR },
+  { k: "hair", label: "머리", mats: ["Jawa | dark espresso brown", "Hair | dark espresso brown | tonal vertex shades", "Bali hair | espresso satin", "Encim | dark chocolate satin hair", "hair", "hairlight"], pal: HAIR },
   { k: "lip", label: "립", mats: ["Smile | muted brick rose"], pal: LIP },
   { k: "blush", label: "볼터치", blush: true, pal: [] },      // the Encim cheeks, painted as made, on any style: on or off
   { k: "shadow", label: "아이섀도", decal: "shadow", pal: SHADOW, none: true },
