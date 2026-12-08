@@ -32,7 +32,7 @@ const STYLES = {
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup)/, flower: { mats: ["Jasmine | ivory petals", "Jasmine | warm white petals"], hide: /^Sunda_jasmine/ }, parts: [
     { k: "top", label: "상의", mats: ["Sunda | ivory"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Sunda | batik"], pal: BATIK, mode: 2 }, SHOE] },
-  bali: { name: "발리", file: "dress/bali.json?v=2", extra: ["dress/balihead.json?v=2", "dress/balipusung.json?v=1"], baked: true,      // her Bali head: pusung tagel hair, ruby crown and earrings; jasmine garland, frangipani, forehead jewel; the makeup painted in
+  bali: { name: "발리", file: "dress/bali.json?v=2", extra: ["dress/balihead.json?v=2", "dress/balipusung.json?v=2"], baked: true,      // her Bali head: pusung tagel hair, ruby crown and earrings; jasmine garland, frangipani, forehead jewel; the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup|Gold_hoop_)/, parts: [
     { k: "top", label: "상의", mats: ["Bali | yellow"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2 }, SHOE],
