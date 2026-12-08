@@ -344,7 +344,9 @@ html, body { background: #1c1410 !important; }
 #bridgeHost { background: #1c1410 !important; }
 /* ---- 도감: the globe button opens a world map with pins and a 3-across grid of the places; places she has been to are in colour, the rest wait in the dark ---- */
 .globeBtn { display: grid !important; width: 44px !important; height: 44px !important; }
-.sGlobeS { width: 40px; height: 40px; background: url("ui/globe_s.png?v=1") 0 0 / 40px 40px no-repeat; image-rendering: auto; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+.sGlobeS { width: 40px; height: 40px; background: url("ui/globe_spin.png?v=1") 0 0 / 640px 40px no-repeat; image-rendering: auto; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); animation: gSpin 9.6s steps(16) infinite; }      /* the little earth turns slowly, a dot-step at a time */
+@keyframes gSpin { to { background-position: -640px 0; } }
+@media (prefers-reduced-motion: reduce) { .sGlobeS { animation: none; } }
 .globeBtn:active .sGlobeS { transform: translateY(2px) scale(.94); }
 .atlas { place-items: center; padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(14px, env(safe-area-inset-bottom, 0px)); background: rgba(8,8,16,.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: atlasIn .3s var(--ease); }
 @keyframes atlasIn { from { opacity: 0; } }
