@@ -596,11 +596,10 @@ function tick() {
   { const calm = introDone && act === "idle" && !walk && !goTo && !steering && !posing && !onArrive && !fetchJob && $("photo").hidden && !flights.length;
     if (!calm || reduceMotion) idleAt = time;
     else if (time - idleAt > idleWait) { idleAt = time; const hunt = hunting(); idleWait = hunt ? .8 + Math.random() * 1.5 : 1.8 + Math.random() * 2.2;      // while you search she keeps moving about, so the picture stays alive
-      const pool = [["stretch", 3], ["view", 2], ["wave", 2], ["jump", 2], ["flex", 1], ["squat", 1], ["stroll", hunt ? 14 : 8], ["dash", hunt ? 4 : 2], ["rail", 3]].filter(o => o[0] !== idleLast || o[0] === "stroll") ;
+      const pool = [["stretch", 3], ["view", 2], ["wave", 2], ["jump", 2], ["flex", 1], ["squat", 1], ["stroll", hunt ? 14 : 8], ["dash", hunt ? 4 : 2]].filter(o => o[0] !== idleLast || o[0] === "stroll") ;
       let r = Math.random() * pool.reduce((a, o) => a + o[1], 0), what = pool[0][0]; for (const o of pool) { if ((r -= o[1]) < 0) { what = o[0]; break; } }
       idleLast = what;
       if (what === "dash") runAway(.35 + Math.random() * .35);
-      else if (what === "rail") { const cx = deckX(her.position.z), side = her.position.x >= cx ? 1 : -1; goTo = new THREE.Vector3(cx + side * .58, 0, her.position.z); goTo.then = () => yahoo(side); }      // to the nearer railing: 야호~
       else if (what === "stroll") { const R = walkRange(), zA = R.zNear, zB = R.zNear + (R.zFar - R.zNear) * .6, mid = (zA + zB) / 2;      // out along the bridge and back toward us, not sideways
         const z = her.position.z < mid ? zA + (zB - zA) * (.05 + Math.random() * .25) : zB - (zB - zA) * (.05 + Math.random() * .25);
         goTo = new THREE.Vector3(deckX(z) + (Math.random() - .5) * .25, 0, z); goTo.slow = .55; }
@@ -817,13 +816,14 @@ sayEl.addEventListener("click", () => { if (!asking) return; asking = false; say
   const el = $(SPOTS[left[Math.floor(Math.random() * left.length)]].el); el.classList.remove("hintme"); void el.offsetWidth; el.classList.add("hintme");
   setTimeout(() => el.classList.remove("hintme"), 2600); lastFindT = clock.elapsedTime; });
 /* "나 잡아봐라~": she runs off along the bridge (share = how far out, 0…1 of the walkable deck), looks back, and comes running back */
-function runAway(share) {
+function runAway(share, call) {
   if (posing || fetchJob || act === "pickup") return;
   const R = walkRange(), far = R.zNear + (R.zFar - R.zNear) * share, back = R.zNear + (R.zFar - R.zNear) * (.05 + Math.random() * .2);
   walk = null; onArrive = null; act = "idle";
   goTo = new THREE.Vector3(deckX(far) + (Math.random() - .5) * .4, 0, far); goTo.fast = 1.7;
   const home = () => { if (goTo || posing) return; goTo = new THREE.Vector3(deckX(back) + (Math.random() - .5) * .3, 0, back); goTo.fast = 1.5; goTo.then = () => { faceFront = true; act = "wave"; actT0 = clock.elapsedTime; }; };
-  goTo.then = () => {      // out there she skips to the railing and calls "야호~" to the mountains, then comes running back
+  goTo.then = () => {      // out there (the first time only) she skips to the railing and calls "야호~" to the mountains, then comes running back
+    if (!call) { act = "jump"; actT0 = clock.elapsedTime; faceFront = true; setTimeout(home, 900); return; }
     const z = her.position.z, cx = deckX(z), side = Math.random() < .5 ? -1 : 1;
     goTo = new THREE.Vector3(cx + side * .58, 0, z); goTo.then = () => { yahoo(side); setTimeout(home, 3200); }; };
 }
@@ -841,7 +841,7 @@ function sayTick(time) {
   else if (!asking && time - lastFindT > 100 && time > sayOff + .5) say(LINES.stuck, 6000, true);      // nothing found for 100 s
   else if (helloN < LINES.hello.length && time > sayAt && time > sayOff + .6) { if (!helloN && act === "idle" && !walk && !goTo) { act = "wave"; actT0 = time; faceFront = true; }      // first she waves hello
     say(LINES.hello[helloN++], 3400); sayAt = time; }
-  else if (!saidCatch && helloN >= LINES.hello.length && time > sayAt && time > sayOff + .5) { saidCatch = true; say(LINES.catchme, 2800); runAway(.8); sayAt = time + 8 + Math.random() * 3; }      // then off she runs
+  else if (!saidCatch && helloN >= LINES.hello.length && time > sayAt && time > sayOff + .5) { saidCatch = true; say(LINES.catchme, 2800); runAway(.8, true); sayAt = time + 8 + Math.random() * 3; }      // then off she runs
   else if (time > sayAt && time > sayOff + 1) { const left = ["ibex", "cone", "bag"].filter(k => !found[k]);
     const m = sayN % 3; say(m === 0 ? LINES.taunt[(sayN / 3) % 2] : m === 1 ? LINES.trip[tripN++ % LINES.trip.length] : LINES[left[Math.floor(Math.random() * left.length)]], 3400); sayN++; sayAt = time + 7 + Math.random() * 3; }      // tease → the trip → a hint, in turn
   if (sayEl.classList.contains("on")) {
