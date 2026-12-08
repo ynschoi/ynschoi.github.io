@@ -19,45 +19,33 @@ const BLUSH = ["#f48fa6", "#f6a582", "#ef6f73", "#d873a8"];
 const SHADOW = ["#c9a24a", "#8a5a3c", "#e08aa6", "#7d4f8f", "#5b8fc9"];
 const FLOWER = ["#fbfaf3", "#f6d24a", "#f48fb1", "#d8323c", "#a77cd0"];
 
+/* only the big pieces change colour: top, skirt, shoes (the trims, sash, embroidery and brooch stay as made) */
 const SHOE = { k: "shoe", label: "구두", mats: ["Sunda | shoe"], pal: CLOTH };
 const STYLES = {
   jawa: { name: "자와", file: "kebaya.json", parts: [
-    { k: "top", label: "케바야", mats: ["lace"], pal: CLOTH },
-    { k: "sleeve", label: "소매 레이스", mats: ["sleevelace"], pal: CLOTH },
-    { k: "sash", label: "허리띠", mats: ["trim"], pal: CLOTH },
-    { k: "batik", label: "바틱", mats: ["batik"], pal: BATIK, mode: 2 },
-    { k: "hem", label: "금단", mats: ["border"], pal: GOLD, mode: 2 },
-    { k: "shoe", label: "샌들", mats: ["black"], pal: CLOTH }] },
+    { k: "top", label: "상의", mats: ["lace", "sleevelace"], pal: CLOTH },
+    { k: "skirt", label: "치마", mats: ["batik"], pal: BATIK, mode: 2 },
+    { k: "shoe", label: "구두", mats: ["black"], pal: CLOTH }] },
   sunda: { name: "순다", file: "dress/sunda.json", parts: [
-    { k: "top", label: "케바야", mats: ["Sunda | ivory"], pal: CLOTH },
-    { k: "edge", label: "앞단", mats: ["Sunda | edge"], pal: CLOTH },
-    { k: "inner", label: "안감", mats: ["Sunda | inner"], pal: CLOTH },
-    { k: "emb", label: "자수", mats: ["Sunda | embroidery"], pal: CLOTH },
-    { k: "brooch", label: "브로치", mats: ["Sunda | gold", "Sunda | gold_light"], pal: GOLD, mode: 2 },
-    { k: "batik", label: "바틱", mats: ["Sunda | batik"], pal: BATIK, mode: 2 },
-    { k: "band", label: "허리단", mats: ["Sunda | brown"], pal: CLOTH }, SHOE] },
+    { k: "top", label: "상의", mats: ["Sunda | ivory"], pal: CLOTH },
+    { k: "skirt", label: "치마", mats: ["Sunda | batik"], pal: BATIK, mode: 2 }, SHOE] },
   bali: { name: "발리", file: "dress/bali.json", extra: "dress/frangi.json", parts: [
     { k: "top", label: "상의", mats: ["Bali | yellow"], pal: CLOTH },
-    { k: "trim", label: "앞단 · 단추", mats: ["Bali | yellow_trim"], pal: CLOTH },
-    { k: "sash", label: "허리띠", mats: ["Bali | sash", "Bali | sash_dark"], pal: CLOTH },
-    { k: "batik", label: "바틱", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2 },
-    { k: "edge", label: "치마단", mats: ["Bali | skirt_edge"], pal: CLOTH }, SHOE],
+    { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2 }, SHOE],
     flower: { mats: ["Bali hair | petal"], hide: /frangipani/i } },
   encim: { name: "엔침", file: "dress/encim.json", parts: [
-    { k: "top", label: "블라우스", mats: ["Encim | cream floral embroidery"], pal: CLOTH },
-    { k: "cuff", label: "소매 자수", mats: ["Encim | embroidered sleeve cuffs"], pal: CLOTH },
-    { k: "batik", label: "바틱", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2, def: 3 },     // a green batik by default, so it reads apart from 발리
-    { k: "edge", label: "치마단", mats: ["Bali | skirt_edge"], pal: CLOTH }, SHOE],
+    { k: "top", label: "상의", mats: ["Encim | cream floral embroidery", "Encim | embroidered sleeve cuffs"], pal: CLOTH },
+    { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2, def: 3 }, SHOE],     // a green batik by default, so it reads apart from 발리
     flower: { mats: ["Encim | rose pink petals", "Encim | pink petal highlights"], hide: /^Encim_(hair_flower|gold_stamen|stamen_tip)/ } } };
 const ORDER = ["jawa", "sunda", "bali", "encim"];
 /* her own look: the same on every style */
 const LOOK = [
   { k: "skin", label: "피부", mats: ["Skin | warm peach | tonal vertex shades", "Sunda | skin"], pal: SKIN },
-  { k: "hair", label: "머리색", mats: ["Hair | dark espresso brown | tonal vertex shades", "hair", "hairlight"], pal: HAIR },
+  { k: "hair", label: "머리", mats: ["Hair | dark espresso brown | tonal vertex shades", "hair", "hairlight"], pal: HAIR },
   { k: "lip", label: "립", mats: ["Smile | muted brick rose"], pal: LIP },
   { k: "blush", label: "볼터치", decal: "blush", pal: BLUSH, none: true },
   { k: "shadow", label: "아이섀도", decal: "shadow", pal: SHADOW, none: true },
-  { k: "flower", label: "머리꽃", flower: true, pal: FLOWER, none: true, orig: true }];
+  { k: "flower", label: "머리꽃", flower: true, pal: [], none: true, orig: true }]      // just on or off;
 
 /* ---------- saved choices ---------- */
 let S = (() => { try { return JSON.parse(localStorage.getItem("dress") || "{}"); } catch (e) { return {}; } })();
