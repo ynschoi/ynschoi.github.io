@@ -62,11 +62,11 @@ root.innerHTML = `<style>
 #app { position: absolute; inset: 0; overflow: hidden; font-family: var(--px); color: var(--ink); background: #2a1d14 url("bg/borobudur.jpg") center top / cover no-repeat; -webkit-tap-highlight-color: transparent; }
 #stage { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--panel) - 14px); touch-action: none; cursor: grab; }
 #stage canvas { display: block; width: 100%; height: 100%; }
-.back { position: absolute; z-index: 3; left: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px); width: 44px; height: 44px; padding: 4px; border: 0; cursor: pointer;
+.back { position: absolute; z-index: 3; left: 12px; top: 10px; width: 44px; height: 44px; padding: 4px; border: 0; cursor: pointer;
   background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box; background-origin: content-box; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
 .back.spin { animation: gSpin .8s steps(16) 1; }
 @keyframes gSpin { to { background-position: -576px 0; } }
-.title { position: absolute; z-index: 3; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 18px); transform: translateX(-50%); margin: 0; padding: 6px 12px 5px; white-space: nowrap;
+.title { position: absolute; z-index: 3; left: 50%; top: 20px; transform: translateX(-50%); margin: 0; padding: 6px 12px 5px; white-space: nowrap;
   background: var(--paper); border-radius: var(--r); box-shadow: var(--lift); font-size: 12px; font-weight: 400; }
 .snap { position: absolute; z-index: 3; right: 10px; bottom: calc(var(--panel) + 2px); width: 64px; height: 50px; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
 .snap img { width: 64px; height: auto; image-rendering: pixelated; }
