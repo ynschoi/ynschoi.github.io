@@ -809,7 +809,10 @@ const LINES = {
 const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
 let saidCatch = false, sayAt = 0, sayN = 0, tripN = 0, helloN = 0, sayOff = 0, saidDone = false, huntT0 = 0, lastFindT = 0, asking = false;
 const sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.setAttribute("aria-live", "polite"); sayEl.innerHTML = "<b></b><small></small>";
-function say(line, ms, ask) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = line[1]; sayEl.classList.add("on"); sayEl.classList.toggle("ask", !!ask); asking = !!ask; sayOff = clock.elapsedTime + ms / 1000; }
+function say(line, ms, ask) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = line[1];
+  if (!sayEl.isConnected) $("app").appendChild(sayEl);
+  sayEl.style.width = "max-content"; sayEl.style.width = Math.ceil(Math.min(230, sayEl.offsetWidth + 1)) + "px";      // sized to this line, then held while she says it
+  sayEl.classList.add("on"); sayEl.classList.toggle("ask", !!ask); asking = !!ask; sayOff = clock.elapsedTime + ms / 1000; }
 /* stuck for a while → "힌트 줄까?"; tap it and one she has not found glints for a moment */
 sayEl.addEventListener("click", () => { if (!asking) return; asking = false; sayEl.classList.remove("on", "ask"); window.sfx?.("select");
   const left = ["ibex", "cone", "bag"].filter(k => !found[k]); if (!left.length) return;
@@ -847,10 +850,10 @@ function sayTick(time) {
   if (sayEl.classList.contains("on")) {
     if (time > sayOff || !$("photo").hidden) { sayEl.classList.remove("on", "ask"); if (asking) { asking = false; lastFindT = time - 85; } }      // unanswered: ask again 15 s later
     const hd = doll.userData.bone("Head"), p = (hd ? hd.getWorldPosition(new THREE.Vector3()) : her.position.clone().setY(1.9)).project(camera), r = renderer.domElement.getBoundingClientRect();
-    const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height; sayEl.style.left = Math.max(96, Math.min(r.width - 96, x)) + "px"; sayEl.style.top = Math.max(150, y - 56) + "px"; }
+    const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height; const hw = sayEl.offsetWidth / 2 + 4; sayEl.style.left = Math.max(hw, Math.min(r.width - hw, x)) + "px"; sayEl.style.top = Math.max(150, y - 56) + "px"; }
 }
 { const st = document.createElement("style"); st.textContent = `
-.say { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% + 4px)); opacity: 0; pointer-events: none; width: 196px; box-sizing: border-box; padding: 7px 10px 6px; text-align: center; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--lift); font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; transition: opacity .25s var(--ease), transform .3s var(--ease); }
+.say { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% + 4px)); opacity: 0; pointer-events: none; width: max-content; max-width: 230px; box-sizing: border-box; padding: 7px 10px 6px; text-align: center; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--lift); font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; transition: opacity .25s var(--ease), transform .3s var(--ease); }
 .say.on { opacity: 1; transform: translate(-50%, -100%); }
 .say.ask { pointer-events: auto; cursor: pointer; border-color: var(--accent); }
 .say.ask b::after { content: " ▶"; color: var(--accent); }
