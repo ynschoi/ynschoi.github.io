@@ -820,11 +820,11 @@ function sayTick(time) {
   if (n === TOTAL && !saidDone && $("photo").hidden) { saidDone = true; say(LINES.done, 3200); }
   if (!hunting()) { if (n < TOTAL) { sayAt = 0; huntT0 = 0; } }
   else if (!huntT0) { huntT0 = lastFindT = time; sayAt = time + 4; }      // a moment after the hunt starts
-  else if (!asking && time - lastFindT > 25 && time > sayOff + .5) say(LINES.stuck, 6000, true);      // nothing found for a while
+  else if (!asking && time - lastFindT > 100 && time > sayOff + .5) say(LINES.stuck, 6000, true);      // nothing found for 100 s
   else if (time > sayAt && time > sayOff + 1) { const left = ["ibex", "cone", "bag"].filter(k => !found[k]);
     say(sayN % 2 === 0 ? LINES.taunt[(sayN / 2) % 2] : LINES[left[Math.floor(Math.random() * left.length)]], 3400); sayN++; sayAt = time + 7 + Math.random() * 3; }
   if (sayEl.classList.contains("on")) {
-    if (time > sayOff || !$("photo").hidden) { sayEl.classList.remove("on", "ask"); if (asking) { asking = false; lastFindT = time - 10; } }      // unanswered: ask again a bit later
+    if (time > sayOff || !$("photo").hidden) { sayEl.classList.remove("on", "ask"); if (asking) { asking = false; lastFindT = time - 85; } }      // unanswered: ask again 15 s later
     const hd = doll.userData.bone("Head"), p = (hd ? hd.getWorldPosition(new THREE.Vector3()) : her.position.clone().setY(1.9)).project(camera), r = renderer.domElement.getBoundingClientRect();
     const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height; sayEl.style.left = Math.max(96, Math.min(r.width - 96, x)) + "px"; sayEl.style.top = Math.max(150, y - 56) + "px"; }
 }
