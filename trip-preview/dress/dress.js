@@ -23,7 +23,8 @@ const FLOWER = ["#fbfaf3", "#f6d24a", "#f48fb1", "#d8323c", "#a77cd0"];
 const SHOE = { k: "shoe", label: "구두", mats: ["Sunda | shoe"], pal: CLOTH };
 const STYLES = {
   jawa: { name: "자와", file: "dress/jawa.json", extra: "dress/jawahead.json?v=4", baked: true,      // her Jawa head: paes hair, big eyes and the makeup painted in
-    hide: /^(Head_shell_and_ears|Face_expression|Gold_hoop_|Bun_|Lowbun_|Swept_fringe_)/, mirror: /^Jawa_gold_floral/, parts: [
+    hide: /^(Head_shell_and_ears|Face_expression|Gold_hoop_|Bun_|Lowbun_|Swept_fringe_)/, mirror: /^Jawa_gold_floral/,
+    flower: { mats: ["Jawa hairpiece | polished gold filigree", "Jawa hairpiece | golden leaf veins"], hide: /^(Jawa_gold_floral|Jawa_flower_drop)/, pal: GOLD.concat(["#f48fb1", "#d8323c"]) }, parts: [
     { k: "top", label: "상의", mats: ["lace", "sleevelace", "trim"], pal: CLOTH },      // the sash, ties and cuffs follow the top
     { k: "skirt", label: "치마", mats: ["batik"], pal: BATIK, mode: 2 },
     { k: "shoe", label: "구두", mats: ["black"], pal: CLOTH }] },
@@ -35,19 +36,20 @@ const STYLES = {
     { k: "top", label: "상의", mats: ["Bali | yellow"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2 }, SHOE],
     flower: { mats: ["Bali hair | petal"], hide: /frangipani/i } },
-  encim: { name: "엔침", file: "dress/encim.json", parts: [
+  encim: { name: "엔침", file: "dress/encim.json", extra: "dress/encimhead.json?v=1", baked: true, blush: -1, blushOut: 0,      // her Encim head: swept hair, hibiscus hairpiece, ruby earrings, the makeup painted in
+    hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup|Gold_hoop_|Encim_(hair_flower|gold_stamen|stamen_tip))/, parts: [
     { k: "top", label: "상의", mats: ["Encim | cream floral embroidery", "Encim | embroidered sleeve cuffs"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2, def: 3 }, SHOE],     // a green batik by default, so it reads apart from 발리
-    flower: { mats: ["Encim | rose pink petals", "Encim | pink petal highlights"], hide: /^Encim_(hair_flower|gold_stamen|stamen_tip)/ } } };
+    flower: { mats: ["Encim jewelry | hibiscus petals"], hide: /^Hairpiece/ } } };
 const ORDER = ["jawa", "sunda", "bali", "encim"];
 /* her own look: the same on every style */
 const LOOK = [
   { k: "skin", label: "피부", mats: ["Skin | warm peach | tonal vertex shades", "Sunda | skin"], pal: SKIN },
   { k: "hair", label: "머리", mats: ["Jawa | dark espresso brown", "Hair | dark espresso brown | tonal vertex shades", "hair", "hairlight"], pal: HAIR },
   { k: "lip", label: "립", mats: ["Smile | muted brick rose"], pal: LIP },
-  { k: "blush", label: "볼터치", decal: "blush", pal: BLUSH, none: true },
+  { k: "blush", label: "볼터치", blush: true, pal: [] },      // the Encim cheeks, painted as made, on any style: on or off
   { k: "shadow", label: "아이섀도", decal: "shadow", pal: SHADOW, none: true },
-  { k: "flower", label: "머리꽃", flower: true, pal: [], none: true, orig: true }]      // just on or off;
+  { k: "flower", label: "머리꽃", flower: true, pal: FLOWER }]      // off, as made, or any colour (a style may bring its own palette)
 
 /* ---------- saved choices ---------- */
 let S = (() => { try { return JSON.parse(localStorage.getItem("dress") || "{}"); } catch (e) { return {}; } })();
@@ -194,7 +196,7 @@ function baseOf(mat, meshes) {
 /* the colour most of a painted texture shows (its skin), for masking */
 function domOf(mat) {
   const d = mat.map && texData(mat.map); if (!d) return null; const H = {};
-  for (let i = 0; i < d.px.length; i += 16) { const k = (d.px[i] >> 4) * 256 + (d.px[i + 1] >> 4) * 16 + (d.px[i + 2] >> 4); const b = H[k] = H[k] || [0, 0, 0, 0]; b[0] += d.px[i]; b[1] += d.px[i + 1]; b[2] += d.px[i + 2]; b[3]++; }
+  for (let i = 0; i < d.px.length; i += 16) { if (d.px[i + 3] < 250) continue; const k = (d.px[i] >> 4) * 256 + (d.px[i + 1] >> 4) * 16 + (d.px[i + 2] >> 4); const b = H[k] = H[k] || [0, 0, 0, 0]; b[0] += d.px[i]; b[1] += d.px[i + 1]; b[2] += d.px[i + 2]; b[3]++; }
   let best = null; for (const k in H) if (!best || H[k][3] > best[3]) best = H[k];
   return new T.Color(lin(best[0] / best[3] / 255), lin(best[1] / best[3] / 255), lin(best[2] / best[3] / 255));
 }
@@ -231,19 +233,18 @@ function makeFace(g, bones) {
   const hq = head.getWorldQuaternion(new T.Quaternion()).invert(), hs = head.getWorldScale(new T.Vector3());
   const mk = (x, y, w, h, z, op, tex) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex || pad(), transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
     m.position.copy(head.worldToLocal(new T.Vector3(x, y, z))); m.quaternion.copy(hq); m.scale.set(1 / hs.x, 1 / hs.y, 1 / hs.z); m.visible = false; m.renderOrder = 2; head.add(m); return m; };
-  const blush = [], shadow = [], E = FACE.eye, C = FACE.cheek;
+  const shadow = [], E = FACE.eye;
   for (const sx of [-1, 1]) {
-    blush.push(mk(sx * C.x, C.y, C.w, C.h, FACE.z + .001, .6));
     const sw = E.w * 1.9, sh = E.h * 1.45, up = E.h * .2;      // the patch reaches past the eye mostly upward
     shadow.push(mk(sx * E.x, E.y + up, sw, sh, FACE.z + .001, .8, ring((E.w + .02) / sw, (E.h + .024) / sh, (up - .012) / sh)));      // the hole takes in her brow too
   }
-  return { blush, shadow };
+  return { shadow };
 }
 
 /* ---------- one model per style ---------- */
 const parseGlb = (buf) => new Promise((res) => new T.GLTFLoader().parse(buf, "", res, () => res(null)));
 const getBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; }).catch(() => null));
-const cache = {};
+const cache = {}, BLUSH_FILE = "dress/blush.json?v=5";
 function loadStyle(id, fresh) {
   if (fresh) return build(id);
   return cache[id] || (cache[id] = build(id));
@@ -255,8 +256,8 @@ function build(id) {
     const sc = g.scene || g.scenes[0]; sc.updateMatrixWorld(true);
     const bones = {}; sc.traverse(o => { if (o.isBone) bones[o.name.replace(/_\d+$/, "")] = bones[o.name.replace(/_\d+$/, "")] || o; });
     if (st.hide) { const off = []; sc.traverse(o => { if (o.isMesh && st.hide.test(o.name)) off.push(o); }); off.forEach(o => o.parent.remove(o)); }      // the head this style swaps out
-    if (st.extra) {      // parts in their own file (the frangipani, the Jawa head): bind them to this body's bones
-      const eb = await getBuf(st.extra), e = eb && await parseGlb(eb.slice(0));
+    for (const ex of [].concat(st.extra || [], BLUSH_FILE)) {      // parts in their own file (the frangipani, a style's head, the blush layer): bind them to this body's bones
+      const eb = await getBuf(ex), e = eb && await parseGlb(eb.slice(0));
       if (e) { const es = e.scene || e.scenes[0]; es.updateMatrixWorld(true); const sk = []; es.traverse(o => { if (o.isSkinnedMesh) sk.push(o); });
         for (const sm of sk) { const bs = sm.skeleton.bones.map(b => bones[b.name.replace(/_\d+$/, "")]); if (bs.some(x => !x)) continue;
           sc.attach(sm); sm.updateMatrixWorld(true); const skel = new T.Skeleton(bs); skel.calculateInverses(); sm.bind(skel, sm.matrixWorld); } } }
@@ -271,8 +272,13 @@ function build(id) {
     for (const k in info) if (/baked/i.test(k)) { const r = domOf(info[k].mat); if (r) { info[k].base = r; info[k].masked = true; } }
     for (const k in info) if (/baked/i.test(k)) LOOK[0].mats.includes(k) || LOOK[0].mats.push(k);      // the painted face follows the skin colour
     const face = st.baked ? null : makeFace(sc, bones);
+    const blushNodes = []; sc.traverse(o => { if (o.isMesh && /^Encim_blush/.test(o.name)) { blushNodes.push(o); o.renderOrder = 2; o.visible = false;
+      const out = (st.blushOut ?? .006) / new T.Vector3().setFromMatrixScale(o.bindMatrix).x;      // other heads sit a little proud of the Encim face it was made on: lift it clear
+      if (out > 0) { const g2 = o.geometry = o.geometry.clone(), P = g2.attributes.position, N = g2.attributes.normal;
+        for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) + N.getX(i) * out, P.getY(i) + N.getY(i) * out, P.getZ(i) + N.getZ(i) * out); P.needsUpdate = true; }
+      const m = o.material; m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; } });
     const mixer = new T.AnimationMixer(sc), idle = g.animations.find(a => a.name === "Idle"); if (idle) mixer.clipAction(idle).play();
-    return { scene: sc, info, face, mixer, flowerNodes: (() => { const out = []; if (st.flower) sc.traverse(o => { if (o.isMesh && (st.flower.hide.test(o.name) || st.flower.hide.test(o.parent && o.parent.name || ""))) out.push(o); }); return out; })() };
+    return { scene: sc, info, face, mixer, blushNodes, flowerNodes: (() => { const out = []; if (st.flower) sc.traverse(o => { if (o.isMesh && (st.flower.hide.test(o.name) || st.flower.hide.test(o.parent && o.parent.name || ""))) out.push(o); }); return out; })() };
   })();
 }
 
@@ -296,8 +302,11 @@ function applyAll(M, id) {
     const i = S.look[p.k] ?? -1;
     if (p.mats) paint(M, p.mats, 1, i >= 0 ? p.pal[i] : null);
     else if (p.decal && M.face) { for (const m of M.face[p.decal]) { m.visible = i >= 0; if (i >= 0) m.material.color.set(p.pal[i]); } }
-    else if (p.flower && st.flower) { const fi = c.flower ?? -1;      // -2 = none, -1 = as made, n = colour
-      M.flowerNodes.forEach(o => { o.visible = fi !== -2; }); paint(M, st.flower.mats, 1, fi >= 0 ? p.pal[fi] : null); }
+    else if (p.blush) { const bi = c.blush ?? st.blush ?? -2; M.blushNodes.forEach(o => { o.visible = bi !== -2; });
+      const bl = M.info["Blush | baked wide"], own = M.info[Object.keys(M.info).find(k => M.info[k].masked && !/^Blush/.test(k)) || "Skin | warm peach | tonal vertex shades"];
+      if (bl && own && (S.look.skin ?? -1) < 0) { const u = bl.u; u.uMode.value = 3; u.uTint.value.copy(own.base); u.uRef.value.copy(bl.base); } }      // made on the Encim face: moved onto this face's own skin
+    else if (p.flower && st.flower) { const fi = c.flower ?? -1, pal = st.flower.pal || p.pal;      // -2 = none, -1 = as made, n = colour
+      M.flowerNodes.forEach(o => { o.visible = fi !== -2; }); paint(M, st.flower.mats, 1, fi >= 0 ? pal[fi] : null); }
   }
 }
 
@@ -323,8 +332,10 @@ function drawPanel() {
   } else {
     for (const p of LOOK) {
       if (p.flower && !st.flower) continue;
-      if (st.baked && (p.decal || p.k === "lip")) continue;      // her Jawa eyes, makeup and lips are painted on
-      if (p.flower) { const c = cloth(S.style); swatches(mkRow(p.label), p.pal, c.flower ?? -1, (i) => { c.flower = i; save(); refresh(); }, { none: true, origBg: origBg(st.flower.mats) }); continue; }
+      if (st.baked && (p.decal || p.k === "lip")) continue;      // her eyes, eye makeup and lips are painted on
+      const c = cloth(S.style);
+      if (p.blush) { swatches(mkRow(p.label), p.pal, (c.blush ?? st.blush ?? -2) === -2 ? -2 : -1, (i) => { c.blush = i; save(); refresh(); }, { none: true, origBg: "#f2a38f" }); continue; }
+      if (p.flower) { swatches(mkRow(p.label), st.flower.pal || p.pal, c.flower ?? -1, (i) => { c.flower = i; save(); refresh(); }, { none: true, origBg: origBg(st.flower.mats) }); continue; }
       if (p.decal) { swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -2, (i) => { S.look[p.k] = i; save(); refresh(); }, { none: true, orig: false }); continue; }
       swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -1, (i) => { S.look[p.k] = i; save(); refresh(); }, { origBg: origBg(p.mats) });
     }
@@ -344,7 +355,7 @@ function wear(id, spin) {
   $("wait").hidden = !!models[id];
   loadStyle(id).then(M => { if (!M || S.style !== id) return; models[id] = M; $("wait").hidden = true;
     if (cur && cur.scene.parent) holder.remove(cur.scene); cur = M; holder.add(M.scene); layout();
-    if (!(S.look.blush >= -2)) S.look.blush = -2; if (!(S.look.shadow >= -2)) S.look.shadow = -2;
+    if (!(S.look.shadow >= -2)) S.look.shadow = -2;
     applyAll(M, id); drawPanel(); if (spin && !reduceMotion) twirl = 1; });
   drawPanel();
 }
