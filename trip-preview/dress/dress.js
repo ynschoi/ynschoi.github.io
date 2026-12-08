@@ -69,7 +69,7 @@ let tab = "cloth";
 /* ---------- markup ---------- */
 root.innerHTML = `<style>
 :host { --paper: #fbf8f1; --ink: #2b241e; --ink-soft: #74695d; --line: rgba(43,36,30,.2); --lift: 0 6px 20px rgba(20,12,6,.25); --r: 6px; --accent: #e3a535; --ease: cubic-bezier(.22,1,.36,1);
-  --px: "Galmuri11", "Apple SD Gothic Neo", sans-serif; --panel: 47%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  --px: "Galmuri11", "Apple SD Gothic Neo", sans-serif; --panel: 42%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 [hidden] { display: none !important; }
 #app { position: absolute; inset: 0; overflow: hidden; font-family: var(--px); color: var(--ink); background: #2a1d14 url("bg/borobudur.jpg") center top / cover no-repeat; -webkit-tap-highlight-color: transparent; }
 #stage { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--panel) - 14px); touch-action: none; cursor: grab; }
@@ -147,11 +147,14 @@ const clock = new T.Clock();
 function layout() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h;
-  const top = Math.min(.24, 64 / h), bot = .1, fit = 2.45 / (1 - top - bot), cy = 1.225 + (top - bot) / 2 * fit;      // her whole height, clear of the title above and the panel below
+  // her whole height between the title above and the panel below, measured on screen (on a phone the title sits below a tall safe area)
+  const sr = stage.getBoundingClientRect(), tr = root.querySelector(".title").getBoundingClientRect(), pr = root.querySelector(".panel").getBoundingClientRect();
+  const top = Math.min(.45, Math.max(0, tr.bottom - sr.top + 10) / h), bot = Math.min(.3, Math.max(0, sr.bottom - pr.top + 14) / h);
+  const fit = 2.45 / Math.max(.3, 1 - top - bot), cy = 1.225 + (top - bot) / 2 * fit;
   const dist = (fit / 2) / Math.tan(T.MathUtils.degToRad(camera.fov / 2)) / Math.min(1, camera.aspect / .42);
   camera.position.set(0, cy, dist); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix();
 }
-new ResizeObserver(layout).observe(stage);
+new ResizeObserver(layout).observe(stage); new ResizeObserver(layout).observe(root.querySelector(".panel"));
 
 /* ---------- recolour shader: brightness kept, colour replaced (1) or the whole pattern hue-shifted (2) ---------- */
 const DECL = `uniform float uMode; uniform vec3 uTint; uniform float uBase; uniform vec3 uShift; uniform float uHue;
@@ -325,7 +328,7 @@ function refresh() { if (cur) { for (const p of LOOK) if (p.decal && (S.look[p.k
 function wear(id, spin) {
   $("wait").hidden = !!models[id];
   loadStyle(id).then(M => { if (!M || S.style !== id) return; models[id] = M; $("wait").hidden = true;
-    if (cur && cur.scene.parent) holder.remove(cur.scene); cur = M; holder.add(M.scene);
+    if (cur && cur.scene.parent) holder.remove(cur.scene); cur = M; holder.add(M.scene); layout();
     if (!(S.look.blush >= -2)) S.look.blush = -2; if (!(S.look.shadow >= -2)) S.look.shadow = -2;
     applyAll(M, id); drawPanel(); if (spin && !reduceMotion) twirl = 1; });
   drawPanel();
