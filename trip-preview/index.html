@@ -1364,6 +1364,18 @@ async function composeOutfit(cfg) {
   }
   return { scene: base.scene, animations: base.animations };
 }
+/* her kebaya hair: the Encim up-do (swept fringe, high bun) in place of the low bun it was made with */
+async function upHair(g) {
+  const buf = await glbBuf("uphair.json?v=1"); if (!buf) return;
+  const h = await parseGlb(buf.slice(0)); if (!h) return;
+  const bones = {}; g.scene.traverse(o => { if (o.isBone) bones[stripN(o.name)] = bones[stripN(o.name)] || o; });
+  const sk = []; h.scene.traverse(o => { if (o.isSkinnedMesh) sk.push(o); });
+  if (!sk.length) return;
+  const off = []; g.scene.traverse(o => { if (o.isMesh && /^(Bun_|Lowbun_|Swept_fringe_)/.test(o.name)) off.push(o); }); off.forEach(o => o.parent.remove(o));
+  g.scene.updateMatrixWorld(true); h.scene.updateMatrixWorld(true);
+  for (const sm of sk) { const bs = sm.skeleton.bones.map(b => bones[stripN(b.name)]); if (bs.some(x => !x)) continue;
+    g.scene.attach(sm); sm.updateMatrixWorld(true); const skel = new THREE.Skeleton(bs); skel.calculateInverses(); sm.bind(skel, sm.matrixWorld); sm.frustumCulled = false; }
+}
 /* one body for every outfit: the shaped torso + pelvis from the swimwear model (body.json) replace each model's boxy ones */
 let bodyBufP = glbBuf("body.json");      // fetched alongside her outfit, not after it
 async function swapBody(g) {
@@ -1393,6 +1405,7 @@ function loadGirl(id) {
       const buf = await glbBuf(cfg.file); if (!buf) return null;
       const g = await parseGlb(buf.slice(0));
       if (g && id !== "beach" && id !== "kebaya" && id !== "run") await swapBody(g);   // these already have the shaped body
+      if (g && id === "kebaya") await upHair(g);
       return g;
     } catch (e) { return null; }
   })();
@@ -2071,7 +2084,7 @@ function goTo(id, force) {
   const deg = ang * 180 / Math.PI, how = force || (deg < 7 ? "walk" : "fly"), air = how === "fly" || how === "leap" || how === "float", kind = air ? "fly" : how;
   move = { a, b, t0: performance.now(), dur: reduceMotion ? 1 : (kind === "walk" ? 1700 + Math.min(900, deg * 120) : kind === "run" ? 1500 + Math.min(1100, deg * 40) : how === "leap" ? 1500 + Math.min(600, deg * 15) : how === "float" ? 2300 + Math.min(900, deg * 6) : 1700 + Math.min(700, deg * 6)), pose: how === "leap" ? "leap" : how === "float" ? "float" : "jump", trip: t, kind,
            lift: how === "leap" ? Math.min(.16, .1 + deg * .002) : how === "float" ? Math.min(.3, .22 + deg * .0008) : Math.min(.24, .17 + deg * .0008) }; moveKind = kind;
-  camRig.distGoal = camRig.dMin() * 1.1;   // walking zooms in close
+  camRig.distGoal = camRig.dMin();   // after a trip she is framed as close as at the start
   if (t.id === "borobudur") warmLook();      // start building her fitted look while she travels
   here = t; act = move.kind === "fly" ? move.pose : "walk"; actT0 = clock.elapsedTime; DUR[move.pose] = move.dur / 1000; markActive(); syncCard();
   // background now changes on arrival, together with the outfit (see changeOutfit / the spin)
