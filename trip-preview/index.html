@@ -95,8 +95,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 .globeBtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .go { position: absolute !important; right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); }
 .go { position: relative; }
-/* bottom bar keeps only the treasure chest for now; the globe and compass are hidden */
-.globeBtn { display: none !important; }
+/* bottom bar: the globe (도감) on the left, the chest in the middle, the compass on the right */
 /* the compass is back, small: 40px, and its coins open in a tighter fan */
 #goBtn { width: 44px; height: 44px; }
 #goBtn .sCompass { width: 40px; height: 40px; background-image: url("ui/compass_s.png?v=2"); background-size: 320px 40px; image-rendering: auto; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }      /* a smooth 2× sheet made for this size, so it isn't jagged */
@@ -343,6 +342,39 @@ html, body { background: #1c1410 !important; }
 /* on a computer the app plays in a phone-sized column in the middle; everything inside sizes to that column, not the window */
 #app { background: #1c1410 !important; }
 #bridgeHost { background: #1c1410 !important; }
+/* ---- 도감: the globe button opens a world map with pins and a 3-across grid of the places; places she has been to are in colour, the rest wait in the dark ---- */
+.globeBtn { display: grid !important; width: 44px !important; height: 44px !important; }
+.sGlobeS { width: 40px; height: 40px; background: url("ui/globe_s.png?v=1") 0 0 / 40px 40px no-repeat; image-rendering: auto; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+.globeBtn:active .sGlobeS { transform: translateY(2px) scale(.94); }
+.atlas { place-items: center; padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(14px, env(safe-area-inset-bottom, 0px)); background: rgba(8,8,16,.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: atlasIn .3s var(--ease); }
+@keyframes atlasIn { from { opacity: 0; } }
+.atlasCard { width: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; background: rgba(251,248,241,.96); border: 1px solid rgba(43,36,30,.55); border-radius: 6px; box-shadow: 0 6px 20px rgba(20,12,6,.25); padding: 12px 12px 16px; animation: atlasUp .35s var(--ease); }
+@keyframes atlasUp { from { transform: translateY(14px); } }
+.atlasHead { margin: 0 2px 10px; color: #2b241e; }
+.atlasHead b { font-size: 17px; } .atlasHead span { font-size: 11px; color: #74695d; letter-spacing: .04em; }
+.atlasX { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: #2b241e; }
+.atlasX svg { width: 14px; height: 14px; }
+.atlasMap { border: 1px solid rgba(43,36,30,.55); border-radius: 4px; background: #2f5bd3; }
+.apin { position: absolute; width: 0; height: 0; }
+.apin .pinI { position: absolute; width: 16px; height: 19px; left: -8px; top: -19px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)); }
+.apin.off .pinI { filter: grayscale(1) brightness(1.9) drop-shadow(0 1px 0 rgba(0,0,0,.6)); }
+.apin.here .pinI { animation: pinHop 1s steps(2) infinite; }
+.dex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.dexC { position: relative; padding: 0; border: 1px solid rgba(43,36,30,.55); border-radius: 4px; background: #1b1b2f; overflow: hidden; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.dexC img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.dexC span { display: block; padding: 5px 6px 6px; background: #fbf8f1; color: #2b241e; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dexC small { display: block; font-size: 11px; color: #74695d; margin-top: 1px; }
+.dexC.off img { filter: grayscale(1) brightness(.18) contrast(1.2); }
+.dexC.off::after { content: "?"; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; display: grid; place-items: center; color: rgba(251,248,241,.55); font-size: 26px; }
+.dexC.off span { color: #74695d; }
+.dexC[aria-current] { outline: 2px solid #e3a535; outline-offset: -2px; }
+.dexC[aria-current] span::before { content: "지금 "; color: #b9791b; }
+.dexC:active { transform: scale(.97); }
+.atlasCard .atlasHelp { color: #74695d; margin-top: 12px; }
+.dexC:focus-visible { outline: 3px solid #e3a535; outline-offset: 1px; }
+.dexC.new img { animation: dexNew .9s var(--ease); }
+@keyframes dexNew { from { filter: grayscale(1) brightness(.18); } }
+@media (prefers-reduced-motion: reduce) { .atlas, .atlasCard, .dexC.new img, .apin.here .pinI { animation: none; } }
 </style>
 
 <div id="app" class="splashing">
@@ -367,7 +399,7 @@ html, body { background: #1c1410 !important; }
       <button class="nav-btn px-box" id="prevTrip" type="button" aria-label="이전 여행지">‹</button>
       <div class="place px-box" id="place" aria-live="polite"><b id="placeName"></b><span id="placeDate"></span></div>
       <button class="chest" id="chest" type="button" hidden aria-label="보물상자"><i class="spr sChest" aria-hidden="true"></i><span class="chestTip" id="chestTip"></span></button>
-      <button class="globeBtn" id="globeBtn" type="button" aria-pressed="false" aria-label="다녀온 곳 한눈에 보기"><i class="spr sGlobe" aria-hidden="true"></i></button>
+      <button class="globeBtn" id="globeBtn" type="button" aria-pressed="false" aria-label="여행 도감 열기"><i class="spr sGlobeS" aria-hidden="true"></i></button>
       <div class="go" id="goWrap">
         <div class="fan" id="fan" role="menu" aria-label="어떻게 갈까">
           <button class="opt" type="button" role="menuitem" data-k="dice" aria-label="주사위: 아무 데나"><img src="ui/coin_dice.png" alt=""></button>
@@ -380,10 +412,11 @@ html, body { background: #1c1410 !important; }
       <button class="nav-btn px-box" id="nextTrip" type="button" aria-label="다음 여행지">›</button>
     </div>
   </nav>
-  <div class="atlas" id="atlas" hidden role="dialog" aria-modal="true" aria-label="다녀온 곳">
-    <div class="atlasCard"><div class="atlasHead"><b>다녀온 곳</b><span id="atlasCount"></span><button class="atlasX" id="atlasX" type="button" aria-label="닫기">닫기</button></div>
+  <div class="atlas" id="atlas" hidden role="dialog" aria-modal="true" aria-label="여행 도감">
+    <div class="atlasCard"><div class="atlasHead"><b>여행 도감</b><span id="atlasCount"></span><button class="atlasX" id="atlasX" type="button" aria-label="닫기"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1H0zM1 1h2v1H1zM2 2h3v1H2zM3 3h1v1H3zM2 4h3v1H2zM1 5h2v1H1zM0 6h2v1H0zM5 0h2v1H5zM4 1h2v1H4zM4 5h2v1H4zM5 6h2v1H5z"/></svg></button></div>
       <div class="atlasMap"><img src="tex/earth_1024.png" alt=""><div id="atlasPins"></div></div>
-      <p class="atlasHelp">이름을 누르면 그곳으로 가요</p></div>
+      <div class="dex" id="dex"></div>
+      <p class="atlasHelp">카드를 누르면 그곳으로 가요 · 가본 곳은 색이 채워져요</p></div>
   </div>
   <div id="bubble" role="button" tabindex="0" hidden><small><svg viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 10h1v1h-1zM5 11h1v1h-1zM5 12h1v1h-1z"/><path fill="#e0312b" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#a81c1c" d="M7 4h1v1h-1zM8 3h1v1h-1zM7 5h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM5 6h1v1h-1zM8 4h1v1h-1z"/><path fill="#ff8a80" d="M4 2h1v1h-1zM3 3h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1z"/><path fill="#fff" d="M4 2h1v1h-1z"/></svg><span id="bubName">EL SALTILLO, SPAIN</span></small><b id="bubLine">다리를 건너볼까?</b><div id="bubOpts"></div></div>
   <div class="trove" id="trove" hidden role="dialog" aria-modal="true" aria-label="말라가 보물상자 속">
@@ -1855,16 +1888,24 @@ $("goBtn").addEventListener("pointerdown", () => spinOnce($("goBtn")));
 $("atlasX").addEventListener("click", () => setOverview(false));
 $("atlas").addEventListener("click", (e) => { if (e.target === $("atlas")) setOverview(false); });
 const ATLAS = { top: 52, bot: -16, left: -16, right: 134 };       // the part of the world her trips are in: Europe to Southeast Asia
+const seen = new Set((() => { try { return JSON.parse(localStorage.getItem("seen") || "[]"); } catch (e) { return []; } })());
+let fresh = "";      // the place that just got its colour, so its card fills in the next time the 도감 opens
+function markSeen(id) { if (seen.has(id)) return; seen.add(id); fresh = id; try { localStorage.setItem("seen", JSON.stringify([...seen])); } catch (e) {} }
+markSeen(here.id); fresh = "";
+const CARD = (id) => "cards2/" + id + ".webp?v=1";
 function drawAtlas() {
-  const box = $("atlasPins"); box.innerHTML = ""; const groups = [];
-  TRIPS.forEach(t => { const x = (t.lng - ATLAS.left) / (ATLAS.right - ATLAS.left) * 100, y = (ATLAS.top - t.lat) / (ATLAS.top - ATLAS.bot) * 100;
-    const g = groups.find(g => Math.hypot(g.x - x, g.y - y) < 30); if (g) g.trips.push(t); else groups.push({ x, y, trips: [t] }); });
-  $("atlasCount").textContent = TRIPS.length + "곳";
-  groups.forEach(g => { const el = document.createElement("div"); el.className = "apin" + (g.trips.includes(here) ? " here" : "") + (g.x > 70 ? " left" : "") + (g.y > 55 ? " up" : "");
-    el.style.left = g.x + "%"; el.style.top = g.y + "%";
-    el.innerHTML = g.trips.map(t => `<i class="pinAt" style="left:${((t.lng - ATLAS.left) / (ATLAS.right - ATLAS.left) * 100 - g.x) * box.clientWidth / 100}px;top:${((ATLAS.top - t.lat) / (ATLAS.top - ATLAS.bot) * 100 - g.y) * box.clientHeight / 100}px">${PIN}</i>`).join("") + '<div class="atags">' + g.trips.map(t => `<button type="button" data-id="${t.id}"${t === here ? ' aria-current="true"' : ''}>${(EN[t.id] || t.name).split(",")[0]}<small>${t.date || ""}</small></button>`).join("") + "</div>";
-    box.appendChild(el); });
-  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const id = b.dataset.id; setOverview(false); if (id !== here.id) { hideInstant(); goTo(id); } }));
+  const box = $("atlasPins"), dex = $("dex"); box.innerHTML = ""; dex.innerHTML = "";
+  $("atlasCount").textContent = TRIPS.filter(t => seen.has(t.id)).length + " / " + TRIPS.length;
+  const go = (id) => { setOverview(false); if (id !== here.id) { hideInstant(); goTo(id); } };
+  TRIPS.forEach(t => { const on = seen.has(t.id), x = (t.lng - ATLAS.left) / (ATLAS.right - ATLAS.left) * 100, y = (ATLAS.top - t.lat) / (ATLAS.top - ATLAS.bot) * 100;
+    const pin = document.createElement("i"); pin.className = "apin" + (on ? "" : " off") + (t === here ? " here" : ""); pin.style.left = x + "%"; pin.style.top = y + "%"; pin.innerHTML = PIN; box.appendChild(pin);
+    const c = document.createElement("button"); c.type = "button"; c.className = "dexC" + (on ? "" : " off") + (t.id === fresh ? " new" : "");
+    if (t === here) c.setAttribute("aria-current", "true");
+    c.innerHTML = `<img src="${CARD(t.id)}" alt="" loading="lazy" decoding="async"><span></span>`;
+    c.lastChild.textContent = t.name; const sm = document.createElement("small"); sm.textContent = on ? t.date : "아직 안 가봤어요"; c.lastChild.append(sm);
+    c.setAttribute("aria-label", t.name + (on ? ", 가본 곳" : ", 아직 안 가본 곳") + " · 누르면 이동");
+    c.addEventListener("click", () => { sfx("select"); go(t.id); }); dex.appendChild(c); });
+  fresh = "";
 }
 const PIN = '<svg class="pinI" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v6H5z"/><path fill="#e0312b" d="M4 0h3v1H4zM3 1h5v1H3zM2 2h7v4H2zM3 6h5v1H3z"/><path fill="#a81c1c" d="M7 4h1v2H7zM6 5h1v1H6z"/><path fill="#ff8a80" d="M4 2h1v1H4zM3 3h1v1H3z"/><path fill="#fff" d="M4 2h1v1H4z"/></svg>';
 const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까?" } };
@@ -2064,7 +2105,7 @@ function tick() {
     const prev = anchor.position.clone(); placeAnchor(slerpDir(move.a, move.b, e).normalize());
     if (move.kind === "fly") { const air = k > .15 && k < .9 ? Math.sin((k - .15) / .75 * Math.PI) : 0; anchor.position.addScaledVector(anchor.position.clone().normalize(), air * move.lift); flyLift = air * move.lift; } else flyLift = 0;
     travelDir = anchor.position.clone().sub(prev); if (travelDir.lengthSq() < 1e-12) travelDir = null;
-    if (k >= 1) { const t = move.trip; move = null; flyLift = 0; act = "signature"; actT0 = time + .7; markActive(); changeOutfit(t.outfit); syncCard(); }
+    if (k >= 1) { const t = move.trip; move = null; markSeen(here.id); flyLift = 0; act = "signature"; actT0 = time + .7; markActive(); changeOutfit(t.outfit); syncCard(); }
   }
   placeCamera();
   for (const f of flags.values()) f.root.visible = false;   // signposts off (preview)
