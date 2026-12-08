@@ -798,7 +798,7 @@ const LINES = {
   cone: ["발밑이 어둡다.", "It's darkest under your feet."],
   bag: ["누가 바위에 뭘 두고 갔나 봐!", "Someone left something on the rocks!"],      // the baguette
   stuck: ["힌트 줄까?", "Want a hint?"],
-  fast: [["벌써?! 눈 좋다!", "Already?! Sharp eyes!"], ["헉, 빠른데?", "Whoa, that was quick!"]],
+  found: ["역시 빠르군!", "Quick as ever!"],
   record: ["신기록이야!", "That's a record!"],
   done: ["다 찾았다!", "All found!"] };
 const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
@@ -810,10 +810,10 @@ sayEl.addEventListener("click", () => { if (!asking) return; asking = false; say
   const left = ["ibex", "cone", "bag"].filter(k => !found[k]); if (!left.length) return;
   const el = $(SPOTS[left[Math.floor(Math.random() * left.length)]].el); el.classList.remove("hintme"); void el.offsetWidth; el.classList.add("hintme");
   setTimeout(() => el.classList.remove("hintme"), 2600); lastFindT = clock.elapsedTime; });
-function onFound() {      // called from find(): too quick → she is impressed
-  const t = clock.elapsedTime, n = Object.keys(found).length, quick = t - (lastFindT || huntT0) < 6; lastFindT = t;
+function onFound() {      // called from find(): every find gets a "역시 빠르군!"
+  const t = clock.elapsedTime, n = Object.keys(found).length, quick = t - (lastFindT || huntT0) < 6; lastFindT = t; void quick;
   if (n === TOTAL) { if (t - huntT0 < 25) { saidDone = true; say(LINES.record, 2800); } return; }
-  if (quick) { say(LINES.fast[n % 2], 2400); sayAt = t + 6; } }
+  say(LINES.found, 2400); sayAt = t + 6; }
 function sayTick(time) {
   if (!sayEl.isConnected) $("app").appendChild(sayEl);
   const n = Object.keys(found).length;
