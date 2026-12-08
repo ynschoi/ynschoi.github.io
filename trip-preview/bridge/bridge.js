@@ -798,7 +798,7 @@ const LINES = {
   cone: ["발밑이 어둡다.", "It's darkest under your feet."],
   bag: ["누가 바위에 뭘 두고 갔나 봐!", "Someone left something on the rocks!"],      // the baguette
   trip: [["여기가 엘 살티요 다리야", "This is El Saltillo bridge"], ["8월 말라가, 진짜 더웠어", "Malaga in August was hot!"],
-    ["여기서 진짜 산양 만났어!", "I really met an ibex here!"], ["다리가 흔들흔들~", "The bridge is swaying~"], ["유럽 와본 건 이번이 처음이야", "My very first time in Europe!"], ["바람 시원하다~", "What a breeze~"], ["다음엔 이탈리아 가고 싶어", "Italy next, I hope!"]],      // about this trip
+    ["여기서 진짜 산양 만났어!", "I really met an ibex here!"], ["산염소는 진짜 절벽을 기어올라!", "Those goats climb straight up cliffs!"], ["다리가 흔들흔들~", "The bridge is swaying~"], ["유럽 와본 건 이번이 처음이야", "My very first time in Europe!"], ["바람 시원하다~", "What a breeze~"], ["다음엔 이탈리아 가고 싶어", "Italy next, I hope!"]],      // about this trip
   stuck: ["힌트 줄까?", "Want a hint?"],
   found: ["역시 빠르군!", "Quick as ever!"],
   record: ["신기록이야!", "That's a record!"],
