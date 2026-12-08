@@ -2129,6 +2129,14 @@ const slerpDir = (a, b, e) => { const q = new THREE.Quaternion().setFromUnitVect
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
 renderer.domElement.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY }; });
+{ let wait = 0, d0 = null;      // TEMP: at El Saltillo, two quick taps on the right half of the scene open the kebaya fitting (one tap still does what it did, a beat later)
+  document.addEventListener("pointerdown", e => { d0 = { x: e.clientX, y: e.clientY }; }, true);
+  document.addEventListener("pointerup", e => {
+    if (e.replay || here.id !== "malagahike" || move || entering || !$("dressHost").hidden || e.target !== renderer.domElement || e.clientX < innerWidth / 2 || !d0 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 6) return;
+    e.stopImmediatePropagation();
+    if (wait) { clearTimeout(wait); wait = 0; sfx("select"); openDress(); return; }
+    const { clientX, clientY, pointerId } = e;
+    wait = setTimeout(() => { wait = 0; const ev = new PointerEvent("pointerup", { clientX, clientY, pointerId, bubbles: true }); ev.replay = true; renderer.domElement.dispatchEvent(ev); }, 320); }, true); }
 renderer.domElement.addEventListener("pointerup", e => {
   if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
   const r = renderer.domElement.getBoundingClientRect();
