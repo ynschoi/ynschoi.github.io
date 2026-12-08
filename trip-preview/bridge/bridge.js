@@ -807,6 +807,7 @@ const LINES = {
   record: ["신기록이야!", "That's a record!"],
   done: ["다 찾았다!", "All found!"] };
 const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
+let tauntN = 0; const hinted = {};
 let saidCatch = false, sayAt = 0, sayN = 0, tripN = 0, helloN = 0, sayOff = 0, saidDone = false, huntT0 = 0, lastFindT = 0, asking = false;
 const sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.setAttribute("aria-live", "polite"); sayEl.innerHTML = "<b></b><small></small>";
 function say(line, ms, ask) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = line[1];
@@ -839,14 +840,17 @@ function sayTick(time) {
   const n = Object.keys(found).length;
   if (n === TOTAL && !saidDone && $("photo").hidden) { saidDone = true; say(LINES.done, 3200); }
   if (!hunting()) { if (n < TOTAL) { sayAt = 0; huntT0 = 0; }
-    else if ($("photo").hidden && time > sayOff + 14) say(LINES.trip[tripN++ % LINES.trip.length], 3400); }      // hunt over: now and then she just talks about the trip
+    else if ($("photo").hidden && time > sayOff + 14 && tripN < LINES.trip.length) say(LINES.trip[tripN++], 3400); }      // each trip line once      // hunt over: now and then she just talks about the trip
   else if (!huntT0) { huntT0 = lastFindT = time; sayAt = time + (helloN ? 4 : 1.2); }      // a moment after the hunt starts
   else if (!asking && time - lastFindT > 100 && time > sayOff + .5) say(LINES.stuck, 6000, true);      // nothing found for 100 s
-  else if (helloN < LINES.hello.length && time > sayAt && time > sayOff + .6) { if (!helloN && act === "idle" && !walk && !goTo) { act = "wave"; actT0 = time; faceFront = true; }      // first she waves hello
-    say(LINES.hello[helloN++], 3400); sayAt = time; }
-  else if (!saidCatch && helloN >= LINES.hello.length && time > sayAt && time > sayOff + .5) { saidCatch = true; say(LINES.catchme, 2800); runAway(.8, true); sayAt = time + 8 + Math.random() * 3; }      // then off she runs
-  else if (time > sayAt && time > sayOff + 1) { const left = ["ibex", "cone", "bag"].filter(k => !found[k]);
-    const m = sayN % 3; say(m === 0 ? LINES.taunt[(sayN / 3) % 2] : m === 1 ? LINES.trip[tripN++ % LINES.trip.length] : LINES[left[Math.floor(Math.random() * left.length)]], 3400); sayN++; sayAt = time + 7 + Math.random() * 3; }      // tease → the trip → a hint, in turn
+  else if (helloN === 0 && time > sayAt && time > sayOff + .6) { if (act === "idle" && !walk && !goTo) { act = "wave"; actT0 = time; faceFront = true; }      // 1. she waves hello
+    say(LINES.hello[0], 3400); helloN = 1; sayAt = time; }
+  else if (!saidCatch && helloN === 1 && time > sayAt && time > sayOff + .5) { saidCatch = true; say(LINES.catchme, 2800); runAway(.8, true); sayAt = time + 3; }      // 2. off she runs
+  else if (helloN === 1 && saidCatch && time > sayAt && time > sayOff + .5) { say(LINES.hello[1], 3400); helloN = 2; sayAt = time + 8 + Math.random() * 3; }      // 3. then where we are
+  else if (helloN >= 2 && time > sayAt && time > sayOff + 1) { const left = ["ibex", "cone", "bag"].filter(k => !found[k] && !hinted[k]);
+    const pick = [() => tauntN < LINES.taunt.length && LINES.taunt[tauntN++], () => tripN < LINES.trip.length && LINES.trip[tripN++], () => { if (!left.length) return null; const k = left[Math.floor(Math.random() * left.length)]; hinted[k] = 1; return LINES[k]; }];
+    let line = null; for (let i = 0; i < 3 && !line; i++) line = pick[(sayN + i) % 3]();      // tease → the trip → a hint, in turn; every line only once
+    sayN++; if (line) say(line, 3400); sayAt = time + 7 + Math.random() * 3; }
   if (sayEl.classList.contains("on")) {
     if (time > sayOff || !$("photo").hidden) { sayEl.classList.remove("on", "ask"); if (asking) { asking = false; lastFindT = time - 85; } }      // unanswered: ask again 15 s later
     const hd = doll.userData.bone("Head"), p = (hd ? hd.getWorldPosition(new THREE.Vector3()) : her.position.clone().setY(1.9)).project(camera), r = renderer.domElement.getBoundingClientRect();

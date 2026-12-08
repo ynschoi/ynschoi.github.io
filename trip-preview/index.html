@@ -1919,7 +1919,7 @@ const ENTER = { malagahike: { vx: .497, vy: .478, w: 1087, h: 1447 } };
 const DRESS_AT = { borobudur: true };          // places whose bubble opens a little game instead of a picture to walk into          // where on that picture the way in is
 let bridge = null, entering = false, bridgeJs = null, splashing = true;
 const bridgeOff = () => { const h = $("bridgeHost"); return h.hidden || h.style.visibility === "hidden"; };      // being built out of sight still counts as off
-function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js?v=34"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
+function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js?v=35"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
   } return bridgeJs; }
 /* the bridge is built in the background right after start-up, out of sight, so stepping in is instant */
 function warmBridge() { return loadBridge().then(ok => { if (!ok || bridge || !window.startBridge) return; const host = $("bridgeHost");
