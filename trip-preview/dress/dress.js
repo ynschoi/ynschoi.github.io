@@ -32,11 +32,11 @@ const STYLES = {
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup)/, flower: { mats: ["Jasmine | ivory petals", "Jasmine | warm white petals"], hide: /^Sunda_jasmine/ }, parts: [
     { k: "top", label: "상의", mats: ["Sunda | ivory"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Sunda | batik"], pal: BATIK, mode: 2 }, SHOE] },
-  bali: { name: "발리", file: "dress/bali.json?v=2", extra: "dress/balihead.json?v=1", baked: true,      // her Bali head: gold flower crown, jasmine garland, frangipani, forehead jewel, the makeup painted in
+  bali: { name: "발리", file: "dress/bali.json?v=2", extra: ["dress/balihead.json?v=2", "dress/balipusung.json?v=1"], baked: true,      // her Bali head: pusung tagel hair, ruby crown and earrings; jasmine garland, frangipani, forehead jewel; the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup|Gold_hoop_)/, parts: [
     { k: "top", label: "상의", mats: ["Bali | yellow"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2 }, SHOE],
-    flower: { mats: ["Frangipani | yellow ivory gradient", "Jasmine | ivory"], hide: /^Bali_(frangipani|jasmine|gold_floral)/ } },
+    flower: { mats: ["Frangipani | yellow ivory gradient", "Jasmine | ivory"], hide: /^Bali_(frangipani|jasmine)/ } },
   encim: { name: "엔침", file: "dress/encim.json", extra: "dress/encimhead.json?v=1", baked: true, blush: -1, blushOut: 0,      // her Encim head: swept hair, hibiscus hairpiece, ruby earrings, the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup|Gold_hoop_|Encim_(hair_flower|gold_stamen|stamen_tip))/, parts: [
     { k: "top", label: "상의", mats: ["Encim | cream floral embroidery", "Encim | embroidered sleeve cuffs"], pal: CLOTH },
@@ -46,7 +46,7 @@ const ORDER = ["jawa", "sunda", "bali", "encim"];
 /* her own look: the same on every style */
 const LOOK = [
   { k: "skin", label: "피부", mats: ["Skin | warm peach | tonal vertex shades", "Sunda | skin"], pal: SKIN },
-  { k: "hair", label: "머리", mats: ["Jawa | dark espresso brown", "Hair | dark espresso brown | tonal vertex shades", "hair", "hairlight"], pal: HAIR },
+  { k: "hair", label: "머리", mats: ["Jawa | dark espresso brown", "Hair | dark espresso brown | tonal vertex shades", "Bali hair | espresso satin", "hair", "hairlight"], pal: HAIR },
   { k: "lip", label: "립", mats: ["Smile | muted brick rose"], pal: LIP },
   { k: "blush", label: "볼터치", blush: true, pal: [] },      // the Encim cheeks, painted as made, on any style: on or off
   { k: "shadow", label: "아이섀도", decal: "shadow", pal: SHADOW, none: true },
@@ -259,7 +259,8 @@ function build(id) {
     if (st.hide) { const off = []; sc.traverse(o => { if (o.isMesh && st.hide.test(o.name)) off.push(o); }); off.forEach(o => o.parent.remove(o)); }      // the head this style swaps out
     for (const ex of [].concat(st.extra || [], BLUSH_FILE)) {      // parts in their own file (the frangipani, a style's head, the blush layer): bind them to this body's bones
       const eb = await getBuf(ex), e = eb && await parseGlb(eb.slice(0));
-      if (e) { const es = e.scene || e.scenes[0]; es.updateMatrixWorld(true); const sk = []; es.traverse(o => { if (o.isSkinnedMesh) sk.push(o); });
+      if (e) { const es = e.scene || e.scenes[0]; es.updateMatrixWorld(true); const sk = [], rigid = []; es.traverse(o => { if (o.isSkinnedMesh) sk.push(o); else if (o.isMesh) rigid.push(o); });
+        if (bones.Head) for (const o of rigid) { sc.add(o); bones.Head.attach(o); }      // a part made without a skin (the pusung tagel hair, crown, earrings) rides on her head bone
         for (const sm of sk) { const bs = sm.skeleton.bones.map(b => bones[b.name.replace(/_\d+$/, "")]); if (bs.some(x => !x)) continue;
           sc.attach(sm); sm.updateMatrixWorld(true); const skel = new T.Skeleton(bs); skel.calculateInverses(); sm.bind(skel, sm.matrixWorld); } } }
     if (st.mirror) { const src = []; sc.traverse(o => { if (o.isSkinnedMesh && st.mirror.test(o.name)) src.push(o); });      // the same piece on the other side of her head
