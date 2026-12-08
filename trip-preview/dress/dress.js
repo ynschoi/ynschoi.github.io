@@ -27,7 +27,8 @@ const STYLES = {
     { k: "top", label: "상의", mats: ["lace", "sleevelace"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["batik"], pal: BATIK, mode: 2 },
     { k: "shoe", label: "구두", mats: ["black"], pal: CLOTH }] },
-  sunda: { name: "순다", file: "dress/sunda.json", parts: [
+  sunda: { name: "순다", file: "dress/sunda.json", extra: "dress/sundahead.json?v=1", baked: true,      // her Sunda head: half-up hair with a jasmine cluster, the makeup painted in
+    hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup)/, flower: { mats: ["Jasmine | ivory petals", "Jasmine | warm white petals"], hide: /^Sunda_jasmine/ }, parts: [
     { k: "top", label: "상의", mats: ["Sunda | ivory"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Sunda | batik"], pal: BATIK, mode: 2 }, SHOE] },
   bali: { name: "발리", file: "dress/bali.json", extra: "dress/frangi.json", parts: [
