@@ -595,8 +595,8 @@ function tick() {
   /* she never just stands there: after a few quiet seconds she stretches, looks at the view, waves, hops, flexes or wanders a few steps */
   { const calm = introDone && act === "idle" && !walk && !goTo && !steering && !posing && !onArrive && !fetchJob && $("photo").hidden && !flights.length;
     if (!calm || reduceMotion) idleAt = time;
-    else if (time - idleAt > idleWait) { idleAt = time; idleWait = 3 + Math.random() * 3;
-      const pool = [["stretch", 3], ["view", 2], ["wave", 2], ["jump", 2], ["flex", 1], ["squat", 1], ["stroll", 6]].filter(o => o[0] !== idleLast);
+    else if (time - idleAt > idleWait) { idleAt = time; const hunt = hunting(); idleWait = hunt ? 1.5 + Math.random() * 2 : 3 + Math.random() * 3;      // while you search she keeps moving about, so the picture stays alive
+      const pool = [["stretch", 3], ["view", 2], ["wave", 2], ["jump", 2], ["flex", 1], ["squat", 1], ["stroll", hunt ? 14 : 6]].filter(o => o[0] !== idleLast || o[0] === "stroll");
       let r = Math.random() * pool.reduce((a, o) => a + o[1], 0), what = pool[0][0]; for (const o of pool) { if ((r -= o[1]) < 0) { what = o[0]; break; } }
       idleLast = what;
       if (what === "stroll") { const R = walkRange(), zA = R.zNear, zB = R.zNear + (R.zFar - R.zNear) * .45, mid = (zA + zB) / 2;      // out along the bridge and back toward us, not sideways
@@ -723,7 +723,8 @@ function tick() {
   } else if (ibexMode === "top") { let a = 0 - ibex.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); ibex.rotation.y += a * .08; }   // stands up there looking out
   if (ibexRig) ibexRig.m.rotation.z += (pitch - ibexRig.m.rotation.z) * .15;
   ibexAnim(time, dt2, ibexWalking, ibexFast);
-  /* no hints: nothing glints or tells where things are */
+  sayTick(time);
+  /* nothing glints: the only help is what she says */
   tick.lt = time;
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
@@ -790,6 +791,38 @@ requestAnimationFrame(tick);
 .photo figcaption small { letter-spacing: 0 !important; font-weight: 400; font-size: 11px !important; color: var(--ink-soft) !important; }
 `; root.appendChild(st); }
 { const c = document.createElement("div"); c.id = "count"; c.className = "count"; c.textContent = "찾은 것 0 / 3"; root.querySelector(".card").after(c); }
+/* while you search she teases you, and now and then lets slip a hint about one you have not found yet (Korean, with the English under it) */
+const LINES = {
+  taunt: [["나보다 빨리 찾을 수 있어?", "Bet you can't beat me to it!"], ["아직이야? 난 벌써 다 봤는데~", "Still looking? I spotted them ages ago~"]],
+  ibex: ["저 위에서 누가 쳐다보는 것 같은데…", "Someone's watching from up high…"],
+  cone: ["발밑도 잘 봐!", "Mind your feet!"],
+  bag: ["누가 바위에 뭘 두고 갔나 봐", "Someone left something on the rocks…"],
+  done: ["다 찾았다! 찰칵 해볼까?", "All found! Say cheese?"] };
+const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
+let sayAt = 0, sayN = 0, sayOff = 0, saidDone = false;
+const sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.setAttribute("aria-live", "polite"); sayEl.innerHTML = "<b></b><small></small>";
+function say(line, ms) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = line[1]; sayEl.classList.add("on"); sayOff = clock.elapsedTime + ms / 1000; }
+function sayTick(time) {
+  if (!sayEl.isConnected) $("app").appendChild(sayEl);
+  const n = Object.keys(found).length;
+  if (n === TOTAL && !saidDone && $("photo").hidden) { saidDone = true; say(LINES.done, 3200); }
+  if (!hunting()) { if (n < TOTAL) sayAt = 0; }
+  else if (!sayAt) sayAt = time + 4;      // a moment after the hunt starts
+  else if (time > sayAt && time > sayOff + 1) { const left = ["ibex", "cone", "bag"].filter(k => !found[k]);
+    say(sayN % 2 === 0 ? LINES.taunt[(sayN / 2) % 2] : LINES[left[Math.floor(Math.random() * left.length)]], 3400); sayN++; sayAt = time + 7 + Math.random() * 3; }
+  if (sayEl.classList.contains("on")) {
+    if (time > sayOff || !$("photo").hidden) sayEl.classList.remove("on");
+    const hd = doll.userData.bone("Head"), p = (hd ? hd.getWorldPosition(new THREE.Vector3()) : her.position.clone().setY(1.9)).project(camera), r = renderer.domElement.getBoundingClientRect();
+    const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height; sayEl.style.left = Math.max(96, Math.min(r.width - 96, x)) + "px"; sayEl.style.top = Math.max(150, y - 56) + "px"; }
+}
+{ const st = document.createElement("style"); st.textContent = `
+.say { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% + 4px)); opacity: 0; pointer-events: none; max-width: 190px; padding: 7px 10px 6px; text-align: center; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--lift); font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; transition: opacity .25s var(--ease), transform .3s var(--ease); }
+.say.on { opacity: 1; transform: translate(-50%, -100%); }
+.say::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 6px; margin-left: -4px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.say b { display: block; font-weight: 400; font-size: 12px; line-height: 1.35; word-break: keep-all; }
+.say small { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) { .say { transition: none; } }
+`; root.appendChild(st); }
 function taunt() {
   if (Object.keys(found).length) return; $("hunt0")?.remove(); $("app").classList.add("pre");
   setTimeout(() => {
