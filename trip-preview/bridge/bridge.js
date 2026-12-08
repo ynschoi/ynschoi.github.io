@@ -797,12 +797,14 @@ const LINES = {
   ibex: ["고개를 들어 산을 보라!", "Lift your eyes to the mountain!"],
   cone: ["발밑이 어둡다.", "It's darkest under your feet."],
   bag: ["누가 바위에 뭘 두고 갔나 봐!", "Someone left something on the rocks!"],      // the baguette
+  trip: [["여기가 엘 살티요 다리야", "This is El Saltillo bridge"], ["8월 말라가, 진짜 더웠어", "Malaga in August was hot!"],
+    ["여기서 진짜 산양 만났어!", "I really met an ibex here!"], ["다리가 흔들흔들~", "The bridge is swaying~"], ["바람 시원하다~", "What a breeze~"]],      // about this trip
   stuck: ["힌트 줄까?", "Want a hint?"],
   found: ["역시 빠르군!", "Quick as ever!"],
   record: ["신기록이야!", "That's a record!"],
   done: ["다 찾았다!", "All found!"] };
 const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
-let sayAt = 0, sayN = 0, sayOff = 0, saidDone = false, huntT0 = 0, lastFindT = 0, asking = false;
+let sayAt = 0, sayN = 0, tripN = 0, sayOff = 0, saidDone = false, huntT0 = 0, lastFindT = 0, asking = false;
 const sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.setAttribute("aria-live", "polite"); sayEl.innerHTML = "<b></b><small></small>";
 function say(line, ms, ask) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = line[1]; sayEl.classList.add("on"); sayEl.classList.toggle("ask", !!ask); asking = !!ask; sayOff = clock.elapsedTime + ms / 1000; }
 /* stuck for a while → "힌트 줄까?"; tap it and one she has not found glints for a moment */
@@ -822,7 +824,8 @@ function sayTick(time) {
   else if (!huntT0) { huntT0 = lastFindT = time; sayAt = time + 4; }      // a moment after the hunt starts
   else if (!asking && time - lastFindT > 100 && time > sayOff + .5) say(LINES.stuck, 6000, true);      // nothing found for 100 s
   else if (time > sayAt && time > sayOff + 1) { const left = ["ibex", "cone", "bag"].filter(k => !found[k]);
-    say(sayN % 2 === 0 ? LINES.taunt[(sayN / 2) % 2] : LINES[left[Math.floor(Math.random() * left.length)]], 3400); sayN++; sayAt = time + 7 + Math.random() * 3; }
+    const m = sayN % 3; say(m === 0 ? LINES.taunt[(sayN / 3) % 2] : m === 1 ? LINES.trip[tripN++ % LINES.trip.length] : LINES[left[Math.floor(Math.random() * left.length)]], 3400); sayN++; sayAt = time + 7 + Math.random() * 3; }      // tease → the trip → a hint, in turn
+  else if (n === TOTAL && $("photo").hidden && time > sayOff + 12 + Math.random() * 4 && introDone) say(LINES.trip[tripN++ % LINES.trip.length], 3400);      // hunt over: she just talks about the trip now and then
   if (sayEl.classList.contains("on")) {
     if (time > sayOff || !$("photo").hidden) { sayEl.classList.remove("on", "ask"); if (asking) { asking = false; lastFindT = time - 85; } }      // unanswered: ask again 15 s later
     const hd = doll.userData.bone("Head"), p = (hd ? hd.getWorldPosition(new THREE.Vector3()) : her.position.clone().setY(1.9)).project(camera), r = renderer.domElement.getBoundingClientRect();
