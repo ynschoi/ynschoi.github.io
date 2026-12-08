@@ -22,7 +22,7 @@ const FLOWER = ["#fbfaf3", "#f6d24a", "#f48fb1", "#d8323c", "#a77cd0"];
 /* only the big pieces change colour: top, skirt, shoes (the trims, sash, embroidery and brooch stay as made) */
 const SHOE = { k: "shoe", label: "구두", mats: ["Sunda | shoe"], pal: CLOTH };
 const STYLES = {
-  jawa: { name: "자와", file: "kebaya.json", extra: "dress/jawahead.json", baked: true,      // her Jawa head: paes hair, big eyes and the makeup painted in
+  jawa: { name: "자와", file: "kebaya.json", extra: "dress/jawahead.json?v=2", baked: true,      // her Jawa head: paes hair, big eyes and the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Gold_hoop_|Bun_|Lowbun_|Swept_fringe_)/, parts: [
     { k: "top", label: "상의", mats: ["lace", "sleevelace"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["batik"], pal: BATIK, mode: 2 },
@@ -311,7 +311,7 @@ function drawPanel() {
   } else {
     for (const p of LOOK) {
       if (p.flower && !st.flower) continue;
-      if (st.baked && (p.decal || p.k === "lip")) continue;      // her Jawa makeup is painted on
+      if (st.baked && p.decal) continue;      // her Jawa eye makeup and blush are painted on
       if (p.flower) { const c = cloth(S.style); swatches(mkRow(p.label), p.pal, c.flower ?? -1, (i) => { c.flower = i; save(); refresh(); }, { none: true, origBg: origBg(st.flower.mats) }); continue; }
       if (p.decal) { swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -2, (i) => { S.look[p.k] = i; save(); refresh(); }, { none: true, orig: false }); continue; }
       swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -1, (i) => { S.look[p.k] = i; save(); refresh(); }, { origBg: origBg(p.mats) });
