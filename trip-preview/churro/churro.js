@@ -9,6 +9,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KINDS = [
   { k: "porra",   name: "포라 초코 딥",   sub: "굵고 폭신, 초코에 푹",   dough: "#d9973f", coat: "#4a2716", len: .36, flip: true },
   { k: "relleno", name: "초코 필링 츄로", sub: "속에 초콜릿이 가득",     dough: "#d08c3a", coat: null,      len: .3 },
+  { k: "custard", name: "커스터드 필링 츄로", sub: "속에 크림이 가득",    dough: "#f0cf6e", coat: null,      len: .3 },
   { k: "lazo",    name: "츄로 데 라소",   sub: "매듭 모양 바르셀로나식", dough: "#e0a24a", coat: null,      len: .32 },
 ];
 const SAUCES = [
@@ -16,9 +17,10 @@ const SAUCES = [
   { k: "dulce", name: "둘세 데 레체", sub: "캐러멜 밀크잼",        col: "#b9722e" },
   { k: "berry", name: "딸기",         sub: "새콤달콤",             col: "#d8324a" },
   { k: "white", name: "화이트 초코",  sub: "부드럽고 달콤",        col: "#f3e6cf" },
+  { k: "cafe",  name: "카페 콘 레체", sub: "소스 대신 커피 한 잔", col: "#c08a55", drink: true },
 ];
 const COUNTS = [{ n: .5, name: "반 개" }, { n: 1, name: "한 개" }, { n: 2, name: "두 개" }];
-const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", lazo: "churro/lazo.json?v=1" };      // her own models, one per kind
+const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", custard: "churro/custard.json?v=1", lazo: "churro/lazo.json?v=1" };      // her own models, one per kind
 const getBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; }).catch(() => null));
 const glbCache = {};
 function churroModel(kind) {      // the model stood on end, its foot at the origin, scaled to the kind's length
@@ -28,6 +30,16 @@ function churroModel(kind) {      // the model stood on end, its foot at the ori
     const bb = new THREE.Box3().setFromObject(fit), k = kind.len / Math.max(.001, bb.max.y - bb.min.y);
     fit.scale.setScalar(k); fit.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
     sc.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.metalness = 0; o.material.roughness = Math.max(.45, o.material.roughness ?? .7); } } });
+    const out = new THREE.Group(); out.add(fit); return out; }).catch(() => null));
+}
+
+const CUP_GLB = { cup: "churro/cup.json?v=1", cafe: "churro/cafe.json?v=1" };
+function cupModel(k) {      // a cup on its saucer, standing at the origin, about a hand and a half across
+  return glbCache[k] || (glbCache[k] = Promise.resolve(getBuf(CUP_GLB[k])).then(buf => buf && new Promise(res => new THREE.GLTFLoader().parse(buf, "", res, () => res(null)))).then(g => {
+    if (!g) return null; const sc = g.scene, fit = new THREE.Group(); fit.add(sc); fit.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(fit), sc1 = .13 / Math.max(.001, bb.max.x - bb.min.x);
+    fit.scale.setScalar(sc1); fit.position.set(-(bb.min.x + bb.max.x) / 2 * sc1, -bb.min.y * sc1, -(bb.min.z + bb.max.z) / 2 * sc1);
+    sc.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     const out = new THREE.Group(); out.add(fit); return out; }).catch(() => null));
 }
 
@@ -199,7 +211,10 @@ async function giveOrder(o) {
     c.rotation.z = n > 1 ? (i ? -.32 : .32) : 0; c.position.x = n > 1 ? (i ? -.04 : .04) : 0; c.position.z = i * .02; grp.add(c); }
   const big = vis ? (vis.top - vis.bot) / 1.25 : 1.4;      // a churro is about a forearm long next to her
   const wrapR = new T.Group(); wrapR.add(grp); grp.position.y = -len * .28; wrapR.scale.setScalar(big); wrapR.rotation.set(.1, .25, .06); scene.add(wrapR); hand.churros = wrapR;
-  const cup = sauceCup(o.sauce), wrapL = new T.Group(); wrapL.add(cup); cup.position.y = .01; wrapL.scale.setScalar(big); scene.add(wrapL); hand.sauce = wrapL;
+  const cm = await cupModel(o.sauce.drink ? "cafe" : "cup"); if (order.kind !== o.kind || order.sauce !== o.sauce) return;
+  let cup = cm ? cm.clone(true) : sauceCup(o.sauce);
+  if (cm && !o.sauce.drink) cup.traverse(m => { if (m.isMesh && /Chocolate/.test(m.material.name)) { m.material = m.material.clone(); m.material.color.set(o.sauce.col); } });      // the same cup, filled with the sauce she chose
+  const wrapL = new T.Group(); wrapL.add(cup); cup.position.y = .01; cup.rotation.x = cm ? .5 : 0; wrapL.scale.setScalar(big); scene.add(wrapL); hand.sauce = wrapL;
   girl.hold = .001;
 }
 
@@ -220,17 +235,18 @@ function askKind() {
   step("어떤 츄러스로 드릴까요?", KINDS.map(k => ({ name: k.name, sub: k.sub, col: k.coat || k.dough, go: () => { order.kind = k; askSauce(); } }))
     .concat([{ name: "아니 괜찮아요", wide: true, go: exit }]));
 }
-function askSauce() { step("소스는요?", SAUCES.map(s => ({ name: s.name, sub: s.sub, col: s.col, go: () => { order.sauce = s; askCount(); } }))); }
+function askSauce() { step("소스는요?", SAUCES.map(s => ({ name: s.name, sub: s.sub, col: s.col, wide: s.wide, go: () => { order.sauce = s; askCount(); } }))); }
 function askCount() { step("몇 개 주문하세요?", COUNTS.map(c => ({ name: c.name, go: () => { order.count = c; served(); } })), "three"); }
 /* 나랑 궁합: the same order always gives the same answer */
 const LINES = {
   porra: ["통 크게 즐기는 사람!", "단 거 앞에서 솔직한 타입이에요"], relleno: ["반전 매력을 좋아하는 사람", "겉보다 속이 중요한 거 알아요"],
+  custard: ["부드러운 게 최고인 사람", "달콤한 크림 같은 하루를 좋아해요"],
   lazo: ["정석을 아는 낭만파", "골목 산책에 딱 맞는 짝꿍이에요"] };
 function served() {
   giveOrder(order); sfx("find");
   let h = 7; for (const c of order.kind.k + order.sauce.k + order.count.name) h = (h * 31 + c.charCodeAt(0)) % 997;
   const pct = 72 + h % 27 + (order.count.n === 2 ? 1 : 0), L = LINES[order.kind.k];
-  const sauceLine = { choco: "초콜라떼에 찍으면 바르셀로나 정석", dulce: "둘세 데 레체로 달콤함 두 배", berry: "딸기로 상큼하게 마무리", white: "화이트 초코로 부드럽게" }[order.sauce.k];
+  const sauceLine = { choco: "초콜라떼에 찍으면 바르셀로나 정석", dulce: "둘세 데 레체로 달콤함 두 배", berry: "딸기로 상큼하게 마무리", white: "화이트 초코로 부드럽게", cafe: "카페 콘 레체 한 모금이면 완벽한 아침" }[order.sauce.k];
   panel.innerHTML = `<div class="match"><div class="q" style="justify-content:center"><i>점원</i><span>나왔습니다!</span></div>
     <div class="pct">${pct}<small>%</small></div><p><b>나 ♥ ${order.kind.name} 츄러스</b> 궁합</p><p>${L[0]} ${L[1]}.<br>${sauceLine}.</p></div>
     <div class="row"><button type="button" class="alt" id="re">다시 고르기</button><button type="button" id="shot">사진 찍기</button></div>`;
