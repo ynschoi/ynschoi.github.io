@@ -37,10 +37,10 @@ const STYLES = {
     { k: "top", label: "상의", mats: ["Bali | yellow"], pal: CLOTH },
     { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2 }, SHOE],
     flower: { mats: ["Frangipani | yellow ivory gradient", "Jasmine | ivory"], hide: /^Bali_(frangipani|jasmine)/ } },
-  encim: { name: "엔침", file: "dress/encim.json", extra: "dress/encimhead.json?v=2", baked: true, blush: -1, blushOut: 0,      // her Encim head: long side-swept waves, hibiscus hairpiece, pearl drop earrings, the makeup painted in
+  encim: { name: "엔침", file: "dress/encim.json?v=2", extra: "dress/encimhead.json?v=2", baked: true, blush: -1, blushOut: 0,      // her Encim head: long side-swept waves, hibiscus hairpiece, pearl drop earrings, the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup|Gold_hoop_|Encim_(hair_flower|gold_stamen|stamen_tip))/, parts: [
     { k: "top", label: "상의", mats: ["Encim | cream floral embroidery", "Encim | embroidered sleeve cuffs"], pal: CLOTH },
-    { k: "skirt", label: "치마", mats: ["Bali | purple gold leaf batik"], pal: BATIK, mode: 2, def: 3 }, SHOE],     // a green batik by default, so it reads apart from 발리
+    { k: "skirt", label: "치마", mats: ["Encim | hibiscus red floral batik and gold hem", "Encim | hibiscus red sarong binding"], pal: BATIK, mode: 2 }, SHOE],     // her own hibiscus-red floral sarong, as made
     flower: { mats: ["Encim jewelry | hibiscus petals"], hide: /^Hairpiece/ } } };
 const ORDER = ["jawa", "sunda", "bali", "encim"];
 /* her own look: the same on every style */
