@@ -26,6 +26,8 @@ root.innerHTML = `<style>
 .hp i { display: block; height: 100%; background: var(--blue); margin-left: auto; transition: width .3s cubic-bezier(.22,1,.36,1); }
 .hud b { position: absolute; top: -17px; font-size: 10px; font-weight: 400; color: #fff; text-shadow: 0 1px 0 #000; }
 .hearts b { left: 0; } .hp b { right: 0; }
+@keyframes bump { 0% { transform: scale(1.5); } }
+.combo.bump { animation: bump .18s ease-out; }
 .combo { min-width: 44px; padding: 4px 6px 3px; text-align: center; font-size: 12px; background: var(--ink); color: var(--paper); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
 /* the note lane */
 .lane { position: absolute; z-index: 3; left: 12px; right: 12px; top: 58px; height: 56px; background: rgba(251,248,241,.88); border: 1.5px solid rgba(40,40,40,.8); box-shadow: 0 3px 0 rgba(0,0,0,.35); overflow: hidden; }
@@ -38,7 +40,7 @@ root.innerHTML = `<style>
 @keyframes nHit { to { transform: scale(1.7); opacity: 0; } }
 .bar { position: absolute; top: 6px; bottom: 6px; width: 1px; background: rgba(43,36,30,.25); }
 .tie { position: absolute; top: 50%; height: 4px; margin-top: 14px; background: rgba(43,36,30,.35); border-radius: 2px; }
-.judge { position: absolute; z-index: 3; left: 18px; top: 118px; font-size: 13px; color: #fff; text-shadow: 0 1px 0 #000, 0 0 4px rgba(0,0,0,.6); pointer-events: none; }
+.judge { position: absolute; z-index: 3; left: 18px; top: 116px; font-size: 20px; color: #fff; text-shadow: 0 1px 0 #000, 0 0 4px rgba(0,0,0,.6); pointer-events: none; }
 .judge.p { color: #ffe27a; } .judge.g { color: #bfe8ff; } .judge.m { color: #ff8a80; }
 .move { position: absolute; z-index: 3; left: 50%; top: 150px; transform: translateX(-50%); font-size: 30px; color: #fff; white-space: nowrap; pointer-events: none;
   text-shadow: 0 3px 0 #000, 0 0 10px rgba(0,0,0,.5); letter-spacing: 1px; }
@@ -100,7 +102,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div id="stage" aria-hidden="true"></div>
   <div class="flash" id="flash"></div>
   <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
-  <div class="hud"><div class="hearts" id="hearts"><b>나</b><i>♥</i><i>♥</i><i>♥</i></div><div class="combo" id="combo">0</div><div class="hp"><b>챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
+  <div class="hud"><div class="hearts" id="hearts"><b>나</b><i>♥</i><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div><div class="combo" id="combo">0</div><div class="hp"><b>챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
   <div class="lane" id="lane" aria-hidden="true"><div class="ring" id="ring"></div></div>
   <div class="judge" id="judge"></div>
   <div class="move" id="move"></div>
@@ -286,7 +288,7 @@ function extraMoves(guardClip, B) {
 }
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
-const HPMAX = 170;
+const HPMAX = 190, LIVES = 5;
 const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, elbow: 3 };
 const PAT = {
   jab:    { label: "잽",       notes: [["A", 0]],                     dmg: 7,  clip: "MuayThai_Jab" },
@@ -301,7 +303,7 @@ const PAT = {
 };
 const POOLS = [["jab", "cross", "teep", "knee", "guard"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "round", "guard"], ["cross", "teep", "knee", "guard", "onetwo", "round", "hook", "elbow", "guard", "elbow", "round", "guard"]];
 const KIND = { A: "h", B: "h", C: "f", D: "f", E: "e" };
-const WIN_P = .07, WIN_G = .15, PX = 210, HITX = 22;      // seconds either side for 퍼펙트 / 굿; lane speed in px per second
+const WIN_P = .085, WIN_G = .21, PX = 210, HITX = 22;      // seconds either side for 퍼펙트 / 굿; lane speed in px per second
 
 /* ---------- sound: glong drum + ching cymbals, on the same clock as the notes ---------- */
 let ac = null, out = null;
@@ -333,14 +335,14 @@ const timers = new Set();
 const later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
 function stopRound() { timers.forEach(clearTimeout); timers.clear(); if (G) { G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); } $("count").hidden = true; }
 function hud() {
-  $("hpHim").style.width = Math.max(0, G.hp / HPMAX * 100) + "%"; $("combo").textContent = G.combo;
+  $("hpHim").style.width = Math.max(0, G.hp / HPMAX * 100) + "%"; const cb = $("combo"); if (cb.textContent !== String(G.combo)) { cb.textContent = G.combo; cb.classList.remove("bump"); void cb.offsetWidth; if (G.combo) cb.classList.add("bump"); }
   root.querySelectorAll("#hearts i").forEach((e, i) => e.classList.toggle("off", i >= G.lives));
 }
 function start() {
   stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio();
   for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
   const t0 = now() + .4;
-  G = { hp: HPMAX, lives: 3, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: 112, over: false, t0 };
+  G = { hp: HPMAX, lives: LIVES, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: 100, over: false, t0 };
   hud(); face("calm"); beltOn(false);
   addBar(true);      // a bar to count in
 }
@@ -370,27 +372,44 @@ function padDown(L) { const b = root.querySelector(`.panel button[data-k=${L}]`)
   try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
 function padUp(L) { const b = root.querySelector(`.panel button[data-k=${L}]`); if (b) b.classList.remove("down"); }
 function padGood(L) { const b = root.querySelector(`.panel button[data-k=${L}]`); if (!b) return; b.classList.remove("good"); void b.offsetWidth; b.classList.add("good"); }
+/* every press throws something right away; on a note it lands, off the beat he just takes it on his gloves */
+const QUICK = { A: "MuayThai_Jab", B: "MuayThai_Cross", C: "MuayThai_Front_Kick", D: "MuayThai_Knee" }, NOTE_DMG = { A: 6, B: 7, C: 8, D: 9 }, LEAD = .07;
+function snap(f, name, ts = 1.45) {      // the strike starts just short of contact, so it lands with the press
+  const a = f.A[name]; if (!a) return; strike(f, name, ts); a.time = Math.max(0, a.getClip().duration * .44 - LEAD * ts); f.ln = .3; f.lnD = .32;
+}
 function press(L, auto) {
   if (auto) { padDown(L); setTimeout(() => padUp(L), 90); }
-  if (!G || G.over || me.down) return;
+  if (!G || G.over || me.fall) return;
   const t = now(); let best = null;
-  for (const bar of G.bars) for (const n of bar.notes) if (!n.st && Math.abs(n.t - t) < WIN_G && (!best || Math.abs(n.t - t) < Math.abs(best.n.t - t))) best = { n, bar };
-  if (!best) { tick(); return; }      // a tap with nothing near it just sounds
-  const { n, bar } = best;
-  if (n.L !== L) return miss(n, bar, "틀렸어!");
-  const d = Math.abs(n.t - t); judge(d < WIN_P ? "퍼펙트!" : "굿", d < WIN_P ? "p" : "g"); ring(); padGood(L);
-  if (n.end) { n.st = 3; n.el.classList.add("holding"); charge(n); return; }      // a long note: keep holding till its end
-  noteDone(n, bar);
-  if (L === "E") play("blk"); else { SND.thon(t); osc(t, 180, .07, .5, "sine", 90); }
+  for (const bar of G.bars) for (const n of bar.notes) if (!n.st && n.L === L && Math.abs(n.t - t) < WIN_G && (!best || Math.abs(n.t - t) < Math.abs(best.n.t - t))) best = { n, bar };
+  if (!best) return swing(L);
+  const { n, bar } = best, perfect = Math.abs(n.t - t) < WIN_P;
+  judge(perfect ? "퍼펙트!" : "굿", perfect ? "p" : "g"); ring(); padGood(L);
+  if (n.end) { n.st = 3; n.el.classList.add("holding"); charge(n); strike(me, "Block", .9); return; }      // a long note: she coils up while it is held
+  noteDone(n, bar, perfect);
 }
-function noteDone(n, bar) {
+function swing(L) {
+  if (L === "E") { strike(me, "Block", 1.6); osc(now(), 300, .05, .2, "triangle", 200); return; }
+  snap(me, QUICK[L]); hiss(now(), .09, 1800, .35, .7);
+  later(LEAD * 1000, () => { if (!G || G.over) return; spark(me, him, true); him.push = .04; osc(now(), 240, .05, .3, "triangle", 150); });
+}
+function impact(dm, perfect, big) {
+  if (!G || G.over) return;
+  G.hp -= dm; hud(); hit(him, "-" + dm); strike(him, "Hit", 1.1); faceFor("strain", .5); play(big ? "boom" : "hit"); if (perfect) SND.ching(now());
+  if (big) { shake = .45; freeze = .15; try { navigator.vibrate && navigator.vibrate([20, 30, 40]); } catch (e) {} }
+  if (G.hp <= 0) win();
+}
+function noteDone(n, bar, perfect) {
   n.st = 1; n.el.classList.add("hit"); G.combo += 1; G.best = Math.max(G.best, G.combo); hud();
-  if (bar.notes.every(x => x.st === 1)) landed(bar);
+  const last = bar.notes.every(x => x.st === 1), fin = last && (bar.notes.length > 1 || !!n.end);      // the note that finishes a combo throws the combo's own move
+  if (n.L === "E") strike(me, "Block", 1.4);
+  else if (!fin) { snap(me, QUICK[n.L]); later(LEAD * 1000, () => impact(NOTE_DMG[n.L] + (perfect ? 2 : 0), perfect)); }
+  if (last) landed(bar, fin);
 }
 function release(L) {
   if (!G || G.over) return;
   for (const bar of G.bars) for (const n of bar.notes) if (n.st === 3 && n.L === L) {
-    if (now() >= n.end - .12) { padGood(L); noteDone(n, bar); } else { n.st = -1; n.el.classList.remove("holding"); n.el.classList.add("miss"); miss(n, bar, "너무 빨리 뗐어!"); } }
+    if (now() >= n.end - .22) { padGood(L); noteDone(n, bar, true); } else { n.st = -1; n.el.classList.remove("holding"); n.el.classList.add("miss"); miss(n, bar, "너무 빨리 뗐어!"); } }
 }
 function charge(n) { if (!ac) return; const t = now(), d = Math.max(.1, n.end - t); osc(t, 220, d, .12, "sawtooth", 660); }      // a rising hum while it is held
 function tick() { if (ac) osc(now(), 900, .04, .08, "square"); }
@@ -401,44 +420,34 @@ function miss(n, bar, why) {
   if (bar.state !== "wait") return; bar.state = "fail";
   bar.notes.forEach(x => { if (!x.st) { x.st = -1; x.el.classList.add("miss"); } });
   G.combo = 0; hud(); judge(why || "미스", "m");
-  if (bar.pat && bar.pat.guard) { later(Math.max(0, (bar.atk - now()) * 1000), () => { if (G && !G.over) knockdown(); }); return; }      // his strike was already coming
+  if (bar.pat && bar.pat.guard) { later(Math.max(0, (bar.atk - now()) * 1000), () => { if (G && !G.over) ouch(); }); return; }      // his strike was already coming
   counter(.05);
 }
-function landed(bar) {      // she throws the move the notes spelled
-  bar.state = "ok"; G.done += 1;
-  if (bar.pat.guard) { strike(me, "Block", 1.3); moveText("막았다!"); later(Math.max(0, (bar.atk - now()) * 1000), () => { me.push = .08; play("blk"); spark(him, me, true); freeze = .06; }); return; }
-  const p = bar.pat, d = attack(me, p.clip, 1.3); moveText(p.label + "!");
-  if (p.then) later(d * 440, () => attack(me, p.then, 1.45));
-  const imp = p.then ? d * 440 + 240 : d * 440, cover = G.hp > p.dmg && Math.random() < .3;      // sometimes he gets his guard up in time
-  if (cover) later(Math.max(0, imp - 90), () => { if (G && !G.over) strike(him, "Block", 1.4); });
-  later(imp, () => { if (!G || G.over) return;
-    if (cover) { const dm = Math.ceil(p.dmg * .35); G.hp -= dm; hud(); him.push = .08; pop(him, "가드! -" + dm, ""); play("blk"); spark(me, him, true); freeze = .06; return; }
-    G.hp -= p.dmg; hud(); hit(him, "-" + p.dmg); strike(him, "Hit", 1); faceFor("strain", .7); play("hit");
-    if (G.hp <= 0) win(); });
+function landed(bar, fin) {
+  bar.state = "ok"; G.done += 1; const p = bar.pat;
+  if (p.guard) { moveText("막았다!"); later(Math.max(0, (bar.atk - now()) * 1000), () => { me.push = .08; play("blk"); spark(him, me, true); freeze = .06; shake = .12; }); return; }
+  moveText(p.label + "!");
+  if (fin) { snap(me, p.then || p.clip, 1.3); later(LEAD * 1000 + 30, () => impact(p.dmg, true, true)); }
 }
-/* he answers: a punch or a kick, and she goes down */
+/* he answers a missed note: a punch or a kick that lands */
 function counter(delay) {
   const k = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "MuayThai_Knee", "Roundhouse", "Hook"][Math.floor(Math.random() * 6)];
-  later(delay * 1000, () => { if (!G || G.over) return; const d = attack(him, k, 1.35); faceFor("fierce", d + .4);
-    later(d * 440, () => { if (!G || G.over) return; knockdown(); }); });
+  later(delay * 1000, () => { if (!G || G.over) return; snap(him, k, 1.35); faceFor("fierce", .6);
+    later(LEAD * 1000, () => { if (!G || G.over) return; ouch(); }); });
 }
-function knockdown() {
-  G.lives -= 1; hud(); hit(me, G.lives > 0 ? "다운!" : "K.O", true); play("boom"); moveText(G.lives > 0 ? "다운!" : "K.O", true);
-  const t = now();
-  for (const bar of G.bars) if (bar.state === "wait" && bar.notes.length && bar.notes[0].t < t + 2.2) { bar.state = "skip"; bar.notes.forEach(x => { x.st = -2; x.el.remove(); }); if (bar.tie) bar.tie.el.remove(); }      // she needs a moment to get up
-  G.rest = true;
-  if (G.lives <= 0) return lose();
-  me.down = .001;
+function ouch() {
+  G.lives -= 1; hud(); hit(me, G.lives > 0 ? "아얏!" : "K.O", true); play(G.lives > 0 ? "hit" : "boom"); if (G.lives <= 0) { moveText("K.O", true); lose(); }
 }
+const knockdown = ouch;
 function lose() {
   G.over = true; me.fall = .001; faceUntil = Infinity; face("calm");
-  later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `남은 체력 <b>${Math.round(Math.max(0, G.hp) / HPMAX * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 바로 반격이 와요!`; $("result").hidden = false; sfx("tap"); });
+  later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `남은 체력 <b>${Math.round(Math.max(0, G.hp) / HPMAX * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 한 대 맞아요`; $("result").hidden = false; sfx("tap"); });
 }
 function win() {
   G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; play("boom");
   later(900, () => { beltOn(true); me.pose = .001; pop(me, "챔피언!", "good"); sfx("select"); });      // the belt comes off him and onto her
   let n = 1; try { n = (+localStorage.getItem("fightBelts") || 0) + 1; localStorage.setItem("fightBelts", String(n)); } catch (e) {}
-  later(3200, () => { $("beltP").innerHTML = `최고 콤보 <b>${G.best}</b> · 다운 <b>${3 - G.lives}</b>번` + (n > 1 ? `<br>벨트 <b>${n}</b>개째` : ""); $("belt").hidden = false; sfx("select"); });
+  later(3200, () => { $("beltP").innerHTML = `최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${LIVES - G.lives}</b>번` + (n > 1 ? `<br>벨트 <b>${n}</b>개째` : ""); $("belt").hidden = false; sfx("select"); });
 }
 function hit(f, txt, bad) { spark(f === me ? him : me, f); freeze = .09; if (f === me && !me.fall) strike(me, "Hit", 1); f.push = .14; pop(f, txt, bad || f === me ? "bad" : "good"); const fl = $("flash"); fl.classList.toggle("red", f === me); fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on"); shake = .25; }
 /* where it landed: the attacker's fist, elbow, knee or foot nearest the other one's head and body */
@@ -473,15 +482,15 @@ $("again2").addEventListener("click", () => { sfx("select"); start(); });
 function chart() {
   if (!G || G.over) return;
   const t = now();
-  while (G.next < t + 3) { if (G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(142, G.bpm + 6); } addBar(false); }      // speeds up as she goes
+  while (G.next < t + 3) { if (G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(128, G.bpm + 4); } addBar(false); }      // speeds up as she goes
   const W = lane.clientWidth;
   for (const bar of G.bars) {
     bar.line.style.transform = `translateX(${HITX + (bar.t - t) * PX}px)`;
     for (const n of bar.notes) { if (n.st === -2) continue;
       if (n.st === 3) { const u = Math.min(1, (t - n.t) / (n.end - n.t)); n.el.style.transform = `translateX(${HITX}px)`; n.el.style.width = (36 + Math.max(0, n.end - t) * PX) + "px"; n.fill.style.width = "100%";
-        if (t >= n.end) { n.el.classList.remove("holding"); padGood(n.L); noteDone(n, bar); osc(t, 180, .07, .5, "sine", 90); } continue; }      // held: it shrinks into the ring
+        if (t >= n.end) { n.el.classList.remove("holding"); padGood(n.L); noteDone(n, bar, true); } continue; }      // held: it shrinks into the ring
       if (n.st !== 1) n.el.style.transform = `translateX(${HITX + (n.t - t) * PX}px)`;
-      if (G.auto && !n.st && t > n.t - .05) press(n.L, true);      // test autoplay
+      if (G.auto && !n.st && t > n.t - .05 && Math.random() < (G.autoP ?? 1)) press(n.L, true);      // test autoplay
       if (!n.st && t > n.t + WIN_G) miss(n, bar); }
     if (bar.tie) { const a = HITX + (bar.tie.a.t - t) * PX, b = HITX + (bar.tie.b.t - t) * PX; bar.tie.el.style.left = a + "px"; bar.tie.el.style.width = Math.max(0, b - a) + "px"; }
     if (bar.atk && !bar.atkGo) { if (!bar.atkK) bar.atkK = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee", "Roundhouse"][Math.floor(Math.random() * 6)];
