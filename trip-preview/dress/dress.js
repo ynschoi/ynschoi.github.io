@@ -28,10 +28,10 @@ const STYLES = {
     { k: "top", label: "상의", mats: ["lace", "sleevelace", "trim"], pal: CLOTH },      // the sash, ties and cuffs follow the top
     { k: "skirt", label: "치마", mats: ["batik"], pal: BATIK, mode: 2 },
     { k: "shoe", label: "구두", mats: ["black"], pal: CLOTH }] },
-  sunda: { name: "순다", file: "dress/sunda.json", extra: "dress/sundahead.json?v=1", baked: true,      // her Sunda head: half-up hair with a jasmine cluster, the makeup painted in
+  sunda: { name: "순다", file: "dress/sunda.json?v=2", extra: "dress/sundahead.json?v=1", baked: true,      // her Sunda head: half-up hair with a jasmine cluster, the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup)/, flower: { mats: ["Jasmine | ivory petals", "Jasmine | warm white petals"], hide: /^Sunda_jasmine/ }, parts: [
     { k: "top", label: "상의", mats: ["Sunda | ivory"], pal: CLOTH },
-    { k: "skirt", label: "치마", mats: ["Sunda | batik"], pal: BATIK, mode: 2 }, SHOE] },
+    { k: "skirt", label: "치마", mats: ["Sunda | rose pink jasmine batik", "Sunda | rose waist and hem binding"], pal: BATIK, mode: 4 }, SHOE] },
   bali: { name: "발리", file: "dress/bali.json?v=2", extra: ["dress/balihead.json?v=2", "dress/balipusung.json?v=2"], baked: true,      // her Bali head: pusung tagel hair, ruby crown and earrings; jasmine garland, frangipani, forehead jewel; the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup|Gold_hoop_)/, parts: [
     { k: "top", label: "상의", mats: ["Bali | yellow"], pal: CLOTH },
@@ -39,8 +39,8 @@ const STYLES = {
     flower: { mats: ["Frangipani | yellow ivory gradient", "Jasmine | ivory"], hide: /^Bali_(frangipani|jasmine)/ } },
   encim: { name: "엔침", file: "dress/encim.json?v=2", extra: "dress/encimhead.json?v=3", baked: true, blush: -1, blushOut: 0,      // her Encim head: long side-swept waves, hibiscus hairpiece, pearl drop earrings, the makeup painted in
     hide: /^(Head_shell_and_ears|Face_expression|Sunda_halfup|Gold_hoop_|Encim_(hair_flower|gold_stamen|stamen_tip))/, parts: [
-    { k: "top", label: "상의", mats: ["Encim | cream floral embroidery", "Encim | embroidered sleeve cuffs"], pal: CLOTH },
-    { k: "skirt", label: "치마", mats: ["Encim | hibiscus red floral batik and gold hem", "Encim | hibiscus red sarong binding"], pal: BATIK, mode: 2 }, SHOE],     // her own hibiscus-red floral sarong, as made
+    { k: "top", label: "상의", mats: ["Encim | cream floral embroidery", "Encim | embroidered sleeve cuffs"], pal: CLOTH, mode: 4 },
+    { k: "skirt", label: "치마", mats: ["Encim | hibiscus red floral batik and gold hem", "Encim | hibiscus red sarong binding"], pal: BATIK, mode: 4 }, SHOE],     // her own hibiscus-red floral sarong, as made
     flower: { mats: ["Encim jewelry | hibiscus petals"], hide: /^Hairpiece/ } } };
 const ORDER = ["jawa", "sunda", "bali", "encim"];
 /* her own look: the same on every style */
@@ -226,7 +226,9 @@ vec3 dz_rgb(vec3 c){ vec4 K=vec4(1.,2./3.,1./3.,3.); vec3 p=abs(fract(c.xxx+K.xy
 `;
 const BODY = `
 if (uMode > .5) { vec3 c = diffuseColor.rgb;
-  if (uMode > 2.5) { diffuseColor.rgb = min(c * uTint / max(uRef, vec3(.02)), vec3(1.)); }      // a painted face: every pixel moves by skin → new skin, so the makeup edges blend with no halo
+  if (uMode > 3.5) { float l = dot(c, vec3(.2126, .7152, .0722)); float w = 1. - smoothstep(.16, .4, distance(c, uRef));      // a printed or embroidered cloth: only its ground takes the new colour, the flowers stay as made
+    diffuseColor.rgb = mix(c, min(uTint * (l / max(uBase, 1e-4)), vec3(1.)), w); }
+  else if (uMode > 2.5) { diffuseColor.rgb = min(c * uTint / max(uRef, vec3(.02)), vec3(1.)); }      // a painted face: every pixel moves by skin → new skin, so the makeup edges blend with no halo
   else if (uMode < 1.5) { float l = dot(c, vec3(.2126, .7152, .0722)); diffuseColor.rgb = min(uTint * (l / max(uBase, 1e-4)), vec3(1.)); }
   else { vec3 h = dz_hsv(c); float w = 1. - smoothstep(uHue * 1.35, uHue * 2.2, h.z);      // only the ground colour moves; the lighter motif (gold leaf, cream flowers) stays
     h.x = fract(h.x + uShift.x * w); h.y = clamp(h.y * mix(1., uShift.y, w), 0., 1.); h.z = clamp(h.z * mix(1., uShift.z, w), 0., 1.); diffuseColor.rgb = dz_rgb(h); } }
@@ -258,6 +260,8 @@ function baseOf(mat, meshes) {
   const avg = (L) => new T.Color(L.reduce((s, c) => s + c[0], 0) / L.length, L.reduce((s, c) => s + c[1], 0) / L.length, L.reduce((s, c) => s + c[2], 0) / L.length).multiply(mat.color);
   const out = avg(S3), lm = lum(out);
   out.ground = avg(S3.filter(c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2] <= lm * 1.05).concat([[out.r, out.g, out.b]]));      // the darker ground of a patterned cloth, without its motif
+  const bins = {}; for (const c of S3) { const k = (c[0] * 7.99 | 0) * 64 + (c[1] * 7.99 | 0) * 8 + (c[2] * 7.99 | 0); (bins[k] = bins[k] || []).push(c); }
+  out.dom = avg(Object.values(bins).sort((a, b) => b.length - a.length)[0]);      // the colour most of the cloth is: its ground, whether the motif is lighter or darker
   return out;
 }
 /* the colour most of a painted texture shows (its skin), for masking */
@@ -372,7 +376,8 @@ function paint(M, mats, mode, hex) {
     if (hex == null) { u.uMode.value = 0; continue; }
     const t = toLin(hex);
     if (it.masked) { u.uMode.value = 3; u.uTint.value.copy(t); u.uBase.value = Math.max(.02, lum(it.base)); u.uRef.value.copy(it.base); continue; }
-    if (mode === 2) { const a = hsvOf(b0.ground || b0), z = hsvOf(t); u.uMode.value = 2; u.uHue.value = a.v; u.uShift.value.set(z.h - a.h, a.s > .05 ? Math.min(3, z.s / a.s) : 1, a.v > .01 ? Math.min(4, z.v / a.v) : 1); }
+    if (mode === 4) { const g = it.base.dom || it.base; u.uMode.value = 4; u.uTint.value.copy(t); u.uRef.value.copy(g); u.uBase.value = Math.max(.02, lum(g)); }
+    else if (mode === 2) { const a = hsvOf(b0.ground || b0), z = hsvOf(t); u.uMode.value = 2; u.uHue.value = a.v; u.uShift.value.set(z.h - a.h, a.s > .05 ? Math.min(3, z.s / a.s) : 1, a.v > .01 ? Math.min(4, z.v / a.v) : 1); }
     else { u.uMode.value = 1; u.uTint.value.copy(t); u.uBase.value = Math.max(.02, lum(b0)); }
   }
 }
@@ -400,9 +405,9 @@ const srgbHex = (c) => "#" + new T.Color(Math.pow(c.r, 1 / 2.2), Math.pow(c.g, 1
 let palOpen = null;
 function cells() {
   const st = STYLES[S.style], M = models[S.style], c = cloth(S.style), out = [];
-  const origBg = (mats, ground) => { const it = M && mats && M.info[mats.find(n => M.info[n])]; return it ? srgbHex(ground && it.base.ground || it.base) : "#ddd"; };
+  const origBg = (mats, ground) => { const it = M && mats && M.info[mats.find(n => M.info[n])]; return it ? srgbHex(ground === 4 && it.base.dom || ground === 2 && it.base.ground || it.base) : "#ddd"; };
   for (const k of ["top", "skirt", "shoe"]) { const p = st.parts.find(x => x.k === k); if (!p) continue;
-    out.push({ k, label: p.label, pal: p.pal, cur: c[k] ?? p.def ?? -1, set: (v) => { c[k] = v; }, origBg: origBg(p.mats, p.mode === 2) }); }
+    out.push({ k, label: p.label, pal: p.pal, cur: c[k] ?? p.def ?? -1, set: (v) => { c[k] = v; }, origBg: origBg(p.mats, p.mode) }); }
   for (const k of ["skin", "hair"]) { const p = LOOK.find(x => x.k === k); out.push({ k, label: p.label, pal: p.pal, cur: S.look[k] ?? -1, set: (v) => { S.look[k] = v; }, origBg: origBg(p.mats) }); }
   if (st.flower) { const p = LOOK.find(x => x.flower); out.push({ k: "flower", label: "장식", pal: st.flower.pal || p.pal, cur: c.flower ?? -1, set: (v) => { c.flower = v; }, origBg: origBg(st.flower.mats), none: true }); }
   return out;
