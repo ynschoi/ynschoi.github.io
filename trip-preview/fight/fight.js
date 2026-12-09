@@ -8,10 +8,14 @@ const T = THREE;
 const root = host.attachShadow({ mode: "open" });
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* pixel sprites, drawn on a 12 by 12 grid like the rest of the gym: # is the body, o its shading */
+const pix = (rows) => { let r = ""; rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const c = row[x]; if (c === ".") continue; let w = 1; while (row[x + w] === c) w++;
+  r += `<rect x="${x}" y="${y}" width="${w}" height="1"${c === "o" ? ' fill-opacity=".45"' : ""}/>`; x += w - 1; } });
+  return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${r}</svg>`; };
 const ICON = {
-  h: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a5 5 0 0 1 5 5v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-2.5A2.5 2.5 0 0 1 6.5 8H9z" fill="currentColor"/><path d="M9 8h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".85"/><rect x="7" y="18.4" width="9.5" height="3.6" rx="1.2" fill="currentColor"/></svg>',
-  f: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h7v9.5l7.2 3.2c1.7.8 2.8 2 2.8 3.8V21H5.5A2.5 2.5 0 0 1 3 18.500c0-3 2-4.500 2-7.500z" fill="currentColor"/><path d="M5 5.500h7" stroke="#fff" stroke-width="1.500" fill="none" opacity=".8"/><path d="M3.500 18.500H22" stroke="#fff" stroke-width="1.300" fill="none" opacity=".7"/></svg>',
-  e: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="currentColor"/><path d="M12 6v12M7.5 11h9" stroke="#2b241e" stroke-width="1.6" fill="none" opacity=".55"/></svg>' };
+  h: pix(["...######...", "..########..", ".##########.", ".##########.", "############", "##o#########", "##o#########", "##oo########", ".###ooo####.", "..########..", "..oooooooo..", "..########.."]),
+  f: pix(["..####......", "..####......", "..oooo......", "..####......", "..oooo......", "..####......", "..#####.....", "..#######...", "..#########.", "..##########", "..##########", ".ooooooooooo"]),
+  e: pix([".##########.", "############", "#####oo#####", "#####oo#####", "##oooooooo##", "##oooooooo##", "#####oo#####", ".####oo####.", ".####oo####.", "..########..", "...######...", ".....##....."]) };
 root.innerHTML = `<style>
 :host { --paper: #fbf8f1; --ink: #2b241e; --ink-soft: #74695d; --lift: 0 6px 20px rgba(20,12,6,.25); --accent: #e3a535;
   --hand: #e0604f; --foot: #3b6fd1; --red: #d8323c; --blue: #2f55b8; --px: "Galmuri11", "Apple SD Gothic Neo", sans-serif; --panel: 176px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -164,6 +168,19 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .panel button[data-k=A].down, .panel button[data-k=B].down { background: #f0535c; } .panel button[data-k=C].down, .panel button[data-k=D].down { background: #4a73de; } .panel button[data-k=E].down { background: #ffd363; }
 .panel button.good { animation: good2 .22s steps(2); } @keyframes good2 { 0% { outline: 4px solid #fff; outline-offset: -4px; } 100% { outline: 0 solid #fff; } }
 .panel button i.rip { background: rgba(255,255,255,.5); }
+
+/* keys: stepped pixel corners, the sprite large and alone */
+.panel { --step: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+  background: #000 repeating-linear-gradient(135deg, #1d1613 0 6px, #241b17 6px 12px); }
+.panel button[data-k] { border: 0; border-radius: 0; clip-path: var(--step); padding: 0 0 8px; box-shadow: inset 0 -9px 0 rgba(0,0,0,.32), inset 0 3px 0 rgba(255,255,255,.3), inset 3px 0 0 rgba(255,255,255,.12), inset -3px 0 0 rgba(0,0,0,.18); }
+.panel button[data-k] svg { width: 48px; height: 48px; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.35)); }
+.panel button[data-k=E] svg { width: 44px; height: 44px; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.2)); }
+.panel button[data-k].down { transform: translateY(4px); padding-bottom: 0; box-shadow: inset 0 -3px 0 rgba(0,0,0,.32), inset 0 3px 0 rgba(0,0,0,.25); }
+.panel button.good { animation: good3 .2s steps(2); } @keyframes good3 { 0% { filter: brightness(1.8); } 100% { filter: none; } }
+.note { border-radius: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); border: 0; box-shadow: inset 0 -5px 0 rgba(0,0,0,.3), inset 0 3px 0 rgba(255,255,255,.3); }
+.note svg { width: 26px; height: 26px; } .note.e { clip-path: none; border: 2px solid #000; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+.note.hold, .note.hold b { border-radius: 0; } .note.holding { box-shadow: inset 0 0 0 4px var(--gold); }
+.lane .ring { border-radius: 0; }
 </style>
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
@@ -177,8 +194,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="count" id="count" hidden></div>
   <p class="wait" id="wait">링에 오르는 중…</p>
   <div class="panel" id="panel">
-    <button type="button" data-k="A" aria-label="왼손">${ICON.h}<small>왼손</small></button><button type="button" data-k="B" class="r" aria-label="오른손"><small>오른손</small>${ICON.h}</button><button type="button" data-k="E" aria-label="가드">${ICON.e}<small>가드</small></button>
-    <button type="button" data-k="C" aria-label="왼발">${ICON.f}<small>왼발</small></button><button type="button" data-k="D" class="r" aria-label="오른발"><small>오른발</small>${ICON.f}</button>
+    <button type="button" data-k="A" aria-label="왼손">${ICON.h}</button><button type="button" data-k="B" class="r" aria-label="오른손">${ICON.h}</button><button type="button" data-k="E" aria-label="가드">${ICON.e}</button>
+    <button type="button" data-k="C" aria-label="왼발">${ICON.f}</button><button type="button" data-k="D" class="r" aria-label="오른발">${ICON.f}</button>
   </div>
   <div class="card" id="intro" hidden><div><h2>무에타이 리듬</h2>
     <p>박자에 맞춰 눌러요. 긴 노트는 꾹!</p>

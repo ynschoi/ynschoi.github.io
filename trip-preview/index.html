@@ -2073,7 +2073,7 @@ function closeDress(wear) {
 
 /* ---- the muay thai bout at Phuket: its own little game (fight/fight.js), fetched the first time ---- */
 let fight = null, fightJs = null;
-function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=12"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=13"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
 async function freshGirl(id = "box") {      // a copy of her in an outfit of her own, not shared with the globe
   try { id = girlOf(id); const cfg = GIRL_OUTFITS[id]; if (!cfg.file) return null; const buf = await glbBuf(cfg.file); if (!buf) return null; const g = await parseGlb(buf.slice(0));
     if (g && id !== "beach" && id !== "kebaya" && id !== "run") await swapBody(g); if (g && id === "kebaya") await upHair(g); return g; } catch (e) { return null; }
