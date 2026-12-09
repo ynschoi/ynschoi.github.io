@@ -103,6 +103,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .awning, .sign, .counter { display: none; }
 #app::before { background: linear-gradient(rgba(20,10,5,0) 55%, rgba(20,10,5,.45)); }
 #stage { top: 25%; }
+.q .code { margin-left: auto; padding: 3px 0; border: 0; border-bottom: 1px solid var(--ink-soft); background: none; color: var(--ink-soft); font: 11px var(--px); cursor: pointer; }
+.field { flex: 1; display: flex; align-items: center; } .field input, .field textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid rgba(40,40,40,.8); border-radius: 0; background: #fff; color: var(--ink); font: 14px var(--px); resize: none; }
+.field textarea { font-size: 12px; line-height: 1.5; } .hint { margin: 0; font-size: 11px; color: var(--ink-soft); text-align: center; }
+.match .twist { font-size: 17px; color: var(--ink); } .match .twist b { color: var(--red); }
+.match .duo { text-align: left; align-self: center; font-size: 11px; line-height: 1.7; } .match .duo span { display: inline-block; min-width: 44px; margin-right: 8px; padding: 0 5px; background: var(--ink); color: var(--paper); text-align: center; }
+.row button { padding: 0 4px; white-space: nowrap; }
 </style>
 <div id="app">
   <div class="awning"></div><div class="sign">CHURRERÍA</div>
@@ -236,8 +242,56 @@ function step(q, opts, cls, extra) {
 const orderLine = () => [order.kind && order.kind.name, order.sauce && order.sauce.name, order.count && order.count.name].filter(Boolean).join(" · ");
 function askKind() {
   for (const k in order) delete order[k]; clearHands(); if (girl) girl.hold = 0;
-  step("어떤 츄러스로 드릴까요?", KINDS.map(k => ({ name: k.name, sub: k.sub, col: k.coat || k.dough, go: () => { order.kind = k; askSauce(); } }))
-    .concat([{ name: "아니 괜찮아요", wide: true, go: exit }]));
+  step(from ? `${esc(fromName())}님이 츄러스를 보냈어요! 뭘로 드릴까요?` : "어떤 츄러스로 드릴까요?", KINDS.map(k => ({ name: k.name, sub: k.sub, col: k.coat || k.dough, go: () => { order.kind = k; askSauce(); } }))
+    .concat([{ name: "아니 괜찮아요", wide: true, go: exit }]), "", (box) => {
+      if (from) return; const b = document.createElement("button"); b.type = "button"; b.className = "code"; b.textContent = "받은 코드가 있어요"; b.addEventListener("click", () => { sfx("tap"); askCode(); }); panel.querySelector(".q").append(b); });
+}
+/* ---------- 츄러스 궁합: an order travels as a short code (and a link, where the page has one); whoever gets it orders too, and the two orders are matched ---------- */
+const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const codeOf = (o, name) => [o.kind.k, o.sauce.k, o.count.n].join("-") + (name ? "-" + name : "");
+function parseCode(c) {
+  const m = String(c || "").trim().match(/([a-z]+)-([a-z]+)-(0?\.5|1|2)(?:-(.{1,20}))?$/i); if (!m) return null;
+  const kind = KINDS.find(k => k.k === m[1].toLowerCase()), sauce = SAUCES.find(x => x.k === m[2].toLowerCase()), count = COUNTS.find(x => x.n === +m[3]);
+  return kind && sauce && count ? { kind, sauce, count, name: (m[4] || "").trim() } : null;
+}
+let from = null;
+try { const q = new URLSearchParams(location.search).get("churro") || (location.hash.match(/churro=([^&]+)/) || [])[1]; if (q) from = parseCode(decodeURIComponent(q)); } catch (e) {}
+const fromName = () => (from && from.name) || "친구";
+const myName = { get: () => { try { return localStorage.getItem("churroName") || ""; } catch (e) { return ""; } }, set: (v) => { try { localStorage.setItem("churroName", v); } catch (e) {} } };
+const PAIRS = [["choco", "white"], ["dulce", "cafe"], ["choco", "cafe"], ["berry", "white"], ["relleno", "custard"], ["porra", "lazo"]];
+const pairs = (a, b) => PAIRS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+function matchOf(a, b) {      // the same two orders always give the same answer, whoever sent first
+  let p = 52; const why = [];
+  if (a.kind === b.kind) { p += 22; why.push(`둘 다 ${a.kind.name}! 취향이 똑같아요`); } else if (pairs(a.kind.k, b.kind.k)) { p += 16; why.push("하나씩 나눠 먹기 딱 좋은 조합"); } else { p += 8; why.push("서로 다른 걸 골라서 한 입씩 바꿔 먹어요"); }
+  if (a.sauce === b.sauce) { p += 14; why.push(`${a.sauce.name}에서 마음이 통했어요`); } else if (pairs(a.sauce.k, b.sauce.k)) { p += 11; why.push(`${a.sauce.name}와 ${b.sauce.name}, 같이 두면 더 맛있어요`); } else p += 5;
+  p += a.count === b.count ? 6 : a.count.n + b.count.n === 2.5 ? 4 : 2;
+  let h = 7; for (const c of [codeOf(a), codeOf(b)].sort().join("|")) h = (h * 31 + c.charCodeAt(0)) % 997;
+  p = Math.min(99, p + h % 6);
+  const tier = p >= 90 ? "천생연분 츄러스 짝꿍" : p >= 80 ? "같이 줄 서도 즐거운 사이" : p >= 70 ? "달콤하게 잘 맞는 사이" : "달라서 더 재미있는 사이";
+  return { p, tier, why: why.slice(0, 2) };
+}
+function askCode(bad) {
+  panel.innerHTML = `<div class="q"><i>점원</i><span>${bad ? "코드를 다시 확인해 주세요" : "받은 코드를 알려주세요"}</span></div>
+    <div class="field"><input id="codeIn" type="text" inputmode="latin" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="예: porra-choco-1"></div>
+    <div class="row"><button type="button" class="alt" id="cBack">돌아가기</button><button type="button" id="cOk">확인</button></div>`;
+  $("cBack").addEventListener("click", () => { sfx("tap"); askKind(); });
+  $("cOk").addEventListener("click", () => { const f = parseCode($("codeIn").value); if (!f) { sfx("tap"); return askCode(true); } sfx("select"); from = f; askKind(); });
+}
+function askSend() {
+  panel.innerHTML = `<div class="q"><i>점원</i><span>누가 보내는 걸로 할까요?</span></div>
+    <div class="field"><input id="nameIn" type="text" maxlength="12" autocomplete="off" placeholder="내 이름 (안 써도 돼요)" value="${esc(myName.get())}"></div>
+    <div class="row"><button type="button" class="alt" id="sBack">돌아가기</button><button type="button" id="sGo">보내기</button></div>`;
+  $("sBack").addEventListener("click", () => { sfx("tap"); served(true); });
+  $("sGo").addEventListener("click", async () => {
+    sfx("select"); const name = $("nameIn").value.trim().replace(/-/g, " "); myName.set(name);
+    const code = codeOf(order, name), base = /^https?:$/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.hostname) ? location.origin + location.pathname : "";
+    const url = base ? base + "?churro=" + encodeURIComponent(code) : "", text = `${name || "내"}${name ? "님이" : "가"} 츄러스를 골랐어요. 나랑 츄러스 궁합 볼래?` + (url ? "" : `\n코드: ${code}`);
+    let how = ""; try { if (navigator.share) { await navigator.share(url ? { text, url } : { text }); how = "보냈어요!"; } } catch (e) { how = ""; }
+    if (!how) { try { await navigator.clipboard.writeText(url ? text + "\n" + url : text); how = "복사했어요! 친구에게 붙여넣어 보내세요"; } catch (e) { how = "아래 글을 길게 눌러 복사해 보내세요"; } }
+    panel.innerHTML = `<div class="q"><i>점원</i><span>${how}</span></div><div class="field"><textarea id="sendTxt" readonly rows="3">${esc(url ? text + "\n" + url : text)}</textarea></div>
+      <p class="hint">친구가 츄러스를 고르면 둘의 궁합이 나와요</p><div class="row"><button type="button" class="alt" id="sDone">돌아가기</button></div>`;
+    $("sDone").addEventListener("click", () => { sfx("tap"); served(true); });
+  });
 }
 function askSauce() { step("소스는요?", SAUCES.map(s => ({ name: s.name, sub: s.sub, col: s.col, wide: s.wide, go: () => { order.sauce = s; askCount(); } }))); }
 function askCount() { step("몇 개 주문하세요?", COUNTS.map(c => ({ name: c.name, go: () => { order.count = c; served(); } })), "three"); }
@@ -246,17 +300,24 @@ const LINES = {
   porra: ["통 크게 즐기는 사람!", "단 거 앞에서 솔직한 타입이에요"], relleno: ["반전 매력을 좋아하는 사람", "겉보다 속이 중요한 거 알아요"],
   custard: ["부드러운 게 최고인 사람", "달콤한 크림 같은 하루를 좋아해요"],
   lazo: ["정석을 아는 낭만파", "골목 산책에 딱 맞는 짝꿍이에요"] };
-function served() {
-  giveOrder(order); sfx("find");
-  let h = 7; for (const c of order.kind.k + order.sauce.k + order.count.name) h = (h * 31 + c.charCodeAt(0)) % 997;
-  const pct = 72 + h % 27 + (order.count.n === 2 ? 1 : 0), L = LINES[order.kind.k];
-  const sauceLine = { choco: "초콜라떼에 찍으면 바르셀로나 정석", dulce: "둘세 데 레체로 달콤함 두 배", berry: "딸기로 상큼하게 마무리", white: "화이트 초코로 부드럽게", cafe: "카페 콘 레체 한 모금이면 완벽한 아침" }[order.sauce.k];
-  panel.innerHTML = `<div class="match"><div class="q" style="justify-content:center"><i>점원</i><span>나왔습니다!</span></div>
-    <div class="pct">${pct}<small>%</small></div><p><b>나 ♥ ${order.kind.name} 츄러스</b> 궁합</p><p>${L[0]} ${L[1]}.<br>${sauceLine}.</p></div>
-    <div class="row"><button type="button" class="alt" id="re">다시 고르기</button><button type="button" id="shot">사진 찍기</button></div>`;
+function served(again) {
+  if (!again) { giveOrder(order); sfx("find"); }
+  const L = LINES[order.kind.k], line = (o) => `${o.kind.name} · ${o.sauce.name} · ${o.count.name}`;
+  if (from) {      // someone sent theirs: the two orders, matched
+    const m = matchOf(from, order); order.pct = m.p; order.cap = `${fromName()} ♥ 나 츄러스 궁합 ${m.p}%`;
+    panel.innerHTML = `<div class="match"><div class="pct">${m.p}<small>%</small></div><p><b>${esc(fromName())} ♥ 나</b> · ${m.tier}</p>
+      <p class="duo"><span>${esc(fromName())}</span>${line(from)}<br><span>나</span>${line(order)}</p><p>${m.why.join(". ")}.</p></div>
+      <div class="row"><button type="button" class="alt" id="re">다시</button><button type="button" class="alt" id="shot">사진</button><button type="button" id="send">나도 보내기</button></div>`;
+  } else {      // on her own: it was a test all along
+    order.pct = 0; order.cap = "누구랑 잘 맞을까? 츄러스 궁합 테스트";
+    panel.innerHTML = `<div class="match"><div class="q" style="justify-content:center"><i>점원</i><span>나왔습니다! 그런데 사실…</span></div>
+      <p class="twist">이건 <b>츄러스 궁합 테스트</b>였어요</p><p>${L[0]}. ${L[1]}.<br>친구에게 보내면, 친구가 고른 츄러스와 궁합이 나와요.</p></div>
+      <div class="row"><button type="button" class="alt" id="re">다시</button><button type="button" class="alt" id="shot">사진</button><button type="button" id="send">친구에게 보내기</button></div>`;
+  }
   $("re").addEventListener("click", () => { sfx("tap"); askKind(); });
   $("shot").addEventListener("click", photo);
-  hearts(); order.pct = pct;
+  $("send").addEventListener("click", () => { sfx("select"); askSend(); });
+  if (!again) hearts();
 }
 function hearts() { if (reduceMotion) return; for (let i = 0; i < 6; i++) setTimeout(() => { const e = document.createElement("div"); e.className = "hearts"; e.textContent = "♥";
   e.style.left = (40 + Math.random() * 20) + "%"; e.style.top = (40 + Math.random() * 15) + "%"; $("app").append(e); setTimeout(() => e.remove(), 1500); }, i * 130); }
@@ -277,7 +338,7 @@ async function photo() {
   x.restore();
   x.fillStyle = "#2b241e"; x.font = '30px "Galmuri11", sans-serif'; x.textAlign = "center";
   x.fillText(`바르셀로나 · ${order.kind.name} 츄러스`, c.width / 2, ph + P + 52);
-  x.fillStyle = "#c8343a"; x.font = '24px "Galmuri11", sans-serif'; x.fillText(`나 ♥ 츄러스 궁합 ${order.pct}%`, c.width / 2, ph + P + 92);
+  x.fillStyle = "#c8343a"; x.font = '24px "Galmuri11", sans-serif'; x.fillText(order.cap || "", c.width / 2, ph + P + 92);
   photoURL = c.toDataURL("image/jpeg", .9); $("photoImg").src = photoURL;
   setTimeout(() => { $("photo").hidden = false; sfx("find"); }, reduceMotion ? 0 : 260);
 }
@@ -298,6 +359,6 @@ return {
     $("photo").hidden = true; $("wait").hidden = !!girl; askKind();
     load().then(ok => { $("wait").hidden = ok; if (!ok) $("wait").textContent = "불러오지 못했어요"; layout(); }); },
   hide() { shown = false; },
-  _debug: { order, KINDS, SAUCES, COUNTS, get girl() { return girl; }, pick: (a, b, c) => { order.kind = KINDS[a]; order.sauce = SAUCES[b]; order.count = COUNTS[c]; served(); }, photo }
+  _debug: { order, KINDS, SAUCES, COUNTS, get girl() { return girl; }, pick: (a, b, c) => { order.kind = KINDS[a]; order.sauce = SAUCES[b]; order.count = COUNTS[c]; served(); }, photo, matchOf, parseCode, askSend, askKind, set from(c) { from = c ? parseCode(c) : null; }, get from() { return from; } }
 };
 };
