@@ -116,6 +116,30 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pair[hidden] { display: none; } .pair i { display: block; width: 27px; height: 24px; } .pair svg { width: 100%; height: 100%; display: block; }
 .pair button { padding: 0 0 1px; border: 0; border-bottom: 1px dashed var(--ink-soft); background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .pair.in i { animation: pairIn .5s steps(5); } @keyframes pairIn { 0% { transform: scale(0); } 60% { transform: scale(1.4); } }
+/* ---------- one look: the shop's own menu board. espresso board, amber lamp light, cream lettering; the result is a paper receipt ---------- */
+:host { --board: #1b130e; --board2: #271b13; --cream: #f3e3c3; --amber: #f0a63a; --amber-d: #8a5a1e; }
+.panel { background: linear-gradient(var(--board2), var(--board)); color: var(--cream); border-radius: 0; border-top: 3px solid var(--amber-d); box-shadow: inset 0 1px 0 #000, inset 0 2px 0 rgba(240,166,58,.35), 0 -6px 18px rgba(0,0,0,.45); gap: 8px; }
+.q { font-size: 15px; color: var(--cream); } .q i { background: none; color: var(--amber); border: 1px solid var(--amber-d); padding: 2px 5px 1px; font-size: 10px; letter-spacing: 1px; }
+.q .code { color: rgba(243,227,195,.6); border-bottom-color: rgba(243,227,195,.4); }
+.order { color: var(--amber); font-size: 11px; letter-spacing: .5px; }
+.opts { gap: 0 14px; } .opts.kinds { gap: 0; }
+.opts button { min-height: 46px; padding: 6px 2px; background: none; border: 0; border-bottom: 1px dotted rgba(240,166,58,.45); box-shadow: none; color: var(--cream); font-size: 14px; }
+.opts button small { color: rgba(243,227,195,.62); font-size: 10.5px; margin-top: 3px; }
+.opts button .sw { width: 10px; height: 10px; border-radius: 0; border: 1px solid rgba(0,0,0,.6); box-shadow: 0 0 0 1px rgba(243,227,195,.35); }
+.opts button:active { transform: none; box-shadow: none; background: var(--amber); color: var(--board); } .opts button:active small { color: var(--board); }
+.opts.four { gap: 8px; margin-top: 6px; } .opts.four button { min-height: 52px; border: 1.5px solid var(--amber-d); font-size: 15px; }
+.row button { background: var(--amber); color: var(--board); border: 2px solid #000; box-shadow: 0 3px 0 #000; } .row button.alt { background: none; color: var(--cream); border-color: var(--amber-d); box-shadow: none; }
+.row button:active { transform: translateY(3px); box-shadow: none; }
+.field input, .field textarea { background: var(--cream); border: 2px solid #000; }
+.hint { color: rgba(243,227,195,.6); }
+/* the receipt */
+.match { position: relative; flex: 0 1 auto; align-self: center; width: min(100%, 300px); margin: auto 0; padding: 10px 14px 12px; background: var(--cream); color: var(--ink); gap: 6px; box-shadow: 0 3px 0 rgba(0,0,0,.5); }
+.match::before, .match::after { content: ""; position: absolute; left: 0; right: 0; height: 5px; background: linear-gradient(135deg, var(--cream) 25%, transparent 25%) 0 0 / 8px 8px, linear-gradient(225deg, var(--cream) 25%, transparent 25%) 0 0 / 8px 8px; }
+.match::before { top: -5px; transform: scaleY(-1); } .match::after { bottom: -5px; }
+.match .pct { font-size: 34px; padding-bottom: 6px; border-bottom: 1px dashed rgba(43,36,30,.45); } .match .pct small { color: var(--ink); }
+.match .duo { align-self: stretch; text-align: left; color: var(--ink); font-size: 11.5px; line-height: 1.8; } .match .duo span { background: none; color: var(--ink-soft); min-width: 0; margin-right: 8px; padding: 0; }
+.match .duo span::after { content: " …"; }
+.pair { background: var(--cream); border: 2px solid #000; box-shadow: 0 3px 0 #000; }
 </style>
 <div id="app">
   <div class="awning"></div><div class="sign">CHURRERÍA</div>
