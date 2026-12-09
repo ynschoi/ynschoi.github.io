@@ -88,6 +88,7 @@ svg#map{display:block;width:100%;height:auto;max-height:82vh;touch-action:pan-y;
 .cvbot{display:flex;align-items:center;gap:calc(4px*var(--k,1));margin-top:3px}.cvbot .fmtov{position:static}.cvbot .cvlb{font-size:calc(10.5px*var(--k,1));color:#8e8c78;padding:0 1px 0 3px;white-space:nowrap}
 .cbsz{display:flex;gap:calc(3px*var(--k,1))}.cbsz .fmtov{min-width:calc(9px*var(--k,1));text-align:center;padding:calc(2px*var(--k,1)) calc(6px*var(--k,1))}.cbsz .fmtov[aria-pressed="true"]{background:#e6f2df;color:#2f6a2c}
 @media (max-width:360px){.cvbot{gap:2px}.cbsz{gap:1px}.cbsz .fmtov{padding:2px 4px;min-width:7px}.cvbot>.fmtov{padding:2px 5px}.cvbot .cvlb{padding:0 1px;font-size:10px}.cvbot .fmtov{font-size:10px}}
+.cvbar .fmtov,.cvbot .fmtov{position:relative}.cvbar .fmtov::after,.cvbot .fmtov::after{content:"";position:absolute;inset:-10px -2px}.cbsz .fmtov::after{inset:-10px -1.5px}
 .fmtov{white-space:nowrap}.fmtov.sq{padding:2px 7px;min-width:10px;text-align:center}.fmtov:disabled{opacity:.35;cursor:default}
 
 .cardview .ghost{position:absolute;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));opacity:.92}
@@ -118,7 +119,7 @@ input,select,textarea{font-size:16px!important}
 .fmtov.rs2{position:static}
 .tin{display:flex;align-items:center;gap:6px;position:relative}.tin .search{flex:1;min-width:0;padding:8px 36px 8px 12px}.tin .search::placeholder{color:#c2bfae}
 .tin .tx2{all:unset;cursor:pointer;position:absolute;right:62px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;font-size:18px;color:var(--muted)}
-.tin .btn.ok{flex:none;min-height:38px;padding:0 14px}.tin .btn.ok.on{background:#4f9a45;color:#fffefa;border-color:#4f9a45}
+.tin .btn.ok,.tagadd .btn{border-radius:10px}.tin .btn.ok{flex:none;min-height:38px;padding:0 14px}.tin .btn.ok.on{background:#4f9a45;color:#fffefa;border-color:#4f9a45}
 .trow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center}.trow>.inx,.trow>.search{min-width:0}.trow .search{padding:7px 10px}.trow .tmv{font-size:11.5px;color:#a3a18c}
 .btn.rs{padding:0 10px;min-height:32px;font-size:12.5px;white-space:nowrap}
 .about{padding:6px 4px;font-size:14px;line-height:1.6;color:var(--fg)}.about p{margin:0}.about p+p{margin-top:2px}
@@ -223,8 +224,8 @@ html.crlock,html.crlock body{overflow:hidden;overscroll-behavior:none}.howm,.how
 .b100 .seal svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .25cqw .35cqw rgba(0,0,0,.18))}
 .b100 .cap{text-align:center;font-size:12.5px;font-weight:700;color:#2f6a2c;margin-top:4px}
 .slot.wide.lock{cursor:default}.slot.wide.lock .b100{filter:grayscale(1);opacity:.32}.slot.wide.lock .cap,.slot.wide.lock .b100 .in,.slot.wide.lock .b100 .ph{display:none}
-.slot .lockov{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1px;text-align:center;color:#6f6e58}.slot .lockov .q{position:static;font-size:26px;opacity:.9}.slot .lockov b{font-size:14px;color:#4b5a3f}.slot .lockov small{font-size:12px;color:#8a8970}
-.slot .q{position:absolute;inset:4px 4px 22px;display:grid;place-items:center;font-size:24px;opacity:.55}
+.slot .lockov{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1px;text-align:center;color:#6f6e58}.slot .lockov .q{position:static;font-size:22px;color:#8a8970}.slot .lockov b{font-size:14px;color:#4b5a3f}.slot .lockov small{font-size:12px;color:#8a8970}
+.slot .q{position:absolute;inset:4px 4px 22px;display:grid;place-items:center;font-size:20px;color:#a3a18c}
 .dbtn.in{color:#a3a18c;font-weight:500;letter-spacing:.5px}
 .dpop{position:fixed;z-index:60;width:230px;background:#fffefa;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(40,40,30,.2);padding:12px;display:grid;gap:8px}
 .dpop input{font:16px var(--body);padding:6px 8px;border:1px solid var(--line);border-radius:8px}
@@ -471,9 +472,9 @@ footer{font-size:12px;color:var(--muted)}
   </div>
 
   <div id="p-heart" class="pane about" hidden>
-    <div class="guides"><button type="button" id="coachAgain"><span>📖 지도 사용법</span><i aria-hidden="true">›</i></button><button type="button" id="bkOpen"><span>📦 지도 백업 · 불러오기 방법</span><i aria-hidden="true">›</i></button><button type="button" data-hs="and"><span>📲 홈 화면에 추가하기 (안드로이드)</span><i aria-hidden="true">›</i></button><button type="button" data-hs="ios"><span>🍎 홈 화면에 추가하기 (애플)</span><i aria-hidden="true">›</i></button></div>
+    <div class="guides"><button type="button" id="coachAgain"><span>지도 사용법</span><i aria-hidden="true">›</i></button><button type="button" id="bkOpen"><span>지도 백업 · 불러오기 방법</span><i aria-hidden="true">›</i></button><button type="button" data-hs="and"><span>홈 화면에 추가하기 (안드로이드)</span><i aria-hidden="true">›</i></button><button type="button" data-hs="ios"><span>홈 화면에 추가하기 (애플)</span><i aria-hidden="true">›</i></button></div>
 
-    <p class="safe"><b>🔒 사진은 서버로 보내지 않습니다.</b><br>누끼, 저장 모두 내 폰 브라우저 안에서 이루어집니다.<br><span class="kkn">카톡 공유를 누를 때만 지도 이미지가 카카오로 전송됩니다.</span></p>
+    <p class="safe"><b>사진은 서버로 보내지 않습니다.</b><br>누끼, 저장 모두 내 폰 브라우저 안에서 이루어집니다.<br><span class="kkn">카톡 공유를 누를 때만 지도 이미지가 카카오로 전송됩니다.</span></p>
     <p class="safe ctc"><b>버그 신고 · 개선 요청</b><br><button type="button" data-copy="@youngs.00" data-toast="인스타 아이디를 복사했습니다 · @youngs.00"><u>@youngs.00</u></button> · <button type="button" data-copy="mysanzido@gmail.com" data-toast="메일 주소를 복사했습니다 · mysanzido@gmail.com"><u>mysanzido@gmail.com</u></button></p><p class="hver">version 1.1 · 2026.11.01</p>
   </div>
   <div hidden><button type="button" id="mkShare">이미지 저장</button><button type="button" id="linkShare">링크 공유</button></div>
@@ -507,7 +508,7 @@ footer{font-size:12px;color:var(--muted)}
 
 <div class="hsm" id="bkM" hidden role="dialog" aria-modal="true" aria-label="지도 백업 · 불러오기"><div class="hsb">
   <h2>지도 백업 · 불러오기</h2><p class="hld">지도는 이 브라우저에만 저장됩니다.</p>
-  <div class="bk"><b>📦 지도 백업 · 불러오기</b><span>쓰던 곳에서 백업 파일 저장 → 옮길 곳에서 백업 불러오기</span>
+  <div class="bk"><b>지도 백업 · 불러오기</b><span>쓰던 곳에서 백업 파일 저장 → 옮길 곳에서 백업 불러오기</span>
       <div class="bkbtn"><button type="button" class="pill2 on" id="bkSave">백업 파일 저장</button><label class="pill2" for="bkIn">백업 불러오기</label></div>
       <input type="file" id="bkIn" accept=".json,application/json" hidden><span class="tip" id="bkMsg" role="status"></span></div>
   <div class="huse">· 홈 화면 앱으로 옮길 때<br>· 폰을 바꿀 때</div>
@@ -882,7 +883,7 @@ document.getElementById("cvKakao").onclick=async e=>{ const b=e.currentTarget; i
   if(IOS&&SA&&navigator.share){ // 아이폰 홈 화면 앱에서는 카톡 앱을 직접 못 열어서 공유 목록으로 보낸다
     gc("share-kakao-home");
     const sheet=jb=>{ const f=new File([jb.blob],"my-100-summits.jpg",{type:"image/jpeg"}), m=document.getElementById("kkM"), im=document.getElementById("kkImg");
-      const txt=`${NICK||"나"}의 명산 지도 · ${Object.keys(PH).length}/100\n나도 만들기 👉 ${APP_URL}?from=kakao`;
+      const txt=`${NICK||"나"}의 명산 지도 · ${Object.keys(PH).length}/100\n나도 만들기 ${APP_URL}?from=kakao`;
       if(im.src) URL.revokeObjectURL(im.src); im.src=URL.createObjectURL(jb.blob); m.hidden=false;
       document.getElementById("kkGo").onclick=async()=>{ try{ await navigator.share({files:[f],text:txt}); m.hidden=true; }catch(err){ if(!err||err.name!=="AbortError") toast("공유를 열지 못했습니다. 잠시 뒤 다시 시도해주세요."); } }; };
     let jb=null;
@@ -902,10 +903,10 @@ document.getElementById("cvKakao").onclick=async e=>{ const b=e.currentTarget; i
   document.getElementById("bkX").onclick=()=>m.hidden=true; m.addEventListener("click",e=>{ if(e.target===m) m.hidden=true; }); })();
 // 홈 화면에 추가하는 방법 안내 (애플 / 안드로이드)
 (()=>{ const m=document.getElementById("hsM"), ua=navigator.userAgent, DEV=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"ios":/Android/i.test(ua)?"and":"pc";
-  if(DEV!=="pc"){ document.querySelectorAll("#p-heart [data-hs]").forEach(b=>{ if(b.dataset.hs!==DEV) b.hidden=true; else b.querySelector("span").textContent="📲 홈 화면에 추가하기"; }); m.querySelector(".hseg").hidden=true; } // 폰이면 그 기종 것만
+  if(DEV!=="pc"){ document.querySelectorAll("#p-heart [data-hs]").forEach(b=>{ if(b.dataset.hs!==DEV) b.hidden=true; else b.querySelector("span").textContent="홈 화면에 추가하기"; }); m.querySelector(".hseg").hidden=true; } // 폰이면 그 기종 것만
   const inst=document.createElement("button"); inst.type="button"; inst.className="hsinst"; inst.textContent="홈 화면에 추가"; inst.hidden=true; document.getElementById("hsBkA").after(inst);
   inst.onclick=async()=>{ if(await pwaInstall("guide-btn")) m.hidden=true; };
-  const ib=document.createElement("div"); ib.className="hsib"; ib.innerHTML='<p id="hsIbT">💡 홈 화면 추가 전에<br>백업 파일을 저장해두면 좋아요.</p><div class="hsib2"><button type="button" class="hsbk2" id="hsIbBk">백업 파일 저장</button></div>'; inst.before(ib); ib.querySelector(".hsib2").appendChild(inst);
+  const ib=document.createElement("div"); ib.className="hsib"; ib.innerHTML='<p id="hsIbT">홈 화면 추가 전에<br>백업 파일을 저장해주세요.</p><div class="hsib2"><button type="button" class="hsbk2" id="hsIbBk">백업 파일 저장</button></div>'; inst.before(ib); ib.querySelector(".hsib2").appendChild(inst);
   document.getElementById("hsIbBk").onclick=()=>document.getElementById("hsBkGo").click();
   const show=os=>{ m.dataset.os=os; inst.hidden=!(os==="and"&&PWA_EVT); m.classList.toggle("instmode",!inst.hidden); const has=!!Object.keys(PH).length; document.getElementById("hsIbT").hidden=document.getElementById("hsIbBk").hidden=!has; ib.hidden=inst.hidden; document.getElementById("hsX").textContent=inst.hidden?"확인":"닫기"; m.querySelectorAll('.hos[data-os="and"] .hst').forEach(h=>h.hidden=!inst.hidden); document.getElementById("hsBk").hidden=document.getElementById("hsBkA").hidden=!Object.keys(PH).length; m.querySelectorAll(".hseg button").forEach(b=>b.classList.toggle("on",b.dataset.os===os)); m.querySelectorAll(".hos").forEach(d=>d.hidden=d.dataset.os!==os); m.querySelector(".hsb").scrollTop=0; };
   document.querySelectorAll("#p-heart [data-hs]").forEach(b=>b.onclick=async()=>{ if(b.dataset.hs==="and"&&!Object.keys(PH).length&&await pwaInstall("guide")) return; show(b.dataset.hs); m.hidden=false; gc("guide-home-"+b.dataset.hs); });
@@ -1438,9 +1439,9 @@ function renderBadges(){ const c=D.filter(m=>isDone(m.n)).length, b=document.get
   [10,20,30,40,49,50,60,70,80,90,100].forEach(k=>{ const e=document.createElement("div"), open=MS_PREVIEW||c>=k; e.className="slot"+(open?" open":"");
     const pic=document.createElement("div"); pic.className="pic";
     if(!open&&k===100){ // 마지막 현수막은 잠겨 있어도 한 줄 가득 흐릿하게 보여줌 (기대감)
-      e.className="slot wide lock"; e.innerHTML=banner100()+`<div class="lockov"><span class="q" aria-hidden="true">🔒</span><b>100좌 완등 현수막</b><small>100좌를 다 오르면 열려요 · 지금 ${c}좌</small></div>`;
+      e.className="slot wide lock"; e.innerHTML=banner100()+`<div class="lockov"><span class="q" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>100좌 완등 현수막</b><small>100좌를 다 오르면 열립니다 · 지금 ${c}좌</small></div>`;
       e.setAttribute("aria-label",`100좌 완등 현수막, 아직 잠김 (지금 ${c}좌)`); b.appendChild(e); return; }
-    if(!open){ e.innerHTML='<span class="q" aria-hidden="true">🔒</span><b>?좌</b>'; e.setAttribute("aria-label","아직 안 열린 마일스톤 스티커"); b.appendChild(e); return; }
+    if(!open){ e.innerHTML='<span class="q" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>?좌</b>'; e.setAttribute("aria-label","아직 안 열린 마일스톤 스티커"); b.appendChild(e); return; }
     if(k===100){ const on=DECOS.some(d=>d.k===100); e.className="slot open wide"+(on?" on":""); e.innerHTML=banner100()+(on?'<span class="onmap">지도에 ✓</span>':""); e.setAttribute("aria-label","100좌 완등 현수막"); e.setAttribute("role","button"); e.tabIndex=0; e.onclick=()=>toggleDeco(100); b.appendChild(e); return; }
     if(k===50){ pic.appendChild(ribbonSVG()); }
     else if(MS[k]){ const im=new Image(); im.src=MS[k]; im.alt=""; pic.appendChild(im); }
