@@ -99,7 +99,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .empty{color:var(--muted);text-align:center;padding:40px 0}
 .more{display:block;margin:18px auto 0;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-size:13px}
 
-/* 반기 주말 달력 — 시안 R3 그대로 (390px 폰 기준 px 값) */
+/* 주말 연간 달력 (월별로 쭉 내려 보기) — 시안 R3 그대로 (390px 폰 기준 px 값) */
 body.cal-half header,body.cal-half #dl,body.cal-half #bar{display:none!important}
 .hvx{margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));background:#fff;color:#1f1f1f}
 .hvx-h{padding:10px 12px 4px;display:flex;align-items:center;gap:8px;position:sticky;top:0;background:#fff;z-index:4}
@@ -108,6 +108,10 @@ body.cal-half header,body.cal-half #dl,body.cal-half #bar{display:none!important
 .hvx-h .sp{flex:1}
 .hvx-h .ht{border:0;background:none;padding:0 0 1px;font-size:12px;font-weight:700;color:#5f6368;border-bottom:2px solid transparent}
 .hvx-h .ht[aria-pressed="true"]{font-weight:800;color:#1f1f1f;border-bottom-color:#1f1f1f}
+.hvx-h .yy{font-size:17px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hvx-h .ya{border:0;background:none;padding:0 6px;font-size:20px;line-height:1;color:#5f6368;cursor:pointer}
+.hvx-h #hvMode{margin-left:6px;border:1px solid #e3e3e3;border-radius:999px;padding:3px 9px;font-weight:600}
+.hvx .legend{position:sticky;top:var(--hvh,40px);background:#fff;z-index:3}
 .hvx .legend{display:flex;gap:3px;flex-wrap:wrap;padding:4px 8px 2px}
 .hvx .legend button{font:inherit;font-size:9px;font-weight:600;color:#5f6368;background:#fff;border:1px solid #e3e3e3;border-radius:999px;padding:1px 5px;line-height:13px;cursor:pointer}
 .hvx .legend button[aria-pressed="true"]{background:#1f1f1f;border-color:#1f1f1f;color:#fff}
@@ -245,8 +249,8 @@ nav.tabs button[aria-current="page"]{color:var(--accent);font-weight:700}
 </div>
 
 <nav class="tabs" aria-label="보기">
-  <button data-tab="list" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>일정</button>
-  <button data-tab="cal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>달력</button>
+  <button data-tab="list"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>일정</button>
+  <button data-tab="cal" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>달력</button>
   <button data-tab="feds"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>단체</button>
   <button data-tab="fav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>내 대회</button>
   <button data-tab="info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>정보</button>
@@ -291,7 +295,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 
 /* ───────── 상태 ───────── */
 const S={
-  tab:'list', scope:LS.get('bb.scope','KR'), q:'',
+  tab:'cal', calJump:'now', scope:LS.get('bb.scope','KR'), q:'',
   feds:new Set(LS.get('bb.feds',[])), divs:new Set(LS.get('bb.divs',[])), openOnly:LS.get('bb.openOnly',false),
   showPast:false, starOnly:LS.get('bb.starOnly',false), wwAll:false, kinds:new Set(), favs:new Set(LS.get('bb.favs',[])), cal:null, calSel:null, half:null, hvHi:null, calMode:LS.get('bb.calMode','half'), limit:60,
 };
@@ -539,8 +543,8 @@ function renderCal(){
   document.body.classList.add('cal-half');
   const list=filtered({keepPast:true}).filter(e=>!e._ww);
   const t=toD(TODAY);
-  if(!S.half) S.half=[t.getFullYear(),t.getMonth()<6?1:2];
-  const [y,h]=S.half, start=new Date(y,h===1?0:6,1), end=new Date(y,h===1?6:12,0);
+  if(!S.year) S.year=t.getFullYear();
+  const y=S.year, start=new Date(y,0,1), end=new Date(y,11,31);
   const inHalf=list.filter(e=>{const d=toD(e.date);return d>=start&&d<=end});
   // 날짜 → 그 날 대회 (평일 대회는 다음 토요일 줄에 날짜를 붙여서)
   const by=new Map(),wkday=new Map();
@@ -568,13 +572,17 @@ function renderCal(){
     const html=`<div class="w${mb?' mb':''}${isNow?' nw':''}">${lab}<div>${day(sa)}${day(su,1)}</div></div>`;
     if(empty&&!isNow) run.push({d:sa,mb,html}); else {flush();rows.push(html)}});
   flush();
-  $('#view').innerHTML=`<div class="hvx"><div class="hvx-h"><span class="bn">BoCal</span><button class="rg" id="hvMode" title="월 달력으로">${h===1?'1–6월':'7–12월'} ▴</button><span class="sp"></span>
-      <button class="ht" id="hvH1" aria-pressed="${h===1}">상반기</button><button class="ht" id="hvH2" aria-pressed="${h===2}">하반기</button></div>
+  $('#view').innerHTML=`<div class="hvx"><div class="hvx-h"><span class="bn">BoCal</span><span class="sp"></span>
+      <button class="ya" id="hvPrev" aria-label="이전 해">‹</button><b class="yy">${y}</b><button class="ya" id="hvNext" aria-label="다음 해">›</button>
+      <button class="ht" id="hvMode" title="월 달력으로">월 달력</button></div>
     <div class="legend">${HV_LEG.map(([k,n])=>`<button data-g="${k}" aria-pressed="false">${n}</button>`).join('')}</div>
     <div>${rows.join('')}</div></div>
     <button class="hvx-mode" id="hvMode2">월 달력으로 보기</button>`;
-  const go=hh=>{S.half=[y,hh];render()};
-  $('#hvH1').onclick=()=>go(1);$('#hvH2').onclick=()=>go(2);
+  const go=dy=>{S.year=y+dy;S.calJump=S.year===t.getFullYear()?'now':'top';render()};
+  $('.hvx').style.setProperty('--hvh',$('.hvx-h').offsetHeight+'px');
+  $('#hvPrev').onclick=()=>go(-1);$('#hvNext').onclick=()=>go(1);
+  if(S.calJump){const j=S.calJump;S.calJump=null;requestAnimationFrame(()=>{const nw=j==='now'&&$('.hvx .nw');
+    if(nw){const hh=$('.hvx-h').offsetHeight+$('.hvx .legend').offsetHeight;window.scrollTo(0,nw.getBoundingClientRect().top+scrollY-hh-4)}else window.scrollTo(0,0)})}
   const hi=()=>{document.querySelectorAll('.hvx .legend button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.hvHi));
     document.querySelectorAll('.hvx .c[data-g]').forEach(c=>{const on=c.dataset.g===S.hvHi;c.classList.toggle('hi',!!S.hvHi&&on);c.classList.toggle('dim',!!S.hvHi&&!on)})};
   document.querySelectorAll('.hvx .legend button').forEach(b=>b.onclick=()=>{S.hvHi=S.hvHi===b.dataset.g?null:b.dataset.g;hi()});
@@ -600,7 +608,7 @@ function renderMonth(){
   $('#view').innerHTML=`<div class="cal-h"><button id="pm" aria-label="이전 달">‹</button><h3>${y}년 ${m}월</h3><button id="nm" aria-label="다음 달">›</button></div>
     <div class="grid">${g}</div>
     <div style="margin-top:10px">${sel?(selEs.length?`<div class="wk-h"><h3>${mdw(sel)}</h3><span class="c">${selEs.length}개</span></div>${selEs.map(rowHtml).join('')}`:`<div class="empty">${mdw(sel)} 대회 없음</div>`):'<div class="empty" style="padding:18px 0">날짜를 누르면 그날 대회가 보여요</div>'}</div>`;
-  $('#view').insertAdjacentHTML('beforeend',S.scope==='WW'?'':'<button class="hv-mode" id="hvMode">주말 반기 보기로</button>');
+  $('#view').insertAdjacentHTML('beforeend',S.scope==='WW'?'':'<button class="hv-mode" id="hvMode">주말 연간 보기로</button>');
   const hm=$('#hvMode');if(hm)hm.onclick=()=>{S.calMode='half';LS.set('bb.calMode','half');render()};
   $('#pm').onclick=()=>{S.cal=m===1?[y-1,12]:[y,m-1];S.calSel=null;render()};
   $('#nm').onclick=()=>{S.cal=m===12?[y+1,1]:[y,m+1];S.calSel=null;render()};
@@ -971,7 +979,7 @@ $('#sheet').addEventListener('click',ev=>{
 function save(){LS.set('bb.feds',[...S.feds]);LS.set('bb.divs',[...S.divs]);LS.set('bb.openOnly',S.openOnly);LS.set('bb.scope',S.scope)}
 function toggleFav(id){S.favs.has(id)?S.favs.delete(id):S.favs.add(id);LS.set('bb.favs',[...S.favs]);toast(S.favs.has(id)?'관심 대회에 담았어요':'관심 대회에서 뺐어요');render()}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1500)}
-function setTab(t){S.tab=t;document.querySelectorAll('nav.tabs button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===t)||b.dataset.tab===t&&b.setAttribute('aria-current','page'));render();window.scrollTo(0,0)}
+function setTab(t){S.tab=t;if(t==='cal')S.calJump='now';document.querySelectorAll('nav.tabs button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===t)||b.dataset.tab===t&&b.setAttribute('aria-current','page'));render();window.scrollTo(0,0)}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 $('#q').oninput=e=>{S.q=e.target.value;S.limit=60;render()};
 $('#openF').onclick=filterSheet;
