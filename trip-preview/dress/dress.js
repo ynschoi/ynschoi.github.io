@@ -64,7 +64,14 @@ root.innerHTML = `<style>
 :host { --paper: #fbf8f1; --ink: #2b241e; --ink-soft: #74695d; --line: rgba(43,36,30,.2); --lift: 0 6px 20px rgba(20,12,6,.25); --r: 6px; --accent: #e3a535; --ease: cubic-bezier(.22,1,.36,1);
   --px: "Galmuri11", "Apple SD Gothic Neo", sans-serif; --panel: 42%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 [hidden] { display: none !important; }
-#app { position: absolute; inset: 0; overflow: hidden; font-family: var(--px); color: var(--ink); background: #2a1d14 url("bg/borobudur.jpg") center top / cover no-repeat; -webkit-tap-highlight-color: transparent; }
+#app { position: absolute; inset: 0; overflow: hidden; font-family: var(--px); color: var(--ink); background: #22150d; -webkit-tap-highlight-color: transparent; }
+.room { position: absolute; inset: 0; background: #22150d url("dress/room.jpg?v=1") no-repeat; pointer-events: none; }
+.room::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--fade, 120px); background: linear-gradient(#22150d 35%, rgba(34,21,13,0)); }
+.curtain { position: absolute; z-index: 2; top: -1%; bottom: calc(var(--panel) - 16px); width: 52%; pointer-events: none; transition: transform .75s cubic-bezier(.55,.06,.22,1); will-change: transform; filter: drop-shadow(0 0 8px rgba(16,6,4,.55)); }
+.curtain img { display: block; width: 100%; height: 100%; object-fit: fill; }
+.curtain.l { left: -1%; } .curtain.r { right: -1%; }
+#app.open .curtain { transition-duration: 1.1s; } #app.open .curtain.l { transform: translateX(-101%); } #app.open .curtain.r { transform: translateX(101%); }
+@media (prefers-reduced-motion: reduce) { .curtain { transition: none; } }
 #stage { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--panel) - 14px); touch-action: none; cursor: grab; }
 #stage canvas { display: block; width: 100%; height: 100%; }
 .back { position: absolute; z-index: 3; left: 12px; top: 10px; width: 44px; height: 44px; padding: 4px; border: 0; cursor: pointer;
@@ -109,10 +116,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .photo figure, .back.spin { animation: none; } }
 </style>
 <div id="app">
+  <div class="room" id="room"></div>
   <div id="stage" aria-label="케바야를 입은 나. 끌면 돌아가요."></div>
   <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
-  <p class="title">케바야 입어보기</p>
-  <p class="wait" id="wait" hidden>갈아입는 중…</p>
+  <div class="curtain l"><img src="dress/curtain_l.webp?v=1" alt=""></div><div class="curtain r"><img src="dress/curtain_r.webp?v=1" alt=""></div>
+  <p class="title">케바야 피팅룸</p>
+  <p class="wait" id="wait" hidden style="z-index:3">갈아입는 중…</p>
   <button class="wearOut" id="wearOut" type="button">입고 나가기</button>
   <button class="snap" id="snap" type="button" aria-label="사진 찍기"><img src="bridge/camera.png?v=3" alt=""></button>
   <div class="panel">
@@ -120,7 +129,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <div class="tabs" role="tablist"><button type="button" role="tab" id="tCloth">옷</button><button type="button" role="tab" id="tLook">화장 · 헤어</button></div>
     <div class="rows" id="rows" role="tabpanel"></div>
   </div>
-  <div class="photo" id="photo" hidden><figure><canvas id="shot"></canvas><figcaption>BOROBUDUR, INDONESIA<small>SEP 2025 · 눌러서 닫기</small></figcaption></figure></div>
+  <div class="photo" id="photo" hidden><figure><canvas id="shot"></canvas><figcaption>KEBAYA FITTING ROOM<small>SEP 2025 · 눌러서 닫기</small></figcaption></figure></div>
   <div class="flash" id="flash"></div>
 </div>`;
 const $ = (id) => root.getElementById(id);
@@ -150,7 +159,12 @@ function layout() {
   const fit = 2.45 / Math.max(.3, 1 - top - bot), cy = 1.225 + (top - bot) / 2 * fit;
   const dist = (fit / 2) / Math.tan(T.MathUtils.degToRad(camera.fov / 2)) / Math.min(1, camera.aspect / .42);
   camera.position.set(0, cy, dist); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix();
+  // the fitting room: the podium's top sits under her feet, wide enough to show its rim
+  camera.updateMatrixWorld(true); const f = new T.Vector3(0, 0, 0).project(camera), fy = (1 - f.y) / 2 * h, hd = new T.Vector3(0, 2.45, 0).project(camera), tall = fy - (1 - hd.y) / 2 * h;
+  const sz = Math.max(w * 1.12, tall * 1.5), room = $("room"); roomRect = { x: (w - sz) / 2, y: fy - sz * .685, sz };
+  room.style.backgroundSize = `${sz}px ${sz}px`; room.style.backgroundPosition = `${roomRect.x}px ${roomRect.y}px`; room.style.setProperty("--fade", Math.max(40, roomRect.y + sz * .22) + "px");
 }
+let roomRect = null;
 new ResizeObserver(layout).observe(stage); new ResizeObserver(layout).observe(root.querySelector(".panel"));
 
 /* ---------- recolour shader: brightness kept, colour replaced (1) or the whole pattern hue-shifted (2) ---------- */
@@ -366,13 +380,23 @@ $("tLook").addEventListener("click", () => { tab = "look"; drawPanel(); });
 const models = {};
 let cur = null, twirl = 0;
 function refresh() { if (cur) { for (const p of LOOK) if (p.decal && (S.look[p.k] ?? -2) === -2) S.look[p.k] = -2; applyAll(cur, S.style); } drawPanel(); }
-function wear(id, spin) {
-  $("wait").hidden = !!models[id];
-  loadStyle(id).then(M => { if (!M || S.style !== id) return; models[id] = M; $("wait").hidden = true;
-    if (cur && cur.scene.parent) holder.remove(cur.scene); cur = M; holder.add(M.scene); layout();
-    if (!(S.look.shadow >= -2)) S.look.shadow = -2;
-    applyAll(M, id); drawPanel(); if (spin && !reduceMotion) twirl = 1; });
-  drawPanel();
+/* the curtain: it draws across, she changes behind it, it opens again */
+const app = $("app");
+const wait = (ms) => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
+let wearing = 0;
+async function wear(id, spin) {
+  const my = ++wearing, was = app.classList.contains("open");
+  app.classList.remove("open"); if (was) window.sfx?.("tap");
+  if (!models[id]) setTimeout(() => { if (my === wearing && !app.classList.contains("open")) $("wait").hidden = false; }, 900);      // only if it is taking a while
+  const [M] = await Promise.all([loadStyle(id), was ? wait(800) : wait(0)]);
+  if (my !== wearing) return;
+  $("wait").hidden = true; drawPanel();
+  if (!M || S.style !== id) { app.classList.add("open"); return; }
+  models[id] = M; if (cur && cur.scene.parent) holder.remove(cur.scene); cur = M; holder.add(M.scene); layout();
+  if (!(S.look.shadow >= -2)) S.look.shadow = -2;
+  applyAll(M, id); drawPanel(); rotY = 0; vel = 0;
+  await wait(was ? 250 : 450); if (my !== wearing) return;
+  $("wait").hidden = true; app.classList.add("open"); window.sfx?.("select"); if (spin && !reduceMotion) setTimeout(() => { if (my === wearing) twirl = 1; }, 500);
 }
 
 /* ---------- turn her by dragging ---------- */
@@ -383,13 +407,13 @@ const endDrag = () => { drag = null; stage.style.cursor = ""; };
 stage.addEventListener("pointerup", endDrag); stage.addEventListener("pointercancel", endDrag);
 
 /* ---------- photo ---------- */
-const bgImg = new Image(); bgImg.src = "bg/borobudur.jpg";
+const bgImg = new Image(); bgImg.src = "dress/room.jpg?v=1";
 $("snap").addEventListener("click", () => {
   window.sfx?.("snap");
   const app = $("app"), W = app.clientWidth, Hh = app.clientHeight, sw = stage.clientWidth, sh = stage.clientHeight, side = Math.min(sw, sh), sx = (sw - side) / 2, sy = (sh - side) / 2;
   const c = $("shot"), pr = 2, x = c.getContext("2d"); c.width = c.height = Math.round(side * pr); x.setTransform(pr, 0, 0, pr, -sx * pr, -sy * pr);
-  if (bgImg.complete && bgImg.naturalWidth) { const s = Math.max(W / bgImg.naturalWidth, Hh / bgImg.naturalHeight), dw = bgImg.naturalWidth * s; x.drawImage(bgImg, (W - dw) / 2, 0, dw, bgImg.naturalHeight * s); }
-  else { x.fillStyle = "#2a1d14"; x.fillRect(0, 0, W, Hh); }
+  x.fillStyle = "#22150d"; x.fillRect(0, 0, W, Hh);
+  if (bgImg.complete && bgImg.naturalWidth && roomRect) x.drawImage(bgImg, roomRect.x, roomRect.y, roomRect.sz, roomRect.sz);
   renderer.render(scene, camera); x.drawImage(renderer.domElement, 0, 0, sw, sh);
   $("flash").classList.add("on"); requestAnimationFrame(() => requestAnimationFrame(() => $("flash").classList.remove("on")));
   $("photo").hidden = false;
@@ -413,7 +437,7 @@ drawStyles(); drawPanel();
 return {
   warm() { return loadStyle(S.style); },
   async look() { const M = await loadStyle(S.style, true); if (!M) return null; applyAll(M, S.style); M.mixer.stopAllAction(); return M.scene; },      // a fresh copy of her as dressed now, for the scene outside
-  show() { host.hidden = false; layout(); if (!cur) wear(S.style); else applyAll(cur, S.style); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame); },
+  show() { host.hidden = false; layout(); app.classList.remove("open"); if (!cur) wear(S.style); else { applyAll(cur, S.style); setTimeout(() => app.classList.add("open"), reduceMotion ? 0 : 350); } shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame); },
   hide() { shown = false; $("photo").hidden = true; },
   _debug: { get cur() { return cur; }, S, STYLES, models, setRot(a) { rotY = a; vel = 0; drag = { x: 0, r: a }; } }
 };

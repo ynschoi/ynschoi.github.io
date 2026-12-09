@@ -7,10 +7,9 @@ const root = host.attachShadow({ mode: "open" });
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const KINDS = [
-  { k: "sugar",  name: "클래식 슈가",   sub: "겉바속촉, 설탕 듬뿍", dough: "#d9973f", coat: null,      dots: "#fffaf0" },
-  { k: "cinna",  name: "시나몬",        sub: "시나몬 설탕을 굴린",  dough: "#c07a35", coat: null,      dots: "#7a4422" },
-  { k: "choco",  name: "초코 딥",       sub: "반쯤 초코 코팅",      dough: "#d9973f", coat: "#4a2716", dots: null },
-  { k: "cream",  name: "크림 필링",     sub: "속에 커스터드 크림",  dough: "#d08c3a", coat: null,      dots: "#fffaf0", fat: true },
+  { k: "porra",   name: "포라 초코 딥",   sub: "굵고 폭신, 초코에 푹",   dough: "#d9973f", coat: "#4a2716", len: .36, flip: true },
+  { k: "relleno", name: "초코 필링 츄로", sub: "속에 초콜릿이 가득",     dough: "#d08c3a", coat: null,      len: .3 },
+  { k: "lazo",    name: "츄로 데 라소",   sub: "매듭 모양 바르셀로나식", dough: "#e0a24a", coat: null,      len: .32 },
 ];
 const SAUCES = [
   { k: "choco", name: "초콜라떼",     sub: "진한 스페인식 핫초코", col: "#3b1d10" },
@@ -19,7 +18,18 @@ const SAUCES = [
   { k: "white", name: "화이트 초코",  sub: "부드럽고 달콤",        col: "#f3e6cf" },
 ];
 const COUNTS = [{ n: .5, name: "반 개" }, { n: 1, name: "한 개" }, { n: 2, name: "두 개" }];
-const CHURRO_GLB = {};      // e.g. { sugar: "churro/sugar.json?v=1" } once the models arrive
+const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", lazo: "churro/lazo.json?v=1" };      // her own models, one per kind
+const getBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; }).catch(() => null));
+const glbCache = {};
+function churroModel(kind) {      // the model stood on end, its foot at the origin, scaled to the kind's length
+  const url = CHURRO_GLB[kind.k]; if (!url) return Promise.resolve(null);
+  return glbCache[kind.k] || (glbCache[kind.k] = Promise.resolve(getBuf(url)).then(buf => buf && new Promise(res => new THREE.GLTFLoader().parse(buf, "", res, () => res(null)))).then(g => {
+    if (!g) return null; const sc = g.scene, tip = new THREE.Group(), fit = new THREE.Group(); tip.add(sc); tip.rotation.x = kind.flip ? Math.PI / 2 : -Math.PI / 2; fit.add(tip); fit.updateMatrixWorld(true);      // it was made lying along z
+    const bb = new THREE.Box3().setFromObject(fit), k = kind.len / Math.max(.001, bb.max.y - bb.min.y);
+    fit.scale.setScalar(k); fit.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
+    sc.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.metalness = 0; o.material.roughness = Math.max(.45, o.material.roughness ?? .7); } } });
+    const out = new THREE.Group(); out.add(fit); return out; }).catch(() => null));
+}
 
 root.innerHTML = `<style>
 :host { --paper: #fbf8f1; --ink: #2b241e; --ink-soft: #74695d; --accent: #e3a535; --red: #c8343a; --px: "Galmuri11", "Apple SD Gothic Neo", sans-serif; --panel: 236px; user-select: none; -webkit-user-select: none; }
@@ -136,17 +146,17 @@ function load() {
     sc.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     const B = {}; sc.traverse(o => { if (o.isBone) { const n = strip(o.name); B[n] = B[n] || o; } });
     const mixer = new T.AnimationMixer(sc), idle = g.animations.find(c => c.name === "Idle") || g.animations[0]; if (idle) mixer.clipAction(idle).play();
-    girl = { sc, B, mixer, turn, k, hold: 0 }; mixer.update(0); measure();
+    girl = { sc, B, mixer, turn, k, hold: 0, rest: {} }; mixer.update(0); for (const n in HOLD) if (B[n]) girl.rest[n] = B[n].quaternion.clone(); measure();
     return true;
   })());
 }
 /* her arms, eased in once she has something to hold: right hand up with the churros, left with the sauce cup */
-const HOLD = { UpperArm_R: [-.35, .15, -.1], Forearm_R: [-1.05, .2, 0], UpperArm_L: [-.3, -.15, .08], Forearm_L: [-.95, -.15, 0] };
+const HOLD = { UpperArm_R: [-.6, .25, -.1], Forearm_R: [-1.45, .2, 0], UpperArm_L: [-.5, -.25, .08], Forearm_L: [-1.3, -.15, 0] };
 const tmpQ = new T.Quaternion(), tmpE = new T.Euler();
-function holdPose() {
-  if (!girl || !girl.hold) return; const a = girl.hold;
-  for (const n in HOLD) { const b = girl.B[n]; if (!b) continue; const [x, y, z] = HOLD[n]; if (!hand.sauce && /_L$/.test(n)) continue;
-    b.quaternion.premultiply(tmpQ.setFromEuler(tmpE.set(x * a, y * a, z * a, "YZX"))); }
+function holdPose() {      // the holding arms ease to a fixed pose built on how she stood when she came in, whatever her idle is doing
+  if (!girl || !girl.hold) return; const a = girl.hold, e = 1 - Math.pow(1 - a, 3);
+  for (const n in HOLD) { const b = girl.B[n], r = girl.rest[n]; if (!b || !r) continue; const [x, y, z] = HOLD[n]; if (!hand.sauce && /_L$/.test(n)) continue;
+    tmpQ.setFromEuler(tmpE.set(x, y, z, "YZX")).multiply(r); b.quaternion.slerp(tmpQ, a >= 1 ? 1 : Math.min(1, e + .15)); }
 }
 
 /* ---------- churros, made here ---------- */
@@ -177,16 +187,18 @@ const hp = new T.Vector3();
 function follow() {      // the props stay upright, held at her fists (just in front of them, toward the camera)
   if (!girl) return; girl.sc.updateMatrixWorld(true);
   for (const [k, b, dx] of [["churros", "Hand_R", 0], ["sauce", "Hand_L", 0]]) { const o = hand[k], bone = girl.B[b]; if (!o || !bone) continue;
-    bone.getWorldPosition(hp); o.position.set(hp.x + dx, hp.y - .02, hp.z + .08); o.visible = girl.hold > .5; }
+    bone.getWorldPosition(hp); o.position.set(hp.x + dx, hp.y - .02, hp.z + .12); o.visible = girl.hold > .5; }
 }
 function clearHands() { for (const k of ["churros", "sauce"]) if (hand[k]) { hand[k].parent && hand[k].parent.remove(hand[k]); hand[k] = null; } }
-function giveOrder(o) {
+async function giveOrder(o) {
   clearHands(); if (!girl) return;
-  const grp = new T.Group(), n = Math.ceil(o.count.n), len = o.count.n === .5 ? .12 : .23;
-  for (let i = 0; i < n; i++) { const c = churro(o.kind, len); c.rotation.z = n > 1 ? (i ? -.22 : .22) : 0; c.position.x = n > 1 ? (i ? -.012 : .012) : 0; grp.add(c);
-    const dip = new T.Mesh(new T.SphereGeometry((o.kind.fat ? .036 : .028), 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: o.sauce.col, roughness: .3 })); dip.scale.y = .8; dip.position.y = len - .004; c.add(dip); }      // the tip dipped in the sauce
+  const model = await churroModel(o.kind); if (order.kind !== o.kind || order.count !== o.count) return;      // she changed her mind while it loaded
+  clearHands();
+  const grp = new T.Group(), n = Math.ceil(o.count.n), half = o.count.n === .5, len = (o.kind.len || .23) * (half ? .6 : 1);
+  for (let i = 0; i < n; i++) { const c = model ? model.clone(true) : churro(o.kind, len); if (model && half) c.scale.setScalar(.6);      // half an order: a small one
+    c.rotation.z = n > 1 ? (i ? -.32 : .32) : 0; c.position.x = n > 1 ? (i ? -.04 : .04) : 0; c.position.z = i * .02; grp.add(c); }
   const big = vis ? (vis.top - vis.bot) / 1.25 : 1.4;      // a churro is about a forearm long next to her
-  const wrapR = new T.Group(); wrapR.add(grp); grp.position.y = -.02; wrapR.scale.setScalar(big); wrapR.rotation.set(.12, 0, .1); scene.add(wrapR); hand.churros = wrapR;
+  const wrapR = new T.Group(); wrapR.add(grp); grp.position.y = -len * .28; wrapR.scale.setScalar(big); wrapR.rotation.set(.1, .25, .06); scene.add(wrapR); hand.churros = wrapR;
   const cup = sauceCup(o.sauce), wrapL = new T.Group(); wrapL.add(cup); cup.position.y = .01; wrapL.scale.setScalar(big); scene.add(wrapL); hand.sauce = wrapL;
   girl.hold = .001;
 }
@@ -212,8 +224,8 @@ function askSauce() { step("소스는요?", SAUCES.map(s => ({ name: s.name, sub
 function askCount() { step("몇 개 주문하세요?", COUNTS.map(c => ({ name: c.name, go: () => { order.count = c; served(); } })), "three"); }
 /* 나랑 궁합: the same order always gives the same answer */
 const LINES = {
-  sugar: ["기본에 충실한 사람!", "처음 만난 맛이 제일 오래가요"], cinna: ["향에 약한 낭만파", "골목 산책에 딱 맞는 짝꿍"],
-  choco: ["단 거 앞에서 솔직한 타입", "오늘 기분까지 코팅해줄 거예요"], cream: ["반전 매력 좋아하는 사람", "겉보다 속이 중요한 거 알아요"] };
+  porra: ["통 크게 즐기는 사람!", "단 거 앞에서 솔직한 타입이에요"], relleno: ["반전 매력을 좋아하는 사람", "겉보다 속이 중요한 거 알아요"],
+  lazo: ["정석을 아는 낭만파", "골목 산책에 딱 맞는 짝꿍이에요"] };
 function served() {
   giveOrder(order); sfx("find");
   let h = 7; for (const c of order.kind.k + order.sauce.k + order.count.name) h = (h * 31 + c.charCodeAt(0)) % 997;
