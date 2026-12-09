@@ -2083,7 +2083,7 @@ async function freshGirl(id = "box") {      // a copy of her in an outfit of her
 }
 /* ---- the churros shop in Barcelona (churro/churro.js) ---- */
 let churro = null, churroJs = null;
-function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=25"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=26"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
 function openChurro() {
   if (entering) return; entering = true; const host = $("churroHost"), outfit = outfitAt(here);
   $("dim").classList.add("on");
