@@ -325,8 +325,8 @@ function beltOn(hers) { belt.his.forEach(o => { o.visible = !hers && stageKey ==
 const FACE = /^(Brow|Eye|Smile_|Closed_mouth)/;
 function load() {
   return ready || (ready = (async () => {
-    const [g, calm, fierce, strain, beltG, prizeG, tigerG, topG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
-      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/tiger.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/goldtop.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
+    const [g, calm, fierce, strain, beltG, prizeG, tigerG, topG, hfG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
+      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/tiger.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/goldtop.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/herface.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
     if (!g || !calm) return false;
     const hs = calm.scene || calm.scenes[0]; hs.updateMatrixWorld(true);
     const HB = bonesOf(hs);
@@ -368,6 +368,11 @@ function load() {
       for (const sm of soft) { const bs = sm.skeleton.bones.map(b => GB[strip(b.name)]); if (bs.some(x => !x)) continue; const w = sm.matrixWorld.clone();
         for (const m of [].concat(sm.material)) if (/gold/i.test(m.name)) { m.envMap = gleam(); m.envMapIntensity = 1.2; }
         gs.add(sm); w.decompose(sm.position, sm.quaternion, sm.scale); sm.bind(new T.Skeleton(bs, sm.skeleton.boneInverses.map(m => m.clone())), sm.bindMatrix); sm.frustumCulled = false; sm.visible = false; list.push(sm); } }
+    /* her four faces (fight/herface.json): determined by default, fighting as she strikes, satisfied when a combination lands, happy when she wins. they ride her head as skinned; the face she came with steps aside */
+    if (hfG) { const ps = hfG.scene || hfG.scenes[0]; ps.updateMatrixWorld(true); const soft = []; ps.traverse(o => { if (o.isSkinnedMesh) soft.push(o); });
+      for (const sm of soft) { const bs = sm.skeleton.bones.map(b => GB[strip(b.name)]), k = (/Face_expression_([A-Za-z]+)/.exec(sm.name + "|" + (sm.parent ? sm.parent.name : "")) || [])[1]; if (!k || bs.some(x => !x)) continue; const w = sm.matrixWorld.clone();
+        gs.add(sm); w.decompose(sm.position, sm.quaternion, sm.scale); sm.bind(new T.Skeleton(bs, sm.skeleton.boneInverses.map(m => m.clone())), sm.bindMatrix); sm.frustumCulled = false; sm.visible = false; (herFaces[k] || (herFaces[k] = [])).push(sm); }
+      if (herFaces.Determined) gs.traverse(o => { if (o.isMesh && /^Face_expression/.test(o.name) && !Object.values(herFaces).some(l => l.includes(o))) o.visible = false; }); }
     const herGuard = g.animations.find(c => c.name === "Boxing_Guard");
     const herClips = g.animations.filter(c => c.name === "Boxing_Guard" || c.name === "Idle").concat(calm.animations.filter(c => /^MuayThai_/.test(c.name)).map(c => retarget(c, GB)), herGuard ? extraMoves(herGuard, GB) : []);
     me = fighter(gs, herClips, -GAP, 1.3, 1.4);
@@ -377,6 +382,9 @@ function load() {
     return true;
   })());
 }
+const herFaces = {}; let herUntil = 0;
+function herFace(k) { if (!herFaces[k]) k = "Determined"; for (const n in herFaces) herFaces[n].forEach(o => { o.visible = n === k; }); }
+function herFaceFor(k, sec) { herFace(k); herUntil = clock.elapsedTime + sec; }
 function face(k) { for (const n in faces) faces[n].forEach(o => { o.visible = n === k; }); }
 let faceUntil = 0;
 function faceFor(k, sec) { face(k); faceUntil = clock.elapsedTime + sec; }
@@ -547,7 +555,7 @@ function start() {
   G = { sg, hpMax: sg.hp, livesMax: sg.lives, hp: sg.hp, lives: sg.lives, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: sg.bpm, over: false, t0, bt: [], fv: 0, fever: 0 };
   $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; gauge();
   $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(G.livesMax);
-  hud(); face("calm"); beltOn(false); dress();
+  hud(); face("calm"); herFace("Determined"); herUntil = 0; beltOn(false); dress();
   addBar(true);      // a bar to count in
 }
 /* slots are made a little ahead: two or three beats each (four to count in, or after she goes down), the pattern on their first beats */
@@ -612,7 +620,7 @@ function rushOff() {
 }
 function swing(L) {
   if (L === "E") { strike(me, "Block", 1.6); osc(now(), 300, .05, .2, "triangle", 200); return; }
-  snap(me, QUICK[L]); hiss(now(), .09, 1800, .35, .7);
+  snap(me, QUICK[L]); herFaceFor("Fighting", .45); hiss(now(), .09, 1800, .35, .7);
   later(LEAD * 1000, () => { if (!G || G.over) return; spark(me, him, true); him.push = .04; osc(now(), 240, .05, .3, "triangle", 150); });
 }
 function impact(dm, perfect, big) {
@@ -662,7 +670,7 @@ function miss(n, bar, why) {
 function landed(bar, fin) {
   bar.state = "ok"; G.done += 1; const p = bar.pat;
   if (p.guard) { moveText("막았다!"); later(Math.max(0, (bar.atk - now()) * 1000), () => { me.push = .08; play("blk"); spark(him, me, true); freeze = .06; shake = .12; }); return; }
-  moveText(p.label + "!");
+  moveText(p.label + "!"); herFaceFor("Satisfied", .9);
   if (fin) { snap(me, p.then || p.clip, 1.15); me.lnA = .4; me.lnD = .5; me.ln = .22; if (p.hop) { me.hop = .15; me.hopA = p.hop; } later(LEAD * 1000 + 30, () => impact(p.dmg, true, true)); }
 }
 /* he answers a missed note: a punch or a kick that lands */
@@ -676,11 +684,11 @@ function ouch() {
 }
 const knockdown = ouch;
 function lose() {
-  G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; me.fall = .001; faceUntil = Infinity; face("calm");
+  G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; me.fall = .001; faceUntil = Infinity; face("calm"); herFace("Determined"); herUntil = Infinity;
   later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `남은 체력 <b>${Math.round(Math.max(0, G.hp) / G.hpMax * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 한 대 맞아요`; $("result").hidden = false; sfx("tap"); });
 }
 function win() {
-  G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; play("boom");
+  G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; herFace("Happy"); herUntil = Infinity; play("boom");
   const hard = stageKey === "hard", n = WON.set(stageKey), sg = G.sg; if (hard) { try { localStorage.setItem("fightBelts", String(n)); } catch (e) {} }
   later(900, () => { if (hard) beltOn(true); else dress(); me.pose = .001; pop(me, hard ? "챔피언!" : sg.prize + "!", "good"); sfx("select"); });      // hard: the belt comes off him and onto her; otherwise she puts her prize on
   later(3200, () => { $("beltSvg").style.display = hard ? "" : "none"; $("beltH").textContent = sg.prize + " 획득!";
@@ -760,6 +768,7 @@ function frame() {
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
   chart();
   if (faceUntil && t > faceUntil) { face("calm"); faceUntil = 0; }
+  if (herUntil && t > herUntil) { herFace("Determined"); herUntil = 0; }
   for (const f of [me, him]) { if (!f) continue;
     f.mixer.update(freeze > 0 ? 0 : dt);
     f.push *= Math.pow(.02, dt); let ln = 0; if (f.ln >= 0) { f.ln += dt / f.lnD; ln = Math.sin(Math.PI * Math.min(1, f.ln * 1.15)) * (f.lnA || .2); if (f.ln >= 1) f.ln = -1; }
@@ -778,8 +787,8 @@ function frame() {
 return {
   show() { host.hidden = false; layout(); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame);
     $("wait").hidden = !!me; $("intro").hidden = true; $("result").hidden = true; $("belt").hidden = true;
-    load().then(ok => { $("wait").hidden = true; if (!ok) { $("wait").hidden = false; $("wait").textContent = "불러오지 못했어요"; return; } layout(); face("calm"); if (!G || G.over) menu(); }); },
+    load().then(ok => { $("wait").hidden = true; if (!ok) { $("wait").hidden = false; $("wait").textContent = "불러오지 못했어요"; return; } layout(); face("calm"); herFace("Determined"); if (!G || G.over) menu(); }); },
   hide() { shown = false; stopRound(); G = null; try { ac && ac.suspend(); } catch (e) {} },
-  _debug: { get G() { return G; }, get me() { return me; }, get him() { return him; }, press, start, face, win, lose, dress, menu, gear, set stage(v) { stageKey = v; }, knockdown, now, get camera() { return camera; } }
+  _debug: { get G() { return G; }, get me() { return me; }, get him() { return him; }, press, start, face, herFace, herFaces, win, lose, dress, menu, gear, set stage(v) { stageKey = v; }, knockdown, now, get camera() { return camera; } }
 };
 };
