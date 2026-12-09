@@ -34,19 +34,22 @@ root.innerHTML = `<style>
 .combo.bump { animation: bump .18s ease-out; }
 .combo { min-width: 44px; padding: 4px 6px 3px; text-align: center; font-size: 12px; background: var(--ink); color: var(--paper); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
 /* the note lane */
-.lane { position: absolute; z-index: 3; left: 12px; right: 12px; top: 58px; height: 56px; background: rgba(251,248,241,.88); border: 1.5px solid rgba(40,40,40,.8); box-shadow: 0 3px 0 rgba(0,0,0,.35); overflow: hidden; }
-.lane .ring { position: absolute; left: 22px; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; border: 3px solid var(--ink); border-radius: 50%; box-sizing: border-box; }
+.lane { position: absolute; z-index: 3; left: 0; right: 0; top: 56px; bottom: var(--panel); overflow: hidden; pointer-events: none; }
+.lane .col { position: absolute; top: 0; bottom: 0; width: 56px; background: linear-gradient(rgba(251,248,241,0), rgba(251,248,241,.28) 50%, rgba(251,248,241,.6)); } .lane .col.l { left: 10px; } .lane .col.r { right: 10px; }
+
+.lane .ring { position: absolute; left: 38px; bottom: 34px; width: 44px; height: 44px; margin: 0 0 -22px -22px; background: rgba(251,248,241,.9); border: 3px solid var(--ink); border-radius: 50%; box-sizing: border-box; }
+.lane .ring.f { left: auto; right: 38px; margin: 0 -22px -22px 0; }
 .lane .ring.flash { background: rgba(227,165,53,.45); }
-.note { position: absolute; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.4);
+.note { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.4);
   border: 2px solid rgba(0,0,0,.55); box-sizing: border-box; will-change: transform; }
-.note.h { background: var(--hand); } .note.f { background: var(--foot); } .note.e { background: var(--ink); }
+.note.h { background: var(--hand); } .note.f { background: var(--foot); } .note.e { height: 22px; margin: -11px 0 0 0; border-radius: 11px; background: rgba(43,36,30,.82); color: var(--paper); font-size: 11px; letter-spacing: 3px; grid-auto-flow: column; gap: 6px; justify-content: center; } .note.e svg { width: 14px; height: 14px; }
 .note.hit { animation: nHit .25s ease-out forwards; } .note.miss { opacity: .25; filter: grayscale(1); }
-@keyframes nHit { to { transform: scale(1.7); opacity: 0; } }
-.bar { position: absolute; top: 6px; bottom: 6px; width: 1px; background: rgba(43,36,30,.25); }
-.tie { position: absolute; top: 50%; height: 4px; margin-top: 14px; background: rgba(43,36,30,.35); border-radius: 2px; }
-.judge { position: absolute; z-index: 3; left: 18px; top: 116px; font-size: 20px; color: #fff; text-shadow: 0 1px 0 #000, 0 0 4px rgba(0,0,0,.6); pointer-events: none; }
+@keyframes nHit { to { scale: 1.6; opacity: 0; } }
+.bar { display: none; position: absolute; top: 6px; bottom: 6px; width: 1px; background: rgba(43,36,30,.25); }
+.tie { position: absolute; left: 0; top: 0; width: 4px; margin-left: -2px; background: rgba(251,248,241,.75); border-radius: 2px; }
+.judge { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: 62px; font-size: 20px; color: #fff; text-shadow: 0 1px 0 #000, 0 0 4px rgba(0,0,0,.6); pointer-events: none; }
 .judge.p { color: #ffe27a; } .judge.g { color: #bfe8ff; } .judge.m { color: #ff8a80; }
-.move { position: absolute; z-index: 3; left: 50%; top: 150px; transform: translateX(-50%); font-size: 30px; color: #fff; white-space: nowrap; pointer-events: none;
+.move { position: absolute; z-index: 3; left: 50%; top: 90px; transform: translateX(-50%); font-size: 30px; color: #fff; white-space: nowrap; pointer-events: none;
   text-shadow: 0 3px 0 #000, 0 0 10px rgba(0,0,0,.5); letter-spacing: 1px; }
 .move.on { animation: mv .9s cubic-bezier(.22,1,.36,1) forwards; }
 .move.bad { color: #ff8a80; }
@@ -80,8 +83,8 @@ root.innerHTML = `<style>
 .panel button i.rip { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: rgba(255,255,255,.75); pointer-events: none; animation: rip .35s ease-out forwards; }
 .panel button[data-k=E] i.rip { background: rgba(255,255,255,.35); }
 @keyframes rip { to { transform: scale(9); opacity: 0; } }
-.note.hold { border-radius: 18px; width: auto; margin-left: -18px; justify-content: start; padding-left: 7px; }
-.note.hold b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 16px; background: rgba(255,255,255,.45); }
+.note.hold { border-radius: 20px; align-items: end; padding-bottom: 8px; }
+.note.hold b { position: absolute; inset: 0; border-radius: 18px; background: rgba(255,255,255,.28); }
 .note.holding { box-shadow: 0 0 0 3px #ffd34d, 0 0 14px #ffd34d; }
 .card { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; background: rgba(8,10,20,.55); padding: 16px; }
 .card > div { width: min(88%, 330px); background: var(--paper); padding: 16px 16px 14px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.5); border: 1.5px solid rgba(40,40,40,.8); }
@@ -112,7 +115,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="flash" id="flash"></div>
   <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
   <div class="hud"><div class="hearts" id="hearts"><b>나</b><i>♥</i><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div><div class="combo" id="combo">0</div><div class="hp"><b>챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
-  <div class="lane" id="lane" aria-hidden="true"><div class="ring" id="ring"></div></div>
+  <div class="lane" id="lane" aria-hidden="true"><div class="col l"></div><div class="col r"></div><div class="ring" id="ring"></div><div class="ring f" id="ringF"></div></div>
   <div class="judge" id="judge"></div>
   <div class="move" id="move"></div>
   <div class="count" id="count" hidden></div>
@@ -156,6 +159,7 @@ const camera = new T.PerspectiveCamera(28, 1, .1, 50);
 const floorShadow = (x) => { const m = new T.Mesh(new T.CircleGeometry(.4, 24), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .3, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.y = .5; m.position.set(x, .003, 0); scene.add(m); return m; };
 const GAP = .44;      // each fighter stands this far from the middle
 function layout() {
+  $("lane").style.bottom = $("panel").offsetHeight + "px";      // the lanes end right on top of the pads
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h;
   const span = Math.max(2.9, 2.15 / camera.aspect);      // both of them side by side, head to toe, with room for the call above
@@ -240,7 +244,7 @@ function load() {
     if (belt.local && GB.Hips) { const grp = new T.Group(); belt.local.forEach(m => grp.add(m.clone())); belt.herScale = sepOf(GB) / belt.hisSep * 1.06; grp.visible = false; GB.Hips.add(grp); belt.her = grp; }
     const herGuard = g.animations.find(c => c.name === "Boxing_Guard");
     const herClips = g.animations.filter(c => c.name === "Boxing_Guard" || c.name === "Idle").concat(calm.animations.filter(c => /^MuayThai_/.test(c.name)).map(c => retarget(c, GB)), herGuard ? extraMoves(herGuard, GB) : []);
-    me = fighter(gs, herClips, -GAP, 1.3, 1.62);
+    me = fighter(gs, herClips, -GAP, 1.3, 1.4);
     const hisGuard = calm.animations.find(c => c.name === "Boxing_Guard");
     him = fighter(hs, calm.animations.concat(hisGuard ? extraMoves(hisGuard, HB) : []), GAP, -1.3, 1.74);
     for (const f of [me, him]) { f.mixer.update(0); const lo = lowest(f); if (lo !== null) f.turn.children[0].position.y -= lo; }      // feet flat on the mat
@@ -312,7 +316,7 @@ const PAT = {
 };
 const POOLS = [["jab", "cross", "teep", "knee", "guard"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "round", "guard"], ["cross", "teep", "knee", "guard", "onetwo", "round", "hook", "elbow", "guard", "elbow", "round", "guard"]];
 const KIND = { A: "h", B: "h", C: "f", D: "f", E: "e" };
-const WIN_P = .085, WIN_G = .21, PX = 210, HITX = 22;      // seconds either side for 퍼펙트 / 굿; lane speed in px per second
+const WIN_P = .085, WIN_G = .21, PX = 300, SIDE = { A: -1, C: -1, B: 1, D: 1, E: 0 };      // seconds either side for 퍼펙트 / 굿; lane speed in px per second
 
 /* ---------- sound: glong drum + ching cymbals, on the same clock as the notes ---------- */
 let ac = null, out = null;
@@ -335,6 +339,23 @@ const SND = {
   blk:   (t) => { hiss(t, .06, 2400, .6, 1.5); osc(t, 420, .06, .25, "square", 300); },
   boom:  (t) => { osc(t, 90, .4, 1, "sine", 35); hiss(t, .2, 500, .8, .7); },
 };
+const PI = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+function pipe(t, f, d, v = .075) {      // pi chawa: a nasal reed with a scoop up to the note and a quick vibrato
+  if (!ac) return; t = at(t);
+  const o = ac.createOscillator(), o2 = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), bp = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = "sawtooth"; o2.type = "square"; o2.detune.value = 9; bp.type = "bandpass"; bp.frequency.value = 1900; bp.Q.value = 1.6;
+  for (const x of [o, o2]) { x.frequency.setValueAtTime(f * .93, t); x.frequency.exponentialRampToValueAtTime(f, t + .035); lg.connect(x.frequency); x.connect(bp); }
+  lfo.frequency.value = 6.5; lg.gain.value = f * .014; lfo.connect(lg);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.setValueAtTime(v, t + d * .8); g.gain.linearRampToValueAtTime(0, t + d);
+  bp.connect(g); g.connect(out); for (const x of [o, o2, lfo]) { x.start(t); x.stop(t + d + .02); }
+}
+function sarama(t, spb) {      // one beat of the tune: it wanders up and down the scale, sometimes trilling
+  const step = () => { G.pi = Math.max(0, Math.min(PI.length - 1, (G.pi ?? 3) + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)])); return PI[G.pi]; };
+  const r = Math.random();
+  if (r < .4) { pipe(t, step(), spb * .5); pipe(t + spb / 2, step(), spb * .5); }
+  else if (r < .65) pipe(t, step(), spb * .98);
+  else if (r < .88) { const a = step(), b = PI[Math.min(PI.length - 1, G.pi + 1)]; for (let i = 0; i < 4; i++) pipe(t + i * spb / 4, i % 2 ? b : a, spb / 4); }
+}
 const play = (k, t) => { if (ac) SND[k](t ?? now()); };
 
 /* ---------- a round ---------- */
@@ -364,15 +385,15 @@ function addBar(countIn) {
     G.lastKey = key; bar.pat = PAT[key]; bar.key = key; bar.beats = BEATS[key];
     bar.notes = bar.pat.notes.map(([L, b, h]) => ({ L, t: bar.t + b * spb, st: 0, end: h ? bar.t + (b + h) * spb : 0 }));
     let prev = null;
-    for (const n of bar.notes) { const e = document.createElement("div"); e.className = "note " + KIND[n.L] + (n.L === "B" || n.L === "D" ? " r" : ""); e.innerHTML = ICON[KIND[n.L]] + (n.L === "E" ? "" : `<u>${n.L === "A" || n.L === "C" ? "왼" : "오"}</u>`); lane.append(e); n.el = e; bar.els.push(e);
-      if (n.end) { e.classList.add("hold"); e.style.width = (36 + (n.end - n.t) * PX) + "px"; const f = document.createElement("b"); e.prepend(f); n.fill = f; }
+    for (const n of bar.notes) { const e = document.createElement("div"); e.className = "note " + KIND[n.L] + (n.L === "B" || n.L === "D" ? " r" : ""); e.innerHTML = ICON[KIND[n.L]] + (n.L === "E" ? "가드" : ""); lane.append(e); n.el = e; bar.els.push(e);
+      if (n.end) { e.classList.add("hold"); e.style.height = (40 + (n.end - n.t) * PX) + "px"; const f = document.createElement("b"); e.prepend(f); n.fill = f; }
       if (prev && n.t - prev.t > spb * .75) { const tie = document.createElement("div"); tie.className = "tie"; lane.append(tie); bar.els.push(tie); bar.tie = { el: tie, a: prev, b: n }; }      // a long beat between: drawn as a little tie
       prev = n; }
     if (bar.pat.guard) bar.atk = bar.notes[0].t;
   }
   if (G.rest) { bar.beats = 4; G.rest = false; }
   const line = document.createElement("div"); line.className = "bar"; lane.append(line); bar.els.push(line); bar.line = line;
-  for (let i = 0; i < bar.beats; i++) { const t = bar.t + i * spb, k = G.beat + i; (k % 2 ? SND.thon : SND.glong)(t, k % 4 ? .7 : 1); (k % 2 ? SND.ching : SND.chap)(t); SND.chap(t + spb / 2); }      // glong on 1 and 3, ching on 2 and 4
+  for (let i = 0; i < bar.beats; i++) { const t = bar.t + i * spb, k = G.beat + i; (k % 2 ? SND.thon : SND.glong)(t, k % 4 ? .7 : 1); (k % 2 ? SND.ching : SND.chap)(t); SND.chap(t + spb / 2); sarama(t, spb); }      // glong on 1 and 3, ching on 2 and 4
   if (countIn) bar.count = true;
   G.bars.push(bar); G.next = bar.t + bar.beats * spb; G.beat += bar.beats;
 }
@@ -393,7 +414,7 @@ function press(L, auto) {
   for (const bar of G.bars) for (const n of bar.notes) if (!n.st && n.L === L && Math.abs(n.t - t) < WIN_G && (!best || Math.abs(n.t - t) < Math.abs(best.n.t - t))) best = { n, bar };
   if (!best) return swing(L);
   const { n, bar } = best, perfect = Math.abs(n.t - t) < WIN_P;
-  judge(perfect ? "퍼펙트!" : "굿", perfect ? "p" : "g"); ring(); padGood(L);
+  judge(perfect ? "퍼펙트!" : "굿", perfect ? "p" : "g"); ring(L); padGood(L);
   if (n.end) { n.st = 3; n.el.classList.add("holding"); charge(n); strike(me, "Block", .9); return; }      // a long note: she coils up while it is held
   noteDone(n, bar, perfect);
 }
@@ -422,7 +443,8 @@ function release(L) {
 }
 function charge(n) { if (!ac) return; const t = now(), d = Math.max(.1, n.end - t); osc(t, 220, d, .12, "sawtooth", 660); }      // a rising hum while it is held
 function tick() { if (ac) osc(now(), 900, .04, .08, "square"); }
-function ring() { const r = $("ring"); r.classList.add("flash"); setTimeout(() => r.classList.remove("flash"), 90); }
+function ring(L) { const rs = L === "E" ? [$("ring"), $("ringF")] : [$(SIDE[L] > 0 ? "ringF" : "ring")]; for (const r of rs) flashRing(r); }
+function flashRing(r) { r.classList.add("flash"); setTimeout(() => r.classList.remove("flash"), 90); }
 function judge(txt, cls) { const j = $("judge"); j.textContent = txt; j.className = "judge " + cls; clearTimeout(judge.t); judge.t = setTimeout(() => { j.textContent = ""; }, 450); }
 function moveText(txt, bad) { const m = $("move"); m.textContent = txt; m.className = "move" + (bad ? " bad" : ""); void m.offsetWidth; m.classList.add("on"); }
 function miss(n, bar, why) {
@@ -494,14 +516,15 @@ function chart() {
   while (G.next < t + 3) { if (G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(128, G.bpm + 4); } addBar(false); }      // speeds up as she goes
   const W = lane.clientWidth;
   for (const bar of G.bars) {
-    bar.line.style.transform = `translateX(${HITX + (bar.t - t) * PX}px)`;
+    const H = lane.clientHeight, HY = H - 34, X = (n) => SIDE[n.L] < 0 ? 38 : SIDE[n.L] > 0 ? W - 38 : 76, Y = (tt) => HY - Math.max(-.25, tt - t) * PX;      // left-side notes fall down the left lane, right-side ones down the right
     for (const n of bar.notes) { if (n.st === -2) continue;
-      if (n.st === 3) { const u = Math.min(1, (t - n.t) / (n.end - n.t)); n.el.style.transform = `translateX(${HITX}px)`; n.el.style.width = (36 + Math.max(0, n.end - t) * PX) + "px"; n.fill.style.width = "100%";
-        if (t >= n.end) { n.el.classList.remove("holding"); padGood(n.L); noteDone(n, bar, true); } continue; }      // held: it shrinks into the ring
-      if (n.st !== 1) n.el.style.transform = `translateX(${HITX + (n.t - t) * PX}px)`;
+      if (n.st === 3) { const h = 40 + Math.max(0, n.end - t) * PX; n.el.style.height = h + "px"; n.el.style.translate = `${X(n)}px ${HY - (h - 40)}px`;
+        if (t >= n.end) { n.el.classList.remove("holding"); padGood(n.L); noteDone(n, bar, true); } continue; }      // held: its tail runs down into the ring
+      if (n.st !== 1) { const y = Y(n.t); if (n.L === "E") { n.el.style.width = (W - 152) + "px"; n.el.style.translate = `76px ${y}px`; }      // the guard is a bar right across, between the lanes
+        else n.el.style.translate = `${X(n)}px ${n.end ? y - (n.end - n.t) * PX : y}px`; }
       if (G.auto && !n.st && t > n.t - .05 && Math.random() < (G.autoP ?? 1)) press(n.L, true);      // test autoplay
       if (!n.st && t > n.t + WIN_G) miss(n, bar); }
-    if (bar.tie) { const a = HITX + (bar.tie.a.t - t) * PX, b = HITX + (bar.tie.b.t - t) * PX; bar.tie.el.style.left = a + "px"; bar.tie.el.style.width = Math.max(0, b - a) + "px"; }
+    if (bar.tie) { const ya = Y(bar.tie.a.t), yb = Y(bar.tie.b.t); bar.tie.el.style.translate = `${X(bar.tie.a)}px ${Math.min(ya, yb)}px`; bar.tie.el.style.height = Math.abs(ya - yb) + "px"; }
     if (bar.atk && !bar.atkGo) { if (!bar.atkK) bar.atkK = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee", "Roundhouse"][Math.floor(Math.random() * 6)];
       const dd = him.A[bar.atkK] ? him.A[bar.atkK].getClip().duration / 1.35 : .5;
       if (t > bar.atk - dd * .44) { bar.atkGo = true; attack(him, bar.atkK, 1.35); faceFor("fierce", dd + .3); } }      // he comes in so his strike meets her on the beat
