@@ -8,16 +8,55 @@ X-WR-TIMEZONE:Asia/Seoul
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 X-PUBLISHED-TTL:P1D
 BEGIN:VEVENT
-UID:ifbbkorea-agp-pro2@bbcomp
-DTSTAMP:20261126T112525Z
-DTSTART;VALUE=DATE:20260927
-DTEND;VALUE=DATE:20260928
-SUMMARY:IFBB PRO AGP 프로 올스타즈
-DESCRIPTION:종목 핏 모델\, 비키니\, 웰니스\, 피겨\, 멘즈 
- 피지크\, 클래식 피지크\, 보디빌딩 212\n원문 https://ifbbpr
- okorea.com/international/agp-pro2/\n전체 일정 https://ynschoi.github.
- io/bbcomp/\n※ 일정은 주최 측 사정으로 바뀔 수 있어요
+UID:ifbbkorea-2027-05-23-AGP 프로쇼@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270523
+DTEND;VALUE=DATE:20270524
+SUMMARY:IFBB PRO AGP 프로쇼
+DESCRIPTION:종목 종목: 비키니\, 멘즈 피지크\, 클래식 피지
+ 크\n원문 https://ifbbprokorea.com/schedule/\n전체 일정 https://yns
+ choi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로 바뀔 수 
+ 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-2027-05-24-AGP 내추럴 프로쇼@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270524
+DTEND;VALUE=DATE:20270525
+SUMMARY:IFBB PRO AGP 내추럴 프로쇼
+DESCRIPTION:종목 종목: 비키니\, 멘즈 피지크\, 클래식 피지
+ 크\n원문 https://ifbbprokorea.com/schedule/\n전체 일정 https://yns
+ choi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로 바뀔 수 
+ 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-2027-09-26-AGP 내추럴 프로쇼@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270926
+DTEND;VALUE=DATE:20270927
+SUMMARY:IFBB PRO AGP 내추럴 프로쇼
+DESCRIPTION:종목 종목: 비키니\, 멘즈 피지크\, 클래식 피지
+ 크\n원문 https://ifbbprokorea.com/schedule/\n전체 일정 https://yns
+ choi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로 바뀔 수 
+ 있어요
 LOCATION:잠실 롯데호텔\, 서울 잠실
-URL:https://ifbbprokorea.com/international/agp-pro2/
+URL:https://ifbbprokorea.com/schedule/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-2027-09-27-AGP 프로 올스타즈@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270927
+DTEND;VALUE=DATE:20270928
+SUMMARY:IFBB PRO AGP 프로 올스타즈
+DESCRIPTION:종목 종목: 비키니\, 웰니스\, 피겨\, 멘즈 피지
+ 크\, 클래식 피지크\, 보디빌딩 212\n원문 https://ifbbprokorea
+ .com/schedule/\n전체 일정 https://ynschoi.github.io/bbcomp/\n※ 일
+ 정은 주최 측 사정으로 바뀔 수 있어요
+LOCATION:잠실 롯데호텔\, 서울 잠실
+URL:https://ifbbprokorea.com/schedule/
 END:VEVENT
 END:VCALENDAR

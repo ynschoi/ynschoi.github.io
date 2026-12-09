@@ -2,17 +2,17 @@
  {
   "file": "kr.ics",
   "label": "BoCal · 국내 전체",
-  "count": 86
+  "count": 101
  },
  {
   "file": "kr-pro.ics",
   "label": "BoCal · 국내 프로카드·프로쇼",
-  "count": 2
+  "count": 8
  },
  {
   "file": "world-pro.ics",
   "label": "BoCal · 해외 프로",
-  "count": 153
+  "count": 144
  },
  {
   "file": "fed-pca.ics",
@@ -27,12 +27,12 @@
  {
   "file": "fed-wngp.ics",
   "label": "BoCal · WNGP",
-  "count": 12
+  "count": 11
  },
  {
   "file": "fed-musa.ics",
   "label": "BoCal · MUSA",
-  "count": 12
+  "count": 11
  },
  {
   "file": "fed-anbc.ics",
@@ -42,12 +42,12 @@
  {
   "file": "fed-npc.ics",
   "label": "BoCal · NPC",
-  "count": 5
+  "count": 20
  },
  {
   "file": "fed-ifbbpro.ics",
   "label": "BoCal · IFBB PRO",
-  "count": 1
+  "count": 4
  },
  {
   "file": "fed-nabba.ics",
@@ -72,6 +72,6 @@
  {
   "file": "fed-kbbf.ics",
   "label": "BoCal · KBBF",
-  "count": 6
+  "count": 5
  }
 ]

@@ -8,43 +8,265 @@ X-WR-TIMEZONE:Asia/Seoul
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 X-PUBLISHED-TTL:P1D
 BEGIN:VEVENT
-UID:ifbbkorea-natural-regional-11@bbcomp
-DTSTAMP:20261126T112525Z
-DTSTART;VALUE=DATE:20261018
-DTEND;VALUE=DATE:20261019
-SUMMARY:NPC 내추럴 리저널 #11
+UID:ifbbkorea-natural-regional-01@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270418
+SUMMARY:NPC 내추럴 리저널 #1
 DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
-  15만원\n접수 마감 2026-10-11\n종목 핏 모델\, 비키니\, 웰
+  15만원\n접수 마감 2027-04-10\n종목 핏 모델\, 비키니\, 웰
  니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
- 원문 https://ifbbprokorea.com/schedule/natural-regional-11/\n전체 일
+ 원문 https://ifbbprokorea.com/schedule/natural-regional-01/\n전체 일
  정 https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으
  로 바뀔 수 있어요
 LOCATION:엠파이브 방송센터\, 경기도 파주시
-URL:https://ifbbprokorea.com/schedule/natural-regional-11/
+URL:https://ifbbprokorea.com/schedule/natural-regional-01/
 END:VEVENT
 BEGIN:VEVENT
-UID:ifbbkorea-open-regional-11@bbcomp
-DTSTAMP:20261126T112525Z
-DTSTART;VALUE=DATE:20261018
-DTEND;VALUE=DATE:20261019
-SUMMARY:NPC 오픈 리저널 #11
+UID:ifbbkorea-open-regional-01@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270418
+SUMMARY:NPC 오픈 리저널 #1
 DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
-  15만원\n접수 마감 2026-10-11\n종목 핏 모델\, 비키니\, 웰
+  15만원\n접수 마감 2027-04-10\n종목 핏 모델\, 비키니\, 웰
  니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
- 원문 https://ifbbprokorea.com/schedule/open-regional-11/\n전체 일정
+ 원문 https://ifbbprokorea.com/schedule/open-regional-01/\n전체 일정
   https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로
   바뀔 수 있어요
 LOCATION:엠파이브 방송센터\, 경기도 파주시
-URL:https://ifbbprokorea.com/schedule/open-regional-11/
+URL:https://ifbbprokorea.com/schedule/open-regional-01/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-natural-regional-02@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:NPC 내추럴 리저널 #2
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-04-23\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/natural-regional-02/\n전체 일
+ 정 https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으
+ 로 바뀔 수 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/natural-regional-02/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-open-regional-02@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:NPC 오픈 리저널 #2
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-04-23\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/open-regional-02/\n전체 일정
+  https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로
+  바뀔 수 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/open-regional-02/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-2027-05-30-AGP 프로 퀄리파이어@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:NPC AGP 프로 퀄리파이어
+DESCRIPTION:접수 마감 2027-05-23\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/\n전체 일정 https://ynschoi.
+ github.io/bbcomp/\n※ 일정은 주최 측 사정으로 바뀔 수 있
+ 어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-natural-regional-03@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:NPC 내추럴 리저널 #3
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-05-23\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/natural-regional-03/\n전체 일
+ 정 https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으
+ 로 바뀔 수 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/natural-regional-03/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-open-regional-03@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:NPC 오픈 리저널 #3
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-05-23\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/open-regional-03/\n전체 일정
+  https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로
+  바뀔 수 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/open-regional-03/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-2027-06-27-AGP 내추럴 프로 퀄리파이어@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270627
+DTEND;VALUE=DATE:20270628
+SUMMARY:NPC AGP 내추럴 프로 퀄리파이어
+DESCRIPTION:접수 마감 2027-06-20\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/\n전체 일정 https://ynschoi.
+ github.io/bbcomp/\n※ 일정은 주최 측 사정으로 바뀔 수 있
+ 어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-natural-regional-04@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270627
+DTEND;VALUE=DATE:20270628
+SUMMARY:NPC 내추럴 리저널 #4
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-06-20\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/natural-regional-04/\n전체 일
+ 정 https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으
+ 로 바뀔 수 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/natural-regional-04/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-open-regional-04@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270627
+DTEND;VALUE=DATE:20270628
+SUMMARY:NPC 오픈 리저널 #4
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-06-20\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/open-regional-04/\n전체 일정
+  https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로
+  바뀔 수 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/open-regional-04/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-natural-regional-05@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270919
+DTEND;VALUE=DATE:20270920
+SUMMARY:NPC 내추럴 리저널 #5
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-09-12\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/natural-regional-05/\n전체 일
+ 정 https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으
+ 로 바뀔 수 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/natural-regional-05/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-open-regional-05@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270919
+DTEND;VALUE=DATE:20270920
+SUMMARY:NPC 오픈 리저널 #5
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-09-12\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/open-regional-05/\n전체 일정
+  https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로
+  바뀔 수 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/open-regional-05/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-natural-regional-06@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270924
+DTEND;VALUE=DATE:20270925
+SUMMARY:NPC 내추럴 리저널 #6
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-09-18\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/natural-regional-06/\n전체 일
+ 정 https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으
+ 로 바뀔 수 있어요
+LOCATION:장소 추후 공지\, 인천광역시
+URL:https://ifbbprokorea.com/schedule/natural-regional-06/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-aokorea@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270924
+DTEND;VALUE=DATE:20270926
+SUMMARY:NPC 아마추어 올림피아
+DESCRIPTION:참가비 48만원 / 종목 추가 15만원\n접수 마감 202
+ 7-09-19\n종목 핏 모델\, 비키니\, 웰니스\, 피겨\, 멘즈 피
+ 지크\, 클래식 피지크\, 보디빌딩\n원문 https://ifbbprokorea.
+ com/schedule/aokorea/\n전체 일정 https://ynschoi.github.io/bbcomp/\n
+ ※ 일정은 주최 측 사정으로 바뀔 수 있어요
+LOCATION:잠실 롯데호텔\, 서울 잠실
+URL:https://ifbbprokorea.com/schedule/aokorea/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-open-regional-06@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20270924
+DTEND;VALUE=DATE:20270925
+SUMMARY:NPC 오픈 리저널 #6
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-09-18\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/open-regional-06/\n전체 일정
+  https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로
+  바뀔 수 있어요
+LOCATION:장소 추후 공지\, 인천광역시
+URL:https://ifbbprokorea.com/schedule/open-regional-06/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-natural-regional-07@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20271017
+DTEND;VALUE=DATE:20271018
+SUMMARY:NPC 내추럴 리저널 #7
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-10-12\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/natural-regional-07/\n전체 일
+ 정 https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으
+ 로 바뀔 수 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/natural-regional-07/
+END:VEVENT
+BEGIN:VEVENT
+UID:ifbbkorea-open-regional-07@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20271017
+DTEND;VALUE=DATE:20271018
+SUMMARY:NPC 오픈 리저널 #7
+DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
+  15만원\n접수 마감 2027-10-12\n종목 핏 모델\, 비키니\, 웰
+ 니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
+ 원문 https://ifbbprokorea.com/schedule/open-regional-07/\n전체 일정
+  https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로
+  바뀔 수 있어요
+LOCATION:엠파이브 방송센터\, 경기도 파주시
+URL:https://ifbbprokorea.com/schedule/open-regional-07/
 END:VEVENT
 BEGIN:VEVENT
 UID:ifbbkorea-agp-natural-pq-2@bbcomp
-DTSTAMP:20261126T112525Z
-DTSTART;VALUE=DATE:20261025
-DTEND;VALUE=DATE:20261026
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20271031
+DTEND;VALUE=DATE:20271101
 SUMMARY:NPC AGP 내추럴 프로 퀄리파이어 #2
 DESCRIPTION:참가비 48만원 / 종목 추가 15만원\n접수 마감 202
- 6-10-18\n종목 핏 모델\, 비키니\, 웰니스\, 피겨\, 멘즈 피
+ 7-10-18\n종목 핏 모델\, 비키니\, 웰니스\, 피겨\, 멘즈 피
  지크\, 클래식 피지크\, 보디빌딩\n원문 https://ifbbprokorea.
  com/schedule/agp-natural-pq-2/\n전체 일정 https://ynschoi.github.io/b
  bcomp/\n※ 일정은 주최 측 사정으로 바뀔 수 있어요
@@ -52,33 +274,33 @@ LOCATION:엠파이브 방송센터\, 경기도 파주시
 URL:https://ifbbprokorea.com/schedule/agp-natural-pq-2/
 END:VEVENT
 BEGIN:VEVENT
-UID:ifbbkorea-natural-regional-12@bbcomp
-DTSTAMP:20261126T112525Z
-DTSTART;VALUE=DATE:20261025
-DTEND;VALUE=DATE:20261026
-SUMMARY:NPC 내추럴 리저널 #12
+UID:ifbbkorea-natural-regional-08@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20271031
+DTEND;VALUE=DATE:20271101
+SUMMARY:NPC 내추럴 리저널 #8
 DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
-  15만원\n접수 마감 2026-10-18\n종목 핏 모델\, 비키니\, 웰
+  15만원\n접수 마감 2027-10-24\n종목 핏 모델\, 비키니\, 웰
  니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
- 원문 https://ifbbprokorea.com/schedule/natural-regional-12/\n전체 일
+ 원문 https://ifbbprokorea.com/schedule/natural-regional-08/\n전체 일
  정 https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으
  로 바뀔 수 있어요
 LOCATION:엠파이브 방송센터\, 경기도 파주시
-URL:https://ifbbprokorea.com/schedule/natural-regional-12/
+URL:https://ifbbprokorea.com/schedule/natural-regional-08/
 END:VEVENT
 BEGIN:VEVENT
-UID:ifbbkorea-open-regional-12@bbcomp
-DTSTAMP:20261126T112525Z
-DTSTART;VALUE=DATE:20261025
-DTEND;VALUE=DATE:20261026
-SUMMARY:NPC 오픈 리저널 #12
+UID:ifbbkorea-open-regional-08@bbcomp
+DTSTAMP:20261209T025019Z
+DTSTART;VALUE=DATE:20271031
+DTEND;VALUE=DATE:20271101
+SUMMARY:NPC 오픈 리저널 #8
 DESCRIPTION:참가비 39만원 (트루 노비스 24만원) / 종목 추가
-  15만원\n접수 마감 2026-10-18\n종목 핏 모델\, 비키니\, 웰
+  15만원\n접수 마감 2027-10-24\n종목 핏 모델\, 비키니\, 웰
  니스\, 피겨\, 멘즈 피지크\, 클래식 피지크\, 보디빌딩\n
- 원문 https://ifbbprokorea.com/schedule/open-regional-12/\n전체 일정
+ 원문 https://ifbbprokorea.com/schedule/open-regional-08/\n전체 일정
   https://ynschoi.github.io/bbcomp/\n※ 일정은 주최 측 사정으로
   바뀔 수 있어요
 LOCATION:엠파이브 방송센터\, 경기도 파주시
-URL:https://ifbbprokorea.com/schedule/open-regional-12/
+URL:https://ifbbprokorea.com/schedule/open-regional-08/
 END:VEVENT
 END:VCALENDAR
