@@ -52,6 +52,9 @@ root.innerHTML = `<style>
 .card p b { color: var(--ink); font-weight: 400; }
 .card .row { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
 .card button { min-width: 96px; height: 38px; border: 1.5px solid rgba(40,40,40,.8); border-radius: 0; background: var(--ink); color: var(--paper); font: 13px var(--px); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+#belt { place-items: end center; background: linear-gradient(transparent 55%, rgba(8,10,20,.5)); padding-bottom: 10px; }
+#belt > div { padding: 12px 14px 12px; }
+#belt svg { width: 150px; height: 61px; margin-bottom: 4px; }
 .card svg { display: block; margin: 0 auto 8px; animation: shine 1.6s ease-in-out infinite alternate; }
 @keyframes shine { to { filter: drop-shadow(0 0 10px rgba(255,214,90,.9)); } }
 .card button.alt { background: #fff; color: var(--ink); }
@@ -70,13 +73,13 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="call" id="call" hidden><small id="callSub">지시</small><b id="callTxt"></b><div class="bar"><i id="callBar"></i></div></div>
   <p class="wait" id="wait">링에 오르는 중…</p>
   <div class="panel" id="panel">
-    <button type="button" data-k="jab">잽</button><button type="button" data-k="cross">크로스</button><button type="button" data-k="kick">킥</button><button type="button" data-k="knee">니킥</button>
+    <button type="button" data-k="jab">잽</button><button type="button" data-k="cross">크로스</button><button type="button" data-k="kick">앞차기</button><button type="button" data-k="knee">니킥</button>
     <button type="button" data-k="guard" class="guard">막기</button>
   </div>
   <div class="card" id="intro" hidden><div><h2>무에타이 한 판</h2>
     <p>위에 뜨는 말 <b>그대로</b> 빨리 눌러요.</p>
-    <p><b>"킥!"</b> → 킥 · <b>"막아!"</b> → 막기<br><b>"잽 말고 니킥!"</b> → 니킥<br><b>"킥 하지 마!"</b> → 아무것도 누르지 않기</p>
-    <p>틀리거나 늦으면 <b>바로 패배</b>.<br><b>${GOAL}번</b> 연속 성공하면 챔피언 <b>벨트</b>를 받아요.</p>
+    <p>그 기술로 <b>상대를</b> 때려요.<br><b>"니킥!"</b> → 니킥 · <b>"막아!"</b> → 막기<br><b>"잽 말고 크로스!"</b> → 크로스<br><b>"앞차기 하지 마!"</b> → 아무것도 누르지 않기</p>
+    <p>틀리거나 늦으면 상대 펀치·발차기에 <b>넉다운</b>.<br><b>${GOAL}번</b> 연속 성공하면 챔피언 <b>벨트</b>를 빼앗아요.</p>
     <div class="row"><button type="button" id="go">시작</button></div></div></div>
   <div class="card" id="belt" hidden><div><svg viewBox="0 0 220 90" width="220" height="90" aria-hidden="true">
     <defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e8b52e"/><stop offset="1" stop-color="#8a5a10"/></linearGradient></defs>
@@ -136,7 +139,7 @@ function fighter(sc, clips, x, yaw, tall) {
   sc.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
   const mixer = new T.AnimationMixer(sc), A = {}; for (const c of clips) A[c.name] = mixer.clipAction(c);
   const guard = A.Boxing_Guard || A.Idle; guard.play();
-  const f = { base, tilt, sc, mixer, A, guard, cur: guard, x0: x, push: 0, fall: 0, shadow: floorShadow(x), dir: Math.sign(-x) };
+  const f = { base, tilt, turn, yaw0: yaw, xHome: x, pose: 0, sc, mixer, A, guard, cur: guard, x0: x, push: 0, fall: 0, shadow: floorShadow(x), dir: Math.sign(-x) };
   mixer.addEventListener("finished", (e) => { if (e.action !== f.cur) return; f.guard.reset().play(); f.guard.crossFadeFrom(e.action, .2, false); f.cur = f.guard; });
   return f;
 }
@@ -148,11 +151,21 @@ function strike(f, name) {
 
 /* ---------- loading: her (a fresh copy from the app), him (+ his two other faces) ---------- */
 let me = null, him = null, faces = {}, ready = null;
+const belt = { his: [], her: null, local: null, hisSep: 1, herScale: 1, t: -1 };
+const sepOf = (B) => { const a = B.Thigh_L, b = B.Thigh_R, h = B.Hips; if (!a || !b || !h) return 1; h.updateMatrixWorld(true);
+  return h.worldToLocal(a.getWorldPosition(new T.Vector3())).distanceTo(h.worldToLocal(b.getWorldPosition(new T.Vector3()))); };
+let gleamTex = null;
+function gleam() {      // a little studio-light reflection so the gold reads as polished metal
+  if (gleamTex) return gleamTex; const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, "#fff8e0"); g.addColorStop(.35, "#c9a25a"); g.addColorStop(.5, "#3a2a18"); g.addColorStop(1, "#1a120c"); x.fillStyle = g; x.fillRect(0, 0, 256, 128);
+  x.fillStyle = "rgba(255,255,255,.95)"; for (const [px, w] of [[30, 26], [120, 14], [190, 34]]) x.fillRect(px, 18, w, 22);
+  gleamTex = new T.CanvasTexture(c); gleamTex.mapping = T.EquirectangularReflectionMapping; gleamTex.encoding = T.sRGBEncoding; return gleamTex; }
+function beltOn(hers) { belt.his.forEach(o => { o.visible = !hers; }); if (belt.her) { belt.her.visible = hers; belt.her.scale.setScalar(hers ? .001 : belt.herScale); } belt.t = hers ? 0 : -1; }
 const FACE = /^(Brow|Eye|Smile_|Closed_mouth)/;
 function load() {
   return ready || (ready = (async () => {
-    const [g, calm, fierce, strain] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
-      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
+    const [g, calm, fierce, strain, beltG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
+      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
     if (!g || !calm) return false;
     const hs = calm.scene || calm.scenes[0]; hs.updateMatrixWorld(true);
     const HB = bonesOf(hs);
@@ -161,8 +174,17 @@ function load() {
       const es = e.scene || e.scenes[0]; es.updateMatrixWorld(true); const sk = []; es.traverse(o => { if (o.isSkinnedMesh) sk.push(o); });
       for (const sm of sk) { const bs = sm.skeleton.bones.map(b => HB[strip(b.name)]); if (bs.some(x => !x)) continue;
         hs.attach(sm); sm.updateMatrixWorld(true); const skel = new T.Skeleton(bs); skel.calculateInverses(); sm.bind(skel, sm.matrixWorld); sm.visible = false; faces[k].push(sm); } }
+    if (beltG) {      // he is the champion: the belt sits on his hips; a rigid copy waits on hers for when she takes it
+      const bs0 = beltG.scene || beltG.scenes[0]; bs0.updateMatrixWorld(true); const sk = []; bs0.traverse(o => { if (o.isSkinnedMesh) sk.push(o); });
+      const hHip = HB.Hips, hip = new T.Matrix4().copy(hHip.matrixWorld).invert(), local = [];
+      for (const sm of sk) { const bs = sm.skeleton.bones.map(b => HB[strip(b.name)]); if (bs.some(x => !x)) continue;
+        for (const m of [].concat(sm.material)) { m.envMap = gleam(); m.envMapIntensity = /Polished|Letter/.test(m.name) ? 1.6 : 1; if (/gold/i.test(m.name)) { m.metalness = Math.max(m.metalness, .85); m.roughness = Math.min(m.roughness, .3); } }
+        local.push(new T.Mesh(sm.geometry.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(hip, sm.bindMatrix)), sm.material));
+        hs.attach(sm); sm.updateMatrixWorld(true); const skel = new T.Skeleton(bs); skel.calculateInverses(); sm.bind(skel, sm.matrixWorld); belt.his.push(sm); }
+      belt.local = local; belt.hisSep = sepOf(HB); }
     hs.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (/tan skin/i.test(m.name)) m.color.setRGB(.33, .135, .05); });      // sun-tanned brown
     const gs = g.scene; gs.updateMatrixWorld(true); const GB = bonesOf(gs);
+    if (belt.local && GB.Hips) { const grp = new T.Group(); belt.local.forEach(m => grp.add(m.clone())); belt.herScale = sepOf(GB) / belt.hisSep * 1.06; grp.visible = false; GB.Hips.add(grp); belt.her = grp; }
     const herClips = g.animations.filter(c => c.name === "Boxing_Guard" || c.name === "Idle").concat(calm.animations.filter(c => /^MuayThai_/.test(c.name)).map(c => retarget(c, GB)));
     me = fighter(gs, herClips, -GAP, 1.05, 1.62);
     him = fighter(hs, calm.animations, GAP, -1.05, 1.74);
@@ -175,7 +197,7 @@ function faceFor(k, sec) { face(k); faceUntil = clock.elapsedTime + sec; }
 
 /* ---------- the calls ---------- */
 const MOVES = { jab: { label: "잽", clip: "MuayThai_Jab", dmg: 8 }, cross: { label: "크로스", clip: "MuayThai_Cross", dmg: 10 },
-  kick: { label: "킥", clip: "MuayThai_Front_Kick", dmg: 14 }, knee: { label: "니킥", clip: "MuayThai_Knee", dmg: 12 } };
+  kick: { label: "앞차기", clip: "MuayThai_Front_Kick", dmg: 14 }, knee: { label: "니킥", clip: "MuayThai_Knee", dmg: 12 } };
 const ATK = Object.keys(MOVES);
 const pickOf = (a, not) => { const L = a.filter(x => x !== not); return L[Math.floor(Math.random() * L.length)]; };
 function nextCall(n) {
@@ -194,8 +216,8 @@ function stopRound() { timers.forEach(clearTimeout); timers.clear(); if (G) G.ca
 function hud() { $("hpMe").style.width = Math.min(100, G.ok / GOAL * 100) + "%"; $("hpHim").style.width = Math.max(0, 100 - G.ok / GOAL * 100) + "%"; $("score").textContent = G.ok + "/" + GOAL; }
 function start() {
   stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true;
-  for (const f of [me, him]) { f.fall = 0; f.push = 0; f.tilt.rotation.set(0, 0, 0); }
-  G = { n: 0, ok: 0, call: null, busy: false }; hud(); face("calm");
+  for (const f of [me, him]) { f.fall = 0; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
+  G = { n: 0, ok: 0, call: null, busy: false }; hud(); face("calm"); beltOn(false);
   later(700, ask);
 }
 function ask() {
@@ -234,8 +256,9 @@ function lose() {      // one wrong move and he finishes it
 }
 function win() {
   G.over = true; stopRound(); him.fall = .001; face("strain"); faceUntil = Infinity;
+  later(900, () => { beltOn(true); me.pose = .001; pop(me, "챔피언!", "good"); sfx("select"); });      // the belt comes off him and onto her
   let n = 1; try { n = (+localStorage.getItem("fightBelts") || 0) + 1; localStorage.setItem("fightBelts", String(n)); } catch (e) {}
-  later(1300, () => { $("beltP").innerHTML = `${GOAL}번 연속 성공! 무에타이 마스터` + (n > 1 ? `<br>벨트 <b>${n}</b>개째` : ""); $("belt").hidden = false; sfx("select"); });
+  later(3200, () => { $("beltP").innerHTML = `${GOAL}번 연속 성공! 무에타이 마스터` + (n > 1 ? `<br>벨트 <b>${n}</b>개째` : ""); $("belt").hidden = false; sfx("select"); });
 }
 function hit(f, txt) { f.push = .14; pop(f, txt, f === me ? "bad" : "good"); const fl = $("flash"); fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on"); shake = .25; sfx("snap"); }
 /* a little word floating up from a fighter's head */
@@ -260,8 +283,10 @@ function frame() {
   for (const f of [me, him]) { if (!f) continue;
     f.mixer.update(dt);
     f.push *= Math.pow(.02, dt); f.base.position.x = f.x0 - f.dir * f.push;      // knocked back a step, then she steps back in
+    if (f.pose) { f.pose = Math.min(1, f.pose + dt / .8); const e = 1 - Math.pow(1 - f.pose, 3); f.turn.rotation.y = f.yaw0 + (.25 - f.yaw0) * e; f.x0 = f.xHome + (-.15 - f.xHome) * e; }      // the new champion steps up and shows the belt
     if (f.fall) { f.fall = Math.min(1, f.fall + dt / .6); const e = 1 - Math.pow(1 - f.fall, 3); f.tilt.rotation.z = 1.4 * f.dir * e; }      // over backwards, away from the other one
     f.shadow.position.x = f.base.position.x; }
+  if (belt.t >= 0 && belt.her) { belt.t = Math.min(1, belt.t + dt / .7); const u = belt.t, e = u < 1 ? 1 + Math.sin(u * Math.PI * 2.5) * (1 - u) * .35 : 1; belt.her.scale.setScalar(belt.herScale * Math.min(1, u * 2.2) * e); belt.her.rotation.y = (1 - u) * 6.28; if (u >= 1) belt.t = -1; }
   shake = Math.max(0, shake - dt); const s = shake * .06;
   camera.position.x = (Math.random() - .5) * s; renderer.render(scene, camera); camera.position.x = 0;
 }
