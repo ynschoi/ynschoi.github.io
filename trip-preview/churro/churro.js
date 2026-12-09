@@ -18,7 +18,7 @@ const SAUCES = [
   { k: "white", name: "화이트 초콜릿", short: "화이트", sub: "부드럽고 달콤",        col: "#f3e6cf" },
   { k: "sugar", name: "설탕만",        sub: "소스 없이 그대로",     col: "#ffffff", none: true },
 ];
-const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", custard: "churro/custard.json?v=1", lazo: "churro/lazo.json?v=1", lazohalf: "churro/lazohalf.json?v=3", porrahalf: "churro/porrahalf.json?v=1" };      // her own models, one per kind
+const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", custard: "churro/custard.json?v=1", lazo: "churro/lazo.json?v=1", lazohalf: "churro/lazohalf.json?v=4", porrahalf: "churro/porrahalf.json?v=1", rellenohalf: "churro/rellenohalf.json?v=1" };      // her own models, one per kind
 const getBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; }).catch(() => null));
 const glbCache = {};
 function churroModel(kind, key = kind.k) {      // the model stood on end, its foot at the origin, scaled to the kind's length
@@ -332,7 +332,7 @@ function showPair(p) {
 /* ---------- the choices are pictures of the models themselves: each is drawn once, off screen, and kept ---------- */
 const tScene = new T.Scene(); tScene.add(new T.HemisphereLight(0xfff3e4, 0x6a5040, 1.2)); { const d = new T.DirectionalLight(0xffffff, .9); d.position.set(1, 2, 3); tScene.add(d); }
 const tCam = new T.PerspectiveCamera(22, 1, .01, 20), thumbs = {};
-const PIC = (k) => `churro/pics/${k}.webp?v=4`;      // the pictures are baked ahead (bake(), below), so nothing has to load to choose
+const PIC = (k) => `churro/pics/${k}.webp?v=6`;      // the pictures are baked ahead (bake(), below), so nothing has to load to choose
 function thumb(make) {
   return Promise.resolve().then(make).then(obj => { if (!obj) return "";
     const S = 384, rt = new T.WebGLRenderTarget(S, S); rt.texture.encoding = T.sRGBEncoding;
@@ -345,32 +345,9 @@ function thumb(make) {
     for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); x.putImageData(im, 0, 0); return cv.toDataURL("image/png"); });
 }
 /* half of one: the model really is cut. everything above the middle is pressed down onto the cut, and the cut is closed with its inside (dough, and the filling where there is one) */
-const crumb = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#e6bd62"; x.fillRect(0, 0, 64, 64);      // the inside of fried dough: pale gold, full of small holes
-  for (let i = 0; i < 90; i++) { x.fillStyle = i % 3 ? "rgba(150,92,24,.55)" : "rgba(250,226,150,.7)"; x.beginPath(); x.arc(Math.random() * 64, Math.random() * 64, .8 + Math.random() * 2.2, 0, 7); x.fill(); }
-  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; })();
-const INSIDE = new T.MeshBasicMaterial({ map: crumb }), FILL = { relleno: "#3b1d10", custard: "#e9c35c" };
-function cutModel(model, key) {
-  const m = model.clone(true); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
-  const bb = new T.Box3().setFromObject(m), mid = (bb.min.y + bb.max.y) / 2, eps = (bb.max.y - bb.min.y) * .02, v = new T.Vector3(), inv = new T.Matrix4(), near = { dough: [], fill: [] };
-  const each = (fn) => m.traverse(o => { if (o.isMesh) fn(o, /Filling/.test(o.material.name) ? "fill" : /Sugar/.test(o.material.name) ? "" : "dough"); });
-  each((o, kind) => { if (!kind) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (Math.abs(v.y - mid) < eps) near[kind].push([v.x, v.z]); } });
-  const groupsOf = (pts) => { if (!pts.length) return []; pts.sort((a, b) => a[0] - b[0]); const range = pts[pts.length - 1][0] - pts[0][0], gs = [[]];
-    for (let i = 0; i < pts.length; i++) { if (i && pts[i][0] - pts[i - 1][0] > range * .2) gs.push([]); gs[gs.length - 1].push(pts[i]); }
-    return gs.map(g => { let cx = 0, cz = 0, r = 0; for (const q of g) { cx += q[0]; cz += q[1]; } cx /= g.length; cz /= g.length; for (const q of g) r += Math.hypot(q[0] - cx, q[1] - cz); return { cx, cz, r: r / g.length }; }); };
-  const ends = groupsOf(near.dough), one = (g) => g.length ? [{ cx: g.reduce((t, q) => t + q.cx, 0) / g.length, cz: g.reduce((t, q) => t + q.cz, 0) / g.length, r: Math.max(...g.map(q => q.r)) }] : [], fills = one(groupsOf(near.fill));
-  each((o) => { const g = o.geometry = o.geometry.clone(), p = g.attributes.position; inv.copy(o.matrixWorld).invert();      // what was above the cut is gathered into the middle of the cut end it belongs to
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y <= mid) continue;
-      let e = ends[0], d = 1e9; for (const q of ends) { const dd = Math.hypot(v.x - q.cx, v.z - q.cz); if (dd < d) { d = dd; e = q; } }
-      if (e) v.set(e.cx, mid - eps, e.cz); else v.y = mid; v.applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z); }
-    p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); });
-  const cap = (q, mat, lift, grow) => { const d = new T.Mesh(new T.CircleGeometry(q.r * grow, 24), mat); d.rotation.x = -Math.PI / 2; d.position.set(q.cx, mid + lift, q.cz); m.add(d); };
-  for (const q of ends) cap(q, INSIDE, 0, 1.06);
-  if (fills.length) { const fm = new T.MeshBasicMaterial({ color: FILL[key] || FILL.relleno }); fm.name = "Filling cut"; for (const q of fills) cap(q, fm, .0008, 1.2); }
-  return m;
-}
-const halves = {};
-const halfModel = (kind, key) => halves[key] || (halves[key] = key === "lazo" ? churroModel({ len: .1, flip: true }, "lazohalf") : key === "porra" ? churroModel({ len: .18, flip: true }, "porrahalf") : churroModel(kind, key).then(m => m && cutModel(m, key)));      // the loop and the porra have halves of their own; the filled one is cut here
-const tint = (o, re, col) => o.traverse(m => { if (m.isMesh && re.test(m.material.name)) { m.material = m.material.clone(); m.material.color.set(col); } });
+const HALF = { lazo: [{ len: .1, flip: true }, "lazohalf"], porra: [{ len: .18, flip: true }, "porrahalf"], relleno: [{ len: .17 }, "rellenohalf"], custard: [{ len: .17 }, "rellenohalf"] };
+const halfModel = (kind, key) => { const h = HALF[key]; return h ? churroModel(h[0], h[1]) : churroModel(kind, key); };      // each half is a model of its own, used as it was made
+const tint = (o, re, col) => o.traverse(m => { if (m.isMesh && re.test(m.material.name)) { m.material = m.material.clone(); m.material.color.set(col).convertSRGBToLinear(); if (/cut$/.test(m.material.name)) m.material.color.multiplyScalar(.62); } });      // a cut face looks straight up into the lamps
 const keyOf = (kind, sauce) => kind.k === "relleno" ? (!sauce || sauce.k === "choco" ? "relleno" : "custard") : kind.k;
 const fillTint = (c, kind, sauce) => { if (kind.k === "relleno" && sauce && sauce.k !== "choco") tint(c, /Filling/, sauce.none ? "#f2d9a0" : sauce.col); };      // the filling she chose
 async function bunch(kind, n, sauce, lean) {      // n of a kind, fanned the way she holds them; under one, a cut half
