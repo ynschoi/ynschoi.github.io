@@ -197,6 +197,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @keyframes rushB { 50% { transform: translateY(-3px); } } @keyframes rushN { from { transform: scale(1.5); } }
 #app.rushing .panel button:not([data-k=E]) { filter: brightness(1.25); }
 .hearts i { font-size: 13px; margin-right: -1px; }
+.stages { display: grid; gap: 8px; margin-top: 12px; }
+.card .stage { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 46px; padding: 0 12px; text-align: left; background: var(--paper); color: var(--ink); }
+.stage b { font-weight: 400; font-size: 16px; } .stage span { font-size: 12px; } .stage em { font-style: normal; font-size: 11px; color: var(--red); }
+.stage:nth-child(2) { background: var(--gold); } .stage:nth-child(3) { background: var(--ink); color: var(--paper); } .stage:nth-child(3) em { color: var(--gold); }
+.stage.won em { color: inherit; opacity: .7; }
+#belt h2 { color: var(--red); font-size: 24px; }
 </style>
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
@@ -217,14 +223,14 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   </div>
   <div class="card" id="intro" hidden><div><h2>무에타이 리듬</h2>
     <p>박자에 맞춰 눌러요. 긴 노트는 꾹!</p>
-    <div class="row"><button type="button" id="go">시작</button></div></div></div>
-  <div class="card" id="belt" hidden><div><svg viewBox="0 0 220 90" width="220" height="90" aria-hidden="true">
+    <div class="stages" id="stages"></div></div></div></div>
+  <div class="card" id="belt" hidden><div><svg id="beltSvg" viewBox="0 0 220 90" width="220" height="90" aria-hidden="true">
     <defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e8b52e"/><stop offset="1" stop-color="#8a5a10"/></linearGradient></defs>
     <rect x="4" y="30" width="212" height="30" rx="4" fill="#b51f2a" stroke="#3a0d10" stroke-width="2"/><rect x="4" y="36" width="212" height="4" fill="#e8b52e" opacity=".8"/><rect x="4" y="50" width="212" height="4" fill="#e8b52e" opacity=".8"/>
     <rect x="34" y="26" width="26" height="38" rx="3" fill="url(#gd)" stroke="#5a3a08" stroke-width="1.5"/><rect x="160" y="26" width="26" height="38" rx="3" fill="url(#gd)" stroke="#5a3a08" stroke-width="1.5"/>
     <ellipse cx="110" cy="45" rx="40" ry="40" fill="url(#gd)" stroke="#5a3a08" stroke-width="2"/><ellipse cx="110" cy="45" rx="30" ry="30" fill="none" stroke="#8a5a10" stroke-width="1.5"/>
     <path d="M110 24 l6 13 14 2 -10 10 3 14 -13 -7 -13 7 3 -14 -10 -10 14 -2z" fill="#b51f2a" stroke="#5a1010" stroke-width="1"/></svg>
-    <h2>챔피언 벨트 획득!</h2><p id="beltP"></p>
+    <h2 id="beltH">챔피언 벨트 획득!</h2><p id="beltP"></p>
     <div class="row"><button type="button" class="alt" id="out2">지구로</button><button type="button" id="again2">한 판 더</button></div></div></div>
   <div class="card" id="result" hidden><div><h2 id="resT"></h2><p id="resP"></p>
     <div class="row"><button type="button" class="alt" id="out">지구로</button><button type="button" id="again">한 판 더</button></div></div></div>
@@ -302,6 +308,12 @@ let me = null, him = null, faces = {}, ready = null;
 const belt = { his: [], her: null, local: null, hisSep: 1, herScale: 1, t: -1 };
 const sepOf = (B) => { const a = B.Thigh_L, b = B.Thigh_R, h = B.Hips; if (!a || !b || !h) return 1; h.updateMatrixWorld(true);
   return h.worldToLocal(a.getWorldPosition(new T.Vector3())).distanceTo(h.worldToLocal(b.getWorldPosition(new T.Vector3()))); };
+const gear = { mongkol: [], shorts: [], medal: null }, GEARFIT = [1.3, 1, 1.3, .12];
+const WON = { get: () => { try { return JSON.parse(localStorage.getItem("fightWon") || "{}"); } catch (e) { return {}; } }, set: (k) => { const w = WON.get(); w[k] = (w[k] || 0) + 1; try { localStorage.setItem("fightWon", JSON.stringify(w)); } catch (e) {} return w[k]; } };
+function dress(extra) {      // she wears what she has won
+  const w = Object.assign(WON.get(), extra || {});
+  gear.mongkol.forEach(o => { o.visible = !!w.easy; }); gear.shorts.forEach(([o, a, b]) => { o.material = w.med ? b : a; }); if (gear.medal) gear.medal.visible = !!w.med;
+}
 let gleamTex = null;
 function gleam() {      // a little studio-light reflection so the gold reads as polished metal
   if (gleamTex) return gleamTex; const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d");
@@ -333,6 +345,28 @@ function load() {
     hs.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (/tan skin/i.test(m.name)) m.color.setRGB(.33, .135, .05); });      // sun-tanned brown
     const gs = g.scene; gs.updateMatrixWorld(true); const GB = bonesOf(gs);
     if (belt.local && GB.Hips) { const grp = new T.Group(); belt.local.forEach(m => grp.add(m.clone())); belt.herScale = sepOf(GB) / belt.hisSep * 1.06; grp.visible = false; GB.Hips.add(grp); belt.her = grp; }
+    /* her prizes. his mongkhon and prajiad are refitted to her head and arms; her shorts turn to red satin; a medal hangs at her chest */
+    const restGeo = (sm) => { const P = sm.geometry.attributes.position, a = new Float32Array(P.count * 3), v = new T.Vector3();
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); sm.boneTransform(i, v).applyMatrix4(sm.matrixWorld); a[i * 3] = v.x; a[i * 3 + 1] = v.y; a[i * 3 + 2] = v.z; }
+      const g2 = new T.BufferGeometry(); g2.setAttribute("position", new T.BufferAttribute(a, 3)); if (sm.geometry.index) g2.setIndex(sm.geometry.index.clone()); return g2; };
+    const boxOf = (sc, re) => { const b = new T.Box3(); sc.traverse(o => { if (o.isSkinnedMesh && re.test(strip(o.name))) { const g2 = restGeo(o); g2.computeBoundingBox(); b.union(g2.boundingBox); } }); return b; };
+    const refit = (src, ref, bone, fx, fy, fz, dy = 0) => { const a = boxOf(hs, ref), b = boxOf(gs, ref); if (a.isEmpty() || b.isEmpty() || !bone) return null;
+      const ca = a.getCenter(new T.Vector3()), cb = b.getCenter(new T.Vector3()), sa = a.getSize(new T.Vector3()), sb = b.getSize(new T.Vector3()), grp = new T.Group();
+      hs.traverse(o => { if (!o.isSkinnedMesh || !src.test(o.name)) return; const g2 = restGeo(o), P = g2.attributes.position;
+        for (let i = 0; i < P.count; i++) P.setXYZ(i, cb.x + (P.getX(i) - ca.x) * sb.x / sa.x * fx, cb.y + (P.getY(i) - ca.y) * sb.y / sa.y * fy + dy * sb.y, cb.z + (P.getZ(i) - ca.z) * sb.z / sa.z * fz);
+        g2.computeVertexNormals(); grp.add(new T.Mesh(g2, o.material)); });
+      gs.add(grp); bone.attach(grp); grp.visible = false; return grp; };
+    gear.mongkol = [refit(/^(Mongkhon_|Tail_gold_)/, /^Head_shell_and_ears$/, GB.Head, GEARFIT[0], GEARFIT[1], GEARFIT[2], GEARFIT[3])].filter(Boolean);
+    gear.mongkol.push(...[["L", GB.UpperArm_L], ["R", GB.UpperArm_R]].map(([sd, bn]) => refit(new RegExp("^Prajiad_" + sd), new RegExp("^UpperArm_" + sd + "$"), bn, 1.12, 1, 1.12)).filter(Boolean));
+    { const satin = new T.MeshStandardMaterial({ color: 0x8e0c14, roughness: .5, metalness: 0 }), trim = new T.MeshStandardMaterial({ color: 0xe8b52e, roughness: .35, metalness: .5 });
+      gs.traverse(o => { if (o.isMesh && /^Shorts_/.test(o.name)) gear.shorts.push([o, o.material, /waistband|hem/.test(o.name) ? trim : satin]); });
+      const tb = boxOf(gs, /^Top_main_shell$/); if (!tb.isEmpty() && GB.Spine) { const c = tb.getCenter(new T.Vector3()), sz = tb.getSize(new T.Vector3()), r = sz.x * .2, m = new T.Group();
+        const gold = new T.MeshStandardMaterial({ color: 0xf2b92c, roughness: .25, metalness: .9, envMap: gleam(), envMapIntensity: 1.5 });
+        const disc = new T.Mesh(new T.CylinderGeometry(r, r, r * .28, 20), gold); disc.rotation.x = Math.PI / 2; disc.position.set(c.x, tb.min.y + sz.y * .12, tb.max.z + r * .3); m.add(disc);
+        const star = new T.Mesh(new T.CylinderGeometry(r * .55, r * .55, r * .4, 5), new T.MeshStandardMaterial({ color: 0xb3141f, roughness: .5 })); star.rotation.x = Math.PI / 2; star.position.copy(disc.position); m.add(star);
+        for (const sd of [-1, 1]) { const top = new T.Vector3(c.x + sd * sz.x * .3, tb.max.y + sz.y * .12, tb.max.z - sz.z * .25), bot = disc.position.clone().add(new T.Vector3(0, r * .8, -r * .1)), len = top.distanceTo(bot);
+          const rb = new T.Mesh(new T.BoxGeometry(r * .7, len, r * .1), new T.MeshStandardMaterial({ color: sd < 0 ? 0xb3141f : 0x1f3fa8, roughness: .6 })); rb.position.copy(top).add(bot).multiplyScalar(.5); rb.lookAt(top); rb.rotateX(Math.PI / 2); m.add(rb); }
+        gs.add(m); GB.Spine.attach(m); m.visible = false; gear.medal = m; } }
     const herGuard = g.animations.find(c => c.name === "Boxing_Guard");
     const herClips = g.animations.filter(c => c.name === "Boxing_Guard" || c.name === "Idle").concat(calm.animations.filter(c => /^MuayThai_/.test(c.name)).map(c => retarget(c, GB)), herGuard ? extraMoves(herGuard, GB) : []);
     me = fighter(gs, herClips, -GAP, 1.3, 1.4);
@@ -408,7 +442,11 @@ function extraMoves(guardClip, B) {
 }
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
-const HPMAX = 600, LIVES = 8;
+const STAGE = {
+  easy: { name: "이지",   prize: "몽콘",          hp: 300, lives: 8, lvl: 0, bpm: 92,  top: 108 },
+  med:  { name: "미디엄", prize: "쇼츠와 메달",   hp: 450, lives: 8, lvl: 1, bpm: 100, top: 120 },
+  hard: { name: "하드",   prize: "챔피언 벨트",   hp: 600, lives: 6, lvl: 2, bpm: 104, top: 132 } };
+let stageKey = "easy";
 const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, upper: 3, elbow: 2, fknee: 2, otk: 2, rush4: 3, kick4: 3, mix: 3, storm: 4 };
 const PAT = {
   jab:    { label: "잽",         notes: [["A", 0]],            dmg: 7,  clip: "MuayThai_Jab" },
@@ -479,17 +517,18 @@ const timers = new Set();
 const later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
 function stopRound() { timers.forEach(clearTimeout); timers.clear(); if (G) { G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); } $("count").hidden = true; }
 function hud() {
-  $("hpHim").style.width = Math.max(0, G.hp / HPMAX * 100) + "%"; const cb = $("combo"); if (cb.textContent !== String(G.combo)) { cb.textContent = G.combo; cb.classList.remove("bump"); void cb.offsetWidth; if (G.combo) cb.classList.add("bump"); }
+  $("hpHim").style.width = Math.max(0, G.hp / G.hpMax * 100) + "%"; const cb = $("combo"); if (cb.textContent !== String(G.combo)) { cb.textContent = G.combo; cb.classList.remove("bump"); void cb.offsetWidth; if (G.combo) cb.classList.add("bump"); }
   root.querySelectorAll("#hearts i").forEach((e, i) => e.classList.toggle("off", i >= G.lives));
 }
 function start() {
   stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio();
   for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
   const t0 = now() + .4;
-  G = { hp: HPMAX, lives: LIVES, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: 100, over: false, t0, bt: [], fv: 0, fever: 0 };
+  const sg = STAGE[stageKey];
+  G = { sg, hpMax: sg.hp, livesMax: sg.lives, hp: sg.hp, lives: sg.lives, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: sg.bpm, over: false, t0, bt: [], fv: 0, fever: 0 };
   $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; gauge();
-  $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(LIVES);
-  hud(); face("calm"); beltOn(false);
+  $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(G.livesMax);
+  hud(); face("calm"); beltOn(false); dress();
   addBar(true);      // a bar to count in
 }
 /* slots are made a little ahead: two or three beats each (four to count in, or after she goes down), the pattern on their first beats */
@@ -497,7 +536,7 @@ function addBar(countIn) {
   const spb = 60 / G.bpm, bar = { t: G.next, spb, notes: [], els: [], pat: null, state: "wait", beats: countIn ? 4 : 2 };
   if (!countIn && !G.rest && G.rushQ) { G.rushQ = false; bar.rush = true; bar.beats = 8; }      // he is reeling: eight beats with no notes at all, just hit him as fast as she can
   else if (!countIn && !G.rest) {
-    const lvl = G.done < 3 ? 0 : G.done < 7 ? 1 : 2, pool = POOLS[lvl];
+    const lvl = Math.min(G.sg.lvl, G.done < 3 ? 0 : G.done < 7 ? 1 : 2), pool = POOLS[lvl];
     let key = pool[Math.floor(Math.random() * pool.length)]; if (key === G.lastKey && Math.random() < .6) key = pool[Math.floor(Math.random() * pool.length)];
     if (G.force) key = G.force;      // test: one technique over and over
     G.lastKey = key; bar.pat = PAT[key]; bar.key = key; bar.beats = BEATS[key];
@@ -560,7 +599,7 @@ function swing(L) {
 function impact(dm, perfect, big) {
   if (!G || G.over) return;
   if (G.fever) dm = Math.round(dm * 1.5);
-  const h0 = G.hp; G.hp -= dm; for (const f of [2 / 3, 1 / 3]) if (h0 > HPMAX * f && G.hp <= HPMAX * f && G.hp > 0) G.rushQ = true;
+  const h0 = G.hp; G.hp -= dm; for (const f of [2 / 3, 1 / 3]) if (h0 > G.hpMax * f && G.hp <= G.hpMax * f && G.hp > 0) G.rushQ = true;
   hud(); hit(him, "-" + dm); strike(him, "Hit", 1.1); faceFor("strain", .5); play(big ? "boom" : "hit"); if (perfect) SND.ching(now());
   if (big) { shake = .45; freeze = .15; try { navigator.vibrate && navigator.vibrate([20, 30, 40]); } catch (e) {} }
   if (G.hp <= 0) { freeze = .55; shake = .6; shout("K.O!!"); cheer(); win(); }
@@ -570,7 +609,7 @@ function noteDone(n, bar, perfect) {
   osc(now(), PI[G.combo % PI.length] / 2, .1, .22, "triangle");      // each hit rings a step up the tune's own scale
   if (!G.fever) { G.fv = Math.min(1, G.fv + (perfect ? .075 : .05)); if (G.fv >= 1) feverOn(); gauge(); }
   if (G.combo % 10 === 0) { shout(G.combo + " 콤보!"); cheer(); }
-  if (G.combo % 15 === 0 && G.lives < LIVES) { G.lives += 1; hud(); pop(me, "♥+1", "good"); }      // a long run earns a heart back
+  if (G.combo % 15 === 0 && G.lives < G.livesMax) { G.lives += 1; hud(); pop(me, "♥+1", "good"); }      // a long run earns a heart back
   const last = bar.notes.every(x => x.st === 1), fin = last && (bar.notes.length > 1 || !!n.end);      // the note that finishes a combo throws the combo's own move
   if (n.L === "E") strike(me, "Block", 1.4);
   else if (!fin && !bar.pat.chord) { snap(me, QUICK[n.L]); later(LEAD * 1000, () => impact(NOTE_DMG[n.L] + (perfect ? 2 : 0), perfect)); }
@@ -618,13 +657,14 @@ function ouch() {
 const knockdown = ouch;
 function lose() {
   G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; me.fall = .001; faceUntil = Infinity; face("calm");
-  later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `남은 체력 <b>${Math.round(Math.max(0, G.hp) / HPMAX * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 한 대 맞아요`; $("result").hidden = false; sfx("tap"); });
+  later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `남은 체력 <b>${Math.round(Math.max(0, G.hp) / G.hpMax * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 한 대 맞아요`; $("result").hidden = false; sfx("tap"); });
 }
 function win() {
   G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; play("boom");
-  later(900, () => { beltOn(true); me.pose = .001; pop(me, "챔피언!", "good"); sfx("select"); });      // the belt comes off him and onto her
-  let n = 1; try { n = (+localStorage.getItem("fightBelts") || 0) + 1; localStorage.setItem("fightBelts", String(n)); } catch (e) {}
-  later(3200, () => { $("beltP").innerHTML = `최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${LIVES - G.lives}</b>번` + (n > 1 ? `<br>벨트 <b>${n}</b>개째` : ""); $("belt").hidden = false; sfx("select"); });
+  const hard = stageKey === "hard", n = WON.set(stageKey), sg = G.sg; if (hard) { try { localStorage.setItem("fightBelts", String(n)); } catch (e) {} }
+  later(900, () => { if (hard) beltOn(true); else dress(); me.pose = .001; pop(me, hard ? "챔피언!" : sg.prize + "!", "good"); sfx("select"); });      // hard: the belt comes off him and onto her; otherwise she puts her prize on
+  later(3200, () => { $("beltSvg").style.display = hard ? "" : "none"; $("beltH").textContent = sg.prize + " 획득!";
+    $("beltP").innerHTML = `${sg.name} 클리어 · 최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${G.livesMax - G.lives}</b>번` + (n > 1 ? `<br><b>${n}</b>번째` : ""); $("belt").hidden = false; sfx("select"); });
 }
 function hit(f, txt, bad) { spark(f === me ? him : me, f); freeze = .09; if (f === me && !me.fall) strike(me, "Hit", 1); f.push = .14; pop(f, txt, bad || f === me ? "bad" : "good"); const fl = $("flash"); fl.classList.toggle("red", f === me); fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on"); shake = .25; }
 /* where it landed: the attacker's fist, elbow, knee or foot nearest the other one's head and body */
@@ -651,15 +691,20 @@ root.querySelectorAll(".panel button").forEach(b => { const L = b.dataset.k;
 const KEYS = { a: "A", b: "B", c: "C", d: "D", e: "E", f: "A", j: "B", v: "C", n: "D", " ": "E" };
 addEventListener("keydown", (e) => { if (!shown || e.repeat) return; const L = KEYS[e.key.toLowerCase()]; if (!L) return; e.preventDefault(); padDown(L); press(L); });
 addEventListener("keyup", (e) => { if (!shown) return; const L = KEYS[e.key.toLowerCase()]; if (!L) return; padUp(L); release(L); });
-$("go").addEventListener("click", () => { sfx("select"); start(); });
-$("again").addEventListener("click", () => { sfx("select"); start(); });
-$("again2").addEventListener("click", () => { sfx("select"); start(); });
+function menu() {      // pick a stage: each has its own prize
+  stopRound(); $("result").hidden = $("belt").hidden = true; const w = WON.get(), box = $("stages"); box.replaceChildren();
+  for (const k in STAGE) { const sg = STAGE[k], b = document.createElement("button"); b.type = "button"; b.className = "stage" + (w[k] ? " won" : "");
+    b.innerHTML = `<b>${sg.name}</b><span>${sg.prize}</span><em>${w[k] ? "획득" : "♥ " + sg.lives}</em>`; b.addEventListener("click", () => { sfx("select"); stageKey = k; start(); }); box.append(b); }
+  $("intro").hidden = false; if (me) { beltOn(false); dress(); }
+}
+$("again").addEventListener("click", () => { sfx("select"); menu(); });
+$("again2").addEventListener("click", () => { sfx("select"); menu(); });
 
 /* ---------- the chart, every frame ---------- */
 function chart() {
   if (!G || G.over) return;
   const t = now();
-  while (G.next < t + 3) { if (G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(128, G.bpm + 4); } addBar(false); }      // speeds up as she goes
+  while (G.next < t + 3) { if (G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(G.sg.top, G.bpm + 4); } addBar(false); }      // speeds up as she goes
   const W = lane.clientWidth; let nextBar = null;
   while (G.bt.length && G.bt[0] <= t) { G.bt.shift(); bop = 1; if (G.fever) { SND.glong(t, .8); SND.chap(t + .12); SND.chap(t + .24); } }      // every beat the whole ring bounces
   if (G.fever && t > G.fever) feverOff();
@@ -713,8 +758,8 @@ function frame() {
 return {
   show() { host.hidden = false; layout(); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame);
     $("wait").hidden = !!me; $("intro").hidden = true; $("result").hidden = true; $("belt").hidden = true;
-    load().then(ok => { $("wait").hidden = true; if (!ok) { $("wait").hidden = false; $("wait").textContent = "불러오지 못했어요"; return; } layout(); face("calm"); if (!G || G.over) $("intro").hidden = false; }); },
+    load().then(ok => { $("wait").hidden = true; if (!ok) { $("wait").hidden = false; $("wait").textContent = "불러오지 못했어요"; return; } layout(); face("calm"); if (!G || G.over) menu(); }); },
   hide() { shown = false; stopRound(); G = null; try { ac && ac.suspend(); } catch (e) {} },
-  _debug: { get G() { return G; }, get me() { return me; }, get him() { return him; }, press, start, face, win, lose, knockdown, now, get camera() { return camera; } }
+  _debug: { get G() { return G; }, get me() { return me; }, get him() { return him; }, press, start, face, win, lose, dress, menu, gear, set stage(v) { stageKey = v; }, knockdown, now, get camera() { return camera; } }
 };
 };
