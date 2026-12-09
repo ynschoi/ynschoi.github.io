@@ -18,7 +18,7 @@ const SAUCES = [
   { k: "white", name: "화이트 초콜릿", short: "화이트", sub: "부드럽고 달콤",        col: "#f3e6cf" },
   { k: "sugar", name: "설탕만",        sub: "소스 없이 그대로",     col: "#ffffff", none: true },
 ];
-const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", custard: "churro/custard.json?v=1", lazo: "churro/lazo.json?v=1" };      // her own models, one per kind
+const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", custard: "churro/custard.json?v=1", lazo: "churro/lazo.json?v=1", lazohalf: "churro/lazohalf.json?v=1" };      // her own models, one per kind
 const getBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; }).catch(() => null));
 const glbCache = {};
 function churroModel(kind, key = kind.k) {      // the model stood on end, its foot at the origin, scaled to the kind's length
@@ -280,7 +280,7 @@ async function giveOrder(o) {      // whatever she has chosen so far goes straig
   clearHands();
   const grp = new T.Group(), n = Math.ceil(o.count ? o.count.n : 1), len = o.kind.len || .23, fan = n === 3 ? [.42, 0, -.42] : n === 2 ? [.32, -.32] : [0];
   for (let i = 0; i < n; i++) { const c = model ? model.clone(true) : churro(o.kind, len); fillTint(c, o.kind, sauce);
-    c.rotation.z = fan[i]; if (half) c.rotation.x = .6; c.position.x = fan[i] * .125; c.position.z = i * .02; grp.add(c); }
+    c.rotation.z = fan[i]; if (half) c.rotation.x = o.kind.k === "lazo" ? .25 : .6; c.position.x = fan[i] * .125; c.position.z = i * .02; grp.add(c); }
   const big = vis ? (vis.top - vis.bot) / 1.25 : 1.4;      // a churro is about a forearm long next to her
   const wrapR = new T.Group(); wrapR.add(grp); grp.position.y = -len * (half ? .1 : .28); wrapR.scale.setScalar(big); wrapR.rotation.set(.1, .25, .06); scene.add(wrapR); hand.churros = wrapR;
   if (cm) { const cup = cm.clone(true); if (!sauce.drink) tint(cup, /Chocolate/, sauce.col);      // the same cup, filled with the sauce she chose
@@ -332,7 +332,7 @@ function showPair(p) {
 /* ---------- the choices are pictures of the models themselves: each is drawn once, off screen, and kept ---------- */
 const tScene = new T.Scene(); tScene.add(new T.HemisphereLight(0xfff3e4, 0x6a5040, 1.2)); { const d = new T.DirectionalLight(0xffffff, .9); d.position.set(1, 2, 3); tScene.add(d); }
 const tCam = new T.PerspectiveCamera(22, 1, .01, 20), thumbs = {};
-const PIC = (k) => `churro/pics/${k}.webp?v=1`;      // the pictures are baked ahead (bake(), below), so nothing has to load to choose
+const PIC = (k) => `churro/pics/${k}.webp?v=2`;      // the pictures are baked ahead (bake(), below), so nothing has to load to choose
 function thumb(make) {
   return Promise.resolve().then(make).then(obj => { if (!obj) return "";
     const S = 384, rt = new T.WebGLRenderTarget(S, S); rt.texture.encoding = T.sRGBEncoding;
@@ -366,7 +366,7 @@ function cutModel(model, key) {
   return m;
 }
 const halves = {};
-const halfModel = (kind, key) => halves[key] || (halves[key] = churroModel(kind, key).then(m => m && cutModel(m, key)));
+const halfModel = (kind, key) => halves[key] || (halves[key] = key === "lazo" ? churroModel({ len: .13, flip: true }, "lazohalf") : churroModel(kind, key).then(m => m && cutModel(m, key)));      // the loop has a half of its own; the others are cut here
 const tint = (o, re, col) => o.traverse(m => { if (m.isMesh && re.test(m.material.name)) { m.material = m.material.clone(); m.material.color.set(col); } });
 const keyOf = (kind, sauce) => kind.k === "relleno" ? (!sauce || sauce.k === "choco" ? "relleno" : "custard") : kind.k;
 const fillTint = (c, kind, sauce) => { if (kind.k === "relleno" && sauce && sauce.k !== "choco") tint(c, /Filling/, sauce.none ? "#f2d9a0" : sauce.col); };      // the filling she chose
@@ -374,7 +374,7 @@ async function bunch(kind, n, sauce, lean) {      // n of a kind, fanned the way
   const key = keyOf(kind, sauce), model = await (n < 1 ? halfModel(kind, key) : churroModel(kind, key));
   const g = new T.Group(), fan = n === 3 ? [.42, 0, -.42] : n === 2 ? [.32, -.32] : [lean || 0];
   for (let i = 0; i < fan.length; i++) { const c = model ? model.clone(true) : churro(kind, kind.len); fillTint(c, kind, sauce);
-    c.rotation.z = fan[i]; if (n < 1) c.rotation.x = .75; c.position.x = fan[i] * .125; c.position.z = i * .02; g.add(c); }
+    c.rotation.z = fan[i]; if (n < 1) c.rotation.x = kind.k === "lazo" ? .3 : .75; c.position.x = fan[i] * .125; c.position.z = i * .02; g.add(c); }
   return g;
 }
 async function kindPic(kind) {      // one of each, leaning; the filled one has a cut half in front so the filling shows
@@ -477,6 +477,6 @@ return {
     $("photo").hidden = true; $("wait").hidden = !!girl; askKind(); setTimeout(() => { for (const k in CHURRO_GLB) getBuf(CHURRO_GLB[k]); }, 1500);
     load().then(ok => { $("wait").hidden = ok; if (!ok) $("wait").textContent = "불러오지 못했어요"; layout(); }); },
   hide() { shown = false; },
-  _debug: { order, KINDS, SAUCES, COUNTS, get girl() { return girl; }, pick: (a, b, c) => { order.kind = KINDS[a]; order.sauce = SAUCES[b]; order.count = COUNTS[c]; giveOrder(order); served(); }, photo, matchOf, bake, sayOf, parseCode, askKind, hand, scene, set from(c) { from = c ? parseCode(c) : null; }, get from() { return from; } }
+  _debug: { order, KINDS, SAUCES, COUNTS, get girl() { return girl; }, pick: (a, b, c) => { order.kind = KINDS[a]; order.sauce = SAUCES[b]; order.count = COUNTS[c]; giveOrder(order); served(); }, photo, matchOf, bake, tryPic: (key, len, rx, flip) => thumb(() => churroModel({ len, flip }, key).then(m => { const g = new T.Group(), c = m.clone(true); c.rotation.x = rx; g.add(c); return g; })), sayOf, parseCode, askKind, hand, scene, set from(c) { from = c ? parseCode(c) : null; }, get from() { return from; } }
 };
 };
