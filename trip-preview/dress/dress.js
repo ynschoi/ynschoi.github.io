@@ -165,6 +165,30 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .palExtra { display: flex; align-items: center; gap: 0; margin-top: 16px; } .palExtra span { font-size: 11px; color: var(--brass); margin-right: 12px; }
 .palExtra button { height: 32px; padding: 0 14px; background: rgba(0,0,0,.25); color: var(--cream); border: 2px solid var(--brass-d); font: 12px var(--px); cursor: pointer; } .palExtra button + button { border-left: 0; }
 .palExtra button[aria-pressed="true"] { background: var(--velvet); border-color: var(--brass); }
+/* the colours are a tailor's sample book: cloth samples with pinked edges hang from a brass rail; the one she wears hangs lower, pinned */
+.rows { gap: 8px 18px; padding: 10px 14px 8px; }
+.row > span { display: flex; align-items: center; gap: 8px; padding: 0 0 5px; font-size: 11px; letter-spacing: 2px; color: var(--cream); }
+.row > span::after { content: ""; flex: 1; height: 1px; background: rgba(201,162,90,.3); }
+.sw { gap: 0; height: 38px; align-items: flex-start; border-top: 3px solid var(--brass); box-shadow: 0 -1px 0 #000; }
+.sw button { position: relative; flex: 1 1 0; width: auto; min-width: 0; height: 28px; border: 0; border-right: 1px solid rgba(0,0,0,.5); border-radius: 0; box-shadow: inset 0 4px 0 rgba(0,0,0,.28);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 87.5% 100%, 75% calc(100% - 5px), 62.5% 100%, 50% calc(100% - 5px), 37.5% 100%, 25% calc(100% - 5px), 12.5% 100%, 0 calc(100% - 5px)); }
+.sw button:active { transform: none; filter: brightness(.9); }
+.sw button[aria-pressed="true"] { height: 36px; box-shadow: inset 0 4px 0 rgba(0,0,0,.28), inset 0 0 0 3px var(--brass); }
+.sw button[aria-pressed="true"]::before { content: ""; position: absolute; left: 50%; top: 7px; width: 6px; height: 6px; margin-left: -3px; background: var(--brass); box-shadow: 0 0 0 1px #000; }
+.sw button.orig::after { left: auto; right: 4px; top: 8px; margin: 0; width: 4px; height: 4px; }
+.palExtra span { color: var(--cream); letter-spacing: 2px; }
+.sw button.more { flex: 0 0 30px; height: 28px; clip-path: none; border: 0; background: none; color: var(--brass); font: 18px/26px var(--px); box-shadow: none; }
+.sw button.more:active { color: var(--cream); }
+.pal { padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+.palHead { margin-bottom: 14px; gap: 10px; } .palHead b { display: flex; flex: 1; align-items: center; gap: 10px; font-size: 13px; letter-spacing: 3px; color: var(--cream); }
+.palHead b::after { content: ""; flex: 1; height: 1px; background: rgba(201,162,90,.3); }
+.sw.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 0; height: auto; border-top: 0; box-shadow: none; }
+.sw.grid button { width: auto; height: 42px; border-top: 3px solid var(--brass); }
+.sw.grid button[aria-pressed="true"] { height: 50px; margin-bottom: -8px; }
+.sw.grid button[aria-pressed="true"]::before { top: 5px; }
+.any { grid-column: 1 / -1; width: auto; height: 36px; margin-top: 8px; border: 2px solid var(--brass-d); background: rgba(0,0,0,.25); }
+.any::after { content: "직접 고르기"; color: var(--cream); font: 12px var(--px); letter-spacing: 1px; text-shadow: none; }
+.any:active { background: var(--velvet); border-color: var(--brass); }
 </style>
 <div id="app">
   <div class="room" id="room"></div>
