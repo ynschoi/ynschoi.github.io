@@ -8,6 +8,10 @@ const T = THREE;
 const root = host.attachShadow({ mode: "open" });
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const ICON = {
+  h: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a5 5 0 0 1 5 5v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-2.5A2.5 2.5 0 0 1 6.5 8H9z" fill="currentColor"/><path d="M9 8h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".85"/><rect x="7" y="18.4" width="9.5" height="3.6" rx="1.2" fill="currentColor"/></svg>',
+  f: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h7v9.5l7.2 3.2c1.7.8 2.8 2 2.8 3.8V21H5.5A2.5 2.5 0 0 1 3 18.500c0-3 2-4.500 2-7.500z" fill="currentColor"/><path d="M5 5.500h7" stroke="#fff" stroke-width="1.500" fill="none" opacity=".8"/><path d="M3.500 18.500H22" stroke="#fff" stroke-width="1.300" fill="none" opacity=".7"/></svg>',
+  e: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="currentColor"/><path d="M12 6v12M7.5 11h9" stroke="#2b241e" stroke-width="1.6" fill="none" opacity=".55"/></svg>' };
 root.innerHTML = `<style>
 :host { --paper: #fbf8f1; --ink: #2b241e; --ink-soft: #74695d; --lift: 0 6px 20px rgba(20,12,6,.25); --accent: #e3a535;
   --hand: #e0604f; --foot: #3b6fd1; --red: #d8323c; --blue: #2f55b8; --px: "Galmuri11", "Apple SD Gothic Neo", sans-serif; --panel: 176px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -58,11 +62,16 @@ root.innerHTML = `<style>
 @keyframes rise { to { transform: translate(-50%, -150%); opacity: 0; } }
 /* pads: A B / C D, with E (guard) to the right */
 .panel { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--panel); background: var(--paper); border-radius: 14px 14px 0 0; box-shadow: 0 -4px 18px rgba(20,12,6,.22);
-  padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: 1fr 1fr 1.05fr; grid-template-rows: 1fr 1fr; gap: 8px; }
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: 1fr .8fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; }
+.panel button svg { width: 34px; height: 34px; display: block; pointer-events: none; } .panel button.r svg, .note.r svg { transform: scaleX(-1); }
+.panel button[data-k=A] { grid-column: 1; grid-row: 1; } .panel button[data-k=C] { grid-column: 1; grid-row: 2; } .panel button[data-k=B] { grid-column: 3; grid-row: 1; } .panel button[data-k=D] { grid-column: 3; grid-row: 2; }
+.panel button[data-k] { border-radius: 14px; grid-auto-flow: column; gap: 6px; }
+.note svg { width: 20px; height: 20px; display: block; position: relative; } .note u { position: absolute; right: -4px; bottom: -5px; min-width: 15px; height: 15px; border-radius: 8px; background: #fff; color: var(--ink); font-size: 9px; line-height: 15px; text-align: center; text-decoration: none; text-shadow: none; border: 1px solid rgba(0,0,0,.5); }
+.note.hold u { right: auto; left: 22px; }
 .panel button { position: relative; border: 1.5px solid rgba(40,40,40,.8); border-radius: 0; background: #fff; color: var(--ink); font: 22px var(--px); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.3); touch-action: manipulation; display: grid; place-items: center; align-content: center; gap: 2px; }
 .panel button small { font-size: 11px; color: var(--ink-soft); }
 .panel button[data-k=A], .panel button[data-k=B] { color: var(--hand); } .panel button[data-k=C], .panel button[data-k=D] { color: var(--foot); }
-.panel button[data-k=E] { grid-column: 3; grid-row: 1 / 3; background: var(--ink); color: var(--paper); } .panel button[data-k=E] small { color: rgba(251,248,241,.7); }
+.panel button[data-k=E] { grid-column: 2; grid-row: 1 / 3; grid-auto-flow: row !important; background: var(--ink); color: var(--paper); } .panel button[data-k=E] small { color: rgba(251,248,241,.7); }
 .panel button { transition: transform .05s, box-shadow .05s, background .12s; overflow: hidden; }
 .panel button.down { transform: translateY(4px) scale(.96); box-shadow: 0 0 0 rgba(0,0,0,.3); }
 .panel button[data-k=A].down, .panel button[data-k=B].down { background: #ffd9d0; } .panel button[data-k=C].down, .panel button[data-k=D].down { background: #d6e2ff; } .panel button[data-k=E].down { background: #574a3f; }
@@ -71,7 +80,7 @@ root.innerHTML = `<style>
 .panel button i.rip { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: rgba(255,255,255,.75); pointer-events: none; animation: rip .35s ease-out forwards; }
 .panel button[data-k=E] i.rip { background: rgba(255,255,255,.35); }
 @keyframes rip { to { transform: scale(9); opacity: 0; } }
-.note.hold { border-radius: 18px; width: auto; margin-left: -18px; justify-content: start; padding-left: 11px; }
+.note.hold { border-radius: 18px; width: auto; margin-left: -18px; justify-content: start; padding-left: 7px; }
 .note.hold b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 16px; background: rgba(255,255,255,.45); }
 .note.holding { box-shadow: 0 0 0 3px #ffd34d, 0 0 14px #ffd34d; }
 .card { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; background: rgba(8,10,20,.55); padding: 16px; }
@@ -109,8 +118,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="count" id="count" hidden></div>
   <p class="wait" id="wait">링에 오르는 중…</p>
   <div class="panel" id="panel">
-    <button type="button" data-k="A">A<small>왼손</small></button><button type="button" data-k="B">B<small>오른손</small></button><button type="button" data-k="E">E<small>가드</small></button>
-    <button type="button" data-k="C">C<small>왼발</small></button><button type="button" data-k="D">D<small>오른발</small></button>
+    <button type="button" data-k="A" aria-label="왼손">${ICON.h}<small>왼손</small></button><button type="button" data-k="B" class="r" aria-label="오른손"><small>오른손</small>${ICON.h}</button><button type="button" data-k="E" aria-label="가드">${ICON.e}<small>가드</small></button>
+    <button type="button" data-k="C" aria-label="왼발">${ICON.f}<small>왼발</small></button><button type="button" data-k="D" class="r" aria-label="오른발"><small>오른발</small>${ICON.f}</button>
   </div>
   <div class="card" id="intro" hidden><div><h2>무에타이 리듬</h2>
     <p>박자에 맞춰 눌러요. 긴 노트는 꾹!</p>
@@ -355,7 +364,7 @@ function addBar(countIn) {
     G.lastKey = key; bar.pat = PAT[key]; bar.key = key; bar.beats = BEATS[key];
     bar.notes = bar.pat.notes.map(([L, b, h]) => ({ L, t: bar.t + b * spb, st: 0, end: h ? bar.t + (b + h) * spb : 0 }));
     let prev = null;
-    for (const n of bar.notes) { const e = document.createElement("div"); e.className = "note " + KIND[n.L]; e.textContent = n.L; lane.append(e); n.el = e; bar.els.push(e);
+    for (const n of bar.notes) { const e = document.createElement("div"); e.className = "note " + KIND[n.L] + (n.L === "B" || n.L === "D" ? " r" : ""); e.innerHTML = ICON[KIND[n.L]] + (n.L === "E" ? "" : `<u>${n.L === "A" || n.L === "C" ? "왼" : "오"}</u>`); lane.append(e); n.el = e; bar.els.push(e);
       if (n.end) { e.classList.add("hold"); e.style.width = (36 + (n.end - n.t) * PX) + "px"; const f = document.createElement("b"); e.prepend(f); n.fill = f; }
       if (prev && n.t - prev.t > spb * .75) { const tie = document.createElement("div"); tie.className = "tie"; lane.append(tie); bar.els.push(tie); bar.tie = { el: tie, a: prev, b: n }; }      // a long beat between: drawn as a little tie
       prev = n; }
