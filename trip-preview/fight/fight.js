@@ -61,7 +61,17 @@ root.innerHTML = `<style>
 .panel button small { font-size: 11px; color: var(--ink-soft); }
 .panel button[data-k=A], .panel button[data-k=B] { color: var(--hand); } .panel button[data-k=C], .panel button[data-k=D] { color: var(--foot); }
 .panel button[data-k=E] { grid-column: 3; grid-row: 1 / 3; background: var(--ink); color: var(--paper); } .panel button[data-k=E] small { color: rgba(251,248,241,.7); }
-.panel button.down { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.3); background: #fff3d6; } .panel button[data-k=E].down { background: #4a3f36; }
+.panel button { transition: transform .05s, box-shadow .05s, background .12s; overflow: hidden; }
+.panel button.down { transform: translateY(4px) scale(.96); box-shadow: 0 0 0 rgba(0,0,0,.3); }
+.panel button[data-k=A].down, .panel button[data-k=B].down { background: #ffd9d0; } .panel button[data-k=C].down, .panel button[data-k=D].down { background: #d6e2ff; } .panel button[data-k=E].down { background: #574a3f; }
+.panel button.good { animation: good .28s ease-out; }
+@keyframes good { 0% { box-shadow: inset 0 0 0 4px #ffd34d, 0 0 0 rgba(0,0,0,.3); } 100% { box-shadow: inset 0 0 0 0 #ffd34d, 0 3px 0 rgba(0,0,0,.3); } }
+.panel button i.rip { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: rgba(255,255,255,.75); pointer-events: none; animation: rip .35s ease-out forwards; }
+.panel button[data-k=E] i.rip { background: rgba(255,255,255,.35); }
+@keyframes rip { to { transform: scale(9); opacity: 0; } }
+.note.hold { border-radius: 18px; width: auto; margin-left: -18px; justify-content: start; padding-left: 11px; }
+.note.hold b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 16px; background: rgba(255,255,255,.45); }
+.note.holding { box-shadow: 0 0 0 3px #ffd34d, 0 0 14px #ffd34d; }
 .card { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; background: rgba(8,10,20,.55); padding: 16px; }
 .card > div { width: min(88%, 330px); background: var(--paper); padding: 16px 16px 14px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.5); border: 1.5px solid rgba(40,40,40,.8); }
 .card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 400; }
@@ -101,15 +111,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <button type="button" data-k="C">C<small>왼발</small></button><button type="button" data-k="D">D<small>오른발</small></button>
   </div>
   <div class="card" id="intro" hidden><div><h2>무에타이 리듬</h2>
-    <p>노트가 왼쪽 <b>동그라미</b>에 닿을 때 박자에 맞춰 눌러요.<br>노트 모양대로 치면 그 기술이 나가요.</p>
-    <div class="keys">
-      <i class="k h">A</i><span>잽</span><i class="k h">B</i><span>크로스</span>
-      <span><i class="k h">A</i><i class="k h">B</i></span><span>원투 (빠르게)</span><span><i class="k h">A</i>·<i class="k h">A</i></span><span>훅 (한 박자)</span>
-      <span><i class="k h">B</i><i class="k h">B</i><i class="k h">B</i></span><span>엘보 (연타)</span><i class="k f">C</i><span>앞차기</span>
-      <span><i class="k f">C</i>·<i class="k f">C</i></span><span>돌려차기</span><i class="k f">D</i><span>니킥</span>
-      <i class="k e">E</i><span>막기 (상대 공격)</span>
-    </div>
-    <p>놓치면 상대 펀치·발차기에 <b>다운</b>. 3번 다운이면 K.O.<br>챔피언을 쓰러뜨리면 <b>벨트</b>를 빼앗아요.</p>
+    <p>박자에 맞춰 눌러요. 긴 노트는 꾹!</p>
     <div class="row"><button type="button" id="go">시작</button></div></div></div>
   <div class="card" id="belt" hidden><div><svg viewBox="0 0 220 90" width="220" height="90" aria-hidden="true">
     <defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e8b52e"/><stop offset="1" stop-color="#8a5a10"/></linearGradient></defs>
@@ -160,6 +162,15 @@ function retarget(clip, B) {
   const c = clip.clone();
   c.tracks = c.tracks.filter(t => { const i = t.name.lastIndexOf("."), b = B[strip(t.name.slice(0, i))]; if (!b) return false; t.name = b.name + t.name.slice(i); return true; });
   return c;
+}
+/* the lowest point a fighter really draws at (skinned models don't report it): a front view of it alone, then the lowest row with it in */
+function lowest(f) {
+  const w = 64, h = 256, rt = new T.WebGLRenderTarget(w, h), cam = new T.OrthographicCamera(-1, 1, 3, -1, .1, 50); cam.position.set(f.base.position.x, 0, 10); cam.lookAt(f.base.position.x, 0, 0);
+  const others = scene.children.filter(o => o !== f.base && o.visible && !o.isLight); others.forEach(o => { o.visible = false; });
+  scene.updateMatrixWorld(true); renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, cam);
+  const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px); renderer.setRenderTarget(null); rt.dispose(); others.forEach(o => { o.visible = true; });
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 10) return -1 + (y + .5) / h * 4;
+  return null;
 }
 /* one fighter on the mat: yaw (who it faces) → tilt (falling over) → the model */
 function fighter(sc, clips, x, yaw, tall) {
@@ -221,6 +232,7 @@ function load() {
     me = fighter(gs, herClips, -GAP, 1.3, 1.62);
     const hisGuard = calm.animations.find(c => c.name === "Boxing_Guard");
     him = fighter(hs, calm.animations.concat(hisGuard ? extraMoves(hisGuard, HB) : []), GAP, -1.3, 1.74);
+    for (const f of [me, him]) { f.mixer.update(0); const lo = lowest(f); if (lo !== null) f.turn.children[0].position.y -= lo; }      // feet flat on the mat
     return true;
   })());
 }
@@ -275,7 +287,7 @@ function extraMoves(guardClip, B) {
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
 const HPMAX = 170;
-const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, elbow: 2 };
+const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, elbow: 3 };
 const PAT = {
   jab:    { label: "잽",       notes: [["A", 0]],                     dmg: 7,  clip: "MuayThai_Jab" },
   cross:  { label: "크로스",   notes: [["B", 0]],                     dmg: 9,  clip: "MuayThai_Cross" },
@@ -285,7 +297,7 @@ const PAT = {
   onetwo: { label: "원투",     notes: [["A", 0], ["B", .5]],          dmg: 14, clip: "MuayThai_Jab", then: "MuayThai_Cross" },
   round:  { label: "돌려차기", notes: [["C", 0], ["C", 1]],           dmg: 18, clip: "Roundhouse" },
   hook:   { label: "훅",       notes: [["A", 0], ["A", 1]],           dmg: 12, clip: "Hook" },
-  elbow:  { label: "엘보",     notes: [["B", 0], ["B", .5], ["B", 1]], dmg: 16, clip: "Elbow" },
+  elbow:  { label: "엘보",     notes: [["B", 0, 1.5]],               dmg: 16, clip: "Elbow" },      // B held for a beat and a half
 };
 const POOLS = [["jab", "cross", "teep", "knee", "guard"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "round", "guard"], ["cross", "teep", "knee", "guard", "onetwo", "round", "hook", "elbow", "guard", "elbow", "round", "guard"]];
 const KIND = { A: "h", B: "h", C: "f", D: "f", E: "e" };
@@ -339,9 +351,10 @@ function addBar(countIn) {
     const lvl = G.done < 3 ? 0 : G.done < 8 ? 1 : 2, pool = POOLS[lvl];
     let key = pool[Math.floor(Math.random() * pool.length)]; if (key === G.lastKey && Math.random() < .6) key = pool[Math.floor(Math.random() * pool.length)];
     G.lastKey = key; bar.pat = PAT[key]; bar.key = key; bar.beats = BEATS[key];
-    bar.notes = bar.pat.notes.map(([L, b]) => ({ L, t: bar.t + b * spb, st: 0 }));
+    bar.notes = bar.pat.notes.map(([L, b, h]) => ({ L, t: bar.t + b * spb, st: 0, end: h ? bar.t + (b + h) * spb : 0 }));
     let prev = null;
     for (const n of bar.notes) { const e = document.createElement("div"); e.className = "note " + KIND[n.L]; e.textContent = n.L; lane.append(e); n.el = e; bar.els.push(e);
+      if (n.end) { e.classList.add("hold"); e.style.width = (36 + (n.end - n.t) * PX) + "px"; const f = document.createElement("b"); e.prepend(f); n.fill = f; }
       if (prev && n.t - prev.t > spb * .75) { const tie = document.createElement("div"); tie.className = "tie"; lane.append(tie); bar.els.push(tie); bar.tie = { el: tie, a: prev, b: n }; }      // a long beat between: drawn as a little tie
       prev = n; }
     if (bar.pat.guard) bar.atk = bar.notes[0].t;
@@ -352,19 +365,34 @@ function addBar(countIn) {
   if (countIn) bar.count = true;
   G.bars.push(bar); G.next = bar.t + bar.beats * spb; G.beat += bar.beats;
 }
-function press(L) {
-  const b = root.querySelector(`.panel button[data-k=${L}]`); if (b) { b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 110); }
+function padDown(L) { const b = root.querySelector(`.panel button[data-k=${L}]`); if (!b) return; b.classList.add("down");
+  const r = document.createElement("i"); r.className = "rip"; b.append(r); setTimeout(() => r.remove(), 360);
+  try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
+function padUp(L) { const b = root.querySelector(`.panel button[data-k=${L}]`); if (b) b.classList.remove("down"); }
+function padGood(L) { const b = root.querySelector(`.panel button[data-k=${L}]`); if (!b) return; b.classList.remove("good"); void b.offsetWidth; b.classList.add("good"); }
+function press(L, auto) {
+  if (auto) { padDown(L); setTimeout(() => padUp(L), 90); }
   if (!G || G.over || me.down) return;
   const t = now(); let best = null;
   for (const bar of G.bars) for (const n of bar.notes) if (!n.st && Math.abs(n.t - t) < WIN_G && (!best || Math.abs(n.t - t) < Math.abs(best.n.t - t))) best = { n, bar };
   if (!best) { tick(); return; }      // a tap with nothing near it just sounds
   const { n, bar } = best;
   if (n.L !== L) return miss(n, bar, "틀렸어!");
-  const d = Math.abs(n.t - t); n.st = 1; n.el.classList.add("hit"); G.combo += 1; G.best = Math.max(G.best, G.combo); hud();
-  judge(d < WIN_P ? "퍼펙트!" : "굿", d < WIN_P ? "p" : "g"); ring();
-  if (L === "E") play("blk"); else SND.thon(t);
+  const d = Math.abs(n.t - t); judge(d < WIN_P ? "퍼펙트!" : "굿", d < WIN_P ? "p" : "g"); ring(); padGood(L);
+  if (n.end) { n.st = 3; n.el.classList.add("holding"); charge(n); return; }      // a long note: keep holding till its end
+  noteDone(n, bar);
+  if (L === "E") play("blk"); else { SND.thon(t); osc(t, 180, .07, .5, "sine", 90); }
+}
+function noteDone(n, bar) {
+  n.st = 1; n.el.classList.add("hit"); G.combo += 1; G.best = Math.max(G.best, G.combo); hud();
   if (bar.notes.every(x => x.st === 1)) landed(bar);
 }
+function release(L) {
+  if (!G || G.over) return;
+  for (const bar of G.bars) for (const n of bar.notes) if (n.st === 3 && n.L === L) {
+    if (now() >= n.end - .12) { padGood(L); noteDone(n, bar); } else { n.st = -1; n.el.classList.remove("holding"); n.el.classList.add("miss"); miss(n, bar, "너무 빨리 뗐어!"); } }
+}
+function charge(n) { if (!ac) return; const t = now(), d = Math.max(.1, n.end - t); osc(t, 220, d, .12, "sawtooth", 660); }      // a rising hum while it is held
 function tick() { if (ac) osc(now(), 900, .04, .08, "square"); }
 function ring() { const r = $("ring"); r.classList.add("flash"); setTimeout(() => r.classList.remove("flash"), 90); }
 function judge(txt, cls) { const j = $("judge"); j.textContent = txt; j.className = "judge " + cls; clearTimeout(judge.t); judge.t = setTimeout(() => { j.textContent = ""; }, 450); }
@@ -430,9 +458,13 @@ function pop(f, txt, cls) {
   const el = document.createElement("div"); el.className = "fx " + (cls || ""); el.textContent = txt;
   el.style.left = ((p.x + 1) / 2 * stage.clientWidth) + "px"; el.style.top = ((1 - p.y) / 2 * stage.clientHeight) + "px"; $("app").append(el); setTimeout(() => el.remove(), 850);
 }
-root.querySelectorAll(".panel button").forEach(b => b.addEventListener("pointerdown", (e) => { e.preventDefault(); press(b.dataset.k); }));
+root.querySelectorAll(".panel button").forEach(b => { const L = b.dataset.k;
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} padDown(L); press(L); });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => { if (!b.classList.contains("down")) return; padUp(L); release(L); });
+  b.addEventListener("contextmenu", (e) => e.preventDefault()); });
 const KEYS = { a: "A", b: "B", c: "C", d: "D", e: "E", f: "A", j: "B", v: "C", n: "D", " ": "E" };
-addEventListener("keydown", (e) => { if (!shown || e.repeat) return; const L = KEYS[e.key.toLowerCase()]; if (!L) return; e.preventDefault(); press(L); });
+addEventListener("keydown", (e) => { if (!shown || e.repeat) return; const L = KEYS[e.key.toLowerCase()]; if (!L) return; e.preventDefault(); padDown(L); press(L); });
+addEventListener("keyup", (e) => { if (!shown) return; const L = KEYS[e.key.toLowerCase()]; if (!L) return; padUp(L); release(L); });
 $("go").addEventListener("click", () => { sfx("select"); start(); });
 $("again").addEventListener("click", () => { sfx("select"); start(); });
 $("again2").addEventListener("click", () => { sfx("select"); start(); });
@@ -445,8 +477,11 @@ function chart() {
   const W = lane.clientWidth;
   for (const bar of G.bars) {
     bar.line.style.transform = `translateX(${HITX + (bar.t - t) * PX}px)`;
-    for (const n of bar.notes) { if (n.st === -2) continue; if (n.st !== 1) n.el.style.transform = `translateX(${HITX + (n.t - t) * PX}px)`;
-      if (G.auto && !n.st && t > n.t - .05) press(n.L);      // test autoplay
+    for (const n of bar.notes) { if (n.st === -2) continue;
+      if (n.st === 3) { const u = Math.min(1, (t - n.t) / (n.end - n.t)); n.el.style.transform = `translateX(${HITX}px)`; n.el.style.width = (36 + Math.max(0, n.end - t) * PX) + "px"; n.fill.style.width = "100%";
+        if (t >= n.end) { n.el.classList.remove("holding"); padGood(n.L); noteDone(n, bar); osc(t, 180, .07, .5, "sine", 90); } continue; }      // held: it shrinks into the ring
+      if (n.st !== 1) n.el.style.transform = `translateX(${HITX + (n.t - t) * PX}px)`;
+      if (G.auto && !n.st && t > n.t - .05) press(n.L, true);      // test autoplay
       if (!n.st && t > n.t + WIN_G) miss(n, bar); }
     if (bar.tie) { const a = HITX + (bar.tie.a.t - t) * PX, b = HITX + (bar.tie.b.t - t) * PX; bar.tie.el.style.left = a + "px"; bar.tie.el.style.width = Math.max(0, b - a) + "px"; }
     if (bar.atk && !bar.atkGo) { if (!bar.atkK) bar.atkK = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee", "Roundhouse"][Math.floor(Math.random() * 6)];
