@@ -39,6 +39,17 @@ root.innerHTML = `<style>
 
 .lane .ring { position: absolute; left: 38px; bottom: 34px; width: 44px; height: 44px; margin: 0 0 -22px -22px; background: rgba(251,248,241,.9); border: 3px solid var(--ink); border-radius: 50%; box-sizing: border-box; }
 .lane .ring.f { left: auto; right: 38px; margin: 0 -22px -22px 0; }
+.lane .ring { scale: var(--bop, 1); transition: box-shadow .25s, background .25s; }
+.lane .ring.flash { transition: none; box-shadow: 0 0 0 9px rgba(255,211,77,.5), 0 0 26px #ffd34d; background: #ffd34d !important; }
+.tname { position: absolute; left: 0; top: 0; transform: translateX(-50%); padding: 3px 10px 2px; background: rgba(43,36,30,.82); color: #ffe27a; font-size: 14px; white-space: nowrap; letter-spacing: 1px; transition: opacity .15s; }
+.fvbar { position: absolute; z-index: 3; left: 64px; right: 12px; top: 44px; height: 7px; background: rgba(20,12,6,.55); border: 1px solid rgba(0,0,0,.6); } .fvbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb300, #ffe27a); transition: width .15s; }
+#app.fever .fvbar i { background: linear-gradient(90deg, #ff5a36, #ffd34d, #ff5a36); background-size: 200% 100%; animation: fvRun .6s linear infinite; }
+@keyframes fvRun { to { background-position: -200% 0; } }
+#app.fever::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 50px 10px rgba(255,170,30,.4); animation: fvGlow .42s ease-in-out infinite alternate; }
+@keyframes fvGlow { to { box-shadow: inset 0 0 70px 18px rgba(255,90,40,.45); } }
+#app.fever .lane .col { background: linear-gradient(rgba(255,211,77,0), rgba(255,211,77,.35) 50%, rgba(255,190,60,.7)); }
+.shout { position: absolute; z-index: 4; left: 50%; top: 30%; transform: translate(-50%, -50%); font-size: 44px; color: #ffe27a; white-space: nowrap; pointer-events: none; text-shadow: 0 4px 0 #7a2b00, 0 0 18px rgba(255,120,20,.8); animation: shout .95s cubic-bezier(.22,1,.36,1) forwards; }
+@keyframes shout { 0% { scale: .3; opacity: 0; rotate: -8deg; } 18% { scale: 1.25; opacity: 1; rotate: 3deg; } 32% { scale: 1; rotate: -2deg; } 80% { opacity: 1; } 100% { opacity: 0; scale: 1.1; } }
 .lane .ring.flash { background: rgba(227,165,53,.45); }
 .note { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.4);
   border: 2px solid rgba(0,0,0,.55); box-sizing: border-box; will-change: transform; }
@@ -115,6 +126,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="flash" id="flash"></div>
   <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
   <div class="hud"><div class="hearts" id="hearts"><b>나</b><i>♥</i><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div><div class="combo" id="combo">0</div><div class="hp"><b>챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
+  <div class="fvbar" aria-hidden="true"><i id="fv"></i></div>
   <div class="lane" id="lane" aria-hidden="true"><div class="col l"></div><div class="col r"></div><div class="ring" id="ring"></div><div class="ring f" id="ringF"></div></div>
   <div class="judge" id="judge"></div>
   <div class="move" id="move"></div>
@@ -195,7 +207,7 @@ function fighter(sc, clips, x, yaw, tall) {
   sc.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
   const mixer = new T.AnimationMixer(sc), A = {}; for (const c of clips) A[c.name] = mixer.clipAction(c);
   const guard = A.Boxing_Guard || A.Idle; guard.play();
-  const f = { base, tilt, turn, yaw0: yaw, xHome: x, pose: 0, down: 0, ln: -1, lnD: 1, B: bonesOf(sc), sc, mixer, A, guard, cur: guard, x0: x, push: 0, fall: 0, shadow: floorShadow(x), dir: Math.sign(-x) };
+  const f = { base, tilt, turn, yaw0: yaw, xHome: x, pose: 0, down: 0, ln: -1, hop: -1, lnD: 1, B: bonesOf(sc), sc, mixer, A, guard, cur: guard, x0: x, push: 0, fall: 0, shadow: floorShadow(x), dir: Math.sign(-x) };
   mixer.addEventListener("finished", (e) => { if (e.action !== f.cur) return; f.guard.reset().play(); f.guard.crossFadeFrom(e.action, .2, false); f.cur = f.guard; });
   return f;
 }
@@ -275,10 +287,26 @@ function extraMoves(guardClip, B) {
       UpperArm_L: [[0, z], [.12, [0, .3, 1.45]], [.3, [0, -.9, 1.45]], [.55, [0, -.4, .8]], [.7, z]],
       Forearm_L: [[0, z], [.12, [0, 1.1, 0]], [.3, [0, 1.1, 0]], [.55, [0, .5, 0]], [.7, z]],
     }),
-    makeMove("Elbow", .62, guardClip, B, {      // right elbow: arm folded tight, elbow raised and slashed across
-      Spine: [[0, z], [.1, [0, -.25, 0]], [.28, [0, .6, 0]], [.48, [0, .25, 0]], [.62, z]],
-      UpperArm_R: [[0, z], [.1, [0, -.2, -1.1]], [.28, [-.4, .7, -1.5]], [.48, [-.2, .35, -.9]], [.62, z]],
-      Forearm_R: [[0, z], [.1, [0, -1.4, 0]], [.28, [0, -1.4, 0]], [.48, [0, -.8, 0]], [.62, z]],
+    makeMove("Elbow", .62, guardClip, B, {      // lead elbow: arm folded tight, elbow lifted high and slashed down across, the body driving in behind it
+      Spine: [[0, z], [.1, [-.1, .35, 0]], [.28, [.35, -.75, 0]], [.48, [.2, -.3, 0]], [.62, z]],
+      UpperArm_L: [[0, z], [.1, [-.3, .3, 1.5]], [.28, [-.9, -.9, 1.7]], [.48, [-.4, -.4, 1]], [.62, z]],
+      Forearm_L: [[0, z], [.1, [0, 1.6, 0]], [.28, [0, 1.6, 0]], [.48, [0, .9, 0]], [.62, z]],
+      Thigh_L: [[0, z], [.28, [-.35, 0, 0]], [.62, z]], Shin_L: [[0, z], [.28, [.35, 0, 0]], [.62, z]],
+    }),
+    makeMove("Uppercut", .66, guardClip, B, {      // uppercut: a deep dip at the knees, then the whole body springs up behind the glove
+      Spine: [[0, z], [.14, [.45, -.5, 0]], [.3, [-.4, .95, 0]], [.5, [-.15, .4, 0]], [.66, z]],
+      UpperArm_R: [[0, z], [.14, [.9, 0, -.2]], [.3, [-1.9, .3, -.5]], [.5, [-1.1, .1, -.2]], [.66, z]],
+      Forearm_R: [[0, z], [.14, [0, -.8, 0]], [.3, [0, -1.2, 0]], [.5, [0, -.9, 0]], [.66, z]],
+      UpperArm_L: [[0, z], [.3, [.5, 0, .3]], [.66, z]],
+      Thigh_L: [[0, z], [.14, [-.6, 0, 0]], [.3, z], [.66, z]], Shin_L: [[0, z], [.14, [1, 0, 0]], [.3, z], [.66, z]],
+      Thigh_R: [[0, z], [.14, [-.6, 0, 0]], [.3, z], [.66, z]], Shin_R: [[0, z], [.14, [1, 0, 0]], [.3, z], [.66, z]],
+    }),
+    makeMove("FlyKnee", .7, guardClip, B, {      // flying knee: both arms pull down, the right knee drives up and through
+      Spine: [[0, z], [.12, [.2, 0, 0]], [.31, [-.3, 0, 0]], [.5, [-.1, 0, 0]], [.7, z]],
+      Thigh_R: [[0, z], [.12, [.2, 0, 0]], [.31, [-1.7, 0, 0]], [.5, [-1.1, 0, 0]], [.7, z]],
+      Shin_R: [[0, z], [.12, [.6, 0, 0]], [.31, [2.1, 0, 0]], [.5, [1.4, 0, 0]], [.7, z]],
+      Thigh_L: [[0, z], [.31, [.45, 0, 0]], [.7, z]], Shin_L: [[0, z], [.31, [.7, 0, 0]], [.7, z]],
+      UpperArm_L: [[0, z], [.12, [-.9, 0, 0]], [.31, [.3, 0, 0]], [.7, z]], UpperArm_R: [[0, z], [.12, [-.9, 0, 0]], [.31, [.3, 0, 0]], [.7, z]],
     }),
     makeMove("Block", .55, guardClip, B, {      // covering up: gloves tight to the face, chin down, leaning away
       Spine: [[0, z], [.07, [-.22, 0, 0]], [.32, [-.22, 0, 0]], [.55, z]],
@@ -301,20 +329,22 @@ function extraMoves(guardClip, B) {
 }
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
-const HPMAX = 190, LIVES = 5;
-const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, elbow: 3 };
+const HPMAX = 420, LIVES = 5;
+const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, upper: 3, elbow: 2, fknee: 2 };
 const PAT = {
-  jab:    { label: "잽",       notes: [["A", 0]],                     dmg: 7,  clip: "MuayThai_Jab" },
-  cross:  { label: "크로스",   notes: [["B", 0]],                     dmg: 9,  clip: "MuayThai_Cross" },
-  teep:   { label: "앞차기",   notes: [["C", 0]],                     dmg: 10, clip: "MuayThai_Front_Kick" },
-  knee:   { label: "니킥",     notes: [["D", 0]],                     dmg: 12, clip: "MuayThai_Knee" },
-  guard:  { label: "막았다!",  notes: [["E", 0]],                     guard: true },
-  onetwo: { label: "원투",     notes: [["A", 0], ["B", .5]],          dmg: 14, clip: "MuayThai_Jab", then: "MuayThai_Cross" },
-  round:  { label: "돌려차기", notes: [["C", 0], ["C", 1]],           dmg: 18, clip: "Roundhouse" },
-  hook:   { label: "훅",       notes: [["A", 0], ["A", 1]],           dmg: 12, clip: "Hook" },
-  elbow:  { label: "엘보",     notes: [["B", 0, 1.5]],               dmg: 16, clip: "Elbow" },      // B held for a beat and a half
+  jab:    { label: "잽",         notes: [["A", 0]],            dmg: 7,  clip: "MuayThai_Jab" },
+  cross:  { label: "크로스",     notes: [["B", 0]],            dmg: 9,  clip: "MuayThai_Cross" },
+  teep:   { label: "앞차기",     notes: [["C", 0]],            dmg: 10, clip: "MuayThai_Front_Kick" },
+  knee:   { label: "니킥",       notes: [["D", 0]],            dmg: 12, clip: "MuayThai_Knee" },
+  guard:  { label: "막았다!",    notes: [["E", 0]],            guard: true },
+  onetwo: { label: "원투",       notes: [["A", 0], ["B", .5]], dmg: 14, clip: "MuayThai_Jab", then: "MuayThai_Cross" },
+  hook:   { label: "훅",         notes: [["A", 0], ["A", 1]],  dmg: 14, clip: "Hook" },
+  upper:  { label: "어퍼컷",     notes: [["B", 0], ["B", 1]],  dmg: 16, clip: "Uppercut", hop: .16 },
+  elbow:  { label: "엘보",       notes: [["A", 0], ["B", 0]],  dmg: 20, clip: "Elbow", chord: true },      // both hands at once
+  fknee:  { label: "플라잉 니킥", notes: [["C", 0], ["D", 0]],  dmg: 24, clip: "FlyKnee", chord: true, hop: .38 },      // both feet at once
+  round:  { label: "돌려차기",   notes: [["C", 0, 1.5]],       dmg: 20, clip: "Roundhouse" },      // left foot held for a beat and a half
 };
-const POOLS = [["jab", "cross", "teep", "knee", "guard"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "round", "guard"], ["cross", "teep", "knee", "guard", "onetwo", "round", "hook", "elbow", "guard", "elbow", "round", "guard"]];
+const POOLS = [["jab", "cross", "teep", "knee", "guard", "onetwo"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "hook", "elbow", "elbow", "upper", "guard"], ["cross", "knee", "guard", "onetwo", "hook", "upper", "elbow", "elbow", "fknee", "fknee", "round", "round", "guard"]];
 const KIND = { A: "h", B: "h", C: "f", D: "f", E: "e" };
 const WIN_P = .085, WIN_G = .21, PX = 300, SIDE = { A: -1, C: -1, B: 1, D: 1, E: 0 };      // seconds either side for 퍼펙트 / 굿; lane speed in px per second
 
@@ -370,9 +400,10 @@ function hud() {
 }
 function start() {
   stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio();
-  for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
+  for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
   const t0 = now() + .4;
-  G = { hp: HPMAX, lives: LIVES, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: 100, over: false, t0 };
+  G = { hp: HPMAX, lives: LIVES, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: 100, over: false, t0, bt: [], fv: 0, fever: 0 };
+  $("app").classList.remove("fever"); gauge();
   hud(); face("calm"); beltOn(false);
   addBar(true);      // a bar to count in
 }
@@ -380,8 +411,9 @@ function start() {
 function addBar(countIn) {
   const spb = 60 / G.bpm, bar = { t: G.next, spb, notes: [], els: [], pat: null, state: "wait", beats: countIn ? 4 : 2 };
   if (!countIn && !G.rest) {
-    const lvl = G.done < 3 ? 0 : G.done < 8 ? 1 : 2, pool = POOLS[lvl];
+    const lvl = G.done < 3 ? 0 : G.done < 7 ? 1 : 2, pool = POOLS[lvl];
     let key = pool[Math.floor(Math.random() * pool.length)]; if (key === G.lastKey && Math.random() < .6) key = pool[Math.floor(Math.random() * pool.length)];
+    if (G.force) key = G.force;      // test: one technique over and over
     G.lastKey = key; bar.pat = PAT[key]; bar.key = key; bar.beats = BEATS[key];
     bar.notes = bar.pat.notes.map(([L, b, h]) => ({ L, t: bar.t + b * spb, st: 0, end: h ? bar.t + (b + h) * spb : 0 }));
     let prev = null;
@@ -390,10 +422,11 @@ function addBar(countIn) {
       if (prev && n.t - prev.t > spb * .75) { const tie = document.createElement("div"); tie.className = "tie"; lane.append(tie); bar.els.push(tie); bar.tie = { el: tie, a: prev, b: n }; }      // a long beat between: drawn as a little tie
       prev = n; }
     if (bar.pat.guard) bar.atk = bar.notes[0].t;
+    if (bar.notes.length > 1 || bar.notes[0].end) { const tn = document.createElement("div"); tn.className = "tname"; tn.textContent = bar.pat.label; lane.append(tn); bar.els.push(tn); bar.tn = tn; }      // a technique: its name comes down with its notes
   }
   if (G.rest) { bar.beats = 4; G.rest = false; }
   const line = document.createElement("div"); line.className = "bar"; lane.append(line); bar.els.push(line); bar.line = line;
-  for (let i = 0; i < bar.beats; i++) { const t = bar.t + i * spb, k = G.beat + i; (k % 2 ? SND.thon : SND.glong)(t, k % 4 ? .7 : 1); (k % 2 ? SND.ching : SND.chap)(t); SND.chap(t + spb / 2); sarama(t, spb); }      // glong on 1 and 3, ching on 2 and 4
+  for (let i = 0; i < bar.beats; i++) { const t = bar.t + i * spb, k = G.beat + i; (k % 2 ? SND.thon : SND.glong)(t, k % 4 ? .7 : 1); (k % 2 ? SND.ching : SND.chap)(t); SND.chap(t + spb / 2); sarama(t, spb); G.bt.push(t); }      // glong on 1 and 3, ching on 2 and 4
   if (countIn) bar.count = true;
   G.bars.push(bar); G.next = bar.t + bar.beats * spb; G.beat += bar.beats;
 }
@@ -405,7 +438,7 @@ function padGood(L) { const b = root.querySelector(`.panel button[data-k=${L}]`)
 /* every press throws something right away; on a note it lands, off the beat he just takes it on his gloves */
 const QUICK = { A: "MuayThai_Jab", B: "MuayThai_Cross", C: "MuayThai_Front_Kick", D: "MuayThai_Knee" }, NOTE_DMG = { A: 6, B: 7, C: 8, D: 9 }, LEAD = .07;
 function snap(f, name, ts = 1.45) {      // the strike starts just short of contact, so it lands with the press
-  const a = f.A[name]; if (!a) return; strike(f, name, ts); a.time = Math.max(0, a.getClip().duration * .44 - LEAD * ts); f.ln = .3; f.lnD = .32;
+  const a = f.A[name]; if (!a) return; strike(f, name, ts); a.time = Math.max(0, a.getClip().duration * .44 - LEAD * ts); f.ln = .3; f.lnD = .32; f.lnA = .2;
 }
 function press(L, auto) {
   if (auto) { padDown(L); setTimeout(() => padUp(L), 90); }
@@ -425,15 +458,19 @@ function swing(L) {
 }
 function impact(dm, perfect, big) {
   if (!G || G.over) return;
+  if (G.fever) dm = Math.round(dm * 1.5);
   G.hp -= dm; hud(); hit(him, "-" + dm); strike(him, "Hit", 1.1); faceFor("strain", .5); play(big ? "boom" : "hit"); if (perfect) SND.ching(now());
   if (big) { shake = .45; freeze = .15; try { navigator.vibrate && navigator.vibrate([20, 30, 40]); } catch (e) {} }
-  if (G.hp <= 0) win();
+  if (G.hp <= 0) { freeze = .55; shake = .6; shout("K.O!!"); cheer(); win(); }
 }
 function noteDone(n, bar, perfect) {
   n.st = 1; n.el.classList.add("hit"); G.combo += 1; G.best = Math.max(G.best, G.combo); hud();
+  osc(now(), PI[G.combo % PI.length] / 2, .1, .22, "triangle");      // each hit rings a step up the tune's own scale
+  if (!G.fever) { G.fv = Math.min(1, G.fv + (perfect ? .075 : .05)); if (G.fv >= 1) feverOn(); gauge(); }
+  if (G.combo % 10 === 0) { shout(G.combo + " 콤보!"); cheer(); }
   const last = bar.notes.every(x => x.st === 1), fin = last && (bar.notes.length > 1 || !!n.end);      // the note that finishes a combo throws the combo's own move
   if (n.L === "E") strike(me, "Block", 1.4);
-  else if (!fin) { snap(me, QUICK[n.L]); later(LEAD * 1000, () => impact(NOTE_DMG[n.L] + (perfect ? 2 : 0), perfect)); }
+  else if (!fin && !bar.pat.chord) { snap(me, QUICK[n.L]); later(LEAD * 1000, () => impact(NOTE_DMG[n.L] + (perfect ? 2 : 0), perfect)); }
   if (last) landed(bar, fin);
 }
 function release(L) {
@@ -441,6 +478,12 @@ function release(L) {
   for (const bar of G.bars) for (const n of bar.notes) if (n.st === 3 && n.L === L) {
     if (now() >= n.end - .22) { padGood(L); noteDone(n, bar, true); } else { n.st = -1; n.el.classList.remove("holding"); n.el.classList.add("miss"); miss(n, bar, "너무 빨리 뗐어!"); } }
 }
+/* fever: a full gauge sets the gym alight for a while: harder hits, louder drums */
+function gauge() { $("fv").style.width = (G.fever ? 100 : G.fv * 100) + "%"; }
+function feverOn() { G.fever = now() + 9; $("app").classList.add("fever"); shout("피버!!"); cheer(); gauge(); }
+function feverOff() { G.fever = 0; G.fv = 0; $("app").classList.remove("fever"); gauge(); }
+function shout(txt) { const el = document.createElement("div"); el.className = "shout"; el.textContent = txt; $("app").append(el); setTimeout(() => el.remove(), 1000); }
+function cheer() { if (!ac) return; const t = now(); hiss(t, 1.1, 1400, .5, .4); hiss(t + .05, .9, 2600, .3, .6); for (let i = 0; i < 3; i++) osc(t + i * .07, PI[3 + i * 2], .25, .12, "triangle"); }
 function charge(n) { if (!ac) return; const t = now(), d = Math.max(.1, n.end - t); osc(t, 220, d, .12, "sawtooth", 660); }      // a rising hum while it is held
 function tick() { if (ac) osc(now(), 900, .04, .08, "square"); }
 function ring(L) { const rs = L === "E" ? [$("ring"), $("ringF")] : [$(SIDE[L] > 0 ? "ringF" : "ring")]; for (const r of rs) flashRing(r); }
@@ -450,7 +493,7 @@ function moveText(txt, bad) { const m = $("move"); m.textContent = txt; m.classN
 function miss(n, bar, why) {
   if (bar.state !== "wait") return; bar.state = "fail";
   bar.notes.forEach(x => { if (!x.st) { x.st = -1; x.el.classList.add("miss"); } });
-  G.combo = 0; hud(); judge(why || "미스", "m");
+  G.combo = 0; hud(); judge(why || "미스", "m"); if (!G.fever) { G.fv = Math.max(0, G.fv - .2); gauge(); }
   if (bar.pat && bar.pat.guard) { later(Math.max(0, (bar.atk - now()) * 1000), () => { if (G && !G.over) ouch(); }); return; }      // his strike was already coming
   counter(.05);
 }
@@ -458,7 +501,7 @@ function landed(bar, fin) {
   bar.state = "ok"; G.done += 1; const p = bar.pat;
   if (p.guard) { moveText("막았다!"); later(Math.max(0, (bar.atk - now()) * 1000), () => { me.push = .08; play("blk"); spark(him, me, true); freeze = .06; shake = .12; }); return; }
   moveText(p.label + "!");
-  if (fin) { snap(me, p.then || p.clip, 1.3); later(LEAD * 1000 + 30, () => impact(p.dmg, true, true)); }
+  if (fin) { snap(me, p.then || p.clip, 1.15); me.lnA = .4; me.lnD = .5; me.ln = .22; if (p.hop) { me.hop = .15; me.hopA = p.hop; } later(LEAD * 1000 + 30, () => impact(p.dmg, true, true)); }
 }
 /* he answers a missed note: a punch or a kick that lands */
 function counter(delay) {
@@ -471,11 +514,11 @@ function ouch() {
 }
 const knockdown = ouch;
 function lose() {
-  G.over = true; me.fall = .001; faceUntil = Infinity; face("calm");
+  G.over = true; $("app").classList.remove("fever"); me.fall = .001; faceUntil = Infinity; face("calm");
   later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `남은 체력 <b>${Math.round(Math.max(0, G.hp) / HPMAX * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 한 대 맞아요`; $("result").hidden = false; sfx("tap"); });
 }
 function win() {
-  G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; play("boom");
+  G.over = true; $("app").classList.remove("fever"); G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; play("boom");
   later(900, () => { beltOn(true); me.pose = .001; pop(me, "챔피언!", "good"); sfx("select"); });      // the belt comes off him and onto her
   let n = 1; try { n = (+localStorage.getItem("fightBelts") || 0) + 1; localStorage.setItem("fightBelts", String(n)); } catch (e) {}
   later(3200, () => { $("beltP").innerHTML = `최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${LIVES - G.lives}</b>번` + (n > 1 ? `<br>벨트 <b>${n}</b>개째` : ""); $("belt").hidden = false; sfx("select"); });
@@ -515,6 +558,8 @@ function chart() {
   const t = now();
   while (G.next < t + 3) { if (G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(128, G.bpm + 4); } addBar(false); }      // speeds up as she goes
   const W = lane.clientWidth;
+  while (G.bt.length && G.bt[0] <= t) { G.bt.shift(); bop = 1; if (G.fever) { SND.glong(t, .8); SND.chap(t + .12); SND.chap(t + .24); } }      // every beat the whole ring bounces
+  if (G.fever && t > G.fever) feverOff();
   for (const bar of G.bars) {
     const H = lane.clientHeight, HY = H - 34, X = (n) => SIDE[n.L] < 0 ? 38 : SIDE[n.L] > 0 ? W - 38 : 76, Y = (tt) => HY - Math.max(-.25, tt - t) * PX;      // left-side notes fall down the left lane, right-side ones down the right
     for (const n of bar.notes) { if (n.st === -2) continue;
@@ -525,6 +570,7 @@ function chart() {
       if (G.auto && !n.st && t > n.t - .05 && Math.random() < (G.autoP ?? 1)) press(n.L, true);      // test autoplay
       if (!n.st && t > n.t + WIN_G) miss(n, bar); }
     if (bar.tie) { const ya = Y(bar.tie.a.t), yb = Y(bar.tie.b.t); bar.tie.el.style.translate = `${X(bar.tie.a)}px ${Math.min(ya, yb)}px`; bar.tie.el.style.height = Math.abs(ya - yb) + "px"; }
+    if (bar.tn) { if (bar.state !== "wait") bar.tn.style.opacity = "0"; else bar.tn.style.translate = `${W / 2}px ${Y(bar.notes[0].t) - 50}px`; }
     if (bar.atk && !bar.atkGo) { if (!bar.atkK) bar.atkK = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee", "Roundhouse"][Math.floor(Math.random() * 6)];
       const dd = him.A[bar.atkK] ? him.A[bar.atkK].getClip().duration / 1.35 : .5;
       if (t > bar.atk - dd * .44) { bar.atkGo = true; attack(him, bar.atkK, 1.35); faceFor("fierce", dd + .3); } }      // he comes in so his strike meets her on the beat
@@ -536,7 +582,7 @@ function chart() {
 
 /* ---------- loop ---------- */
 const clock = new T.Clock();
-let shown = false, raf = 0, shake = 0, freeze = 0;
+let shown = false, raf = 0, shake = 0, freeze = 0, bop = 0;
 function frame() {
   raf = shown ? requestAnimationFrame(frame) : 0;
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
@@ -544,8 +590,9 @@ function frame() {
   if (faceUntil && t > faceUntil) { face("calm"); faceUntil = 0; }
   for (const f of [me, him]) { if (!f) continue;
     f.mixer.update(freeze > 0 ? 0 : dt);
-    f.push *= Math.pow(.02, dt); let ln = 0; if (f.ln >= 0) { f.ln += dt / f.lnD; ln = Math.sin(Math.PI * Math.min(1, f.ln * 1.15)) * .2; if (f.ln >= 1) f.ln = -1; }
-    f.base.position.x = f.x0 - f.dir * f.push + f.dir * Math.max(0, ln);      // knocked back a step, then back in
+    f.push *= Math.pow(.02, dt); let ln = 0; if (f.ln >= 0) { f.ln += dt / f.lnD; ln = Math.sin(Math.PI * Math.min(1, f.ln * 1.15)) * (f.lnA || .2); if (f.ln >= 1) f.ln = -1; }
+    f.base.position.x = f.x0 - f.dir * f.push + f.dir * Math.max(0, ln);
+    if (f.hop >= 0) { f.hop += dt / .42; f.base.position.y = Math.sin(Math.PI * Math.min(1, f.hop)) * (f.hopA || .38); if (f.hop >= 1) { f.hop = -1; f.base.position.y = 0; } }      // off the mat for the flying knee      // knocked back a step, then back in
     if (f.pose) { f.pose = Math.min(1, f.pose + dt / .8); const e = 1 - Math.pow(1 - f.pose, 3); f.turn.rotation.y = f.yaw0 + (.25 - f.yaw0) * e; f.x0 = f.xHome + (-.15 - f.xHome) * e; }      // the new champion steps up and shows the belt
     if (f.fall) { f.fall = Math.min(1, f.fall + dt / .6); const e = 1 - Math.pow(1 - f.fall, 3); f.tilt.rotation.set(-1.4 * e, 0, .25 * f.dir * e); }      // flat on the mat, back into the ring
     else if (f.down) { f.down = Math.min(1, f.down + dt / 1.9); const u = f.down, a = u < .2 ? 1 - Math.pow(1 - u / .2, 3) : u < .6 ? 1 : 1 - (u - .6) / .4 * ((u - .6) / .4) * (3 - 2 * (u - .6) / .4);
@@ -553,6 +600,7 @@ function frame() {
     f.shadow.position.x = f.base.position.x; }
   if (belt.t >= 0 && belt.her) { belt.t = Math.min(1, belt.t + dt / .7); const u = belt.t, e = u < 1 ? 1 + Math.sin(u * Math.PI * 2.5) * (1 - u) * .35 : 1; belt.her.scale.setScalar(belt.herScale * Math.min(1, u * 2.2) * e); belt.her.rotation.y = (1 - u) * 6.28; if (u >= 1) belt.t = -1; }
   freeze = Math.max(0, freeze - dt); shake = Math.max(0, shake - dt); const s = shake * .06;
+  bop = Math.max(0, bop - dt * 5); camera.zoom = 1 + bop * (G && G.fever ? .035 : .018); camera.updateProjectionMatrix(); $("lane").style.setProperty("--bop", (1 + bop * .12).toFixed(3));
   camera.position.x = (Math.random() - .5) * s; renderer.render(scene, camera); camera.position.x = 0;
 }
 return {
