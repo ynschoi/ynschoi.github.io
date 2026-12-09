@@ -189,15 +189,24 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .next em { font-style: normal; font-size: 11px; color: var(--gold); }
 .judge { top: 92px; } .move { top: 110px; }
 .note.e { height: 26px; margin-top: -13px; letter-spacing: 4px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.22), 0 0 0 2px var(--gold); }
+.rush { position: absolute; z-index: 4; left: 50%; top: 96px; transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; pointer-events: none; white-space: nowrap; }
+.rush[hidden] { display: none; }
+.rush b { font-weight: 400; font-size: 34px; color: var(--gold); text-shadow: var(--edge), 0 5px 0 #000; animation: rushB .22s steps(2) infinite; }
+.rush span { font-size: 22px; color: var(--paper); text-shadow: var(--edge); } .rush span.bump { animation: rushN .12s steps(3); }
+.rush i { display: block; width: 180px; height: 10px; background: #000; border: 2px solid #000; } .rush u { display: block; height: 100%; background: var(--gold); }
+@keyframes rushB { 50% { transform: translateY(-3px); } } @keyframes rushN { from { transform: scale(1.5); } }
+#app.rushing .panel button:not([data-k=E]) { filter: brightness(1.25); }
+.hearts i { font-size: 13px; margin-right: -1px; }
 </style>
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
   <div class="flash" id="flash"></div>
   <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
-  <div class="hud"><div class="hearts" id="hearts"><b>나</b><i>♥</i><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div><div class="combo" id="combo">0</div><div class="hp"><b>챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
+  <div class="hud"><div class="hearts" id="hearts"><b>나</b></div><div class="combo" id="combo">0</div><div class="hp"><b>챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
   <div class="fvbar" aria-hidden="true"><i id="fv"></i></div>
   <div class="lane" id="lane" aria-hidden="true"><div class="col l"></div><div class="col r"></div><div class="ring" id="ring"></div><div class="ring f" id="ringF"></div></div>
   <div class="next" id="next" hidden></div>
+  <div class="rush" id="rush" hidden><b>연타!!</b><span id="rushN">0 HIT</span><i><u id="rushT"></u></i></div>
   <div class="judge" id="judge"></div>
   <div class="move" id="move"></div>
   <div class="count" id="count" hidden></div>
@@ -399,8 +408,8 @@ function extraMoves(guardClip, B) {
 }
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
-const HPMAX = 420, LIVES = 5;
-const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, upper: 3, elbow: 2, fknee: 2 };
+const HPMAX = 600, LIVES = 8;
+const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, upper: 3, elbow: 2, fknee: 2, otk: 2, rush4: 3, kick4: 3, mix: 3, storm: 4 };
 const PAT = {
   jab:    { label: "잽",         notes: [["A", 0]],            dmg: 7,  clip: "MuayThai_Jab" },
   cross:  { label: "크로스",     notes: [["B", 0]],            dmg: 9,  clip: "MuayThai_Cross" },
@@ -412,9 +421,14 @@ const PAT = {
   upper:  { label: "어퍼컷",     notes: [["B", 0], ["B", 1]],  dmg: 16, clip: "Uppercut", hop: .16 },
   elbow:  { label: "엘보",       notes: [["A", 0], ["B", 0]],  dmg: 20, clip: "Elbow", chord: true },      // both hands at once
   fknee:  { label: "플라잉 니킥", notes: [["C", 0], ["D", 0]],  dmg: 24, clip: "FlyKnee", chord: true, hop: .38 },      // both feet at once
+  otk:    { label: "원투 니킥",   notes: [["A", 0], ["B", .5], ["D", 1]],                       dmg: 16, clip: "MuayThai_Knee" },      // strings: every note is a hit of its own, the last one throws the finisher
+  rush4:  { label: "4연타",       notes: [["A", 0], ["B", .5], ["A", 1], ["B", 1.5]],           dmg: 18, clip: "Hook" },
+  kick4:  { label: "연속 킥",     notes: [["C", 0], ["D", .5], ["C", 1], ["D", 1.5]],           dmg: 22, clip: "MuayThai_Knee" },
+  mix:    { label: "손발 콤보",   notes: [["A", 0], ["C", .5], ["B", 1], ["D", 1.5]],           dmg: 22, clip: "Roundhouse" },
+  storm:  { label: "폭풍 연타",   notes: [["A", 0], ["B", .5], ["A", 1], ["B", 1.5], ["A", 2], ["B", 2.5]], dmg: 28, clip: "Elbow" },
   round:  { label: "돌려차기",   notes: [["C", 0, 1.5]],       dmg: 20, clip: "Roundhouse" },      // left foot held for a beat and a half
 };
-const POOLS = [["jab", "cross", "teep", "knee", "guard", "onetwo"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "hook", "elbow", "elbow", "upper", "guard"], ["cross", "knee", "guard", "onetwo", "hook", "upper", "elbow", "elbow", "fknee", "fknee", "round", "round", "guard"]];
+const POOLS = [["jab", "cross", "teep", "knee", "guard", "onetwo", "otk"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "otk", "hook", "elbow", "upper", "rush4", "rush4", "kick4", "guard"], ["cross", "knee", "guard", "onetwo", "hook", "upper", "elbow", "fknee", "round", "rush4", "kick4", "mix", "mix", "storm", "storm", "guard"]];
 const KIND = { A: "h", B: "h", C: "f", D: "f", E: "e" };
 const WIN_P = .085, WIN_G = .21, PX = 300, SIDE = { A: -1, C: -1, B: 1, D: 1, E: 0 };      // seconds either side for 퍼펙트 / 굿; lane speed in px per second
 
@@ -473,14 +487,16 @@ function start() {
   for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
   const t0 = now() + .4;
   G = { hp: HPMAX, lives: LIVES, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: 100, over: false, t0, bt: [], fv: 0, fever: 0 };
-  $("app").classList.remove("fever"); gauge();
+  $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; gauge();
+  $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(LIVES);
   hud(); face("calm"); beltOn(false);
   addBar(true);      // a bar to count in
 }
 /* slots are made a little ahead: two or three beats each (four to count in, or after she goes down), the pattern on their first beats */
 function addBar(countIn) {
   const spb = 60 / G.bpm, bar = { t: G.next, spb, notes: [], els: [], pat: null, state: "wait", beats: countIn ? 4 : 2 };
-  if (!countIn && !G.rest) {
+  if (!countIn && !G.rest && G.rushQ) { G.rushQ = false; bar.rush = true; bar.beats = 8; }      // he is reeling: eight beats with no notes at all, just hit him as fast as she can
+  else if (!countIn && !G.rest) {
     const lvl = G.done < 3 ? 0 : G.done < 7 ? 1 : 2, pool = POOLS[lvl];
     let key = pool[Math.floor(Math.random() * pool.length)]; if (key === G.lastKey && Math.random() < .6) key = pool[Math.floor(Math.random() * pool.length)];
     if (G.force) key = G.force;      // test: one technique over and over
@@ -515,11 +531,26 @@ function press(L, auto) {
   if (!G || G.over || me.fall) return;
   const t = now(); let best = null;
   for (const bar of G.bars) for (const n of bar.notes) if (!n.st && n.L === L && Math.abs(n.t - t) < WIN_G && (!best || Math.abs(n.t - t) < Math.abs(best.n.t - t))) best = { n, bar };
-  if (!best) return swing(L);
+  if (!best) return G.rush && t < G.rush.end ? rushHit(L) : swing(L);
   const { n, bar } = best, perfect = Math.abs(n.t - t) < WIN_P;
   judge(perfect ? "퍼펙트!" : "굿", perfect ? "p" : "g"); ring(L); padGood(L);
   if (n.end) { n.st = 3; n.el.classList.add("holding"); charge(n); strike(me, "Block", .9); return; }      // a long note: she coils up while it is held
   noteDone(n, bar, perfect);
+}
+/* 연타 찬스: every press is a hit. the more she lands, the harder the last one */
+function rushOn(bar) { bar.on = true; G.rush = { t0: now(), end: bar.t + (bar.beats - 1.5) * bar.spb, n: 0 }; $("app").classList.add("rushing"); $("rush").hidden = false; $("rushN").textContent = "0 HIT"; shout("연타 찬스!"); cheer(); faceFor("strain", 4); strike(him, "Hit", .7); }
+function rushHit(L) {
+  const r = G.rush; r.n += 1; const k = QUICK[L] ? L : r.n % 2 ? "A" : "B"; padGood(L); ring(k);
+  snap(me, QUICK[k], 2); me.lnA = .12;
+  G.hp = Math.max(1, G.hp - 3); G.combo += 1; G.best = Math.max(G.best, G.combo); hud();
+  spark(me, him); him.push = .06; if (r.n % 2) strike(him, "Hit", 1.6); shake = Math.max(shake, .14); freeze = .025;
+  hiss(now(), .06, 1200 + r.n * 40, .5, .8); osc(now(), 150 + Math.min(r.n, 30) * 14, .07, .3, "square", 90);
+  const el = $("rushN"); el.textContent = r.n + " HIT"; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+  try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+}
+function rushOff() {
+  const r = G.rush; G.rush = null; $("app").classList.remove("rushing"); $("rush").hidden = true; if (!r.n) return;
+  moveText(r.n + " HIT 피니시!"); snap(me, "Elbow", 1.15); me.lnA = .4; me.lnD = .5; me.ln = .22; later(LEAD * 1000 + 30, () => impact(8 + Math.min(40, r.n * 2), true, true));
 }
 function swing(L) {
   if (L === "E") { strike(me, "Block", 1.6); osc(now(), 300, .05, .2, "triangle", 200); return; }
@@ -529,7 +560,8 @@ function swing(L) {
 function impact(dm, perfect, big) {
   if (!G || G.over) return;
   if (G.fever) dm = Math.round(dm * 1.5);
-  G.hp -= dm; hud(); hit(him, "-" + dm); strike(him, "Hit", 1.1); faceFor("strain", .5); play(big ? "boom" : "hit"); if (perfect) SND.ching(now());
+  const h0 = G.hp; G.hp -= dm; for (const f of [2 / 3, 1 / 3]) if (h0 > HPMAX * f && G.hp <= HPMAX * f && G.hp > 0) G.rushQ = true;
+  hud(); hit(him, "-" + dm); strike(him, "Hit", 1.1); faceFor("strain", .5); play(big ? "boom" : "hit"); if (perfect) SND.ching(now());
   if (big) { shake = .45; freeze = .15; try { navigator.vibrate && navigator.vibrate([20, 30, 40]); } catch (e) {} }
   if (G.hp <= 0) { freeze = .55; shake = .6; shout("K.O!!"); cheer(); win(); }
 }
@@ -538,6 +570,7 @@ function noteDone(n, bar, perfect) {
   osc(now(), PI[G.combo % PI.length] / 2, .1, .22, "triangle");      // each hit rings a step up the tune's own scale
   if (!G.fever) { G.fv = Math.min(1, G.fv + (perfect ? .075 : .05)); if (G.fv >= 1) feverOn(); gauge(); }
   if (G.combo % 10 === 0) { shout(G.combo + " 콤보!"); cheer(); }
+  if (G.combo % 15 === 0 && G.lives < LIVES) { G.lives += 1; hud(); pop(me, "♥+1", "good"); }      // a long run earns a heart back
   const last = bar.notes.every(x => x.st === 1), fin = last && (bar.notes.length > 1 || !!n.end);      // the note that finishes a combo throws the combo's own move
   if (n.L === "E") strike(me, "Block", 1.4);
   else if (!fin && !bar.pat.chord) { snap(me, QUICK[n.L]); later(LEAD * 1000, () => impact(NOTE_DMG[n.L] + (perfect ? 2 : 0), perfect)); }
@@ -584,11 +617,11 @@ function ouch() {
 }
 const knockdown = ouch;
 function lose() {
-  G.over = true; $("app").classList.remove("fever"); me.fall = .001; faceUntil = Infinity; face("calm");
+  G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; me.fall = .001; faceUntil = Infinity; face("calm");
   later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `남은 체력 <b>${Math.round(Math.max(0, G.hp) / HPMAX * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 한 대 맞아요`; $("result").hidden = false; sfx("tap"); });
 }
 function win() {
-  G.over = true; $("app").classList.remove("fever"); G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; play("boom");
+  G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; play("boom");
   later(900, () => { beltOn(true); me.pose = .001; pop(me, "챔피언!", "good"); sfx("select"); });      // the belt comes off him and onto her
   let n = 1; try { n = (+localStorage.getItem("fightBelts") || 0) + 1; localStorage.setItem("fightBelts", String(n)); } catch (e) {}
   later(3200, () => { $("beltP").innerHTML = `최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${LIVES - G.lives}</b>번` + (n > 1 ? `<br>벨트 <b>${n}</b>개째` : ""); $("belt").hidden = false; sfx("select"); });
@@ -639,6 +672,8 @@ function chart() {
         else n.el.style.translate = `${X(n)}px ${n.end ? y - (n.end - n.t) * PX : y}px`; }
       if (G.auto && !n.st && t > n.t - .05 && Math.random() < (G.autoP ?? 1)) press(n.L, true);      // test autoplay
       if (!n.st && t > n.t + WIN_G) miss(n, bar); }
+    if (bar.rush) { if (!bar.on && t >= bar.t - .1) rushOn(bar);
+      if (G.rush && bar.on) { $("rushT").style.width = Math.max(0, (G.rush.end - t) / (G.rush.end - G.rush.t0) * 100) + "%"; if (G.auto && t - (G.rush.last || 0) > .11) { G.rush.last = t; press(G.rush.n % 2 ? "B" : "A", true); } if (t >= G.rush.end) rushOff(); } }
     if (bar.tie) { const ya = Y(bar.tie.a.t), yb = Y(bar.tie.b.t); bar.tie.el.style.translate = `${X(bar.tie.a)}px ${Math.min(ya, yb)}px`; bar.tie.el.style.height = Math.abs(ya - yb) + "px"; }
     if (bar.tech && !nextBar && bar.state === "wait" && bar.notes[0].t - t < 2.6) nextBar = bar;
     if (bar.atk && !bar.atkGo) { if (!bar.atkK) bar.atkK = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee", "Roundhouse"][Math.floor(Math.random() * 6)];
