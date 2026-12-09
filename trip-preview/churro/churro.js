@@ -194,8 +194,8 @@ async function giveOrder(o) {
   clearHands(); if (!girl) return;
   const model = await churroModel(o.kind); if (order.kind !== o.kind || order.count !== o.count) return;      // she changed her mind while it loaded
   clearHands();
-  const grp = new T.Group(), n = Math.ceil(o.count.n), half = o.count.n === .5, len = (o.kind.len || .23) * (half ? .6 : 1);
-  for (let i = 0; i < n; i++) { const c = model ? model.clone(true) : churro(o.kind, len); if (model && half) c.scale.setScalar(.6);      // half an order: a small one
+  const grp = new T.Group(), n = Math.ceil(o.count.n), len = o.kind.len || .23;      // half an order still gets a whole one
+  for (let i = 0; i < n; i++) { const c = model ? model.clone(true) : churro(o.kind, len);
     c.rotation.z = n > 1 ? (i ? -.32 : .32) : 0; c.position.x = n > 1 ? (i ? -.04 : .04) : 0; c.position.z = i * .02; grp.add(c); }
   const big = vis ? (vis.top - vis.bot) / 1.25 : 1.4;      // a churro is about a forearm long next to her
   const wrapR = new T.Group(); wrapR.add(grp); grp.position.y = -len * .28; wrapR.scale.setScalar(big); wrapR.rotation.set(.1, .25, .06); scene.add(wrapR); hand.churros = wrapR;
