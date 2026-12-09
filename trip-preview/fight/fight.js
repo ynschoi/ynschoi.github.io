@@ -441,6 +441,8 @@ const STAGE = {
   med:  { name: "미디엄", prize: "쇼츠와 메달",   hp: 620, lives: 7, lvl: 2, bpm: 106, top: 134 },      // a little past the old 하드
   hard: { name: "하드",   prize: "챔피언 벨트",   hp: 800, lives: 5, lvl: 3, bpm: 112, top: 146, win: .17 } };      // off-beats, odd rhythms, hand and foot together, and less room either side of a note
 let stageKey = "easy";
+const setBg = (k) => { stage.style.background = `#14100e url("fight/bg_${k}.webp?v=1") center bottom / cover no-repeat`; };      // each stage has its own hall: the gym, the arena, the gilded one
+setBg(stageKey); setTimeout(() => { for (const k of ["med", "hard"]) new Image().src = `fight/bg_${k}.webp?v=1`; }, 2500);
 const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, upper: 3, elbow: 2, fknee: 2, otk: 2, rush4: 3, kick4: 3, mix: 3, storm: 4, off: 2, synco: 3, trip: 2, hk: 2, hk2: 2, dchord: 3, dot: 3, fake: 2, gcross: 2, holdtap: 3, zig: 3 };
 const PAT = {
   jab:    { label: "잽",         notes: [["A", 0]],            dmg: 7,  clip: "MuayThai_Jab" },
@@ -534,6 +536,7 @@ function start() {
   for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
   const t0 = now() + .4;
   const sg = STAGE[stageKey];
+  setBg(stageKey);
   G = { sg, hpMax: sg.hp, livesMax: sg.lives, hp: sg.hp, lives: sg.lives, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: sg.bpm, over: false, t0, bt: [], fv: 0, fever: 0 };
   $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; gauge();
   $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(G.livesMax);
