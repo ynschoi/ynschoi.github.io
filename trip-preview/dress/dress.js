@@ -138,6 +138,15 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sw button.orig::after { width: 6px; height: 6px; border-radius: 0; background: var(--cream); box-shadow: 0 0 0 1px #000; }
 .sw button.none { background: #2c1d14 linear-gradient(135deg, transparent 45%, #c8323c 45% 55%, transparent 55%); }
 .photo { background: rgba(10,6,4,.8); }
+
+/* clothes, makeup and hair in one list: the name beside its swatches */
+.tabs { display: none; }
+.styles { margin-bottom: 10px; }
+.rows { border-top: 2px solid rgba(201,162,90,.25); padding: 4px 0 14px; }
+.row { display: grid; grid-template-columns: 58px 1fr; align-items: center; padding: 6px 0 0; }
+.row > span { padding: 0 0 0 14px; font-size: 11px; }
+.sw { padding: 4px 14px 5px 2px; }
+.sw button { width: 30px; height: 30px; }
 </style>
 <div id="app">
   <div class="room" id="room"></div>
@@ -374,15 +383,16 @@ function swatches(row, pal, cur, pick, opt) {
 }
 const srgbHex = (c) => "#" + new T.Color(Math.pow(c.r, 1 / 2.2), Math.pow(c.g, 1 / 2.2), Math.pow(c.b, 1 / 2.2)).getHexString();
 function drawPanel() {
-  const st = STYLES[S.style], rows = $("rows"); rows.replaceChildren();
+  const st = STYLES[S.style], rows = $("rows"), keepY = rows.scrollTop, keepX = [...rows.querySelectorAll(".sw")].map(e => e.scrollLeft); rows.replaceChildren();      // everything in one list; where she had scrolled to is kept
   $("tCloth").setAttribute("aria-selected", String(tab === "cloth")); $("tLook").setAttribute("aria-selected", String(tab === "look"));
   const M = models[S.style];
   const origBg = (mats, ground) => { const it = M && mats && M.info[mats.find(n => M.info[n])]; return it ? srgbHex(ground && it.base.ground || it.base) : "#ddd"; };
   const mkRow = (label) => { const r = document.createElement("div"); r.className = "row"; const s = document.createElement("span"); s.textContent = label; r.append(s); rows.append(r); return r; };
-  if (tab === "cloth") {
+  {
     const c = cloth(S.style);
     for (const p of st.parts) swatches(mkRow(p.label), p.pal, c[p.k] ?? p.def ?? -1, (i) => { c[p.k] = i; save(); refresh(); }, { origBg: origBg(p.mats, p.mode === 2) });
-  } else {
+  }
+  {
     for (const p of LOOK) {
       if (p.flower && !st.flower) continue;
       if (st.baked && (p.decal || p.k === "lip")) continue;      // her eyes, eye makeup and lips are painted on
@@ -393,6 +403,7 @@ function drawPanel() {
       swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -1, (i) => { S.look[p.k] = i; save(); refresh(); }, { origBg: origBg(p.mats) });
     }
   }
+  rows.scrollTop = keepY; rows.querySelectorAll(".sw").forEach((e, k) => { if (keepX[k]) e.scrollLeft = keepX[k]; });
 }
 function drawStyles() {
   const box = $("styles"); box.replaceChildren();
