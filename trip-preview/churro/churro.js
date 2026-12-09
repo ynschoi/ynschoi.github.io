@@ -15,7 +15,7 @@ const COUNTS = [{ n: .5, name: "반 개" }, { n: 1, name: "한 개" }, { n: 2, n
 const SAUCES = [
   { k: "choco", name: "초콜릿",        sub: "진한 스페인식 핫초코", col: "#3b1d10" },
   { k: "cafe",  name: "라떼",          sub: "카페 콘 레체",         col: "#c08a55", drink: true },
-  { k: "white", name: "화이트 초콜릿", sub: "부드럽고 달콤",        col: "#f3e6cf" },
+  { k: "white", name: "화이트 초콜릿", short: "화이트", sub: "부드럽고 달콤",        col: "#f3e6cf" },
   { k: "sugar", name: "설탕만",        sub: "소스 없이 그대로",     col: "#ffffff", none: true },
 ];
 const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", custard: "churro/custard.json?v=1", lazo: "churro/lazo.json?v=1" };      // her own models, one per kind
@@ -140,6 +140,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .match .duo { align-self: stretch; text-align: left; color: var(--ink); font-size: 11.5px; line-height: 1.8; } .match .duo span { background: none; color: var(--ink-soft); min-width: 0; margin-right: 8px; padding: 0; }
 .match .duo span::after { content: " …"; }
 .pair { background: var(--cream); border: 2px solid #000; box-shadow: 0 3px 0 #000; }
+/* ---------- the choices are pictures: a tile per model, its name small underneath ---------- */
+.opts.pics, .opts.pics.kinds { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; } .opts.pics.four, .opts.pics:not(.kinds) { grid-template-columns: repeat(4, 1fr); }
+.opts.pics button { min-height: 0; padding: 4px 2px 7px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; border: 1.5px solid var(--amber-d); background: rgba(243,227,195,.07); font-size: 11.5px; line-height: 1.2; text-align: center; }
+.opts.pics button img { width: 100%; aspect-ratio: 1; object-fit: contain; opacity: 0; transition: opacity .2s; pointer-events: none; } .opts.pics button img.on { opacity: 1; }
+.opts.pics button:active { background: var(--amber); color: var(--board); }
 </style>
 <div id="app">
   <div class="awning"></div><div class="sign">CHURRERÍA</div>
@@ -255,7 +260,7 @@ async function giveOrder(o) {      // whatever she has chosen so far goes straig
     c.rotation.z = fan[i]; c.position.x = fan[i] * .125; c.position.z = i * .02; grp.add(c); }
   const big = vis ? (vis.top - vis.bot) / 1.25 : 1.4;      // a churro is about a forearm long next to her
   const wrapR = new T.Group(); wrapR.add(grp); grp.position.y = -len * .28; wrapR.scale.setScalar(big); wrapR.rotation.set(.1, .25, .06); scene.add(wrapR); hand.churros = wrapR;
-  if (cm) { const cup = cm.clone(true); if (!sauce.drink) cup.traverse(m => { if (m.isMesh && /Chocolate/.test(m.material.name)) { m.material = m.material.clone(); m.material.color.set(sauce.col); } });      // the same cup, filled with the sauce she chose
+  if (cm) { const cup = cm.clone(true); if (!sauce.drink) tint(cup, /Chocolate/, sauce.col);      // the same cup, filled with the sauce she chose
     const wrapL = new T.Group(); wrapL.add(cup); cup.position.y = .01; cup.rotation.x = .5; wrapL.scale.setScalar(big); scene.add(wrapL); hand.sauce = wrapL; }
   if (!girl.hold) girl.hold = .001;
 }
@@ -264,10 +269,11 @@ async function giveOrder(o) {      // whatever she has chosen so far goes straig
 const order = {};
 const panel = $("panel");
 function step(q, opts, cls, extra) {
-  panel.innerHTML = `<div class="q"><i>점원</i><span>${q}</span></div><div class="order" id="ord">${orderLine()}</div><div class="opts ${cls || ""}"></div>`;
+  panel.innerHTML = `<div class="q"><i>점원</i><span>${q}</span></div><div class="order" id="ord">${orderLine()}</div><div class="opts pics ${cls || ""}"></div>`;
   const box = panel.querySelector(".opts");
   for (const o of opts) { const b = document.createElement("button"); b.type = "button"; if (o.wide) b.className = "wide";
-    b.innerHTML = (o.col ? `<span class="sw" style="background:${o.col}"></span>` : "") + `<span>${o.name}${o.sub ? `<small>${o.sub}</small>` : ""}</span>`;
+    b.innerHTML = `<img alt="" draggable="false"><span>${o.name}</span>`; b.setAttribute("aria-label", o.full || o.name);
+    if (o.pic) { const im = b.firstChild; o.pic.then(u => { if (u) { im.src = u; im.classList.add("on"); } }); }
     b.addEventListener("click", () => { sfx("select"); o.go(); }); box.append(b); }
   if (extra) extra(box);
 }
@@ -301,13 +307,37 @@ function showPair(p) {
   pair.classList.remove("in"); void pair.offsetWidth; pair.classList.add("in");
   $("meName").addEventListener("click", () => { sfx("tap"); askName(); });
 }
+/* ---------- the choices are pictures of the models themselves: each is drawn once, off screen, and kept ---------- */
+const tScene = new T.Scene(); tScene.add(new T.HemisphereLight(0xfff3e4, 0x6a5040, 1.2)); { const d = new T.DirectionalLight(0xffffff, .9); d.position.set(1, 2, 3); tScene.add(d); }
+const tCam = new T.PerspectiveCamera(22, 1, .01, 20), thumbs = {};
+function thumb(key, make, half) {
+  return thumbs[key] || (thumbs[key] = Promise.resolve().then(make).then(obj => { if (!obj) return "";
+    const S = 256, rt = new T.WebGLRenderTarget(S, S); rt.texture.encoding = T.sRGBEncoding;
+    tScene.add(obj); obj.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(obj), c = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
+    const r = Math.max(sz.x, sz.y, sz.z * .6) * .56, dist = r / Math.tan(T.MathUtils.degToRad(11));
+    tCam.position.set(c.x, c.y + dist * .22, c.z + dist); tCam.lookAt(c); tCam.updateProjectionMatrix();
+    if (half) renderer.clippingPlanes = [new T.Plane(new T.Vector3(0, -1, 0), c.y)];      // half an order: the lower half of one
+    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(tScene, tCam);
+    const px = new Uint8Array(S * S * 4); renderer.readRenderTargetPixels(rt, 0, 0, S, S, px); renderer.setRenderTarget(null); renderer.clippingPlanes = []; rt.dispose(); tScene.remove(obj);
+    const cv = document.createElement("canvas"); cv.width = cv.height = S; const x = cv.getContext("2d"), im = x.createImageData(S, S);
+    for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); x.putImageData(im, 0, 0); return cv.toDataURL("image/png"); }).catch(() => ""));
+}
+const tint = (o, re, col) => o.traverse(m => { if (m.isMesh && re.test(m.material.name)) { m.material = m.material.clone(); m.material.color.set(col); } });
+async function bunch(kind, n, sauce) {      // n of a kind, fanned the way she holds them
+  const fill = kind.k === "relleno", key = fill ? (!sauce || sauce.k === "choco" ? "relleno" : "custard") : kind.k, model = await churroModel(kind, key);
+  const g = new T.Group(), fan = n === 3 ? [.42, 0, -.42] : n === 2 ? [.32, -.32] : [sauce || n < 1 ? 0 : -.5];
+  for (let i = 0; i < fan.length; i++) { const c = model ? model.clone(true) : churro(kind, kind.len); if (fill && sauce && sauce.k !== "choco" && !sauce.none) tint(c, /Filling/, sauce.col);
+    c.rotation.z = fan[i]; c.position.x = fan[i] * .125; c.position.z = i * .02; g.add(c); }
+  return g;
+}
+async function cupPic(s) { const cm = await cupModel(s.drink ? "cafe" : "cup"); if (!cm) return sauceCup(s); const c = cm.clone(true); if (!s.drink) tint(c, /Chocolate/, s.col); c.rotation.x = .55; const g = new T.Group(); g.add(c); return g; }
 function askKind() {
   for (const k in order) delete order[k]; clearHands(); if (girl) girl.hold = 0; showPair(null);
-  step(from ? `${esc(otherName())}님이 보냈어요. 어떤 츄러스로 드릴까요?` : "어떤 츄러스로 드릴까요?", KINDS.map(k => ({ name: k.name, sub: k.sub, col: k.dough, go: () => { order.kind = k; giveOrder(order); askCount(); } })), "kinds", () => {
+  step(from ? `${esc(otherName())}님이 보냈어요. 어떤 츄러스로 드릴까요?` : "어떤 츄러스로 드릴까요?", KINDS.map(k => ({ name: k.name, full: `${k.name}. ${k.sub}`, pic: thumb("k" + k.k, () => bunch(k, 1)), go: () => { order.kind = k; giveOrder(order); askCount(); } })), "kinds", () => {
     if (from) return; const b = document.createElement("button"); b.type = "button"; b.className = "code"; b.textContent = "받은 코드"; b.addEventListener("click", () => { sfx("tap"); askCode(); }); panel.querySelector(".q").append(b); });
 }
-function askCount() { step("츄러스 몇 개 드릴까요?", COUNTS.map(c => ({ name: c.name, go: () => { order.count = c; giveOrder(order); askSauce(); } })), "four"); }
-function askSauce() { step(order.kind.k === "relleno" ? "필링은 뭘로 드릴까요?" : "디핑 소스는 뭘로 드릴까요?", SAUCES.map(s => ({ name: s.name, sub: s.sub, col: s.col, go: () => { order.sauce = s; giveOrder(order); served(); } }))); }
+function askCount() { step("츄러스 몇 개 드릴까요?", COUNTS.map(c => ({ name: c.name, pic: thumb("c" + order.kind.k + c.n, () => bunch(order.kind, Math.ceil(c.n)), c.n < 1), go: () => { order.count = c; giveOrder(order); askSauce(); } })), "four"); }
+function askSauce() { step(order.kind.k === "relleno" ? "필링은 뭘로 드릴까요?" : "디핑 소스는 뭘로 드릴까요?", SAUCES.map(s => ({ name: s.short || s.name, full: `${s.name}. ${s.sub}`, pic: thumb("s" + s.k + (s.none ? order.kind.k : ""), () => s.none ? bunch(order.kind, 1, s) : cupPic(s)), go: () => { order.sauce = s; giveOrder(order); served(); } }))); }
 function field(q, html, back, ok, okLabel) {
   panel.innerHTML = `<div class="q"><i>점원</i><span>${q}</span></div><div class="field">${html}</div><div class="row"><button type="button" class="alt" id="fBack">돌아가기</button>${ok ? `<button type="button" id="fOk">${okLabel}</button>` : ""}</div>`;
   $("fBack").addEventListener("click", () => { sfx("tap"); back(); }); if (ok) $("fOk").addEventListener("click", ok);
