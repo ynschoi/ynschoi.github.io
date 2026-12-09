@@ -189,6 +189,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .opts.pics.kinds .tx { flex: none; width: 100%; } .opts.pics.kinds .tx b { display: block; margin: 2px 0 0; font-size: 12.5px; white-space: nowrap; }
 .opts.pics.kinds .tx span { display: block; margin: 2px 0 5px; font-size: 11px; opacity: .75; }
 .opts.pics.kinds .tx small { display: block; margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--cream); opacity: 1; white-space: nowrap; }
+
+/* coming in: the shop alone for a moment, then the counter rises from below */
+#panel, #stage { transition: transform .6s cubic-bezier(.22,1,.36,1), opacity .35s; } #app.enter #panel { transform: translateY(105%); } #app.enter #stage { transform: translateY(45%); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { #panel, #stage { transition: none; } }
+.row.go { margin-bottom: 8px; } .row.go button { max-width: none; }
 </style>
 <div id="app">
   <div class="awning"></div><div class="sign">CHURRERÍA</div>
@@ -432,9 +437,11 @@ function served(again) {
   const p = matchOf(other(), order), me = myName.get() || "나"; order.pct = p; order.cap = `${otherName()} ♥ ${me} ${p}점`;
   panel.innerHTML = `<div class="match"><div class="mt">츄러스 궁합</div><div class="pct" style="color:${heartCol(p)}">${p}<small>점</small></div>
     <p class="say">${sayOf(other(), order)}</p></div>
+    <div class="row go"><button type="button" id="walk">츄러스 들고 바르셀로나 구경하기</button></div>
     <div class="row"><button type="button" class="alt" id="re">다시</button><button type="button" class="alt" id="shot">사진</button><button type="button" id="send">친구에게 보내기</button></div>`;
   $("re").addEventListener("click", () => { sfx("tap"); askKind(); });
   $("shot").addEventListener("click", photo);
+  $("walk").addEventListener("click", () => { sfx("select"); const g = hand.churros && hand.churros.children[0]; onExit(g ? g.clone(true) : null); });      // she leaves with the churros in her hand
   $("send").addEventListener("click", () => { sfx("select"); send(); });
   showPair(p); if (!again && p >= 70) hearts();
 }
@@ -474,7 +481,7 @@ function frame() {
   renderer.render(scene, camera);
 }
 return {
-  show() { host.hidden = false; layout(); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame);
+  show() { host.hidden = false; $("app").classList.add("enter"); setTimeout(() => $("app").classList.remove("enter"), reduceMotion ? 0 : 1100); layout(); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame);
     $("photo").hidden = true; $("wait").hidden = !!girl; askKind(); setTimeout(() => { for (const k in CHURRO_GLB) getBuf(CHURRO_GLB[k]); }, 1500);
     load().then(ok => { $("wait").hidden = ok; if (!ok) $("wait").textContent = "불러오지 못했어요"; layout(); }); },
   hide() { shown = false; },

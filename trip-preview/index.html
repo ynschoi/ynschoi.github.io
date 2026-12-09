@@ -2083,7 +2083,7 @@ async function freshGirl(id = "box") {      // a copy of her in an outfit of her
 }
 /* ---- the churros shop in Barcelona (churro/churro.js) ---- */
 let churro = null, churroJs = null;
-function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=26"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=27"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
 function openChurro() {
   if (entering) return; entering = true; const host = $("churroHost"), outfit = outfitAt(here);
   $("dim").classList.add("on");
@@ -2093,9 +2093,21 @@ function openChurro() {
     host.hidden = false; churro.show(); requestAnimationFrame(() => { host.classList.add("on"); $("dim").classList.remove("on"); });
   });
 }
-function closeChurro() {
+/* what she bought goes out into the city with her: held up in her right hand as she walks, until she leaves barcelona */
+let carry = null; const CARRY = { UpperArm_R: [-.6, .25, -.1], Forearm_R: [-1.45, .2, 0] }, carryQ = new THREE.Quaternion(), carryE = new THREE.Euler();
+function setCarry(g) { if (carry) { scene.remove(carry); carry = null; } if (!g) return; const w = new THREE.Group(); w.add(g); w.userData.h = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()).y || .3; w.visible = false; scene.add(w); carry = w; }
+function carryTick() {
+  if (!carry) return; if (here.id !== "barcelona" && !move) return setCarry(null);
+  const bone = char.userData.bone; if (!bone || entering) { carry.visible = false; return; }
+  for (const n in CARRY) { const b = bone(n); if (!b) continue; if (!b.userData.carryRest) b.userData.carryRest = b.quaternion.clone(); const [x, y, z] = CARRY[n]; b.quaternion.copy(carryQ.setFromEuler(carryE.set(x, y, z, "YZX")).multiply(b.userData.carryRest)); }
+  const hr = bone("Hand_R"), fa = bone("Forearm_R"); if (!hr || !fa) { carry.visible = false; return; }
+  char.updateMatrixWorld(true); const R = hr.getWorldPosition(new THREE.Vector3()), F = fa.getWorldPosition(new THREE.Vector3()), q = char.getWorldQuaternion(new THREE.Quaternion());
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(q), arm = Math.max(1e-4, R.distanceTo(F)), k = arm * 2.6 / carry.userData.h;
+  carry.scale.setScalar(k); carry.quaternion.copy(q); carry.position.copy(R).addScaledVector(up, -arm * .1).addScaledVector(fwd, arm * .45); carry.visible = true;
+}
+function closeChurro(take) {
   const host = $("churroHost"); $("dim").classList.add("on");
-  setTimeout(() => { host.classList.remove("on"); host.hidden = true; churro && churro.hide(); $("dim").classList.remove("on"); entering = false; talk = ""; $("bubble").dataset.for = ""; }, reduceMotion ? 0 : 450);
+  setTimeout(() => { if (take && take.isObject3D) setCarry(take); host.classList.remove("on"); host.hidden = true; churro && churro.hide(); $("dim").classList.remove("on"); entering = false; talk = ""; $("bubble").dataset.for = ""; }, reduceMotion ? 0 : 450);
 }
 function openFight() {
   if (entering) return; entering = true; const host = $("fightHost");
@@ -2287,7 +2299,7 @@ function tick() {
   if (false && camRig.elGoal != null) { camRig.el += (camRig.elGoal - camRig.el) * .06; if (Math.abs(camRig.el - camRig.elGoal) < .003) { camRig.el = camRig.elGoal; camRig.elGoal = null; } }      // the overview looks down on the globe from above
   if (char) { const want = entering ? Math.PI : 0; char.rotation.y += (want - char.rotation.y) * .15; }      // stepping into the picture: she turns her back to us
   if (char) char.userData.pose(act, Math.max(0, Math.min(1, k)), time);
-  juggleTick(act === "juggle" ? (time - actT0) : -1);
+  juggleTick(act === "juggle" ? (time - actT0) : -1); carryTick();
   // flag labels
   // flag labels: nearest first; a label that would overlap one already placed stays hidden
   const w = stage.clientWidth, h = stage.clientHeight, cand = [];
