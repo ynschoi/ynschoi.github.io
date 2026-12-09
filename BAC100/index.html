@@ -64,7 +64,7 @@ svg#map{display:block;width:100%;height:auto;max-height:82vh;touch-action:pan-y;
   .lcol{display:grid;gap:14px}
   .rcol{display:grid;gap:14px;align-content:start;width:var(--cw,420px);height:var(--ch,auto);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
   .cardview canvas{max-height:calc(100vh - 108px)}
-  .rcol{box-sizing:border-box;padding-top:14px;margin-top:-14px;height:calc(var(--ch,auto) + 14px)} /* 탭 위 event 딱지가 스크롤 상자에 잘리지 않게 위쪽 여백 */
+  .rcol{box-sizing:border-box;padding-top:14px;margin-top:-14px;height:calc(var(--ch,auto) + 14px)}
   .rcol .ptabs{position:sticky;top:0;z-index:6;box-shadow:0 0 0 8px var(--page),0 -14px 0 8px var(--page)} /* 웹: 스크롤해도 탭 유지 */
   .rcol #p-upload .uphead{position:sticky;top:var(--st1,62px);z-index:5;background:var(--page);box-shadow:0 0 0 8px var(--page)}
   .rcol #p-upload .inx{position:sticky;top:var(--st2,120px);z-index:5;background:var(--page);box-shadow:0 0 0 8px var(--page)}
@@ -80,7 +80,7 @@ svg#map{display:block;width:100%;height:auto;max-height:82vh;touch-action:pan-y;
 }
 .fmtov{all:unset;cursor:pointer;position:relative;z-index:3;font-size:calc(10.5px*var(--k,1));opacity:.9;font-weight:700;color:#8e8c78;background:rgba(239,237,227,.85);border-radius:999px;padding:calc(2px*var(--k,1)) calc(8px*var(--k,1))}
 .cvact{display:flex;gap:calc(4px*var(--k,1))}
-.fmtov.kk{color:#2f6a2c;background:#e6f2df} /* 카톡: 은은하게 빛나는 강조 */
+.fmtov.kk{color:#2f6a2c;background:#e6f2df}
 
 .cvact .fmtov{position:static}
 .cvbar{position:relative;z-index:3;margin:0 0 3px;display:flex;justify-content:space-between;align-items:center;gap:calc(4px*var(--k,1));pointer-events:none}.cvbar>*{pointer-events:auto}
@@ -110,10 +110,7 @@ input,select,textarea{font-size:16px!important}
 .ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:#efede3;border-radius:999px}
 .ptabs button{all:unset;cursor:pointer;text-align:center;padding:9px 0;border-radius:999px;font-weight:700;color:var(--muted)}
 .ptabs button[aria-selected="true"]{background:#fffefa;color:var(--fg);box-shadow:0 1px 4px rgba(60,60,40,.12)}
-.ptabs button{position:relative}.evtbadge{position:absolute;left:50%;top:-13px;transform:translateX(-50%);font:600 9.5px/1 "Pretendard",sans-serif;letter-spacing:.06em;color:#fff;background:#e2a13b;border-radius:999px;padding:3px 6px;pointer-events:none;animation:evtfloat 1.8s ease-in-out infinite;box-shadow:0 2px 6px rgba(200,150,20,.3)}
-.evtbadge::after{content:"";position:absolute;left:50%;bottom:-3px;margin-left:-3px;border:3px solid transparent;border-bottom:0;border-top-color:#e2a13b}
-@keyframes evtfloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
-@media (prefers-reduced-motion:reduce){.evtbadge{animation:none}}
+.ptabs button{position:relative}
 .pane{display:grid;gap:8px}
 .ptabs .hrt{display:block;margin:0 auto;overflow:visible}.ptabs .hrt path{fill:#c9c6b6;stroke:#a9a690;stroke-width:1.2;stroke-linejoin:round;transition:fill .15s}
 .ptabs [aria-selected="true"] .hrt path{fill:#5fae4f;stroke:#3f8f3a}
@@ -130,19 +127,7 @@ input,select,textarea{font-size:16px!important}
 .about .bk{margin-top:10px;display:grid;gap:6px;padding:10px 12px;background:#fffefa;border:1px solid var(--line);border-radius:12px;font-size:13.5px}.about .bk b{color:var(--fg)}.about .bkbtn{display:flex;gap:6px;flex-wrap:wrap}
 .pill2{all:unset;cursor:pointer;display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;line-height:1;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fffefa;color:var(--fg)}.pill2.on{background:#4f9a45;border-color:#4f9a45;color:#fffefa}.pill2:disabled{opacity:.5}.pill2:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 .about .safe{margin-top:6px;padding:10px 12px;background:#f4f8ea;border:1px solid #cfe1b4;border-radius:12px;font-size:13.5px}
-.evt{align-items:stretch;container-type:inline-size;background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(60,60,40,.10);display:grid;grid-template-columns:2.6em 1fr;overflow:hidden;font-size:14px}
-.hof2{margin-top:6px;padding:14px 12px 10px;border:2px solid #e2b75a;border-radius:16px;background:linear-gradient(#fffaf0,#fff4dc);box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #f0d58c}.hof2 .ht{display:flex;justify-content:center;align-items:center;gap:6px;font:400 22px/1 "YoonManse",sans-serif;color:#8a5a00}.hof2 .lr{font-size:18px}.hof2 .lr.r{transform:scaleX(-1)}.hof2 .hd{margin:5px 0 10px;text-align:center;font-size:12.5px;color:#a3854a}.hof2 .g{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 6px}.hof2 .h{text-align:center}.hof2 .md{width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff,#fbf0d4);border:2px dashed #e2b75a;display:grid;place-items:center}.hof2 .md span{font:400 20px/1 "YoonManse",sans-serif;color:#dcc07a}.hof2 .rb{margin:5px auto 0;font-size:10px;color:#fff;background:#e2b75a;border-radius:3px;padding:1px 4px;width:fit-content}.hof2 .hcta{margin:10px 0 0;text-align:right}.hof2 .hgo{all:unset;cursor:pointer;font-size:13px;color:#b07a12;text-decoration:underline;text-underline-offset:3px}
-.evt .eside{background:#4f9a45;color:#fff;font:700 .8em/1 "Pretendard",sans-serif;letter-spacing:.35em;display:flex;align-items:center;justify-content:center;align-self:stretch;min-height:100%;position:relative}.evt .eside span{writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl}
-.evt .eside:after{content:"";position:absolute;right:-6px;top:0;bottom:0;width:12px;background:radial-gradient(circle at 6px 8px,var(--page) 4px,transparent 4.5px) 0 0/12px 16px repeat-y}
-.evt .em2{font-size:min(14px,calc(100cqi/28));padding:1.15em 1em .9em 1.3em;white-space:nowrap;line-height:1.45;font-family:"Pretendard",sans-serif;color:var(--fg)} /* 화면 폭에 맞춰 글자 크기를 줄여서 어떤 화면에서도 줄넘김 없음 */
-.evt h3{margin:0;font:500 1.55em/1.2 "SCoreDream","Pretendard",sans-serif;color:#2f6a2c}
-.evt .sub{font-size:.95em;color:#6f6e58;margin:.45em 0 .9em;line-height:1.55}
-.evt .steps{display:grid;grid-template-columns:max-content 1fr;border-top:1.5px solid #4f9a45;border-bottom:1px solid #e7e4d6;margin-bottom:.75em}
-.evt .steps>div{padding:.7em .5em .7em 0}.evt .steps>div+div{border-left:1px solid #e7e4d6;padding-left:.75em}
-.evt .steps em{display:block;font:400 1.6em/1 "YoonManse",sans-serif;color:#4f9a45;font-style:normal;margin-bottom:.2em}
-.evt .lkb{all:unset;cursor:pointer;color:#2f6a2c;text-decoration:underline;text-underline-offset:2px}.cptoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:#2f3a2c;color:#fff;font-size:13px;padding:9px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}.evt .lk{color:#2f6a2c;font-weight:400;text-decoration:underline;text-underline-offset:2px}.evt .or{font-size:.85em;color:#a3a18c}
-.evt dl{display:grid;grid-template-columns:4.6em 1fr;gap:.35em .6em;margin:0}.evt dt{color:#4f9a45;font-weight:400}.evt dd{margin:0}
-.evt .rq{margin:.75em 0 0;padding:.65em .75em;background:#f4f8ea;border-radius:10px}.evt .rq span{font-size:.82em;color:#7d8f6c}
+.cptoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:#2f3a2c;color:#fff;font-size:13px;padding:9px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .uphead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.uphead .meta{font-size:13px}
 .inx{position:relative}.inx .search{padding-right:40px}
 .x{all:unset;cursor:pointer;position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;font-size:20px;color:var(--muted)}
@@ -376,15 +361,6 @@ body{background-image:var(--grain,none)}
 footer{font-size:12px;color:var(--muted)}
 
 .about .hver{margin-top:14px;text-align:center;font-size:11.5px;color:#a3a18c}
-.letter{background:#fffefa;border:1px solid var(--line);border-radius:6px;padding:16px 16px 14px;background-image:repeating-linear-gradient(transparent 0 23.4px,#ece8da 23.4px 24.4px);line-height:24.4px;box-shadow:0 2px 8px rgba(60,60,40,.06)}
-.letter p{margin:0}.letter p+p{margin-top:24.4px}.letter .to{font-weight:700;color:#2f6a2c}.letter .from{text-align:right;font-weight:700}
-.letter .sg1{font-size:13.5px}.letter .sg1 button{all:unset;cursor:pointer;color:var(--fg)}.letter .sg1 u{text-decoration-color:#b9b6a2;text-underline-offset:3px}
-.h1.letter{position:relative;background:#fffaf0;background-image:none;border:1px solid #e9dcc0;border-radius:4px;padding:20px 18px 16px;box-shadow:0 3px 12px rgba(120,90,30,.12);line-height:1.75} /* 편지: 엽서 */
-.h1.letter p+p{margin-top:14px}.h1.letter .to{font:500 19px/1.25 "SCoreDream","Pretendard",sans-serif;color:#2f6a2c;padding-right:60px}
-.h1.letter .stp{position:absolute;top:12px;right:12px;width:46px;height:52px;background:#fff;padding:4px;box-shadow:0 1px 3px rgba(0,0,0,.15);background-image:radial-gradient(circle at 3px 3px,#fffaf0 2.2px,transparent 2.5px);background-size:7px 7px;background-position:-2px -2px}
-.h1.letter .stp svg{width:100%;height:100%;background:#eef5e4;display:block}
-.h1.letter .pm{position:absolute;top:44px;right:46px;transform:rotate(-14deg);font:700 8px/1 "Pretendard",sans-serif;letter-spacing:.1em;color:rgba(160,90,40,.55);border:1.5px solid rgba(160,90,40,.45);border-radius:999px;padding:6px 7px}
-.letter .pills{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}.letter .pl{all:unset;cursor:pointer;display:inline-flex;align-items:center;font-size:12.5px;color:#2f6a2c;background:#eef5e4;border:1px solid #cfe1b4;border-radius:999px;padding:2px 10px;line-height:20px}.letter .pl svg{width:14px;height:14px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.letter .pl svg .d{fill:currentColor;stroke:none}
 .h1 p,.h2 p,.h4 p,.h5 p{font-size:14px}
 .post{position:relative;background:#fffefa;border:1.5px dashed #b9cf9c;border-radius:12px;padding:16px 16px 14px;line-height:1.7}
 .post p{margin:0}.post p+p{margin-top:10px}.post .to{font-weight:700;color:#2f6a2c;padding-right:44px}.post .from{text-align:right;font-weight:700}
@@ -431,12 +407,11 @@ footer{font-size:12px;color:var(--muted)}
 .hbk{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 6px;padding:10px 12px;border:1.5px solid #e2b75a;background:#fffaf0;border-radius:12px}.hbk p{margin:0;font-size:13px;line-height:1.55;color:var(--fg)}.hbk small{display:block;font-size:11.5px;color:var(--muted)}.hbk .pill2{flex:none}
 #hsM[data-os=ios] .hand,#hsM[data-os=and] .hios{display:none}
 .huse{margin-top:6px;background:#f4f8ea;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.65}.huse b{color:#2f6a2c;font-weight:600}.hbot{display:flex;justify-content:flex-end;margin-top:12px}.hbot button{all:unset;cursor:pointer;background:#4f9a45;color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:600}
-#p-heart .evt,#p-heart .safe,#p-heart .bk,#p-heart .h1.letter{margin:0;border-radius:14px;box-shadow:0 1px 6px rgba(60,60,40,.06)}
+#p-heart .safe,#p-heart .bk{margin:0;border-radius:14px;box-shadow:0 1px 6px rgba(60,60,40,.06)}
 #p-heart .safe,#p-heart .bk{padding:14px 16px;font-size:13.5px;line-height:1.6;background:#fffefa;border:1px solid var(--line)}
 #p-heart .safe b,#p-heart .bk>b{display:block;font-size:14.5px;font-weight:600;color:#2f6a2c;margin-bottom:4px}
-#p-heart .safe b+br{display:none}#p-heart .safe .kkn{font-size:12px;color:var(--muted)}
+#p-heart .safe b+br{display:none}#p-heart .ctc button{all:unset;cursor:pointer}#p-heart .ctc u{text-underline-offset:2px}#p-heart .safe .kkn{font-size:12px;color:var(--muted)}
 #p-heart .bk{gap:6px}
-#p-heart .h1.letter{background:#fffefa;border:1px solid var(--line);padding:16px}
 #p-heart .hver{margin-top:0}
 #bkM .bk{display:grid;gap:8px;margin:4px 0 0;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:13.5px;line-height:1.6}#bkM .bk>b{display:none}#bkM .bkbtn{display:flex;gap:6px;flex-wrap:wrap}
 </style>
@@ -460,7 +435,7 @@ footer{font-size:12px;color:var(--muted)}
 
   <div id="p-upload" class="pane">
     <div class="uphead"><label class="btn share upbtn" for="bulk"><span>업로드</span><small>(10장 한도)</small></label>
-      <div class="uphint"><div>BAC 인증 캡처를 올리면 편해요. <button type="button" class="lnk" id="howBtn">방법</button></div><div>산에서 찍은 사진도 됩니다.</div></div></div>
+      <div class="uphint"><div>BAC 인증 캡처를 올리면 편합니다. <button type="button" class="lnk" id="howBtn">방법</button></div><div>산에서 찍은 사진도 됩니다.</div></div></div>
     <input type="file" id="bulk" accept="image/*" multiple hidden>
     <p class="upwarn" id="upWarn" role="alert" hidden></p>
     <p class="mvtip" id="mvTip" hidden>브라우저에서 쓰던 지도는 여기로 옮겨야 보입니다. 쓰던 곳에서 하트 탭 → 백업 파일 저장 후, 여기서 <button type="button" class="lnk" id="mvGo">백업 불러오기</button> 클릭</p>
@@ -498,8 +473,8 @@ footer{font-size:12px;color:var(--muted)}
   <div id="p-heart" class="pane about" hidden>
     <div class="guides"><button type="button" id="coachAgain"><span>📖 지도 사용법</span><i aria-hidden="true">›</i></button><button type="button" id="bkOpen"><span>📦 지도 백업 · 불러오기 방법</span><i aria-hidden="true">›</i></button><button type="button" data-hs="and"><span>📲 홈 화면에 추가하기 (안드로이드)</span><i aria-hidden="true">›</i></button><button type="button" data-hs="ios"><span>🍎 홈 화면에 추가하기 (애플)</span><i aria-hidden="true">›</i></button></div>
 
-    <p class="safe"><b>🔒 보안 걱정 NO!</b><br>사진은 서버로 보내지 않습니다.<br>누끼, 저장 모두 내 폰 브라우저 안에서 이루어집니다.<br><span class="kkn">카톡 공유를 누를 때만 지도 이미지가 카카오로 전송돼요.</span></p>
-    <div class="h1 letter"><div class="stp" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6 30 L16 16 L21 23 L26 17 L34 30" fill="none" stroke="#4f9a45" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="20" y="38" text-anchor="middle" font-size="7" fill="#4f9a45" font-family="Pretendard">100</text></svg></div><div class="pm" aria-hidden="true">BAC · 2026</div><p class="to">100대 명산 동료 여러분</p><p>안녕하세요!<br>저는 겨우 10좌라서 완등은 먼 훗날 이야기고요,<br>하나씩 쌓이는 소소한 재미를 더해보려고 만들어보았습니다.</p><p>버그 신고, 개선 요청, 재밌는 아이디어<br>DM 주시면 잽싸게 반영해보겠습니다.<br>예쁘게 써주시고 태그도 환영합니다🤍</p><p class="sg1"><button type="button" data-copy="@youngs.00" data-toast="인스타 아이디를 복사했어요 · @youngs.00">📷 <u>@youngs.00</u></button><br><button type="button" data-copy="mysanzido@gmail.com" data-toast="메일 주소를 복사했어요 · mysanzido@gmail.com">✉️ <u>mysanzido@gmail.com</u></button></p></div><p class="hver">version 1.1 · 2026.11.01</p>
+    <p class="safe"><b>🔒 사진은 서버로 보내지 않습니다.</b><br>누끼, 저장 모두 내 폰 브라우저 안에서 이루어집니다.<br><span class="kkn">카톡 공유를 누를 때만 지도 이미지가 카카오로 전송됩니다.</span></p>
+    <p class="safe ctc"><b>버그 신고 · 개선 요청</b><br><button type="button" data-copy="@youngs.00" data-toast="인스타 아이디를 복사했습니다 · @youngs.00"><u>@youngs.00</u></button> · <button type="button" data-copy="mysanzido@gmail.com" data-toast="메일 주소를 복사했습니다 · mysanzido@gmail.com"><u>mysanzido@gmail.com</u></button></p><p class="hver">version 1.1 · 2026.11.01</p>
   </div>
   <div hidden><button type="button" id="mkShare">이미지 저장</button><button type="button" id="linkShare">링크 공유</button></div>
   <div id="p-sticker" class="pane" hidden>
@@ -540,7 +515,7 @@ footer{font-size:12px;color:var(--muted)}
 <div class="hsm" id="hsM" hidden role="dialog" aria-modal="true" aria-labelledby="hsT"><div class="hsb">
   <h2 id="hsT">홈 화면에 추가하기</h2><p class="hld">아이콘 하나로 바로 열립니다.</p>
   <div class="hseg"><button type="button" data-os="ios">애플 (사파리)</button><button type="button" data-os="and">안드로이드 (삼성 인터넷)</button></div>
-  <div class="hos" data-os="ios"><div class="hbk" id="hsBk" hidden><p>추가하기 전에 백업 파일을 먼저 저장해주세요.<small>아이폰 홈 화면 앱은 저장 공간이 따로라, 만든 지도를 백업으로 옮겨야 보입니다.</small></p><button type="button" class="pill2 on" id="hsBkGo">백업 파일 저장</button></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="10" y="14" width="100" height="100" rx="6" fill="#eef5e4"/><text x="60" y="68" text-anchor="middle" font-size="11" fill="#4f9a45" font-family="YoonManse,sans-serif">나의 명산 지도</text><rect x="8" y="128" width="104" height="30" rx="15" fill="#fff" stroke="#d9d6cc"/><text x="52" y="147" text-anchor="middle" font-size="8.5" fill="#777" font-family="Pretendard,sans-serif">ynschoi.github.io</text><path d="M96 146 v-9 m-4 4 l4 -4 l4 4 M91 140 h-1 v9 h12 v-9 h-1" fill="none" stroke="#3b6cc4" stroke-width="1.8" stroke-linecap="round"/><circle cx="96" cy="143" r="10" fill="none" stroke="#e2a13b" stroke-width="3"/></svg></div><div class="htx"><em>1</em>아래 공유 버튼 클릭<small>안 보이면 ··· → 공유</small></div></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="8" y="40" width="104" height="122" rx="10" fill="#fff" stroke="#d9d6cc"/><rect x="16" y="52" width="88" height="16" rx="4" fill="#f2f1ea"/><rect x="16" y="74" width="88" height="16" rx="4" fill="#f2f1ea"/><rect x="16" y="96" width="88" height="16" rx="4" fill="#eef5e4"/><rect x="16" y="118" width="88" height="16" rx="4" fill="#f2f1ea"/><rect x="16" y="140" width="88" height="16" rx="4" fill="#f2f1ea"/><text x="22" y="108" font-size="8.5" fill="#2f6a2c" font-family="Pretendard,sans-serif" font-weight="700">홈 화면에 추가</text><rect x="90" y="99" width="9" height="9" rx="2" fill="none" stroke="#2f6a2c" stroke-width="1.2"/><path d="M94.5 101 v5 M92 103.5 h5" stroke="#2f6a2c" stroke-width="1.2"/><rect x="12" y="94" width="96" height="20" rx="6" fill="none" stroke="#e2a13b" stroke-width="2.5"/></svg></div><div class="htx"><em>2</em>홈 화면에 추가 클릭</div></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="14" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="62" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="86" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="14" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="62" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="86" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="14" y="74" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="74" width="18" height="18" rx="5" fill="#d9d6cc"/><image href="icon-180.png" x="62" y="74" width="18" height="18"/><text x="71" y="102" text-anchor="middle" font-size="5.5" fill="#34352b" font-family="Pretendard,sans-serif">나의 명산 100</text><circle cx="71" cy="83" r="14" fill="none" stroke="#e2a13b" stroke-width="3"/><rect x="66" y="6" width="44" height="14" rx="7" fill="#3b6cc4"/><text x="88" y="16" text-anchor="middle" font-size="8" fill="#fff" font-family="Pretendard,sans-serif" font-weight="700">추가</text></svg></div><div class="htx"><em>3</em>오른쪽 위 추가 클릭</div></div></div><div class="hos" data-os="and" hidden><div class="hbk" id="hsBkA" hidden><p>추가하기 전에 백업 파일을 저장해두세요.<small>보통은 지도가 그대로 이어지지만, 혹시 안 보이면 백업으로 옮기면 됩니다.</small></p><button type="button" class="pill2 on" id="hsBkGoA">백업 파일 저장</button></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="10" y="14" width="100" height="104" rx="6" fill="#eef5e4"/><text x="60" y="70" text-anchor="middle" font-size="11" fill="#4f9a45" font-family="YoonManse,sans-serif">나의 명산 지도</text><rect x="2" y="132" width="116" height="34" fill="#fff" stroke="#d9d6cc"/><rect x="14" y="145" width="10" height="8" rx="2" fill="#bbb"/><rect x="36" y="145" width="10" height="8" rx="2" fill="#bbb"/><rect x="58" y="145" width="10" height="8" rx="2" fill="#bbb"/><rect x="80" y="145" width="10" height="8" rx="2" fill="#bbb"/><path d="M98 144 h10 M98 149 h10 M98 154 h10" stroke="#34352b" stroke-width="1.8" stroke-linecap="round"/><circle cx="103" cy="149" r="10" fill="none" stroke="#e2a13b" stroke-width="3"/></svg></div><div class="htx"><em>1</em>아래 메뉴 ≡ 클릭</div></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="8" y="56" width="104" height="106" rx="10" fill="#fff" stroke="#d9d6cc"/><rect x="16" y="66" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="40" y="66" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="64" y="66" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="88" y="66" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="16" y="94" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="40" y="94" width="16" height="16" rx="4" fill="#eef5e4"/><rect x="64" y="94" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="88" y="94" width="16" height="16" rx="4" fill="#f2f1ea"/><path d="M44.5 98 v8 M40.5 102 h8" stroke="#2f6a2c" stroke-width="1.6"/><text x="45" y="129" text-anchor="middle" font-size="5.6" fill="#2f6a2c" font-family="Pretendard,sans-serif" font-weight="700">현재 페이지 추가</text><rect x="20" y="88" width="50" height="46" rx="6" fill="none" stroke="#e2a13b" stroke-width="2.5"/></svg></div><div class="htx"><em>2</em>현재 페이지 추가 클릭</div></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="14" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="62" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="86" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="14" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="62" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="86" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="14" y="74" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="74" width="18" height="18" rx="5" fill="#d9d6cc"/><image href="icon-180.png" x="62" y="74" width="18" height="18"/><text x="71" y="102" text-anchor="middle" font-size="5.5" fill="#34352b" font-family="Pretendard,sans-serif">나의 명산 100</text><circle cx="71" cy="83" r="14" fill="none" stroke="#e2a13b" stroke-width="3"/><rect x="14" y="128" width="92" height="30" rx="8" fill="#fff" stroke="#d9d6cc"/><text x="60" y="147" text-anchor="middle" font-size="8.5" fill="#34352b" font-family="Pretendard,sans-serif" font-weight="700">홈 화면 → 추가</text></svg></div><div class="htx"><em>3</em>홈 화면 → 추가 클릭<small>크롬은 ⋮ → 홈 화면에 추가</small></div></div></div>
+  <div class="hos" data-os="ios"><div class="hbk" id="hsBk" hidden><p>추가하기 전에 백업 파일을 먼저 저장해주세요.<small>아이폰 홈 화면 앱은 저장 공간이 따로라, 만든 지도를 백업으로 옮겨야 보입니다.</small></p><button type="button" class="pill2 on" id="hsBkGo">백업 파일 저장</button></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="10" y="14" width="100" height="100" rx="6" fill="#eef5e4"/><text x="60" y="68" text-anchor="middle" font-size="11" fill="#4f9a45" font-family="YoonManse,sans-serif">나의 명산 지도</text><rect x="8" y="128" width="104" height="30" rx="15" fill="#fff" stroke="#d9d6cc"/><text x="52" y="147" text-anchor="middle" font-size="8.5" fill="#777" font-family="Pretendard,sans-serif">ynschoi.github.io</text><path d="M96 146 v-9 m-4 4 l4 -4 l4 4 M91 140 h-1 v9 h12 v-9 h-1" fill="none" stroke="#3b6cc4" stroke-width="1.8" stroke-linecap="round"/><circle cx="96" cy="143" r="10" fill="none" stroke="#e2a13b" stroke-width="3"/></svg></div><div class="htx"><em>1</em>아래 공유 버튼 클릭<small>안 보이면 ··· → 공유</small></div></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="8" y="40" width="104" height="122" rx="10" fill="#fff" stroke="#d9d6cc"/><rect x="16" y="52" width="88" height="16" rx="4" fill="#f2f1ea"/><rect x="16" y="74" width="88" height="16" rx="4" fill="#f2f1ea"/><rect x="16" y="96" width="88" height="16" rx="4" fill="#eef5e4"/><rect x="16" y="118" width="88" height="16" rx="4" fill="#f2f1ea"/><rect x="16" y="140" width="88" height="16" rx="4" fill="#f2f1ea"/><text x="22" y="108" font-size="8.5" fill="#2f6a2c" font-family="Pretendard,sans-serif" font-weight="700">홈 화면에 추가</text><rect x="90" y="99" width="9" height="9" rx="2" fill="none" stroke="#2f6a2c" stroke-width="1.2"/><path d="M94.5 101 v5 M92 103.5 h5" stroke="#2f6a2c" stroke-width="1.2"/><rect x="12" y="94" width="96" height="20" rx="6" fill="none" stroke="#e2a13b" stroke-width="2.5"/></svg></div><div class="htx"><em>2</em>홈 화면에 추가 클릭</div></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="14" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="62" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="86" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="14" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="62" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="86" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="14" y="74" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="74" width="18" height="18" rx="5" fill="#d9d6cc"/><image href="icon-180.png" x="62" y="74" width="18" height="18"/><text x="71" y="102" text-anchor="middle" font-size="5.5" fill="#34352b" font-family="Pretendard,sans-serif">나의 명산 100</text><circle cx="71" cy="83" r="14" fill="none" stroke="#e2a13b" stroke-width="3"/><rect x="66" y="6" width="44" height="14" rx="7" fill="#3b6cc4"/><text x="88" y="16" text-anchor="middle" font-size="8" fill="#fff" font-family="Pretendard,sans-serif" font-weight="700">추가</text></svg></div><div class="htx"><em>3</em>오른쪽 위 추가 클릭</div></div></div><div class="hos" data-os="and" hidden><div class="hbk" id="hsBkA" hidden><p>추가하기 전에 백업 파일을 저장해주세요.<small>보통은 지도가 그대로 이어지지만, 혹시 안 보이면 백업으로 옮기면 됩니다.</small></p><button type="button" class="pill2 on" id="hsBkGoA">백업 파일 저장</button></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="10" y="14" width="100" height="104" rx="6" fill="#eef5e4"/><text x="60" y="70" text-anchor="middle" font-size="11" fill="#4f9a45" font-family="YoonManse,sans-serif">나의 명산 지도</text><rect x="2" y="132" width="116" height="34" fill="#fff" stroke="#d9d6cc"/><rect x="14" y="145" width="10" height="8" rx="2" fill="#bbb"/><rect x="36" y="145" width="10" height="8" rx="2" fill="#bbb"/><rect x="58" y="145" width="10" height="8" rx="2" fill="#bbb"/><rect x="80" y="145" width="10" height="8" rx="2" fill="#bbb"/><path d="M98 144 h10 M98 149 h10 M98 154 h10" stroke="#34352b" stroke-width="1.8" stroke-linecap="round"/><circle cx="103" cy="149" r="10" fill="none" stroke="#e2a13b" stroke-width="3"/></svg></div><div class="htx"><em>1</em>아래 메뉴 ≡ 클릭</div></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="8" y="56" width="104" height="106" rx="10" fill="#fff" stroke="#d9d6cc"/><rect x="16" y="66" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="40" y="66" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="64" y="66" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="88" y="66" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="16" y="94" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="40" y="94" width="16" height="16" rx="4" fill="#eef5e4"/><rect x="64" y="94" width="16" height="16" rx="4" fill="#f2f1ea"/><rect x="88" y="94" width="16" height="16" rx="4" fill="#f2f1ea"/><path d="M44.5 98 v8 M40.5 102 h8" stroke="#2f6a2c" stroke-width="1.6"/><text x="45" y="129" text-anchor="middle" font-size="5.6" fill="#2f6a2c" font-family="Pretendard,sans-serif" font-weight="700">현재 페이지 추가</text><rect x="20" y="88" width="50" height="46" rx="6" fill="none" stroke="#e2a13b" stroke-width="2.5"/></svg></div><div class="htx"><em>2</em>현재 페이지 추가 클릭</div></div><div class="hst"><div class="hill"><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="2" y="2" width="116" height="166" rx="14" fill="#f6f5ef" stroke="#34352b" stroke-width="2"/><rect x="14" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="62" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="86" y="18" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="14" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="62" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="86" y="46" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="14" y="74" width="18" height="18" rx="5" fill="#d9d6cc"/><rect x="38" y="74" width="18" height="18" rx="5" fill="#d9d6cc"/><image href="icon-180.png" x="62" y="74" width="18" height="18"/><text x="71" y="102" text-anchor="middle" font-size="5.5" fill="#34352b" font-family="Pretendard,sans-serif">나의 명산 100</text><circle cx="71" cy="83" r="14" fill="none" stroke="#e2a13b" stroke-width="3"/><rect x="14" y="128" width="92" height="30" rx="8" fill="#fff" stroke="#d9d6cc"/><text x="60" y="147" text-anchor="middle" font-size="8.5" fill="#34352b" font-family="Pretendard,sans-serif" font-weight="700">홈 화면 → 추가</text></svg></div><div class="htx"><em>3</em>홈 화면 → 추가 클릭<small>크롬은 ⋮ → 홈 화면에 추가</small></div></div></div>
   <div class="huse">· 새 기능은 자동으로 업데이트됩니다.<br><span class="hios">· 홈 화면 앱에서 하트 탭 → 백업 불러오기로 지도를 옮겨주세요.</span><span class="hand">· 홈 화면 앱에서 지도가 안 보이면 하트 탭 → 백업 불러오기로 옮겨주세요.</span></div>
   <div class="hbot"><button type="button" id="hsX">확인</button></div></div></div>
 <div class="howm" id="howM" hidden role="dialog" aria-modal="true" aria-labelledby="howT">
@@ -612,7 +587,7 @@ footer{font-size:12px;color:var(--muted)}
   <div class="in">
     <img id="shrImg" alt="인스타 스토리용 나의 명산 100 이미지">
     <div class="row"><button type="button" class="btn share" id="shrSave">사진 저장</button><button type="button" class="btn" id="shrX">닫기</button></div>
-    <p id="shrMsg">스토리 크기(1080×1920)예요. 저장 버튼이 안 되면 이미지를 길게 눌러 저장하세요.</p>
+    <p id="shrMsg">저장 버튼이 안 되면 이미지를 길게 눌러 저장해주세요.</p>
   </div>
 </div>
 
@@ -638,7 +613,7 @@ const IDB={db:null,
     t.onsuccess=()=>{const c=t.result; if(c){out[c.key]=c.value;c.continue();} else ok(out);}; t.onerror=()=>no(t.error);}); },
   async put(n,v){ const db=await this.open(); return new Promise((ok,no)=>{const t=db.transaction("photos","readwrite"); t.objectStore("photos").put(v,String(n)); t.oncomplete=ok; t.onerror=()=>no(t.error);}); },
   async del(n){ const db=await this.open(); return new Promise((ok)=>{const t=db.transaction("photos","readwrite"); t.objectStore("photos").delete(String(n)); t.oncomplete=ok; t.onerror=ok;}); }};
-function savePhoto(n,v){ PH[n]=v; if(typeof DELS!=="undefined"&&DELS.delete(+n)) ls.set("bac100-deleted",[...DELS]); IDB.put(n,v).catch(()=>{ const a=document.getElementById("aiNote"); if(a) a.textContent="이 브라우저에선 사진을 저장하지 못해요. 새로고침하면 사라져요."; }); }
+function savePhoto(n,v){ PH[n]=v; if(typeof DELS!=="undefined"&&DELS.delete(+n)) ls.set("bac100-deleted",[...DELS]); IDB.put(n,v).catch(()=>{ const a=document.getElementById("aiNote"); if(a) a.textContent="이 브라우저에선 사진을 저장하지 못합니다. 새로고침하면 사라집니다."; }); }
 let POS=ls.get("bac100-pos",{});
 const byN=n=>D.find(m=>m.n===n);
 
@@ -867,7 +842,6 @@ function zoom(f,cx,cy){
 }
 // 지도는 고정 (확대·이동 없음)
 // ── 아래 탭: 업로드 / 텍스트 / 스티커 ──
-// 이벤트 알림: 하트 탭을 한 번 열 때까지 'event' 딱지가 떠 있음 (이벤트가 바뀌면 EVT_ID만 바꾸면 다시 뜸)
 
 // ── 카카오톡 공유: 누를 때만 카카오 SDK(약 85KB)를 받고, 내 지도 이미지를 카카오에 올려 카드로 보냄 ──
 const KAKAO_KEY="ceaf0b8b6815d95dcee5438ed73ebec8"; // JavaScript 키(공개용, 등록한 도메인에서만 동작)
@@ -910,20 +884,20 @@ document.getElementById("cvKakao").onclick=async e=>{ const b=e.currentTarget; i
     const sheet=jb=>{ const f=new File([jb.blob],"my-100-summits.jpg",{type:"image/jpeg"}), m=document.getElementById("kkM"), im=document.getElementById("kkImg");
       const txt=`${NICK||"나"}의 명산 지도 · ${Object.keys(PH).length}/100\n나도 만들기 👉 ${APP_URL}?from=kakao`;
       if(im.src) URL.revokeObjectURL(im.src); im.src=URL.createObjectURL(jb.blob); m.hidden=false;
-      document.getElementById("kkGo").onclick=async()=>{ try{ await navigator.share({files:[f],text:txt}); m.hidden=true; }catch(err){ if(!err||err.name!=="AbortError") toast("공유를 열지 못했어요. 잠시 뒤 다시 해주세요."); } }; };
+      document.getElementById("kkGo").onclick=async()=>{ try{ await navigator.share({files:[f],text:txt}); m.hidden=true; }catch(err){ if(!err||err.name!=="AbortError") toast("공유를 열지 못했습니다. 잠시 뒤 다시 시도해주세요."); } }; };
     let jb=null;
     try{ const r=await Promise.all([loadKakaoDirect().catch(()=>null),kakaoImage()]), K=r[0]; jb=r[1];
       if(!K){ gc("share-kakao-home-sheet"); sheet(jb); }
       else{ await kakaoCard(K,jb); let left=false; const vh=()=>{ if(document.hidden) left=true; }; document.addEventListener("visibilitychange",vh);
         setTimeout(()=>{ document.removeEventListener("visibilitychange",vh); if(left) gc("share-kakao-home-card"); else { gc("share-kakao-home-sheet"); sheet(jb); } },4000); }
-    }catch(err){ if(jb) sheet(jb); else toast("카톡 이미지를 만들지 못했어요. 잠시 뒤 다시 해주세요."); }
+    }catch(err){ if(jb) sheet(jb); else toast("카톡 이미지를 만들지 못했습니다. 잠시 뒤 다시 시도해주세요."); }
     finally{ b.disabled=false; b.textContent=old; } return; }
   gc("share-kakao");
   try{ const [K,jb]=await Promise.all([loadKakao(),kakaoImage()]);
     await kakaoCard(K,jb);
-  }catch(err){ toast("카톡 공유를 열지 못했어요. 잠시 뒤 다시 해주세요."); }
+  }catch(err){ toast("카톡 공유를 열지 못했습니다. 잠시 뒤 다시 시도해주세요."); }
   finally{ b.disabled=false; b.textContent=old; } };
-const EVT_ID="hof-2026-11-w1";
+
 (()=>{ const m=document.getElementById("bkM"); document.getElementById("bkOpen").onclick=()=>{ m.querySelector(".hsb").scrollTop=0; m.hidden=false; gc("guide-backup"); };
   document.getElementById("bkX").onclick=()=>m.hidden=true; m.addEventListener("click",e=>{ if(e.target===m) m.hidden=true; }); })();
 // 홈 화면에 추가하는 방법 안내 (애플 / 안드로이드)
@@ -942,10 +916,10 @@ const EVT_ID="hof-2026-11-w1";
   v.addEventListener("click",()=>{ const now=Date.now(); if(now-t0>3000){ n=0; t0=now; } if(++n<5) return; n=0;
     try{ if(localStorage.getItem("skipgc")==="t") localStorage.removeItem("skipgc"); else localStorage.setItem("skipgc","t"); }catch(_){} }); })();
 document.addEventListener("click",async e=>{ const b=e.target.closest("[data-copy]"); if(!b) return; const v=b.dataset.copy, old=b.innerHTML;
-  gc(b.closest(".evt")?"evt-mail":(v.includes("@gmail")?"copy-mail":"copy-insta"));
+  gc(v.includes("@gmail")?"copy-mail":"copy-insta");
   try{ await navigator.clipboard.writeText(v); }catch(_){ const t=document.createElement("textarea"); t.value=v; document.body.appendChild(t); t.select(); try{document.execCommand("copy")}catch(__){} t.remove(); }
   if(b.dataset.toast){ let t=document.querySelector(".cptoast"); if(!t){ t=document.createElement("div"); t.className="cptoast"; t.setAttribute("role","status"); document.body.appendChild(t); } t.textContent=b.dataset.toast; t.hidden=false; clearTimeout(t._h); t._h=setTimeout(()=>t.hidden=true,2200); return; }
-  b.classList.add("done"); b.textContent="복사했어요"; setTimeout(()=>{ b.innerHTML=old; b.classList.remove("done"); },1400); });
+  b.classList.add("done"); b.textContent="복사했습니다"; setTimeout(()=>{ b.innerHTML=old; b.classList.remove("done"); },1400); });
 
 document.querySelectorAll(".ptabs button").forEach(b=>b.onclick=e=>{ if(!coachEl&&e&&e.isTrusted) gcDay("tab-"+b.dataset.p);
   document.querySelectorAll(".ptabs button").forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);document.getElementById("p-"+x.dataset.p).hidden=!on;}); });
@@ -965,8 +939,8 @@ document.getElementById("linkShare").onclick=async()=>{ gc("share-link"); const 
   inp.value=SHARE_URL;
   try{ if(navigator.share){ await navigator.share({url:SHARE_URL}); msg.textContent=""; return; } }catch(e){ if(e&&e.name==="AbortError") return; }
   box.hidden=false;
-  try{ await navigator.clipboard.writeText(SHARE_URL); msg.textContent="링크를 복사했어요."; }
-  catch(_){ inp.focus(); inp.select(); msg.textContent="위 링크를 길게 눌러 복사하세요."; } };
+  try{ await navigator.clipboard.writeText(SHARE_URL); msg.textContent="링크를 복사했습니다."; }
+  catch(_){ inp.focus(); inp.select(); msg.textContent="위 링크를 길게 눌러 복사해주세요."; } };
 
 let NICK=ls.get("bac100-nick","나")||"나", MOTTO=ls.get("bac100-motto","");
 const nickIn=document.getElementById("nickIn"), mottoIn=document.getElementById("mottoIn");
@@ -988,7 +962,7 @@ function renderTags(){ const L=document.getElementById("tagList"); L.innerHTML="
     const b=document.createElement("button");b.type="button";b.textContent="×";b.setAttribute("aria-label",`#${t} 태그 지우기`);
     b.onclick=()=>{TAGS.splice(i,1);ls.set("bac100-tags",TAGS);renderTags();scheduleCard();};s.appendChild(b);L.appendChild(s);});
   document.getElementById("tagCnt").textContent=`${TAGS.length}/5`;
-  const full=TAGS.length>=5; document.getElementById("tagIn").disabled=full; document.getElementById("tagIn").placeholder=full?"태그는 5개까지예요":"태그 추가 (최대 5개)"; }
+  const full=TAGS.length>=5; document.getElementById("tagIn").disabled=full; document.getElementById("tagIn").placeholder=full?"태그는 5개까지 됩니다":"태그 추가 (최대 5개)"; }
 document.getElementById("tagForm").addEventListener("submit",e=>{e.preventDefault();const inp=document.getElementById("tagIn");
   const t=inp.value.replace(/^#+/,"").replace(/\s+/g,"").trim(); if(!t||TAGS.length>=5||TAGS.includes(t)){inp.value="";return;}
   TAGS.push(t);ls.set("bac100-tags",TAGS);inp.value="";renderTags();scheduleCard();});
@@ -1214,8 +1188,8 @@ CROPM.innerHTML=`<div class="howm-box"><div class="upm-h"><b>누끼 범위 지�
   <div class="row2"><button type="button" class="btn share" id="crGo">이 범위로 누끼</button><button type="button" class="btn" id="crNo">취소</button></div></div>`;
 document.body.appendChild(CROPM);
 let CR=null; // {r, box:[x0,y0,x1,y1] 0~1, m:"box"|"zoom"}
-const CRTIP={box:"사람이랑 정상석만 들어가게 네모를 줄여주세요. 모서리를 끌면 크기, 가운데를 끌면 위치가 바뀌어요.",
-  zoom:"보이는 부분이 그대로 범위가 돼요. 사진을 끌어서 옮기고, 두 손가락이나 아래 막대로 키우세요."};
+const CRTIP={box:"사람이랑 정상석만 들어가게 네모를 줄여주세요. 모서리를 끌면 크기, 가운데를 끌면 위치가 바뀝니다.",
+  zoom:"보이는 부분이 그대로 범위가 됩니다. 사진을 끌어서 옮기고, 두 손가락이나 아래 막대로 키워주세요."};
 function crFitZoom(){ // 확대 모드: 현재 네모를 사진 비율의 틀로 맞춤
   const [a,b,x1,y1]=CR.box, cx=(a+x1)/2, cy=(b+y1)/2, z=Math.max(1,Math.min(6,1/Math.max(x1-a,y1-b))); crSetZoom(z,cx,cy); }
 function crSetZoom(z,cx,cy){ z=Math.max(1,Math.min(6,z)); const h=.5/z; cx=Math.max(h,Math.min(1-h,cx)); cy=Math.max(h,Math.min(1-h,cy)); CR.box=[cx-h,cy-h,cx+h,cy+h]; CR.z=z; const r=document.getElementById("crZr"); if(r) r.value=z; }
@@ -1297,11 +1271,11 @@ function renderNew(){ hideSug(); newList.innerHTML=""; NEW.forEach(r=>newList.ap
 const ovw=document.getElementById("ovw");
 applyBtn.onclick=()=>{ const L=NEW.filter(r=>r.n&&r.on&&r.st), dup=L.filter(r=>PH[r.n]);
   if(!dup.length) return doApply(L);
-  ovw.innerHTML=`<div><b>${dup.map(r=>byN(r.n).base).join(", ")}</b>은(는) 이미 정상석 사진이 있어요. 새 사진으로 덮어쓸까요?</div>
+  ovw.innerHTML=`<div><b>${dup.map(r=>byN(r.n).base).join(", ")}</b>은(는) 이미 정상석 사진이 있습니다. 새 사진으로 덮어쓸까요?</div>
     <div class="row2"><button type="button" class="btn share" data-a="all">덮어쓰기</button><button type="button" class="btn" data-a="skip">그건 빼고 반영</button><button type="button" class="btn" data-a="no">취소</button></div>`;
   ovw.hidden=false; ovw.querySelectorAll("button").forEach(b=>b.onclick=()=>{ ovw.hidden=true; if(b.dataset.a==="all") doApply(L); else if(b.dataset.a==="skip") doApply(L.filter(r=>!PH[r.n])); }); };
 function doApply(L){ if(L.length){ gc("apply"); try{ if(!localStorage.getItem("bac100-firstmap")){ const f0=+localStorage.getItem("bac100-firstts")||0; localStorage.setItem("bac100-firstmap","1"); if(f0){ const m=(Date.now()-f0)/60000; gc("first-map-"+(m<1?"under1m":m<3?"1to3m":m<10?"3to10m":m<60?"10to60m":"later")); } } }catch(_){} } L.forEach(r=>{ savePhoto(r.n,entryFrom(r.st,r.ph,r.d,r.bac)); }); NEW=NEW.filter(r=>!L.includes(r)); renderNew(); afterPhotoChange();
-  aiNote.textContent=L.length?`${L.length}개 반영했어요`:""; }
+  aiNote.textContent=L.length?`${L.length}개 반영했습니다`:""; }
 // 날짜 입력창(신규 등록용으로도 씀)
 function openDateFor(anchor,cur,cb,title){ dpCb=cb; dpN=null; dpop.querySelector(".dpt").textContent=title+" 오른 날"; const inp=dpop.querySelector("input"); inp.value=cur?cur.replace(/\./g,"-"):""; dpop.hidden=false; placeDpop(anchor); }
 function placeDpop(anchor){ const rr=anchor.getBoundingClientRect(), w=dpop.offsetWidth, h=dpop.offsetHeight; dpop.style.left=Math.max(8,Math.min(innerWidth-w-8,rr.right-w))+"px";
@@ -1311,8 +1285,8 @@ async function addFiles(files,presetN){
   const over=files.length>10; files=files.slice(0,10); const rows=[];
   let bad=0; for(const f of files){ let img; try{ img=await loadBlobImg(f);}catch(_){ bad++; continue; }
     const r={id:++NID,img,f,n:presetN||null,on:!!presetN,d:"",bac:false,st:null,ph:null}; NEW.unshift(r); rows.push(r); }
-  if(bad){ gc("upload-bad"); const w=document.getElementById("upWarn"); w.textContent=`${bad}장은 열 수 없는 형식이라 뺐어요. 아이폰 HEIC 사진이면 '가장 호환성 높은 형식'으로 바꾸거나 캡처해서 올려주세요.`; w.hidden=false; }
-  if(!rows.length){ if(!bad){ aiNote.textContent="올릴 수 있는 사진이 없어요"; } return; }
+  if(bad){ gc("upload-bad"); const w=document.getElementById("upWarn"); w.textContent=`${bad}장은 열 수 없는 형식이라 뺐습니다. 아이폰 HEIC 사진이면 '가장 호환성 높은 형식'으로 바꾸거나 캡처해서 올려주세요.`; w.hidden=false; }
+  if(!rows.length){ if(!bad){ aiNote.textContent="올릴 수 있는 사진이 없습니다"; } return; }
   renderNew(); if(!presetN) newBox.scrollIntoView({behavior:"smooth",block:"start"});
   const t0=performance.now(); let ocrFail=false, segFail=false;
   // 1단계: 산 이름·날짜 (빠름)
@@ -1329,9 +1303,9 @@ async function addFiles(files,presetN){
     let st=null; if(!segFail){ try{ st=await cutout(r.ph); }catch(e){ segFail=String(e&&e.message||e).slice(0,80); } }
     r.cut=st; r.st=st||r.round; updateRow(r); }
   // 목록에서 '교체'로 올린 건 바로 바꿔 끼움 (날짜는 기존 것 유지)
-  if(presetN){ const r=rows[0]; if(r&&r.st&&NEW.includes(r)){ const old=PH[presetN]; if(!r.d&&old&&old.d) r.d=old.d; doApply([r]); aiNote.textContent=`${byN(presetN).base} 사진을 ${old?"바꿨어요":"올렸어요"}`; return; } }
+  if(presetN){ const r=rows[0]; if(r&&r.st&&NEW.includes(r)){ const old=PH[presetN]; if(!r.d&&old&&old.d) r.d=old.d; doApply([r]); aiNote.textContent=`${byN(presetN).base} 사진을 ${old?"바꿨습니다":"올렸습니다"}`; return; } }
   rows.forEach(r=>{ gc(r.n?"find-ok":"find-miss"); gc(r.cut?"cut-ok":"cut-round"); }); if(ocrFail) gc("ocr-fail");
-  aiNote.textContent=`${over?"한 번에 10장까지라 앞의 10장만 올렸어요 · ":""}${rows.length}장 처리 (${((performance.now()-t0)/1000).toFixed(1)}초)${ocrFail?" · 캡처 글자 읽기 실패":""}${segFail?` · 누끼 실패(${segFail}), 동그란 스티커로`:""}`;
+  aiNote.textContent=`${over?"한 번에 10장까지라 앞의 10장만 올렸습니다 · ":""}${rows.length}장 처리 (${((performance.now()-t0)/1000).toFixed(1)}초)${ocrFail?" · 캡처 글자 읽기 실패":""}${segFail?` · 누끼 실패(${segFail}), 동그란 스티커로`:""}`;
 }
 function roundSticker(ph){ const S=220, st=document.createElement("canvas"); st.width=S; st.height=S; const x=st.getContext("2d");
   const side=Math.min(ph.width,ph.height), sx=(ph.width-side)/2, sy=(ph.height-side)/2;
@@ -1339,7 +1313,7 @@ function roundSticker(ph){ const S=220, st=document.createElement("canvas"); st.
   x.save(); x.beginPath(); x.arc(S/2,S/2,S/2-12,0,Math.PI*2); x.clip(); x.drawImage(ph,sx,sy,side,side,12,12,S-24,S-24); x.restore(); return st; }
 document.querySelector("label[for=bulk]").addEventListener("click",()=>{ getSeg().catch(()=>{}); getOCR().catch(()=>{}); });
 document.getElementById("bulk").addEventListener("change",e=>{ const files=[...e.target.files]; e.target.value=""; if(!files.length) return; gc("upload-"+Math.min(files.length,11));
-  const w=document.getElementById("upWarn"); if(files.length>10){ w.textContent=`${files.length}장을 골랐어요. 한 번에 10장까지라 앞의 10장만 올려요. 나머지는 다음에 다시 올려주세요.`; w.hidden=false; } else w.hidden=true;
+  const w=document.getElementById("upWarn"); if(files.length>10){ w.textContent=`${files.length}장을 골랐습니다. 한 번에 10장까지라 앞의 10장만 올립니다. 나머지는 다음에 다시 올려주세요.`; w.hidden=false; } else w.hidden=true;
   addFiles(files,null); });
 // 목록의 올리기 / 교체 → 신규 등록으로
 document.getElementById("file").addEventListener("change",e=>{ const f=e.target.files[0]; e.target.value=""; if(f&&selected){ gc("upload-one"); addFiles([f],selected); } });
@@ -1998,7 +1972,7 @@ document.getElementById("mkShare").onclick=async e=>{
   const b=e.currentTarget, cb=document.getElementById("cvSave"); b.disabled=cb.disabled=true; b.textContent="만드는 중…"; cb.textContent="만드는 중…";
   try{ await getShareBlob(); } finally{ b.disabled=cb.disabled=false; b.textContent="이미지 저장"; cb.textContent="사진 저장"; }
   const im=document.getElementById("shrImg"); if(im.src.startsWith("blob:"))URL.revokeObjectURL(im.src); im.src=URL.createObjectURL(shareBlob);
-  document.getElementById("shrMsg").textContent=FMT==="post"?"게시글 크기(1080×1350)예요. 저장 버튼이 안 되면 이미지를 길게 눌러 저장하세요.":"스토리 크기(1080×1920)예요. 저장 버튼이 안 되면 이미지를 길게 눌러 저장하세요.";
+  document.getElementById("shrMsg").textContent="저장 버튼이 안 되면 이미지를 길게 눌러 저장해주세요.";
   document.getElementById("shr").hidden=false;
 };
 document.getElementById("cvSave").onclick=()=>document.getElementById("mkShare").click();
@@ -2010,11 +1984,11 @@ document.getElementById("shrSave").onclick=async()=>{ gc("save-image-"+FMT);
   const msg=document.getElementById("shrMsg");
   const fname=FMT==="post"?"my-100-summits-post.png":"my-100-summits-story.png";
   if(!window.claude){ // 일반 웹: 폰은 공유창(사진 저장), 아니면 바로 다운로드
-    try{ const file=new File([shareBlob],fname,{type:"image/png"}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); msg.textContent="저장했어요."; return; } }catch(e){ if(e&&e.name==="AbortError") return; }
-    const a=document.createElement("a"); a.href=URL.createObjectURL(shareBlob); a.download=fname; document.body.appendChild(a); a.click(); a.remove(); msg.textContent="저장했어요."; return; }
-  try{ const dl=await window.claude?.use?.("downloads"); if(!dl){msg.textContent="여기선 저장 버튼을 쓸 수 없어요. 이미지를 길게 눌러 저장하세요.";return;}
-    await dl.save({filename:FMT==="post"?"my-100-summits-post.png":"my-100-summits-story.png",data:shareBlob}); msg.textContent=FMT==="post"?"저장했어요. 인스타 게시글로 올려보세요.":"저장했어요. 인스타 스토리에 올려보세요.";
-  }catch(err){ msg.textContent=err&&err.code==="declined"?"저장을 취소했어요.":"저장이 안 됐어요. 이미지를 길게 눌러 저장하세요."; }
+    try{ const file=new File([shareBlob],fname,{type:"image/png"}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); msg.textContent="저장했습니다."; return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(shareBlob); a.download=fname; document.body.appendChild(a); a.click(); a.remove(); msg.textContent="저장했습니다."; return; }
+  try{ const dl=await window.claude?.use?.("downloads"); if(!dl){msg.textContent="저장 버튼이 안 되면 이미지를 길게 눌러 저장해주세요.";return;}
+    await dl.save({filename:FMT==="post"?"my-100-summits-post.png":"my-100-summits-story.png",data:shareBlob}); msg.textContent="저장했습니다.";
+  }catch(err){ msg.textContent=err&&err.code==="declined"?"저장을 취소했습니다.":"저장 버튼이 안 되면 이미지를 길게 눌러 저장해주세요."; }
 };
 // ── 백업 / 옮기기: 사진(IndexedDB) + 설정(localStorage)을 파일 하나로 ──
 try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(_){} // 브라우저가 저장소를 함부로 지우지 않게 요청
@@ -2025,16 +1999,16 @@ document.getElementById("bkSave").onclick=async e=>{ const b=e.currentTarget; b.
     const blob=new Blob([JSON.stringify({app:"bac100",v:1,at:new Date().toISOString(),ls:lsd,photos})],{type:"application/json"});
     const t=new Date(), fname=`bac100-backup-${t.getFullYear()}${String(t.getMonth()+1).padStart(2,"0")}${String(t.getDate()).padStart(2,"0")}.json`, n=Object.keys(photos).length;
     const file=new File([blob],fname,{type:"application/json"});
-    try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); bkMsg.textContent=`정상석 ${n}장 백업했어요. '파일에 저장'으로 저장해두세요.`; gc("backup-save"); return; } }catch(err){ if(err&&err.name==="AbortError"){ bkMsg.textContent=""; return; } }
+    try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); bkMsg.textContent=`정상석 ${n}장 백업했습니다. '파일에 저장'으로 저장해주세요.`; gc("backup-save"); return; } }catch(err){ if(err&&err.name==="AbortError"){ bkMsg.textContent=""; return; } }
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    bkMsg.textContent=`정상석 ${n}장 백업 파일을 저장했어요.`; gc("backup-save");
-  }catch(err){ bkMsg.textContent="백업을 만들지 못했어요. 다시 시도해주세요."; } finally{ b.disabled=false; } };
+    bkMsg.textContent=`정상석 ${n}장 백업 파일을 저장했습니다.`; gc("backup-save");
+  }catch(err){ bkMsg.textContent="백업을 만들지 못했습니다. 다시 시도해주세요."; } finally{ b.disabled=false; } };
 document.getElementById("bkIn").addEventListener("change",async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; bkMsg.textContent="불러오는 중…";
   try{ const j=JSON.parse(await f.text()); if(!j||j.app!=="bac100"||!j.photos) throw new Error("bad");
     Object.entries(j.ls||{}).forEach(([k,v])=>{ if(k.startsWith("bac100-")) try{ localStorage.setItem(k,v); }catch(_){} });
     const ns=Object.keys(j.photos); for(const n of ns) await IDB.put(n,j.photos[n]);
-    gc("backup-load"); bkMsg.textContent=`정상석 ${ns.length}장을 불러왔어요. 새로고침할게요…`; setTimeout(()=>location.reload(),700);
-  }catch(err){ bkMsg.textContent="명산 지도 백업 파일이 아니거나 망가진 파일이에요."; } });
+    gc("backup-load"); bkMsg.textContent=`정상석 ${ns.length}장을 불러왔습니다. 새로고침합니다…`; setTimeout(()=>location.reload(),700);
+  }catch(err){ bkMsg.textContent="명산 지도 백업 파일이 아니거나 망가진 파일입니다."; } });
 document.getElementById("mvGo").onclick=()=>document.getElementById("bkIn").click();
 drawPeaks(); drawStickers(); renderList(); updateCount(); setView(FULL.slice());
 (async()=>{ try{ const old=ls.get("bac100-myphotos",null); if(old){ for(const k in old) await IDB.put(k,old[k]); try{localStorage.removeItem("bac100-myphotos")}catch(e){} }
@@ -2084,7 +2058,7 @@ function showIab(I,done){ gc("iab-show-"+I.key); try{ sessionStorage.setItem("ba
   const url=location.origin+location.pathname, br=I.ios?"Safari":"기본 브라우저";
   const auto=I.key==="kakao"||I.key==="line"||I.and; // 버튼으로 바로 넘길 수 있는 곳
   const el=document.createElement("div"); el.className="iab"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true");
-  el.innerHTML=`<div class="iabc"><h4>${I.name} 안에서 열려 있어요</h4><p>여기서 만든 지도는 ${I.name} 안에서만 저장됩니다.<br>나중에 다시 보려면 ${br}에서 열어주세요.</p>`+
+  el.innerHTML=`<div class="iabc"><h4>${I.name} 안에서 열려 있습니다</h4><p>여기서 만든 지도는 ${I.name} 안에서만 저장됩니다.<br>나중에 다시 보려면 ${br}에서 열어주세요.</p>`+
     (auto?`<button type="button" class="go">${br}로 열기</button>`:`<div class="iabfb"><ol><li>화면의 ⋯ 메뉴 클릭</li><li>'Safari로 열기' 또는 '외부 브라우저로 열기' 클릭</li></ol><button type="button" class="cp">링크 복사해서 Safari에 붙여넣기</button></div>`)+
     `<button type="button" class="st">그냥 둘러보기</button></div>`;
   document.body.appendChild(el);
@@ -2093,12 +2067,8 @@ function showIab(I,done){ gc("iab-show-"+I.key); try{ sessionStorage.setItem("ba
   const go=el.querySelector(".go"); if(go) go.onclick=()=>{ gc("iab-open-"+I.key);
     if(I.key==="kakao") location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(url);
     else if(I.key==="line") location.href=url+"?openExternalBrowser=1";
-    else if(I.ios){ // 아이폰 인스타·네이버 등: x-safari-https:// 로 Safari를 바로 엶 (iOS 17+). 안 열리면 아래 방법을 보여줌
-      let left=false; const vh=()=>{ if(document.hidden) left=true; }; document.addEventListener("visibilitychange",vh);
-      location.href="x-safari-"+url;
-      setTimeout(()=>{ document.removeEventListener("visibilitychange",vh); if(!left){ gc("iab-xsafari-fail-"+I.key); const fb=el.querySelector(".iabfb"); if(fb){ fb.hidden=false; go.hidden=true; } } },1500); }
     else location.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent(url)+";end"; };
-  const cp=el.querySelector(".cp"); if(cp) cp.onclick=async()=>{ gc("iab-copy-"+I.key); try{ await navigator.clipboard.writeText(url); toast("링크를 복사했어요. Safari 주소창에 붙여넣어 주세요."); }catch(_){ prompt("이 링크를 복사해서 Safari에 붙여넣어 주세요.",url); } }; } // 처음 온 사람에게만 (정상석이 이미 있으면 안 띄움)
+  const cp=el.querySelector(".cp"); if(cp) cp.onclick=async()=>{ gc("iab-copy-"+I.key); try{ await navigator.clipboard.writeText(url); toast("링크를 복사했습니다. Safari 주소창에 붙여넣어 주세요."); }catch(_){ prompt("이 링크를 복사해서 Safari에 붙여넣어 주세요.",url); } }; } // 처음 온 사람에게만 (정상석이 이미 있으면 안 띄움)
 // ── 처음 사용법 안내: 어둡게 덮고 한 곳씩 밝게 ──
 const unionEl=(...q)=>({getBoundingClientRect(){ const R=q.map(x=>document.querySelector(x)).filter(Boolean).map(e=>e.getBoundingClientRect()); const l=Math.min(...R.map(r=>r.left)),t=Math.min(...R.map(r=>r.top)),r_=Math.max(...R.map(r=>r.right)),b=Math.max(...R.map(r=>r.bottom)); return {left:l,top:t,right:r_,bottom:b,width:r_-l,height:b-t}; }});
 const COACH=[
@@ -2117,7 +2087,7 @@ let COACH_MIG=null, COACH_FIX=null;
 function addCoachDemo(){ if(COACH_DEMO) return; COACH_MIG=MIGRATE; MIGRATE=false; /* 처음 쓰는 사람의 자동 배치가 예시를 옮기지 않게 */ COACH_DEMO=Object.keys(COACH_EX).map(Number).filter(n=>!PH[n]); if(!COACH_DEMO.length){ COACH_DEMO=null; return; }
   COACH_DEMO.forEach(n=>{ const [w,h]=COACH_EX[n], u=`ex/${n}.webp`; PH[n]={st:u,ph:u,w,h,d:"",bac:false}; delete POS[n]; }); afterPhotoChange(); }
 function removeCoachDemo(){ if(COACH_MIG!==null){ MIGRATE=COACH_MIG; COACH_MIG=null; } if(!COACH_DEMO) return; const L=COACH_DEMO; COACH_DEMO=null; let ch=false; L.forEach(n=>{ delete PH[n]; if(POS[n]){ delete POS[n]; ch=true; } }); if(ch) ls.set("bac100-pos",POS); document.getElementById("island").hidden=true; afterPhotoChange(); }
-window.onCoachDrag=()=>{ if(coachEl&&COACH[coachI].try){ const bp=coachEl.querySelector(".bub p"); bp.style.minHeight=bp.offsetHeight+"px"; bp.innerHTML="잘했어요! 👏<br>다른 정상석도 옮겨보세요."; requestAnimationFrame(placeCoach); } };
+window.onCoachDrag=()=>{ if(coachEl&&COACH[coachI].try){ const bp=coachEl.querySelector(".bub p"); bp.style.minHeight=bp.offsetHeight+"px"; bp.innerHTML="좋습니다.<br>다른 정상석도 옮겨보세요."; requestAnimationFrame(placeCoach); } };
 function startCoach(){ if(coachEl) return; coachI=0; coachEl=document.createElement("div"); coachEl.className="coach"; coachEl.setAttribute("role","dialog"); coachEl.setAttribute("aria-label","사용법 안내");
   coachEl.innerHTML='<div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="hole"></div><div class="bub"><div class="bwrap"><div class="ill"></div><p></p></div><div class="bot"><div class="dots">'+COACH.map(()=>"<i></i>").join("")+'</div><button type="button" class="skip">건너뛰기</button><button type="button" class="next">다음</button></div></div>';
   document.body.appendChild(coachEl); gc("coach-start"); coachEl.querySelector(".skip").onclick=()=>{ gc("coach-skip-"+(coachI+1)); endCoach(); }; coachEl.querySelector(".next").onclick=()=>{ if(coachI<COACH.length-1){ coachI++; gc("coach-step-"+(coachI+1)); showCoach(); } else { gc("coach-done"); endCoach(); } };
