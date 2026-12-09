@@ -120,6 +120,50 @@ root.innerHTML = `<style>
 @keyframes fl { from { opacity: .5; } }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .fx, .flash.on, .back.spin, .move.on, .note.hit { animation: none; } }
+
+/* ---------- one look: ring-side arcade. ink, paper, red corner, blue corner, gold. hard edges, no blur ---------- */
+:host { --ink: #1d1613; --paper: #f6ecd6; --hand: #d8323c; --foot: #2f55b8; --red: #d8323c; --blue: #2f55b8; --gold: #f2b632; --panel: 168px;
+  --edge: 0 2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000; }
+.hearts, .hp, .combo { background: var(--ink); border: 2px solid #000; box-shadow: none; height: 26px; box-sizing: border-box; }
+.hearts { color: var(--red); font-size: 14px; } .hearts i.off { color: rgba(246,236,214,.16); }
+.combo { color: var(--paper); font-size: 14px; line-height: 22px; padding: 0 6px; }
+.hp { padding: 3px; } .hud b { color: var(--paper); text-shadow: var(--edge); font-size: 11px; top: -15px; }
+.fvbar { height: 6px; top: 42px; background: #000; border: 0; } .fvbar i { background: var(--gold); }
+#app.fever .fvbar i { background: repeating-linear-gradient(90deg, var(--gold) 0 8px, #fff 8px 16px); background-size: 16px 100%; animation: fvStripe .3s linear infinite; }
+@keyframes fvStripe { to { background-position: -16px 0; } }
+#app.fever::after { box-shadow: inset 0 0 0 5px var(--gold); animation: fvHard .42s steps(1) infinite; }
+@keyframes fvHard { 50% { box-shadow: inset 0 0 0 5px var(--red); } }
+.lane .col { width: 56px; box-sizing: border-box; background: rgba(20,12,6,.42); border: solid rgba(0,0,0,.55); border-width: 0 2px; }
+#app.fever .lane .col { background: rgba(242,182,50,.38); }
+.lane .ring { width: 46px; height: 46px; margin: 0 0 -23px -23px; border-radius: 8px; background: rgba(20,12,6,.35); border: 3px solid var(--paper); box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #000; }
+.lane .ring.f { margin: 0 -23px -23px 0; }
+.lane .ring.flash { background: var(--gold) !important; box-shadow: 0 0 0 2px #000, 0 0 0 7px var(--gold); }
+.note { border-radius: 8px; border: 2px solid #000; box-shadow: inset 0 -4px 0 rgba(0,0,0,.28); text-shadow: none; }
+.note svg { width: 24px; height: 24px; }
+.note.e { border-radius: 4px; background: var(--gold); color: var(--ink); border: 2px solid #000; font-size: 11px; } .note.e svg { width: 14px; height: 14px; }
+.note.hold { border-radius: 8px; } .note.hold b { border-radius: 6px; } .note.holding { box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px #000; }
+.note.miss { opacity: .3; }
+.tie { background: rgba(246,236,214,.85); }
+.tname { background: var(--ink); border: 2px solid var(--gold); color: var(--gold); font-size: 11px; padding: 3px 8px 2px; }
+.judge { font-size: 14px; top: 60px; text-shadow: var(--edge); } .judge.p { color: var(--gold); } .judge.g { color: var(--paper); } .judge.m { color: #ff8a80; }
+.move { font-size: 28px; top: 80px; text-shadow: var(--edge), 0 5px 0 #000; letter-spacing: 0; }
+.count { font-size: 44px; text-shadow: var(--edge), 0 6px 0 #000; }
+.fx { font-size: 14px; text-shadow: var(--edge); } .fx.good { color: var(--gold); }
+.shout { color: var(--gold); text-shadow: var(--edge), 0 6px 0 #000; }
+.flash.on { animation: fl2 .2s ease-out; } @keyframes fl2 { from { opacity: .28; } }
+.wait { background: var(--ink); color: var(--paper); border: 2px solid #000; box-shadow: none; }
+.card { background: rgba(10,6,4,.6); } .card > div { background: var(--paper); border: 2px solid #000; box-shadow: 0 6px 0 #000; }
+.card h2 { font-size: 28px; } .card p { font-size: 11px; } .card button { font-size: 14px; border: 2px solid #000; box-shadow: 0 4px 0 #000; } .card button:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+/* pads: chunky keys the colour of their notes */
+.panel { background: var(--ink); border-radius: 0; border-top: 3px solid var(--gold); box-shadow: none; padding: 10px 10px calc(12px + env(safe-area-inset-bottom, 0px)); gap: 8px; grid-template-columns: 1fr .7fr 1fr; }
+.panel button[data-k] { grid-auto-flow: row !important; gap: 1px; border: 2px solid #000; border-radius: 8px; color: #fff; font-size: 11px; box-shadow: inset 0 -7px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.25); padding-bottom: 6px; transition: transform .04s; }
+.panel button[data-k=A], .panel button[data-k=B] { background: var(--hand); color: #fff; } .panel button[data-k=C], .panel button[data-k=D] { background: var(--foot); color: #fff; }
+.panel button[data-k=E] { background: var(--gold); color: var(--ink); }
+.panel button svg { width: 38px; height: 38px; order: 0; } .panel button small { order: 1; font-size: 11px; color: rgba(255,255,255,.9); } .panel button[data-k=E] small { color: var(--ink); }
+.panel button[data-k].down { transform: translateY(5px); box-shadow: inset 0 -2px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.25); padding-bottom: 1px; }
+.panel button[data-k=A].down, .panel button[data-k=B].down { background: #f0535c; } .panel button[data-k=C].down, .panel button[data-k=D].down { background: #4a73de; } .panel button[data-k=E].down { background: #ffd363; }
+.panel button.good { animation: good2 .22s steps(2); } @keyframes good2 { 0% { outline: 4px solid #fff; outline-offset: -4px; } 100% { outline: 0 solid #fff; } }
+.panel button i.rip { background: rgba(255,255,255,.5); }
 </style>
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
