@@ -209,6 +209,13 @@ function makeGirlDoll(outfitId) {
       const u = bump(.05, .2, .85, 1.01), s = Math.sin(time * 8) * .2;
       if (u) { keep(B.Spine); B.Spine.rotateX(.42 * u); aim(B.UpperArm_R, B.Forearm_R, V(-.1, -.6, .75 + s), u); aim(B.Forearm_R, B.Hand_R, V(-.05, -.8, .5 + s), u); }
     }
+    else if (act === "throw") {          // a big overhand throw: wind the arm back over the shoulder, step and whip it through, follow down
+      const back = bump(.05, .3, .4, .52), fwd = bump(.42, .52, .62, .9), fol = bump(.55, .7, .8, 1.01);
+      if (back) { keep(B.Spine); B.Spine.rotateY(.45 * back); B.Spine.rotateX(-.18 * back); aim(B.UpperArm_R, B.Forearm_R, V(-.45, .75, -.5), back); aim(B.Forearm_R, B.Hand_R, V(-.2, .95, -.25), back);
+        aim(B.UpperArm_L, B.Forearm_L, V(.35, .35, .9), back); aim(B.Forearm_L, B.Hand_L, V(.2, .3, 1), back); }
+      if (fwd) { keep(B.Spine); B.Spine.rotateY(-.4 * fwd); B.Spine.rotateX(.22 * fwd); aim(B.UpperArm_R, B.Forearm_R, V(-.05, .55, 1), fwd); aim(B.Forearm_R, B.Hand_R, V(0, .35, 1), fwd); }
+      if (fol) { aim(B.UpperArm_R, B.Forearm_R, V(.15, -.4, 1), fol); aim(B.Forearm_R, B.Hand_R, V(.1, -.5, 1), fol); }
+    }
     else if (act === "wave") { const u = upE(.15, .85); turnZ(B.UpperArm_R, -1.75 * u); turnZ(B.Forearm_R, (-.55 + Math.sin(time * 12) * .4) * u); }   // arm out to the side, clear of the hair
     else if (act === "flex") { const u = upE(.2, .85); turnZ(B.UpperArm_R, -.95 * u); turnZ(B.UpperArm_L, .95 * u); turnZ(B.Forearm_R, -1.5 * u); turnZ(B.Forearm_L, 1.5 * u); }
     else if (act === "jump") {
@@ -392,13 +399,13 @@ function popOut(key, obj, height, to, then) {
    If the ibex is out it runs after it, brings it back in its mouth and drops it at her feet; she picks it up again */
 let fetchJob = null;
 const conePx = (e) => { const p = cone.getWorldPosition(new THREE.Vector3()).project(camera), r = renderer.domElement.getBoundingClientRect(); return Math.hypot((p.x + 1) / 2 * r.width + r.left - e.clientX, (1 - p.y) / 2 * r.height + r.top - e.clientY); };
-function throwCone(upPx, sidePx, at) {
+function throwCone(upPx, sidePx, at, auto) {
   const alone = ibexMode !== "follow", r = walkRange(), z = Math.max(r.zFar * .97, her.position.z - (alone ? 1 + Math.min(.8, Math.max(0, upPx) / 150) : 2.2 + Math.max(0, upPx) / 45));
   if (alone && at && at.distanceTo(her.position) > 1.8) at = her.position.clone().add(at.clone().sub(her.position).setLength(1.8));        // she walks slowly, so it never goes far when she must fetch it herself
   const to = at && at.distanceTo(her.position) > .5 ? at : new THREE.Vector3(deckX(z) + Math.max(-.5, Math.min(.5, sidePx / 200)), 0, z);   // dropped on the deck → it lands right there, in front of her too
-  cone.rotation.set(0, .5, 0); act = "wave"; actT0 = clock.elapsedTime;
+  cone.rotation.set(0, .5, 0); if (!auto) { act = "wave"; actT0 = clock.elapsedTime; }
   flights.push({ obj: cone, from: cone.position.clone(), to, k0: 1, t0: clock.elapsedTime, dur: reduceMotion ? .01 : .9, plain: true, then: () => {
-    if (ibexMode === "follow") fetchJob = { stage: "run" };
+    if (ibexMode === "follow") fetchJob = { stage: "run", auto: !!auto };
     else { coneZ = to.z; cone.position.x = deckX(coneZ) + HX - .12; pickup(); }                      // no ibex yet: she fetches it herself
   } });
 }
@@ -423,7 +430,7 @@ function find(key) {
   if (n === TOTAL) setTimeout(() => { $("snap").hidden = false; }, reduceMotion ? 0 : 3600);      // the camera only shows up once all three are found
   lastFind = clock.elapsedTime;
 }
-let ibexLanded = false, lastFind = 0, ibexMode = "", ibexT0 = 0, ibexSide = -1, ibexGo = false;
+let autoFetch = false, ibexLanded = false, lastFind = 0, ibexMode = "", ibexT0 = 0, ibexSide = -1, ibexGo = false;
 for (const k in SPOTS) $(SPOTS[k].el).addEventListener("click", () => find(k));
 let coneZ = 0;
 cone.visible = false;
@@ -611,6 +618,10 @@ function tick() {
     if (!held && k > .45 && hand) { held = true; hand.attach(cone); cone.position.set(0, 0, 0); }   // keeps its size; sits in her hand
     if (k >= 1) { act = "idle"; k = 0; }
   } else if (act === "wave") { k = (time - actT0) / 1.6; if (k >= 1) { act = "idle"; k = 0; } }
+  else if (act === "throw") {      // turned to face down the bridge; the pinecone leaves her hand at the top of the swing
+    k = (time - actT0) / 1.5; { let d = Math.PI - her.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); her.rotation.y += d * .18; }
+    if (k > .5 && held) { held = false; scene.attach(cone); window.sfx?.("flip"); throwCone(260, (Math.random() - .5) * 60, null, true); }
+    if (k >= 1) { act = "idle"; k = 0; faceFront = true; } }
   else if (act === "pet" || act === "feed") { if (act === "feed") { feedTick(time);
       const arm = doll.userData.bone && doll.userData.bone("UpperArm_L");
       if (arm) doll.userData.reach = noseAt(new THREE.Vector3()).sub(arm.getWorldPosition(new THREE.Vector3())).applyQuaternion(her.quaternion.clone().invert()).normalize(); } k = (time - actT0) / 2.6; let d = Math.atan2(ibex.position.x - her.position.x, ibex.position.z - her.position.z) - her.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); her.rotation.y += d * .2; if (k >= 1) { act = "idle"; k = 0; } }
@@ -665,6 +676,10 @@ function tick() {
   /* the ibex after it lands: startled hop → bolts to the far end of the bridge → waits there; tap it again and it trots back to her side */
   let ibexWalking = ibex.visible && !ibexLanded, ibexFast = false; const dt2 = Math.min(.05, time - (tick.lt || time));
   if (ibexLanded && ibexMode === "") { ibexMode = "follow"; }
+  /* both the ibex and the pinecone found: she throws it far down the bridge and the ibex runs to fetch it (once) */
+  if (!autoFetch && found.ibex && found.cone && ibexMode === "follow" && held && act === "idle" && !walk && !goTo && !onArrive && !fetchJob && !flights.length && time - lastFind > 2.2 && $("photo").hidden) {
+    autoFetch = true; act = "throw"; actT0 = time; faceFront = false; }
+  if (fetchJob && fetchJob.auto && fetchJob.stage === "hold" && time - fetchJob.at > .7 && act !== "pickup" && act !== "take") { fetchJob = null; goTo = null; walk = null; act = "take"; actT0 = time; ibexGo = true; }      // and she takes it back from its mouth
   if (ibexMode === "startle") {
     const k = (time - ibexT0) / .45; ibex.position.y = Math.sin(Math.PI * Math.min(1, k)) * .4; ibex.rotation.y += (Math.PI - ibex.rotation.y) * .25;
     if (k >= 1) { ibex.position.y = 0; ibexMode = "flee"; if (Object.keys(found).length < TOTAL) $("hint").textContent = "산양이 다리 끝으로 도망갔어요. 다시 누르면 돌아와요"; }
@@ -691,7 +706,7 @@ function tick() {
       ibexWalking = true; if (d < .03) ibexGo = false;
       if (fetchJob && fetchJob.stage !== "hold" && d < .06) {
         if (fetchJob.stage === "run") { fetchJob.stage = "back"; if (ibexRig) { ibexRig.head.attach(cone); cone.position.set(.62, .1, 0); } }      // in its mouth
-        else fetchJob.stage = "hold";                       // it keeps the pinecone in its mouth until she is asked to take it (tap the pinecone)
+        else { fetchJob.stage = "hold"; fetchJob.at = time; }                       // it keeps the pinecone in its mouth until she is asked to take it (tap the pinecone)
       }
     } else { const taking = act === "take" || act === "feed"; let a = (taking ? Math.atan2(her.position.x - ibex.position.x, her.position.z - ibex.position.z) : 0) - ibex.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); ibex.rotation.y += a * (taking ? .25 : .08); }   // standing: faces us; holding the pinecone out, it turns its nose to her
   }
