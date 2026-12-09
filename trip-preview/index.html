@@ -1579,6 +1579,7 @@ glbBuf("bridge/cone.json").then(b => b && parseGlb(b.slice(0))).then(g => { if (
   g.scene.position.sub(c0); g.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
   const unit = new THREE.Group(); unit.add(g.scene); unit.userData.h = sz.y;
   cones = [0, 1, 2].map(i => { const c = i ? unit.clone() : unit; c.visible = false; scene.add(c); return c; }); }).catch(() => {});
+let lastRT = null; const dtR = (time) => { const d = lastRT === null ? 0 : Math.min(.1, time - lastRT); lastRT = time; return d; };
 function juggleTick(t) {
   if (!cones) return;
   if (t < 0 || !char.userData.bone) { if (cones[0].visible) cones.forEach(c => { c.visible = false; }); return; }
@@ -1595,6 +1596,32 @@ function juggleTick(t) {
     c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up); c.rotateZ((n % 2 ? -1 : 1) * f * Math.PI * 2);
     c.visible = show > 0; c.scale.setScalar(sc * show);
   });
+}
+/* ---- her sparring partner at Phuket: a muay thai fighter beside her, in his guard, throwing a strike now and then ---- */
+let rival = null;
+function loadRival() {
+  if (rival) return; rival = { root: null };
+  glbBuf("muay.json?v=1").then(b => b && parseGlb(b.slice(0))).then(g => { if (!g) return;
+    const root = new THREE.Group(), holder = new THREE.Group(); root.add(holder); holder.scale.setScalar(H * 1.12 / 2.5); holder.add(g.scene);
+    g.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+    root.position.set(H * .52, 0, -H * .3); root.rotation.y = -.95; root.visible = false; root.scale.setScalar(.001); facing.add(root);      // to her right, turned to square up with her
+    const mixer = new THREE.AnimationMixer(g.scene), A = {}; for (const c of g.animations) A[c.name] = mixer.clipAction(c);
+    const guard = A.Boxing_Guard || A.Idle; if (guard) guard.play();
+    Object.assign(rival, { root, mixer, A, guard, cur: guard, next: 2.5, k: 0 });
+  }).catch(() => {});
+}
+function rivalTick(dt, time) {
+  const on = here.id === "phuketmuaythai" && !move && !entering;
+  if (on) loadRival(); if (!rival || !rival.root) return;
+  rival.k = Math.max(0, Math.min(1, rival.k + (on ? dt : -dt) / .4)); const e = 1 - Math.pow(1 - rival.k, 3);
+  rival.root.visible = rival.k > 0; rival.root.scale.setScalar(Math.max(.001, e)); if (!rival.root.visible) return;
+  rival.mixer.update(dt);
+  if (time > rival.next && rival.cur === rival.guard) {      // a strike, then back to the guard
+    const pick = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "MuayThai_Knee"].filter(n => rival.A[n]); const a = rival.A[pick[Math.floor(Math.random() * pick.length)]];
+    if (a) { a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = false; a.play(); a.crossFadeFrom(rival.guard, .15, false); rival.cur = a;
+      setTimeout(() => { if (rival.cur !== a) return; rival.guard.reset().play(); rival.guard.crossFadeFrom(a, .25, false); rival.cur = rival.guard; }, a.getClip().duration * 1000 - 150); }
+    rival.next = time + 2.5 + Math.random() * 2.5;
+  }
 }
 let spin = null;
 const puffs = new THREE.Group(); anchor.add(puffs);
@@ -2245,6 +2272,7 @@ function tick() {
   if (char) { const want = entering ? Math.PI : 0; char.rotation.y += (want - char.rotation.y) * .15; }      // stepping into the picture: she turns her back to us
   if (char) char.userData.pose(act, Math.max(0, Math.min(1, k)), time);
   juggleTick(act === "juggle" ? (time - actT0) : -1);
+  rivalTick(dtR(time), time);
   // flag labels
   // flag labels: nearest first; a label that would overlap one already placed stays hidden
   const w = stage.clientWidth, h = stage.clientHeight, cand = [];
