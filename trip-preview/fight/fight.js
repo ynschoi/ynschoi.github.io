@@ -201,7 +201,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .stage small { display: block; font-size: 9px; letter-spacing: 1px; opacity: .65; } .stage b { display: block; margin: 4px 0 3px; } .stage span { display: block; } .card .stage { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 68px; padding: 0 12px; text-align: left; background: var(--paper); color: var(--ink); }
 .stage b { font-weight: 400; font-size: 16px; } .stage span { font-size: 11px; opacity: .8; } .stage em { font-style: normal; font-size: 11px; color: var(--red); }
 .stage:nth-child(2) { background: var(--gold); } .stage:nth-child(3) { background: var(--ink); color: var(--paper); } .stage:nth-child(3) em { color: var(--gold); }
-.stage.won em { color: inherit; opacity: .7; }
+.stage.won em { color: inherit; opacity: .7; } .card .stage.shut { opacity: .45; cursor: default; }
 #belt h2 { color: var(--red); font-size: 24px; }
 </style>
 <div id="app">
@@ -312,7 +312,7 @@ const gear = { mongkol: [], thai: [], camo: [], medal: null };
 const WON = { get: () => { try { return JSON.parse(localStorage.getItem("fightWon") || "{}"); } catch (e) { return {}; } }, set: (k) => { const w = WON.get(); w[k] = (w[k] || 0) + 1; try { localStorage.setItem("fightWon", JSON.stringify(w)); } catch (e) {} return w[k]; } };
 function dress(extra) {      // she wears what she has won
   const w = Object.assign(WON.get(), extra || {});
-  gear.mongkol.forEach(o => { o.visible = !!w.easy; }); gear.thai.forEach(o => { o.visible = !!w.med; }); gear.camo.forEach(o => { o.visible = !(w.med && gear.thai.length); }); if (gear.medal) gear.medal.visible = !!w.med;
+  gear.mongkol.forEach(o => { o.visible = !!w.easy; }); gear.thai.forEach(o => { o.visible = !!w.easy; }); gear.camo.forEach(o => { o.visible = !(w.easy && gear.thai.length); }); if (gear.medal) gear.medal.visible = !!w.med;
 }
 let gleamTex = null;
 function gleam() {      // a little studio-light reflection so the gold reads as polished metal
@@ -437,8 +437,8 @@ function extraMoves(guardClip, B) {
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
 const STAGE = {
-  easy: { name: "Training Camp", foe: "스파링 상대", prize: "몽콘과 프라지앗",  hp: 450, lives: 8, lvl: 1, bpm: 100, top: 120 },      // what 미디엄 used to be
-  med:  { name: "Fight Night", foe: "프로 선수", prize: "금메달과 쇼츠",  hp: 620, lives: 7, lvl: 2, bpm: 106, top: 134 },      // a little past the old 하드
+  easy: { name: "Training Camp", foe: "스파링 상대", prize: "쇼츠와 몽콘",  hp: 450, lives: 8, lvl: 1, bpm: 100, top: 120 },      // what 미디엄 used to be
+  med:  { name: "Fight Night", foe: "프로 선수", prize: "금메달",  hp: 620, lives: 7, lvl: 2, bpm: 106, top: 134 },      // a little past the old 하드
   hard: { name: "Championship", foe: "챔피언", prize: "챔피언 벨트",  hp: 800, lives: 5, lvl: 3, bpm: 112, top: 146, win: .17 } };      // off-beats, odd rhythms, hand and foot together, and less room either side of a note
 let stageKey = "easy";
 const setBg = (k) => { stage.style.background = `#14100e url("fight/bg_${k}.webp?v=1") center bottom / cover no-repeat`; };      // each stage has its own hall: the gym, the arena, the gilded one
@@ -706,8 +706,8 @@ addEventListener("keydown", (e) => { if (!shown || e.repeat) return; const L = K
 addEventListener("keyup", (e) => { if (!shown) return; const L = KEYS[e.key.toLowerCase()]; if (!L) return; padUp(L); release(L); });
 function menu() {      // pick a stage: each has its own prize
   stopRound(); $("result").hidden = $("belt").hidden = true; const w = WON.get(), box = $("stages"); box.replaceChildren();
-  for (const k in STAGE) { const sg = STAGE[k], b = document.createElement("button"); b.type = "button"; b.className = "stage" + (w[k] ? " won" : "");
-    b.innerHTML = `<div><small>STAGE 0${Object.keys(STAGE).indexOf(k) + 1}</small><b>${sg.name}</b><span>보상 · ${sg.prize}</span></div><em>${w[k] ? "획득" : "♥ " + sg.lives}</em>`; b.addEventListener("click", () => { sfx("select"); stageKey = k; start(); }); box.append(b); }
+  let open = true; for (const k in STAGE) { const sg = STAGE[k], b = document.createElement("button"), can = open; open = !!w[k]; b.type = "button"; b.className = "stage" + (w[k] ? " won" : "") + (can ? "" : " shut"); b.disabled = !can;      // each stage opens once the one before it is won
+    b.innerHTML = `<div><small>STAGE 0${Object.keys(STAGE).indexOf(k) + 1}</small><b>${sg.name}</b><span>보상 · ${sg.prize}</span></div><em>${!can ? "잠김" : w[k] ? "획득" : "♥ " + sg.lives}</em>`; b.addEventListener("click", () => { sfx("select"); stageKey = k; start(); }); box.append(b); }
   $("intro").hidden = false; if (me) { beltOn(false); dress(); }
 }
 $("again").addEventListener("click", () => { sfx("select"); menu(); });
