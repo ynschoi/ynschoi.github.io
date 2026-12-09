@@ -46,6 +46,11 @@ root.innerHTML = `<style>
 .move.bad { color: #ff8a80; }
 @keyframes mv { 0% { transform: translateX(-50%) scale(.5); opacity: 0; } 15% { transform: translateX(-50%) scale(1.15); opacity: 1; } 30% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-14px); } }
 .count { position: absolute; z-index: 3; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 46px; color: #fff; text-shadow: 0 4px 0 #000; pointer-events: none; }
+.spark { position: absolute; z-index: 3; width: 70px; height: 70px; margin: -35px 0 0 -35px; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 14%, #ffe27a 15% 26%, transparent 27%), conic-gradient(from 0deg, #ffd34d 0 4%, transparent 4% 12%, #fff 12% 15%, transparent 15% 25%, #ffd34d 25% 29%, transparent 29% 37%, #fff 37% 40%, transparent 40% 50%, #ffd34d 50% 54%, transparent 54% 62%, #fff 62% 65%, transparent 65% 75%, #ffd34d 75% 79%, transparent 79% 87%, #fff 87% 90%, transparent 90%);
+  -webkit-mask: radial-gradient(circle, #000 0 48%, transparent 50%); mask: radial-gradient(circle, #000 0 48%, transparent 50%); animation: sp .38s ease-out forwards; }
+.spark.blk { filter: hue-rotate(170deg) saturate(.6); }
+@keyframes sp { 0% { transform: scale(.3) rotate(0); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.35) rotate(25deg); opacity: 0; } }
 .fx { position: absolute; z-index: 3; pointer-events: none; font-size: 18px; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px rgba(0,0,0,.5); white-space: nowrap; transform: translate(-50%, -50%); animation: rise .8s ease-out forwards; }
 .fx.good { color: #ffe27a; } .fx.bad { color: #ff8a80; }
 @keyframes rise { to { transform: translate(-50%, -150%); opacity: 0; } }
@@ -136,11 +141,11 @@ scene.add(new T.HemisphereLight(0xfff6ea, 0x6a5a50, 1.1));
 const sun = new T.DirectionalLight(0xffffff, .85); sun.position.set(1.5, 4, 5); scene.add(sun);
 const camera = new T.PerspectiveCamera(28, 1, .1, 50);
 const floorShadow = (x) => { const m = new T.Mesh(new T.CircleGeometry(.4, 24), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .3, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.y = .5; m.position.set(x, .003, 0); scene.add(m); return m; };
-const GAP = .72;      // each fighter stands this far from the middle
+const GAP = .44;      // each fighter stands this far from the middle
 function layout() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h;
-  const span = Math.max(3.1, 2.75 / camera.aspect);      // both of them side by side, head to toe, with room for the call above
+  const span = Math.max(2.9, 2.15 / camera.aspect);      // both of them side by side, head to toe, with room for the call above
   const dist = (span / 2) / Math.tan(T.MathUtils.degToRad(camera.fov / 2)), cy = span * .4 - .1;
   camera.position.set(0, cy + .25, dist); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix();
 }
@@ -164,7 +169,7 @@ function fighter(sc, clips, x, yaw, tall) {
   sc.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
   const mixer = new T.AnimationMixer(sc), A = {}; for (const c of clips) A[c.name] = mixer.clipAction(c);
   const guard = A.Boxing_Guard || A.Idle; guard.play();
-  const f = { base, tilt, turn, yaw0: yaw, xHome: x, pose: 0, down: 0, ln: -1, lnD: 1, sc, mixer, A, guard, cur: guard, x0: x, push: 0, fall: 0, shadow: floorShadow(x), dir: Math.sign(-x) };
+  const f = { base, tilt, turn, yaw0: yaw, xHome: x, pose: 0, down: 0, ln: -1, lnD: 1, B: bonesOf(sc), sc, mixer, A, guard, cur: guard, x0: x, push: 0, fall: 0, shadow: floorShadow(x), dir: Math.sign(-x) };
   mixer.addEventListener("finished", (e) => { if (e.action !== f.cur) return; f.guard.reset().play(); f.guard.crossFadeFrom(e.action, .2, false); f.cur = f.guard; });
   return f;
 }
@@ -213,9 +218,9 @@ function load() {
     if (belt.local && GB.Hips) { const grp = new T.Group(); belt.local.forEach(m => grp.add(m.clone())); belt.herScale = sepOf(GB) / belt.hisSep * 1.06; grp.visible = false; GB.Hips.add(grp); belt.her = grp; }
     const herGuard = g.animations.find(c => c.name === "Boxing_Guard");
     const herClips = g.animations.filter(c => c.name === "Boxing_Guard" || c.name === "Idle").concat(calm.animations.filter(c => /^MuayThai_/.test(c.name)).map(c => retarget(c, GB)), herGuard ? extraMoves(herGuard, GB) : []);
-    me = fighter(gs, herClips, -GAP, 1.05, 1.62);
+    me = fighter(gs, herClips, -GAP, 1.3, 1.62);
     const hisGuard = calm.animations.find(c => c.name === "Boxing_Guard");
-    him = fighter(hs, calm.animations.concat(hisGuard ? extraMoves(hisGuard, HB) : []), GAP, -1.05, 1.74);
+    him = fighter(hs, calm.animations.concat(hisGuard ? extraMoves(hisGuard, HB) : []), GAP, -1.3, 1.74);
     return true;
   })());
 }
@@ -253,6 +258,10 @@ function extraMoves(guardClip, B) {
       Neck: [[0, z], [.07, [.25, 0, 0]], [.32, [.25, 0, 0]], [.55, z]],
       UpperArm_L: [[0, z], [.07, [-.55, 0, -.15]], [.32, [-.55, 0, -.15]], [.55, z]],
       UpperArm_R: [[0, z], [.07, [-.55, 0, .15]], [.32, [-.55, 0, .15]], [.55, z]],
+    }),
+    makeMove("Hit", .45, guardClip, B, {      // taking one: head snaps back, body folds away
+      Spine: [[0, z], [.06, [-.4, 0, .12]], [.2, [-.3, 0, .08]], [.45, z]],
+      Neck: [[0, z], [.06, [-.45, .25, 0]], [.2, [-.3, .15, 0]], [.45, z]],
     }),
     makeMove("Roundhouse", 1.0, guardClip, B, {      // left roundhouse: chamber, pivot on the standing foot, the shin swings through
       Hips: [[0, z], [.16, [0, .2, 0]], [.42, [0, -1.1, 0]], [.72, [0, -.5, 0]], [1, z]],
@@ -369,21 +378,21 @@ function miss(n, bar, why) {
 }
 function landed(bar) {      // she throws the move the notes spelled
   bar.state = "ok"; G.done += 1;
-  if (bar.pat.guard) { strike(me, "Block", 1.3); moveText("막았다!"); later(120, () => { me.push = .08; play("blk"); }); return; }
-  const p = bar.pat, d = attack(me, p.clip, 1.6); moveText(p.label + "!");
-  if (p.then) later(d * 380, () => attack(me, p.then, 1.7));
-  const imp = p.then ? d * 380 + 180 : d * 400, cover = G.hp > p.dmg && Math.random() < .3;      // sometimes he gets his guard up in time
+  if (bar.pat.guard) { strike(me, "Block", 1.3); moveText("막았다!"); later(Math.max(0, (bar.atk - now()) * 1000), () => { me.push = .08; play("blk"); spark(him, me, true); freeze = .06; }); return; }
+  const p = bar.pat, d = attack(me, p.clip, 1.3); moveText(p.label + "!");
+  if (p.then) later(d * 440, () => attack(me, p.then, 1.45));
+  const imp = p.then ? d * 440 + 240 : d * 440, cover = G.hp > p.dmg && Math.random() < .3;      // sometimes he gets his guard up in time
   if (cover) later(Math.max(0, imp - 90), () => { if (G && !G.over) strike(him, "Block", 1.4); });
   later(imp, () => { if (!G || G.over) return;
-    if (cover) { const dm = Math.ceil(p.dmg * .35); G.hp -= dm; hud(); him.push = .08; pop(him, "가드! -" + dm, ""); play("blk"); return; }
-    G.hp -= p.dmg; hud(); hit(him, "-" + p.dmg); faceFor("strain", .7); play("hit");
+    if (cover) { const dm = Math.ceil(p.dmg * .35); G.hp -= dm; hud(); him.push = .08; pop(him, "가드! -" + dm, ""); play("blk"); spark(me, him, true); freeze = .06; return; }
+    G.hp -= p.dmg; hud(); hit(him, "-" + p.dmg); strike(him, "Hit", 1); faceFor("strain", .7); play("hit");
     if (G.hp <= 0) win(); });
 }
 /* he answers: a punch or a kick, and she goes down */
 function counter(delay) {
   const k = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "MuayThai_Knee", "Roundhouse", "Hook"][Math.floor(Math.random() * 6)];
-  later(delay * 1000, () => { if (!G || G.over) return; const d = attack(him, k, 1.6); faceFor("fierce", d + .4);
-    later(d * 420, () => { if (!G || G.over) return; knockdown(); }); });
+  later(delay * 1000, () => { if (!G || G.over) return; const d = attack(him, k, 1.35); faceFor("fierce", d + .4);
+    later(d * 440, () => { if (!G || G.over) return; knockdown(); }); });
 }
 function knockdown() {
   G.lives -= 1; hud(); hit(me, G.lives > 0 ? "다운!" : "K.O", true); play("boom"); moveText(G.lives > 0 ? "다운!" : "K.O", true);
@@ -403,7 +412,18 @@ function win() {
   let n = 1; try { n = (+localStorage.getItem("fightBelts") || 0) + 1; localStorage.setItem("fightBelts", String(n)); } catch (e) {}
   later(3200, () => { $("beltP").innerHTML = `최고 콤보 <b>${G.best}</b> · 다운 <b>${3 - G.lives}</b>번` + (n > 1 ? `<br>벨트 <b>${n}</b>개째` : ""); $("belt").hidden = false; sfx("select"); });
 }
-function hit(f, txt, bad) { f.push = .14; pop(f, txt, bad || f === me ? "bad" : "good"); const fl = $("flash"); fl.classList.toggle("red", f === me); fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on"); shake = .25; }
+function hit(f, txt, bad) { spark(f === me ? him : me, f); freeze = .09; if (f === me && !me.fall) strike(me, "Hit", 1); f.push = .14; pop(f, txt, bad || f === me ? "bad" : "good"); const fl = $("flash"); fl.classList.toggle("red", f === me); fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on"); shake = .25; }
+/* where it landed: the attacker's fist, elbow, knee or foot nearest the other one's head and body */
+const LIMBS = ["Hand_L", "Hand_R", "Forearm_L", "Forearm_R", "Foot_L", "Foot_R", "Shin_L", "Shin_R"];
+const vA = new T.Vector3(), vB = new T.Vector3(), vC = new T.Vector3();
+function spark(att, def, blocked) {
+  att.sc.updateMatrixWorld(true); def.sc.updateMatrixWorld(true);
+  const tgt = (def.B.Spine || def.B.Hips).getWorldPosition(vB); let best = null, bd = 1e9;
+  for (const n of LIMBS) { const b = att.B[n]; if (!b) continue; b.getWorldPosition(vA); const d = vA.distanceTo(tgt); if (d < bd) { bd = d; best = vA.clone(); } }
+  if (!best) return; best.lerp(tgt, .35); best.project(camera);
+  const el = document.createElement("div"); el.className = "spark" + (blocked ? " blk" : "");
+  el.style.left = ((best.x + 1) / 2 * stage.clientWidth) + "px"; el.style.top = ((1 - best.y) / 2 * stage.clientHeight) + "px"; $("app").append(el); setTimeout(() => el.remove(), 420);
+}
 /* a little word floating up from a fighter's head */
 function pop(f, txt, cls) {
   const p = new T.Vector3(); f.base.getWorldPosition(p); p.y += 2.5; p.project(camera);
@@ -429,7 +449,9 @@ function chart() {
       if (G.auto && !n.st && t > n.t - .05) press(n.L);      // test autoplay
       if (!n.st && t > n.t + WIN_G) miss(n, bar); }
     if (bar.tie) { const a = HITX + (bar.tie.a.t - t) * PX, b = HITX + (bar.tie.b.t - t) * PX; bar.tie.el.style.left = a + "px"; bar.tie.el.style.width = Math.max(0, b - a) + "px"; }
-    if (bar.atk && !bar.atkGo && t > bar.atk - .3) { bar.atkGo = true; const d = attack(him, ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee"][Math.floor(Math.random() * 5)], 1.7); faceFor("fierce", d + .3); }      // he comes in so his strike meets her guard on the beat
+    if (bar.atk && !bar.atkGo) { if (!bar.atkK) bar.atkK = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee", "Roundhouse"][Math.floor(Math.random() * 6)];
+      const dd = him.A[bar.atkK] ? him.A[bar.atkK].getClip().duration / 1.35 : .5;
+      if (t > bar.atk - dd * .44) { bar.atkGo = true; attack(him, bar.atkK, 1.35); faceFor("fierce", dd + .3); } }      // he comes in so his strike meets her on the beat
     if (bar.count) { const i = Math.floor((t - bar.t) / bar.spb); const c = $("count"); if (i >= 0 && i < 4) { c.hidden = false; c.textContent = ["3", "2", "1", "파이트!"][i]; } else if (i >= 4) { c.hidden = true; bar.count = false; } }
   }
   G.bars = G.bars.filter(bar => { if (bar.t + bar.beats * bar.spb < t - 1) { bar.els.forEach(e => e.remove()); return false; } return true; });
@@ -438,15 +460,15 @@ function chart() {
 
 /* ---------- loop ---------- */
 const clock = new T.Clock();
-let shown = false, raf = 0, shake = 0;
+let shown = false, raf = 0, shake = 0, freeze = 0;
 function frame() {
   raf = shown ? requestAnimationFrame(frame) : 0;
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
   chart();
   if (faceUntil && t > faceUntil) { face("calm"); faceUntil = 0; }
   for (const f of [me, him]) { if (!f) continue;
-    f.mixer.update(dt);
-    f.push *= Math.pow(.02, dt); let ln = 0; if (f.ln >= 0) { f.ln += dt / f.lnD; ln = Math.sin(Math.PI * Math.min(1, f.ln * 1.15)) * .42; if (f.ln >= 1) f.ln = -1; }
+    f.mixer.update(freeze > 0 ? 0 : dt);
+    f.push *= Math.pow(.02, dt); let ln = 0; if (f.ln >= 0) { f.ln += dt / f.lnD; ln = Math.sin(Math.PI * Math.min(1, f.ln * 1.15)) * .2; if (f.ln >= 1) f.ln = -1; }
     f.base.position.x = f.x0 - f.dir * f.push + f.dir * Math.max(0, ln);      // knocked back a step, then back in
     if (f.pose) { f.pose = Math.min(1, f.pose + dt / .8); const e = 1 - Math.pow(1 - f.pose, 3); f.turn.rotation.y = f.yaw0 + (.25 - f.yaw0) * e; f.x0 = f.xHome + (-.15 - f.xHome) * e; }      // the new champion steps up and shows the belt
     if (f.fall) { f.fall = Math.min(1, f.fall + dt / .6); const e = 1 - Math.pow(1 - f.fall, 3); f.tilt.rotation.set(-1.4 * e, 0, .25 * f.dir * e); }      // flat on the mat, back into the ring
@@ -454,7 +476,7 @@ function frame() {
       f.tilt.rotation.set(-1.2 * a, 0, .2 * f.dir * a); if (u >= 1) { f.down = 0; f.tilt.rotation.set(0, 0, 0); } }      // down, a beat on the mat, back up
     f.shadow.position.x = f.base.position.x; }
   if (belt.t >= 0 && belt.her) { belt.t = Math.min(1, belt.t + dt / .7); const u = belt.t, e = u < 1 ? 1 + Math.sin(u * Math.PI * 2.5) * (1 - u) * .35 : 1; belt.her.scale.setScalar(belt.herScale * Math.min(1, u * 2.2) * e); belt.her.rotation.y = (1 - u) * 6.28; if (u >= 1) belt.t = -1; }
-  shake = Math.max(0, shake - dt); const s = shake * .06;
+  freeze = Math.max(0, freeze - dt); shake = Math.max(0, shake - dt); const s = shake * .06;
   camera.position.x = (Math.random() - .5) * s; renderer.render(scene, camera); camera.position.x = 0;
 }
 return {
