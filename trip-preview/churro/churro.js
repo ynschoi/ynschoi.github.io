@@ -285,7 +285,7 @@ function askSend() {
   $("sGo").addEventListener("click", async () => {
     sfx("select"); const name = $("nameIn").value.trim().replace(/-/g, " "); myName.set(name);
     const code = codeOf(order, name), base = /^https?:$/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.hostname) ? location.origin + location.pathname : "";
-    const url = base ? base + "?churro=" + encodeURIComponent(code) : "", text = `${name || "내"}${name ? "님이" : "가"} 츄러스를 골랐어요. 나랑 츄러스 궁합 볼래?` + (url ? "" : `\n코드: ${code}`);
+    const url = base ? base + "?churro=" + encodeURIComponent(code) : "", text = (name ? name + ": " : "") + "츄러스 궁합 볼래?" + (url ? "" : `\n코드: ${code}`);
     let how = ""; try { if (navigator.share) { await navigator.share(url ? { text, url } : { text }); how = "보냈어요!"; } } catch (e) { how = ""; }
     if (!how) { try { await navigator.clipboard.writeText(url ? text + "\n" + url : text); how = "복사했어요! 친구에게 붙여넣어 보내세요"; } catch (e) { how = "아래 글을 길게 눌러 복사해 보내세요"; } }
     panel.innerHTML = `<div class="q"><i>점원</i><span>${how}</span></div><div class="field"><textarea id="sendTxt" readonly rows="3">${esc(url ? text + "\n" + url : text)}</textarea></div>
@@ -308,10 +308,10 @@ function served(again) {
     panel.innerHTML = `<div class="match"><div class="pct">${m.p}<small>%</small></div><p><b>${esc(fromName())} ♥ 나</b> · ${m.tier}</p>
       <p class="duo"><span>${esc(fromName())}</span>${line(from)}<br><span>나</span>${line(order)}</p><p>${m.why.join(". ")}.</p></div>
       <div class="row"><button type="button" class="alt" id="re">다시</button><button type="button" class="alt" id="shot">사진</button><button type="button" id="send">나도 보내기</button></div>`;
-  } else {      // on her own: it was a test all along
-    order.pct = 0; order.cap = "누구랑 잘 맞을까? 츄러스 궁합 테스트";
-    panel.innerHTML = `<div class="match"><div class="q" style="justify-content:center"><i>점원</i><span>나왔습니다! 그런데 사실…</span></div>
-      <p class="twist">이건 <b>츄러스 궁합 테스트</b>였어요</p><p>${L[0]}. ${L[1]}.<br>친구에게 보내면, 친구가 고른 츄러스와 궁합이 나와요.</p></div>
+  } else {      // on her own: just her order, and a quiet way to send it on
+    order.pct = 0; order.cap = `${order.sauce.name} · ${order.count.name}`;
+    panel.innerHTML = `<div class="match"><div class="q" style="justify-content:center"><i>점원</i><span>나왔습니다!</span></div>
+      <p><b>${line(order)}</b></p><p>친구한테 보내면 츄러스 궁합을 볼 수 있어요.</p></div>
       <div class="row"><button type="button" class="alt" id="re">다시</button><button type="button" class="alt" id="shot">사진</button><button type="button" id="send">친구에게 보내기</button></div>`;
   }
   $("re").addEventListener("click", () => { sfx("tap"); askKind(); });
