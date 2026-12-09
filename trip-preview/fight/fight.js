@@ -198,8 +198,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #app.rushing .panel button:not([data-k=E]) { filter: brightness(1.25); }
 .hearts i { font-size: 13px; margin-right: -1px; }
 .stages { display: grid; gap: 8px; margin-top: 12px; }
-.card .stage { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 46px; padding: 0 12px; text-align: left; background: var(--paper); color: var(--ink); }
-.stage b { font-weight: 400; font-size: 16px; } .stage span { font-size: 12px; } .stage em { font-style: normal; font-size: 11px; color: var(--red); }
+.stage small { display: block; font-size: 9px; letter-spacing: 1px; opacity: .65; } .stage b { display: block; margin: 4px 0 3px; } .stage span { display: block; } .card .stage { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 68px; padding: 0 12px; text-align: left; background: var(--paper); color: var(--ink); }
+.stage b { font-weight: 400; font-size: 16px; } .stage span { font-size: 11px; opacity: .8; } .stage em { font-style: normal; font-size: 11px; color: var(--red); }
 .stage:nth-child(2) { background: var(--gold); } .stage:nth-child(3) { background: var(--ink); color: var(--paper); } .stage:nth-child(3) em { color: var(--gold); }
 .stage.won em { color: inherit; opacity: .7; }
 #belt h2 { color: var(--red); font-size: 24px; }
@@ -208,7 +208,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div id="stage" aria-hidden="true"></div>
   <div class="flash" id="flash"></div>
   <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
-  <div class="hud"><div class="hearts" id="hearts"><b>나</b></div><div class="combo" id="combo">0</div><div class="hp"><b>챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
+  <div class="hud"><div class="hearts" id="hearts"><b>나</b></div><div class="combo" id="combo">0</div><div class="hp"><b id="foe">챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
   <div class="fvbar" aria-hidden="true"><i id="fv"></i></div>
   <div class="lane" id="lane" aria-hidden="true"><div class="col l"></div><div class="col r"></div><div class="ring" id="ring"></div><div class="ring f" id="ringF"></div></div>
   <div class="next" id="next" hidden></div>
@@ -221,7 +221,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <button type="button" data-k="A" aria-label="왼손">${ICON.h}</button><button type="button" data-k="B" class="r" aria-label="오른손">${ICON.h}</button><button type="button" data-k="E" aria-label="가드">${ICON.e}</button>
     <button type="button" data-k="C" aria-label="왼발">${ICON.f}</button><button type="button" data-k="D" class="r" aria-label="오른발">${ICON.f}</button>
   </div>
-  <div class="card" id="intro" hidden><div><h2>무에타이 리듬</h2>
+  <div class="card" id="intro" hidden><div><h2>ROAD TO CHAMPION</h2>
     <p>박자에 맞춰 눌러요. 긴 노트는 꾹!</p>
     <div class="stages" id="stages"></div></div></div></div>
   <div class="card" id="belt" hidden><div><svg id="beltSvg" viewBox="0 0 220 90" width="220" height="90" aria-hidden="true">
@@ -320,7 +320,7 @@ function gleam() {      // a little studio-light reflection so the gold reads as
   const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, "#fff8e0"); g.addColorStop(.35, "#c9a25a"); g.addColorStop(.5, "#3a2a18"); g.addColorStop(1, "#1a120c"); x.fillStyle = g; x.fillRect(0, 0, 256, 128);
   x.fillStyle = "rgba(255,255,255,.95)"; for (const [px, w] of [[30, 26], [120, 14], [190, 34]]) x.fillRect(px, 18, w, 22);
   gleamTex = new T.CanvasTexture(c); gleamTex.mapping = T.EquirectangularReflectionMapping; gleamTex.encoding = T.sRGBEncoding; return gleamTex; }
-function beltOn(hers) { belt.his.forEach(o => { o.visible = !hers; }); if (belt.her) { belt.her.visible = hers; belt.her.scale.setScalar(hers ? .001 : belt.herScale); } belt.t = hers ? 0 : -1; }
+function beltOn(hers) { belt.his.forEach(o => { o.visible = !hers && stageKey === "hard"; }); if (belt.her) { belt.her.visible = hers; belt.her.scale.setScalar(hers ? .001 : belt.herScale); } belt.t = hers ? 0 : -1; }
 const FACE = /^(Brow|Eye|Smile_|Closed_mouth)/;
 function load() {
   return ready || (ready = (async () => {
@@ -437,9 +437,9 @@ function extraMoves(guardClip, B) {
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
 const STAGE = {
-  easy: { name: "이지",   prize: "몽콘",          hp: 450, lives: 8, lvl: 1, bpm: 100, top: 120 },      // what 미디엄 used to be
-  med:  { name: "미디엄", prize: "쇼츠와 메달",   hp: 620, lives: 7, lvl: 2, bpm: 106, top: 134 },      // a little past the old 하드
-  hard: { name: "하드",   prize: "챔피언 벨트",   hp: 800, lives: 5, lvl: 3, bpm: 112, top: 146, win: .17 } };      // off-beats, odd rhythms, hand and foot together, and less room either side of a note
+  easy: { name: "Training Camp", foe: "스파링 상대", prize: "몽콘과 프라지앗",  hp: 450, lives: 8, lvl: 1, bpm: 100, top: 120 },      // what 미디엄 used to be
+  med:  { name: "Fight Night", foe: "프로 선수", prize: "금메달과 쇼츠",  hp: 620, lives: 7, lvl: 2, bpm: 106, top: 134 },      // a little past the old 하드
+  hard: { name: "Championship", foe: "챔피언", prize: "챔피언 벨트",  hp: 800, lives: 5, lvl: 3, bpm: 112, top: 146, win: .17 } };      // off-beats, odd rhythms, hand and foot together, and less room either side of a note
 let stageKey = "easy";
 const setBg = (k) => { stage.style.background = `#14100e url("fight/bg_${k}.webp?v=1") center bottom / cover no-repeat`; };      // each stage has its own hall: the gym, the arena, the gilded one
 setBg(stageKey); setTimeout(() => { for (const k of ["med", "hard"]) new Image().src = `fight/bg_${k}.webp?v=1`; }, 2500);
@@ -536,7 +536,7 @@ function start() {
   for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
   const t0 = now() + .4;
   const sg = STAGE[stageKey];
-  setBg(stageKey);
+  setBg(stageKey); $("foe").textContent = sg.foe;
   G = { sg, hpMax: sg.hp, livesMax: sg.lives, hp: sg.hp, lives: sg.lives, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: sg.bpm, over: false, t0, bt: [], fv: 0, fever: 0 };
   $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; gauge();
   $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(G.livesMax);
@@ -637,7 +637,8 @@ function gauge() { $("fv").style.width = (G.fever ? 100 : G.fv * 100) + "%"; }
 function feverOn() { G.fever = now() + 9; $("app").classList.add("fever"); shout("피버!!"); cheer(); gauge(); }
 function feverOff() { G.fever = 0; G.fv = 0; $("app").classList.remove("fever"); gauge(); }
 function shout(txt) { const el = document.createElement("div"); el.className = "shout"; el.textContent = txt; $("app").append(el); setTimeout(() => el.remove(), 1000); }
-function cheer() { if (!ac) return; const t = now(); hiss(t, 1.1, 1400, .5, .4); hiss(t + .05, .9, 2600, .3, .6); for (let i = 0; i < 3; i++) osc(t + i * .07, PI[3 + i * 2], .25, .12, "triangle"); }
+function cheer() { if (!ac) return; const t = now(), lv = G ? G.sg.lvl : 2; if (lv < 2) return;      // nobody watches in the gym; the title fight has the loudest crowd
+  if (lv > 2) { hiss(t, 1.8, 1000, .6, .3); hiss(t + .1, 1.5, 3200, .35, .5); } hiss(t, 1.1, 1400, .5, .4); hiss(t + .05, .9, 2600, .3, .6); for (let i = 0; i < 3; i++) osc(t + i * .07, PI[3 + i * 2], .25, .12, "triangle"); }
 function charge(n) { if (!ac) return; const t = now(), d = Math.max(.1, n.end - t); osc(t, 220, d, .12, "sawtooth", 660); }      // a rising hum while it is held
 function tick() { if (ac) osc(now(), 900, .04, .08, "square"); }
 function ring(L) { const rs = L === "E" ? [$("ring"), $("ringF")] : [$(SIDE[L] > 0 ? "ringF" : "ring")]; for (const r of rs) flashRing(r); }
@@ -706,7 +707,7 @@ addEventListener("keyup", (e) => { if (!shown) return; const L = KEYS[e.key.toLo
 function menu() {      // pick a stage: each has its own prize
   stopRound(); $("result").hidden = $("belt").hidden = true; const w = WON.get(), box = $("stages"); box.replaceChildren();
   for (const k in STAGE) { const sg = STAGE[k], b = document.createElement("button"); b.type = "button"; b.className = "stage" + (w[k] ? " won" : "");
-    b.innerHTML = `<b>${sg.name}</b><span>${sg.prize}</span><em>${w[k] ? "획득" : "♥ " + sg.lives}</em>`; b.addEventListener("click", () => { sfx("select"); stageKey = k; start(); }); box.append(b); }
+    b.innerHTML = `<div><small>STAGE 0${Object.keys(STAGE).indexOf(k) + 1}</small><b>${sg.name}</b><span>보상 · ${sg.prize}</span></div><em>${w[k] ? "획득" : "♥ " + sg.lives}</em>`; b.addEventListener("click", () => { sfx("select"); stageKey = k; start(); }); box.append(b); }
   $("intro").hidden = false; if (me) { beltOn(false); dress(); }
 }
 $("again").addEventListener("click", () => { sfx("select"); menu(); });
