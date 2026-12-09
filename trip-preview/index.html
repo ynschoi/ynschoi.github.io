@@ -199,8 +199,8 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 @keyframes bubIn { from { opacity: 0; transform: translate(-50%, -85%); } }
 #dim { position: absolute; inset: 0; z-index: 21; background: #05060f; opacity: 0; pointer-events: none; transition: opacity .55s cubic-bezier(.22,1,.36,1); }
 #dim.on { opacity: 1; }
-#bridgeHost, #dressHost, #fightHost { position: absolute; inset: 0; z-index: 20; opacity: 0; background: #0b0f1e; }
-#bridgeHost.on, #dressHost.on, #fightHost.on { opacity: 1; transition: opacity .45s cubic-bezier(.22,1,.36,1); }
+#bridgeHost, #dressHost, #fightHost, #churroHost { position: absolute; inset: 0; z-index: 20; opacity: 0; background: #0b0f1e; }
+#bridgeHost.on, #dressHost.on, #fightHost.on, #churroHost.on { opacity: 1; transition: opacity .45s cubic-bezier(.22,1,.36,1); }
 #dressHost { background: #2a1d14; }
 #app.entering #stage, #app.entering .actions, #app.entering .top, #app.entering #labels { transition: opacity .9s cubic-bezier(.22,1,.36,1), transform 1.2s cubic-bezier(.22,1,.36,1); opacity: 0; transform: translateY(22%); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { #portal::before, #portal::after, #portal span { animation: none; } #portal::before { transform: none; opacity: 1; } }
@@ -432,7 +432,7 @@ html, body { background: #1c1410 !important; }
     <p class="troveHelp">밀어서 뒤적이기 · 톡 누르면 뒷면</p>
     <button class="x px-box troveX" id="troveX" type="button" aria-label="닫기">X</button>
   </div>
-  <div id="bridgeHost" hidden></div><div id="dressHost" hidden></div><div id="fightHost" hidden></div><div id="dim"></div>
+  <div id="bridgeHost" hidden></div><div id="dressHost" hidden></div><div id="fightHost" hidden></div><div id="churroHost" hidden></div><div id="dim"></div>
   <div class="album" id="album" hidden role="dialog" aria-modal="true" aria-label="여행 앨범">
     <button class="x px-box" id="albumX" type="button" aria-label="닫기">X</button>
     <div class="big"><img id="albumImg" alt=""><p id="albumCap"></p></div>
@@ -1941,7 +1941,7 @@ function setSky(id, instant, dur) {
 
 /* ---- stepping into a place: at the Malaga bridge the picture shows a ring; press it and she walks in, and the bridge scene opens ---- */
 const ENTER = { malagahike: { vx: .497, vy: .478, w: 1087, h: 1447 } };
-const DRESS_AT = { borobudur: true }, FIGHT_AT = { phuketmuaythai: true };          // places whose bubble opens a little game instead of a picture to walk into          // where on that picture the way in is
+const DRESS_AT = { borobudur: true }, FIGHT_AT = { phuketmuaythai: true }, CHURRO_AT = { barcelona: true };          // places whose bubble opens a little game instead of a picture to walk into          // where on that picture the way in is
 let bridge = null, entering = false, bridgeJs = null, splashing = true;
 const bridgeOff = () => { const h = $("bridgeHost"); return h.hidden || h.style.visibility === "hidden"; };      // being built out of sight still counts as off
 function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js?v=35"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
@@ -1982,7 +1982,7 @@ function drawAtlas() {
   fresh = "";
 }
 const PIN = '<svg class="pinI" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v6H5z"/><path fill="#e0312b" d="M4 0h3v1H4zM3 1h5v1H3zM2 2h7v4H2zM3 6h5v1H3z"/><path fill="#a81c1c" d="M7 4h1v2H7zM6 5h1v1H6z"/><path fill="#ff8a80" d="M4 2h1v1H4zM3 3h1v1H3z"/><path fill="#fff" d="M4 2h1v1H4z"/></svg>';
-const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까?" }, borobudur: { name: "BOROBUDUR, INDONESIA", line: "케바야 입어볼까?" }, phuketmuaythai: { name: "PHUKET, THAILAND", line: "한 판 붙어볼까?" } };
+const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까?" }, borobudur: { name: "BOROBUDUR, INDONESIA", line: "케바야 입어볼까?" }, phuketmuaythai: { name: "PHUKET, THAILAND", line: "한 판 붙어볼까?" }, barcelona: { name: "BARCELONA, SPAIN", line: "츄러스 먹고 갈래?" } };
 const LOCK = '<svg class="lock" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#555" d="M2 0h5v1H2zM1 1h1v3H1zM7 1h1v3H7z"/><path fill="#e2a400" d="M0 4h9v6H0z"/><path fill="#7a5200" d="M4 6h1v2H4z"/></svg>';
 /* the bubble talks like a dating-sim: before the first crossing it just invites her onto the bridge;
    after that it asks "다리 건널까?" 응 / 아니, and 아니 asks where to go next: 근처 · 멀리 · 아무데나 */
@@ -1997,7 +1997,7 @@ function goList(list) { if (move || flight || entering || !list.length) return; 
 function drawTalk() {
   const bub = $("bubble"), L = PLACE_LINE[here.id], opts = $("bubOpts"), line = $("bubLine");
   $("bubName").textContent = (L && L.name) || (EN[here.id] || here.name).toUpperCase();
-  let mode = talk || (ENTER[here.id] || DRESS_AT[here.id] || FIGHT_AT[here.id] ? "intro" : "locked");      // always the place's own line, also after a crossing (the 응 / 아니 ask is gone)
+  let mode = talk || (ENTER[here.id] || DRESS_AT[here.id] || FIGHT_AT[here.id] || CHURRO_AT[here.id] ? "intro" : "locked");      // always the place's own line, also after a crossing (the 응 / 아니 ask is gone)
   bub.classList.toggle("locked", mode === "locked"); bub.classList.toggle("choosing", mode !== "intro");
   opts.className = mode === "ask" ? "" : "row"; bub.setAttribute("role", mode === "intro" ? "button" : "group"); bub.tabIndex = mode === "intro" ? 0 : -1;
   const mk = (label, fn, off, ico) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = (ico ? ICO[ico] : "") + "<span></span>"; b.lastChild.textContent = label; b.disabled = !!off;
@@ -2049,7 +2049,7 @@ function leaveBridge() {
 $("portal").addEventListener("click", enterBridge);
 $("kebayaBtn").addEventListener("click", () => { if (move) return; sfx("select"); tapTrip("borobudur"); });
 $("phuketBtn").addEventListener("click", () => { if (move) return; sfx("select"); tapTrip("phuketmuaythai"); });      // TEMP: a shortcut to the muay thai ring      // TEMP: a shortcut from El Saltillo to Jogja
-const stepIn = () => FIGHT_AT[here.id] ? openFight() : DRESS_AT[here.id] ? openDress() : enterBridge();
+const stepIn = () => CHURRO_AT[here.id] ? openChurro() : FIGHT_AT[here.id] ? openFight() : DRESS_AT[here.id] ? openDress() : enterBridge();
 $("bubble").addEventListener("click", () => { if (!$("bubble").classList.contains("choosing")) { sfx("select"); stepIn(); } });
 $("bubble").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !$("bubble").classList.contains("choosing")) { e.preventDefault(); stepIn(); } });
 /* ---- the kebaya fitting at Borobudur: its own little scene (dress/dress.js), fetched the first time ---- */
@@ -2074,15 +2074,32 @@ function closeDress(wear) {
 /* ---- the muay thai bout at Phuket: its own little game (fight/fight.js), fetched the first time ---- */
 let fight = null, fightJs = null;
 function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=4"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
-async function freshGirl() {      // a copy of her in the ring gear of her own, not shared with the globe
-  try { const buf = await glbBuf(GIRL_OUTFITS.box.file); if (!buf) return null; const g = await parseGlb(buf.slice(0)); if (g) await swapBody(g); return g; } catch (e) { return null; }
+async function freshGirl(id = "box") {      // a copy of her in an outfit of her own, not shared with the globe
+  try { id = girlOf(id); const cfg = GIRL_OUTFITS[id]; if (!cfg.file) return null; const buf = await glbBuf(cfg.file); if (!buf) return null; const g = await parseGlb(buf.slice(0));
+    if (g && id !== "beach" && id !== "kebaya" && id !== "run") await swapBody(g); if (g && id === "kebaya") await upHair(g); return g; } catch (e) { return null; }
+}
+/* ---- the churros shop in Barcelona (churro/churro.js) ---- */
+let churro = null, churroJs = null;
+function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=1"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
+function openChurro() {
+  if (entering) return; entering = true; const host = $("churroHost"), outfit = outfitAt(here);
+  $("dim").classList.add("on");
+  Promise.all([loadChurro(), new Promise(r => setTimeout(r, reduceMotion ? 0 : 450))]).then(([ok]) => {
+    if (!ok || !window.startChurro) { $("dim").classList.remove("on"); entering = false; return; }
+    if (!churro) churro = window.startChurro(host, closeChurro, () => freshGirl(outfit));
+    host.hidden = false; churro.show(); requestAnimationFrame(() => { host.classList.add("on"); $("dim").classList.remove("on"); });
+  });
+}
+function closeChurro() {
+  const host = $("churroHost"); $("dim").classList.add("on");
+  setTimeout(() => { host.classList.remove("on"); host.hidden = true; churro && churro.hide(); $("dim").classList.remove("on"); entering = false; talk = ""; $("bubble").dataset.for = ""; }, reduceMotion ? 0 : 450);
 }
 function openFight() {
   if (entering) return; entering = true; const host = $("fightHost");
   $("dim").classList.add("on");
   Promise.all([loadFight(), new Promise(r => setTimeout(r, reduceMotion ? 0 : 450))]).then(([ok]) => {
     if (!ok || !window.startFight) { $("dim").classList.remove("on"); entering = false; return; }
-    if (!fight) fight = window.startFight(host, closeFight, freshGirl);
+    if (!fight) fight = window.startFight(host, closeFight, () => freshGirl("box"));
     host.hidden = false; fight.show(); requestAnimationFrame(() => { host.classList.add("on"); $("dim").classList.remove("on"); });
   });
 }

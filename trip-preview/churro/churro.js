@@ -1,0 +1,271 @@
+/* 츄러스 가게 — Barcelona. 어떤 츄러스? → 소스는요? → 몇 개? → she holds what was ordered → 나랑 궁합 → a photo with it.
+   The churros are built here for now (star-ridged dough on a little curve); a model per kind can replace each later (CHURRO_GLB). */
+window.startChurro = function (host, onExit, getGirl) {
+"use strict";
+const T = THREE;
+const root = host.attachShadow({ mode: "open" });
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const KINDS = [
+  { k: "sugar",  name: "클래식 슈가",   sub: "겉바속촉, 설탕 듬뿍", dough: "#d9973f", coat: null,      dots: "#fffaf0" },
+  { k: "cinna",  name: "시나몬",        sub: "시나몬 설탕을 굴린",  dough: "#c07a35", coat: null,      dots: "#7a4422" },
+  { k: "choco",  name: "초코 딥",       sub: "반쯤 초코 코팅",      dough: "#d9973f", coat: "#4a2716", dots: null },
+  { k: "cream",  name: "크림 필링",     sub: "속에 커스터드 크림",  dough: "#d08c3a", coat: null,      dots: "#fffaf0", fat: true },
+];
+const SAUCES = [
+  { k: "choco", name: "초콜라떼",     sub: "진한 스페인식 핫초코", col: "#3b1d10" },
+  { k: "dulce", name: "둘세 데 레체", sub: "캐러멜 밀크잼",        col: "#b9722e" },
+  { k: "berry", name: "딸기",         sub: "새콤달콤",             col: "#d8324a" },
+  { k: "white", name: "화이트 초코",  sub: "부드럽고 달콤",        col: "#f3e6cf" },
+];
+const COUNTS = [{ n: .5, name: "반 개" }, { n: 1, name: "한 개" }, { n: 2, name: "두 개" }];
+const CHURRO_GLB = {};      // e.g. { sugar: "churro/sugar.json?v=1" } once the models arrive
+
+root.innerHTML = `<style>
+:host { --paper: #fbf8f1; --ink: #2b241e; --ink-soft: #74695d; --accent: #e3a535; --red: #c8343a; --px: "Galmuri11", "Apple SD Gothic Neo", sans-serif; --panel: 236px; user-select: none; -webkit-user-select: none; }
+[hidden] { display: none !important; }
+#app { position: absolute; inset: 0; overflow: hidden; font-family: var(--px); color: var(--ink); background: #3a2416 url("bg/barcelona.jpg") center top / cover no-repeat; -webkit-tap-highlight-color: transparent; }
+#app::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(40,20,10,.25), rgba(40,20,10,.05) 40%, rgba(40,20,10,.35)); }
+/* the churrería: striped awning, sign, counter */
+.awning { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 74px;
+  background: repeating-linear-gradient(90deg, var(--red) 0 28px, #fff6ea 28px 56px); box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+.awning::after { content: ""; position: absolute; left: 0; right: 0; bottom: -13px; height: 14px;
+  background: radial-gradient(circle at 14px 0, var(--red) 13px, transparent 14px) 0 0 / 56px 14px repeat-x, radial-gradient(circle at 42px 0, #fff6ea 13px, transparent 14px) 0 0 / 56px 14px repeat-x; }
+.sign { position: absolute; z-index: 3; left: 50%; top: 84px; transform: translateX(-50%); padding: 5px 14px 4px; background: #2b1a10; color: #ffd98a; font-size: 14px; letter-spacing: 3px; border: 2px solid #ffd98a; box-shadow: 0 3px 0 rgba(0,0,0,.35); white-space: nowrap; }
+#stage { position: absolute; z-index: 2; left: 0; right: 0; top: 70px; bottom: var(--panel); }
+#stage canvas { display: block; width: 100%; height: 100%; }
+.counter { position: absolute; z-index: 3; left: 0; right: 0; bottom: var(--panel); height: 26px; background: linear-gradient(#8a5a34, #6d4426); border-top: 3px solid #b07a4a; box-shadow: 0 -2px 0 rgba(0,0,0,.2); }
+.back { position: absolute; z-index: 6; left: 12px; top: 10px; width: 44px; height: 44px; padding: 4px; border: 0; cursor: pointer;
+  background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box; background-origin: content-box; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+.back.spin { animation: gSpin .8s steps(16) 1; }
+@keyframes gSpin { to { background-position: -576px 0; } }
+/* the clerk's line and the choices */
+.panel { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--panel); background: var(--paper); border-radius: 14px 14px 0 0; box-shadow: 0 -4px 18px rgba(20,12,6,.25);
+  padding: 14px 14px calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; }
+.q { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.q i { font-style: normal; font-size: 11px; color: #fff; background: var(--red); padding: 3px 6px 2px; }
+.opts { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+.opts.three { grid-template-columns: 1fr 1fr 1fr; }
+.opts button { min-height: 44px; border: 1.5px solid rgba(40,40,40,.8); border-radius: 0; background: #fff; color: var(--ink); font: 13px var(--px); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.3);
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px; text-align: left; touch-action: manipulation; }
+.opts button small { display: block; font-size: 10px; color: var(--ink-soft); margin-top: 2px; }
+.opts button .sw { flex: none; width: 18px; height: 18px; border: 1.5px solid rgba(0,0,0,.5); border-radius: 50%; }
+.opts button.wide { grid-column: 1 / -1; justify-content: center; background: transparent; box-shadow: none; border-style: dashed; color: var(--ink-soft); min-height: 36px; }
+.opts.three button { justify-content: center; font-size: 15px; }
+.opts button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+.order { font-size: 11px; color: var(--ink-soft); min-height: 14px; }
+/* 궁합 */
+.match { text-align: center; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: center; }
+.match .pct { font-size: 34px; color: var(--red); line-height: 1; }
+.match .pct small { font-size: 14px; color: var(--ink); }
+.match p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--ink-soft); }
+.match p b { color: var(--ink); font-weight: 400; }
+.row { display: flex; gap: 8px; justify-content: center; }
+.row button { flex: 1; max-width: 140px; height: 40px; border: 1.5px solid rgba(40,40,40,.8); border-radius: 0; background: var(--ink); color: var(--paper); font: 13px var(--px); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.row button.alt { background: #fff; color: var(--ink); }
+.hearts { position: absolute; z-index: 3; pointer-events: none; font-size: 18px; color: #ff6b81; text-shadow: 0 2px 0 rgba(0,0,0,.3); animation: up 1.4s ease-out forwards; }
+@keyframes up { to { transform: translateY(-90px) scale(1.4); opacity: 0; } }
+/* the photo */
+.flash { position: absolute; inset: 0; z-index: 7; background: #fff; opacity: 0; pointer-events: none; }
+.flash.on { animation: fl .35s ease-out; }
+@keyframes fl { from { opacity: .9; } }
+.photo { position: absolute; z-index: 8; inset: 0; display: grid; place-items: center; background: rgba(10,8,6,.6); padding: 16px; }
+.photo > div { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.photo img { width: min(78vw, 300px); box-shadow: 0 12px 30px rgba(0,0,0,.5); transform: rotate(-2deg); animation: drop .5s cubic-bezier(.22,1,.36,1); }
+@keyframes drop { from { transform: translateY(-30px) rotate(-8deg); opacity: 0; } }
+.photo .hint { font-size: 11px; color: #f3e9da; }
+.wait { position: absolute; z-index: 5; left: 50%; top: 42%; transform: translateX(-50%); padding: 6px 12px 5px; background: var(--paper); font-size: 12px; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .hearts, .photo img, .flash.on, .back.spin { animation: none; } }
+</style>
+<div id="app">
+  <div class="awning"></div><div class="sign">CHURRERÍA</div>
+  <div id="stage" aria-hidden="true"></div><div class="counter"></div>
+  <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
+  <p class="wait" id="wait">가게 문 여는 중…</p>
+  <div class="panel" id="panel" aria-live="polite"></div>
+  <div class="flash" id="flash"></div>
+  <div class="photo" id="photo" hidden><div><img id="photoImg" alt="츄러스를 든 사진"><span class="hint">사진을 길게 눌러도 저장돼요</span>
+    <div class="row"><button type="button" class="alt" id="photoX">닫기</button><button type="button" id="photoSave">저장</button></div></div></div>
+</div>`;
+const $ = (id) => root.getElementById(id);
+const sfx = (n) => window.sfx?.(n);
+let leaving = false;
+function exit() { if (leaving) return; leaving = true; const b = $("back"); b.classList.add("spin"); sfx("tap");
+  setTimeout(() => { b.classList.remove("spin"); leaving = false; onExit(); }, reduceMotion ? 0 : 420); }
+$("back").addEventListener("click", exit);
+
+/* ---------- three: her at the counter ---------- */
+const stage = $("stage");
+const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.outputEncoding = T.sRGBEncoding; renderer.setClearColor(0, 0);
+stage.appendChild(renderer.domElement);
+const scene = new T.Scene();
+scene.add(new T.HemisphereLight(0xfff3e4, 0x6a5040, 1.15));
+const sun = new T.DirectionalLight(0xffffff, .8); sun.position.set(1.2, 3, 4); scene.add(sun);
+const camera = new T.PerspectiveCamera(30, 1, .05, 50);
+const H = 1.7;      // her height in this scene
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  const top = vis ? vis.top : H, bot = vis ? vis.top - (vis.top - vis.bot) * .72 : H * .4;      // from about her waist up to the top of her head, with room for what she holds
+  const span = Math.max((top - bot) * 1.3, (top - bot) * .7 / camera.aspect), cy = (top + bot) / 2 + span * .08;
+  const dist = (span / 2) / Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+  camera.position.set(0, cy + .05, dist); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix();
+}
+new ResizeObserver(layout).observe(stage);
+const strip = (n) => n.replace(/_\d+$/, "");
+/* how tall she really draws (skinned models don't report it): one wide render, then the rows that have her in them */
+let vis = null;
+function measure() {
+  const w = 96, h = 192, span = 6, ly = 2.4, rt = new T.WebGLRenderTarget(w, h), cam = new T.PerspectiveCamera(30, w / h, .05, 80);
+  const dist = (span / 2) / Math.tan(T.MathUtils.degToRad(15)); cam.position.set(0, ly, dist); cam.lookAt(0, ly, 0); cam.updateProjectionMatrix();
+  renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px); renderer.setRenderTarget(null); rt.dispose();
+  let lo = -1, hi = -1; for (let y = 0; y < h; y++) { let any = false; for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 10) { any = true; break; } if (any) { if (lo < 0) lo = y; hi = y; } }
+  if (lo < 0) return; const toY = (row) => ly + ((row + .5) / h * 2 - 1) * span / 2; vis = { bot: toY(lo), top: toY(hi) };
+}
+
+let girl = null, ready = null;
+function load() {
+  return ready || (ready = (async () => {
+    const g = await getGirl(); if (!g) return false;
+    const sc = g.scene; sc.updateMatrixWorld(true);
+    const bb = new T.Box3().setFromObject(sc), k = H / Math.max(.01, bb.max.y - bb.min.y), fit = new T.Group(); fit.add(sc);
+    fit.scale.setScalar(k); fit.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
+    const turn = new T.Group(); turn.add(fit); turn.rotation.y = -.18; scene.add(turn);
+    sc.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+    const B = {}; sc.traverse(o => { if (o.isBone) { const n = strip(o.name); B[n] = B[n] || o; } });
+    const mixer = new T.AnimationMixer(sc), idle = g.animations.find(c => c.name === "Idle") || g.animations[0]; if (idle) mixer.clipAction(idle).play();
+    girl = { sc, B, mixer, turn, k, hold: 0 }; mixer.update(0); measure();
+    return true;
+  })());
+}
+/* her arms, eased in once she has something to hold: right hand up with the churros, left with the sauce cup */
+const HOLD = { UpperArm_R: [-.35, .15, -.1], Forearm_R: [-1.05, .2, 0], UpperArm_L: [-.3, -.15, .08], Forearm_L: [-.95, -.15, 0] };
+const tmpQ = new T.Quaternion(), tmpE = new T.Euler();
+function holdPose() {
+  if (!girl || !girl.hold) return; const a = girl.hold;
+  for (const n in HOLD) { const b = girl.B[n]; if (!b) continue; const [x, y, z] = HOLD[n]; if (!hand.sauce && /_L$/.test(n)) continue;
+    b.quaternion.premultiply(tmpQ.setFromEuler(tmpE.set(x * a, y * a, z * a, "YZX"))); }
+}
+
+/* ---------- churros, made here ---------- */
+function starShape(r, n = 8) {
+  const s = new T.Shape(); for (let i = 0; i <= n * 2; i++) { const a = i / (n * 2) * Math.PI * 2, rr = i % 2 ? r * .72 : r; const x = Math.cos(a) * rr, y = Math.sin(a) * rr; i ? s.lineTo(x, y) : s.moveTo(x, y); } return s;
+}
+function churro(kind, len) {
+  const g = new T.Group(), r = kind.fat ? .03 : .022;
+  const path = new T.CatmullRomCurve3([new T.Vector3(0, 0, 0), new T.Vector3(.012, len * .5, .004), new T.Vector3(0, len, 0)]);
+  const geo = new T.ExtrudeGeometry(starShape(r), { steps: 28, bevelEnabled: false, extrudePath: path });
+  const m = new T.MeshStandardMaterial({ color: kind.dough, roughness: .75 }); g.add(new T.Mesh(geo, m));
+  for (const y of [0, len]) { const cap = new T.Mesh(new T.CircleGeometry(r, 16), new T.MeshStandardMaterial({ color: kind.fat ? "#f6e3a6" : "#e8b56a", roughness: .8 })); cap.position.y = y; cap.rotation.x = y ? -Math.PI / 2 : Math.PI / 2; g.add(cap); }
+  if (kind.coat) { const cpath = new T.CatmullRomCurve3([new T.Vector3(.006, len * .52, .002), new T.Vector3(.008, len * .76, .002), new T.Vector3(0, len + .002, 0)]);
+    g.add(new T.Mesh(new T.ExtrudeGeometry(starShape(r * 1.12), { steps: 16, bevelEnabled: false, extrudePath: cpath }), new T.MeshStandardMaterial({ color: kind.coat, roughness: .35 }))); }
+  if (kind.dots) { const dm = new T.MeshStandardMaterial({ color: kind.dots, roughness: .9 }), dg = new T.BoxGeometry(.006, .006, .006);
+    for (let i = 0; i < 70; i++) { const y = Math.random() * len, a = Math.random() * 6.28, d = new T.Mesh(dg, dm); d.position.set(Math.cos(a) * r * .95, y, Math.sin(a) * r * .95); d.rotation.set(a, y * 9, 0); g.add(d); } }
+  return g;
+}
+function sauceCup(s) {
+  const g = new T.Group();
+  const cup = new T.Mesh(new T.CylinderGeometry(.05, .038, .07, 20, 1, true), new T.MeshStandardMaterial({ color: "#fffaf2", roughness: .9, side: T.DoubleSide })); g.add(cup);
+  const band = new T.Mesh(new T.CylinderGeometry(.0505, .046, .022, 20, 1, true), new T.MeshStandardMaterial({ color: "#c8343a", roughness: .8, side: T.DoubleSide })); band.position.y = -.006; g.add(band);
+  const top = new T.Mesh(new T.CircleGeometry(.047, 20), new T.MeshStandardMaterial({ color: s.col, roughness: .25 })); top.rotation.x = -Math.PI / 2; top.position.y = .026; g.add(top);
+  return g;
+}
+const hand = { churros: null, sauce: null };
+const hp = new T.Vector3();
+function follow() {      // the props stay upright, held at her fists (just in front of them, toward the camera)
+  if (!girl) return; girl.sc.updateMatrixWorld(true);
+  for (const [k, b, dx] of [["churros", "Hand_R", 0], ["sauce", "Hand_L", 0]]) { const o = hand[k], bone = girl.B[b]; if (!o || !bone) continue;
+    bone.getWorldPosition(hp); o.position.set(hp.x + dx, hp.y - .02, hp.z + .08); o.visible = girl.hold > .5; }
+}
+function clearHands() { for (const k of ["churros", "sauce"]) if (hand[k]) { hand[k].parent && hand[k].parent.remove(hand[k]); hand[k] = null; } }
+function giveOrder(o) {
+  clearHands(); if (!girl) return;
+  const grp = new T.Group(), n = Math.ceil(o.count.n), len = o.count.n === .5 ? .12 : .23;
+  for (let i = 0; i < n; i++) { const c = churro(o.kind, len); c.rotation.z = n > 1 ? (i ? -.22 : .22) : 0; c.position.x = n > 1 ? (i ? -.012 : .012) : 0; grp.add(c);
+    const dip = new T.Mesh(new T.SphereGeometry((o.kind.fat ? .036 : .028), 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: o.sauce.col, roughness: .3 })); dip.scale.y = .8; dip.position.y = len - .004; c.add(dip); }      // the tip dipped in the sauce
+  const big = vis ? (vis.top - vis.bot) / 1.25 : 1.4;      // a churro is about a forearm long next to her
+  const wrapR = new T.Group(); wrapR.add(grp); grp.position.y = -.02; wrapR.scale.setScalar(big); wrapR.rotation.set(.12, 0, .1); scene.add(wrapR); hand.churros = wrapR;
+  const cup = sauceCup(o.sauce), wrapL = new T.Group(); wrapL.add(cup); cup.position.y = .01; wrapL.scale.setScalar(big); scene.add(wrapL); hand.sauce = wrapL;
+  girl.hold = .001;
+}
+
+/* ---------- the order, step by step ---------- */
+const order = {};
+const panel = $("panel");
+function step(q, opts, cls, extra) {
+  panel.innerHTML = `<div class="q"><i>점원</i><span>${q}</span></div><div class="order" id="ord">${orderLine()}</div><div class="opts ${cls || ""}"></div>`;
+  const box = panel.querySelector(".opts");
+  for (const o of opts) { const b = document.createElement("button"); b.type = "button"; if (o.wide) b.className = "wide";
+    b.innerHTML = (o.col ? `<span class="sw" style="background:${o.col}"></span>` : "") + `<span>${o.name}${o.sub ? `<small>${o.sub}</small>` : ""}</span>`;
+    b.addEventListener("click", () => { sfx("select"); o.go(); }); box.append(b); }
+  if (extra) extra(box);
+}
+const orderLine = () => [order.kind && order.kind.name, order.sauce && order.sauce.name, order.count && order.count.name].filter(Boolean).join(" · ");
+function askKind() {
+  for (const k in order) delete order[k]; clearHands(); if (girl) girl.hold = 0;
+  step("어떤 츄러스로 드릴까요?", KINDS.map(k => ({ name: k.name, sub: k.sub, col: k.coat || k.dough, go: () => { order.kind = k; askSauce(); } }))
+    .concat([{ name: "아니 괜찮아요", wide: true, go: exit }]));
+}
+function askSauce() { step("소스는요?", SAUCES.map(s => ({ name: s.name, sub: s.sub, col: s.col, go: () => { order.sauce = s; askCount(); } }))); }
+function askCount() { step("몇 개 주문하세요?", COUNTS.map(c => ({ name: c.name, go: () => { order.count = c; served(); } })), "three"); }
+/* 나랑 궁합: the same order always gives the same answer */
+const LINES = {
+  sugar: ["기본에 충실한 사람!", "처음 만난 맛이 제일 오래가요"], cinna: ["향에 약한 낭만파", "골목 산책에 딱 맞는 짝꿍"],
+  choco: ["단 거 앞에서 솔직한 타입", "오늘 기분까지 코팅해줄 거예요"], cream: ["반전 매력 좋아하는 사람", "겉보다 속이 중요한 거 알아요"] };
+function served() {
+  giveOrder(order); sfx("find");
+  let h = 7; for (const c of order.kind.k + order.sauce.k + order.count.name) h = (h * 31 + c.charCodeAt(0)) % 997;
+  const pct = 72 + h % 27 + (order.count.n === 2 ? 1 : 0), L = LINES[order.kind.k];
+  const sauceLine = { choco: "초콜라떼에 찍으면 바르셀로나 정석", dulce: "둘세 데 레체로 달콤함 두 배", berry: "딸기로 상큼하게 마무리", white: "화이트 초코로 부드럽게" }[order.sauce.k];
+  panel.innerHTML = `<div class="match"><div class="q" style="justify-content:center"><i>점원</i><span>나왔습니다!</span></div>
+    <div class="pct">${pct}<small>%</small></div><p><b>나 ♥ ${order.kind.name} 츄러스</b> 궁합</p><p>${L[0]} ${L[1]}.<br>${sauceLine}.</p></div>
+    <div class="row"><button type="button" class="alt" id="re">다시 고르기</button><button type="button" id="shot">사진 찍기</button></div>`;
+  $("re").addEventListener("click", () => { sfx("tap"); askKind(); });
+  $("shot").addEventListener("click", photo);
+  hearts(); order.pct = pct;
+}
+function hearts() { if (reduceMotion) return; for (let i = 0; i < 6; i++) setTimeout(() => { const e = document.createElement("div"); e.className = "hearts"; e.textContent = "♥";
+  e.style.left = (40 + Math.random() * 20) + "%"; e.style.top = (40 + Math.random() * 15) + "%"; $("app").append(e); setTimeout(() => e.remove(), 1500); }, i * 130); }
+
+/* ---------- a photo: the shop, her and the churros, in a polaroid ---------- */
+let bgImg = null;
+const bgReady = new Promise(r => { const im = new Image(); im.onload = () => { bgImg = im; r(); }; im.onerror = r; im.src = "bg/barcelona.jpg"; });
+let photoURL = "";
+async function photo() {
+  sfx("tap"); const fl = $("flash"); fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on");
+  await bgReady; renderer.render(scene, camera);
+  const src = renderer.domElement, W = 600, P = 34, ph = 600, c = document.createElement("canvas"); c.width = W + P * 2; c.height = ph + P + 120;
+  const x = c.getContext("2d"); x.fillStyle = "#fbf8f1"; x.fillRect(0, 0, c.width, c.height);
+  x.save(); x.beginPath(); x.rect(P, P, W, ph); x.clip();
+  if (bgImg) { const r = Math.max(W / bgImg.width, ph / bgImg.height); x.drawImage(bgImg, P + (W - bgImg.width * r) / 2, P, bgImg.width * r, bgImg.height * r); }
+  x.fillStyle = "rgba(255,240,220,.12)"; x.fillRect(P, P, W, ph);
+  const r2 = Math.max(W / src.width, ph / src.height); x.drawImage(src, P + (W - src.width * r2) / 2, P + (ph - src.height * r2) / 2, src.width * r2, src.height * r2);
+  x.restore();
+  x.fillStyle = "#2b241e"; x.font = '30px "Galmuri11", sans-serif'; x.textAlign = "center";
+  x.fillText(`바르셀로나 · ${order.kind.name} 츄러스`, c.width / 2, ph + P + 52);
+  x.fillStyle = "#c8343a"; x.font = '24px "Galmuri11", sans-serif'; x.fillText(`나 ♥ 츄러스 궁합 ${order.pct}%`, c.width / 2, ph + P + 92);
+  photoURL = c.toDataURL("image/jpeg", .9); $("photoImg").src = photoURL;
+  setTimeout(() => { $("photo").hidden = false; sfx("find"); }, reduceMotion ? 0 : 260);
+}
+$("photoX").addEventListener("click", () => { sfx("tap"); $("photo").hidden = true; });
+$("photoSave").addEventListener("click", () => { sfx("select"); const a = document.createElement("a"); a.href = photoURL; a.download = "barcelona_churros.jpg"; document.body.append(a); a.click(); a.remove(); });
+
+/* ---------- loop ---------- */
+const clock = new T.Clock();
+let shown = false, raf = 0;
+function frame() {
+  raf = shown ? requestAnimationFrame(frame) : 0;
+  const dt = Math.min(.05, clock.getDelta());
+  if (girl) { girl.mixer.update(dt); if (girl.hold && girl.hold < 1) girl.hold = Math.min(1, girl.hold + dt / .5); holdPose(); follow(); }
+  renderer.render(scene, camera);
+}
+return {
+  show() { host.hidden = false; layout(); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame);
+    $("photo").hidden = true; $("wait").hidden = !!girl; askKind();
+    load().then(ok => { $("wait").hidden = ok; if (!ok) $("wait").textContent = "불러오지 못했어요"; layout(); }); },
+  hide() { shown = false; },
+  _debug: { order, KINDS, SAUCES, COUNTS, get girl() { return girl; }, pick: (a, b, c) => { order.kind = KINDS[a]; order.sauce = SAUCES[b]; order.count = COUNTS[c]; served(); }, photo }
+};
+};
