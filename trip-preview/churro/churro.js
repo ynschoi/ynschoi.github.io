@@ -18,7 +18,7 @@ const SAUCES = [
   { k: "white", name: "화이트 초콜릿", short: "화이트", sub: "부드럽고 달콤",        col: "#f3e6cf" },
   { k: "sugar", name: "설탕만",        sub: "소스 없이 그대로",     col: "#ffffff", none: true },
 ];
-const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", custard: "churro/custard.json?v=1", lazo: "churro/lazo.json?v=1", lazohalf: "churro/lazohalf.json?v=1" };      // her own models, one per kind
+const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", custard: "churro/custard.json?v=1", lazo: "churro/lazo.json?v=1", lazohalf: "churro/lazohalf.json?v=2", porrahalf: "churro/porrahalf.json?v=1" };      // her own models, one per kind
 const getBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; }).catch(() => null));
 const glbCache = {};
 function churroModel(kind, key = kind.k) {      // the model stood on end, its foot at the origin, scaled to the kind's length
@@ -332,7 +332,7 @@ function showPair(p) {
 /* ---------- the choices are pictures of the models themselves: each is drawn once, off screen, and kept ---------- */
 const tScene = new T.Scene(); tScene.add(new T.HemisphereLight(0xfff3e4, 0x6a5040, 1.2)); { const d = new T.DirectionalLight(0xffffff, .9); d.position.set(1, 2, 3); tScene.add(d); }
 const tCam = new T.PerspectiveCamera(22, 1, .01, 20), thumbs = {};
-const PIC = (k) => `churro/pics/${k}.webp?v=2`;      // the pictures are baked ahead (bake(), below), so nothing has to load to choose
+const PIC = (k) => `churro/pics/${k}.webp?v=3`;      // the pictures are baked ahead (bake(), below), so nothing has to load to choose
 function thumb(make) {
   return Promise.resolve().then(make).then(obj => { if (!obj) return "";
     const S = 384, rt = new T.WebGLRenderTarget(S, S); rt.texture.encoding = T.sRGBEncoding;
@@ -345,7 +345,7 @@ function thumb(make) {
     for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); x.putImageData(im, 0, 0); return cv.toDataURL("image/png"); });
 }
 /* half of one: the model really is cut. everything above the middle is pressed down onto the cut, and the cut is closed with its inside (dough, and the filling where there is one) */
-const INSIDE = new T.MeshStandardMaterial({ color: "#c9984a", roughness: .95 }), FILL = { relleno: "#3b1d10", custard: "#e9c35c" };
+const INSIDE = new T.MeshBasicMaterial({ color: "#b07224" }), FILL = { relleno: "#3b1d10", custard: "#e9c35c" };
 function cutModel(model, key) {
   const m = model.clone(true); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
   const bb = new T.Box3().setFromObject(m), mid = (bb.min.y + bb.max.y) / 2, eps = (bb.max.y - bb.min.y) * .02, v = new T.Vector3(), inv = new T.Matrix4(), near = { dough: [], fill: [] };
@@ -366,7 +366,7 @@ function cutModel(model, key) {
   return m;
 }
 const halves = {};
-const halfModel = (kind, key) => halves[key] || (halves[key] = key === "lazo" ? churroModel({ len: .13, flip: true }, "lazohalf") : churroModel(kind, key).then(m => m && cutModel(m, key)));      // the loop has a half of its own; the others are cut here
+const halfModel = (kind, key) => halves[key] || (halves[key] = key === "lazo" ? churroModel({ len: .1, flip: true }, "lazohalf") : key === "porra" ? churroModel({ len: .18, flip: true }, "porrahalf") : churroModel(kind, key).then(m => m && cutModel(m, key)));      // the loop and the porra have halves of their own; the filled one is cut here
 const tint = (o, re, col) => o.traverse(m => { if (m.isMesh && re.test(m.material.name)) { m.material = m.material.clone(); m.material.color.set(col); } });
 const keyOf = (kind, sauce) => kind.k === "relleno" ? (!sauce || sauce.k === "choco" ? "relleno" : "custard") : kind.k;
 const fillTint = (c, kind, sauce) => { if (kind.k === "relleno" && sauce && sauce.k !== "choco") tint(c, /Filling/, sauce.none ? "#f2d9a0" : sauce.col); };      // the filling she chose
