@@ -308,11 +308,12 @@ let me = null, him = null, faces = {}, ready = null;
 const belt = { his: [], her: null, local: null, hisSep: 1, herScale: 1, t: -1 };
 const sepOf = (B) => { const a = B.Thigh_L, b = B.Thigh_R, h = B.Hips; if (!a || !b || !h) return 1; h.updateMatrixWorld(true);
   return h.worldToLocal(a.getWorldPosition(new T.Vector3())).distanceTo(h.worldToLocal(b.getWorldPosition(new T.Vector3()))); };
-const gear = { mongkol: [], thai: [], camo: [], medal: null };
+const gear = { mongkol: [], thai: [], camo: [], medal: null, tiger: [], top: [], shirt: [] };
 const WON = { get: () => { try { return JSON.parse(localStorage.getItem("fightWon") || "{}"); } catch (e) { return {}; } }, set: (k) => { const w = WON.get(); w[k] = (w[k] || 0) + 1; try { localStorage.setItem("fightWon", JSON.stringify(w)); } catch (e) {} return w[k]; } };
 function dress(extra) {      // she wears what she has won
   const w = Object.assign(WON.get(), extra || {});
-  gear.mongkol.forEach(o => { o.visible = !!w.easy; }); gear.thai.forEach(o => { o.visible = !!w.easy; }); gear.camo.forEach(o => { o.visible = !(w.easy && gear.thai.length); }); if (gear.medal) gear.medal.visible = !!w.med;
+  gear.mongkol.forEach(o => { o.visible = !!w.easy; }); const tig = !!w.med && gear.tiger.length > 0, thai = !!w.easy && gear.thai.length > 0 && !tig, top = !!w.med && gear.top.length > 0;
+  gear.tiger.forEach(o => { o.visible = tig; }); gear.thai.forEach(o => { o.visible = thai; }); gear.camo.forEach(o => { o.visible = !tig && !thai; }); gear.top.forEach(o => { o.visible = top; }); gear.shirt.forEach(o => { o.visible = !top; }); if (gear.medal) gear.medal.visible = !!w.med;
 }
 let gleamTex = null;
 function gleam() {      // a little studio-light reflection so the gold reads as polished metal
@@ -324,8 +325,8 @@ function beltOn(hers) { belt.his.forEach(o => { o.visible = !hers && stageKey ==
 const FACE = /^(Brow|Eye|Smile_|Closed_mouth)/;
 function load() {
   return ready || (ready = (async () => {
-    const [g, calm, fierce, strain, beltG, prizeG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
-      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
+    const [g, calm, fierce, strain, beltG, prizeG, tigerG, topG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
+      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/tiger.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/goldtop.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
     if (!g || !calm) return false;
     const hs = calm.scene || calm.scenes[0]; hs.updateMatrixWorld(true);
     const HB = bonesOf(hs);
@@ -361,6 +362,12 @@ function load() {
       gear.medal = onBone(hard.filter(isMedal), GB.Spine, bindOf("Spine"));
       const mine = onBone(hard.filter(o => !isMedal(o)), GB.Hips, bindOf("Hips")); if (mine) { if (belt.her) belt.her.parent.remove(belt.her); belt.her = mine; belt.herScale = 1; }
       gs.traverse(o => { if (o.isMesh && /^Shorts_/.test(o.name) && !gear.thai.includes(o)) gear.camo.push(o); }); }
+    /* fight night's prizes, made on her body too: tiger shorts and a gold leopard top. they ride her bones as skinned, and what she wore before steps aside */
+    gs.traverse(o => { if (o.isMesh && /^Top_/.test(o.name)) gear.shirt.push(o); });
+    for (const [pg, list] of [[tigerG, gear.tiger], [topG, gear.top]]) { if (!pg) continue; const ps = pg.scene || pg.scenes[0]; ps.updateMatrixWorld(true); const soft = []; ps.traverse(o => { if (o.isSkinnedMesh) soft.push(o); });
+      for (const sm of soft) { const bs = sm.skeleton.bones.map(b => GB[strip(b.name)]); if (bs.some(x => !x)) continue; const w = sm.matrixWorld.clone();
+        for (const m of [].concat(sm.material)) if (/gold/i.test(m.name)) { m.envMap = gleam(); m.envMapIntensity = 1.2; }
+        gs.add(sm); w.decompose(sm.position, sm.quaternion, sm.scale); sm.bind(new T.Skeleton(bs, sm.skeleton.boneInverses.map(m => m.clone())), sm.bindMatrix); sm.frustumCulled = false; sm.visible = false; list.push(sm); } }
     const herGuard = g.animations.find(c => c.name === "Boxing_Guard");
     const herClips = g.animations.filter(c => c.name === "Boxing_Guard" || c.name === "Idle").concat(calm.animations.filter(c => /^MuayThai_/.test(c.name)).map(c => retarget(c, GB)), herGuard ? extraMoves(herGuard, GB) : []);
     me = fighter(gs, herClips, -GAP, 1.3, 1.4);
@@ -438,7 +445,7 @@ function extraMoves(guardClip, B) {
 /* ---------- the patterns: letters on the beat → a move ---------- */
 const STAGE = {
   easy: { name: "Training Camp", foe: "스파링 상대", prize: "쇼츠와 몽콘",  hp: 450, lives: 8, lvl: 1, bpm: 100, top: 120 },      // what 미디엄 used to be
-  med:  { name: "Fight Night", foe: "프로 선수", prize: "금메달",  hp: 620, lives: 7, lvl: 2, bpm: 106, top: 134 },      // a little past the old 하드
+  med:  { name: "Fight Night", foe: "프로 선수", prize: "금메달, 타이거 쇼츠, 레오파드 탑",  hp: 620, lives: 7, lvl: 2, bpm: 106, top: 134 },      // a little past the old 하드
   hard: { name: "Championship", foe: "챔피언", prize: "챔피언 벨트",  hp: 800, lives: 5, lvl: 3, bpm: 112, top: 146, win: .17 } };      // off-beats, odd rhythms, hand and foot together, and less room either side of a note
 let stageKey = "easy";
 const setBg = (k) => { stage.style.background = `#14100e url("fight/bg_${k}.webp?v=1") center bottom / cover no-repeat`; };      // each stage has its own hall: the gym, the arena, the gilded one
