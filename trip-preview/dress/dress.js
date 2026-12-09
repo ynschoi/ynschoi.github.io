@@ -114,13 +114,37 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .photo figcaption small { display: block; margin-top: 6px; font-size: 10px; color: var(--ink-soft); letter-spacing: 0; }
 @keyframes develop { from { transform: rotate(4deg) translateY(40px) scale(.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .photo figure, .back.spin { animation: none; } }
+
+/* ---------- one look: a velvet-and-brass dressing room. walnut, brass, curtain red, cream. hard edges ---------- */
+:host { --wood: #1a110b; --wood2: #24160d; --brass: #c9a25a; --brass-d: #6f5326; --velvet: #7a1f27; --cream: #f1e4cd; --accent: #c9a25a; --r: 0px; }
+#app::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 7px; background: linear-gradient(#e6c680 0 2px, var(--brass) 2px 5px, var(--brass-d) 5px); pointer-events: none; }      /* the curtain rail */
+.title { top: 18px; padding: 6px 14px 5px; background: var(--wood); color: var(--brass); border: 2px solid var(--brass); border-radius: 0; box-shadow: 0 3px 0 rgba(0,0,0,.55); letter-spacing: 2px; }
+.wearOut { top: 16px; right: 10px; height: 32px; padding: 0 10px; background: var(--brass); color: var(--wood); border: 2px solid #000; border-radius: 0; box-shadow: 0 3px 0 #000; }
+.wearOut:active { transform: translateY(3px); box-shadow: 0 0 0 #000; }
+.wait { background: var(--wood); color: var(--cream); border: 2px solid var(--brass); border-radius: 0; box-shadow: none; }
+.panel { background: linear-gradient(var(--wood2), var(--wood)); border-radius: 0; border-top: 3px solid var(--brass); box-shadow: inset 0 3px 0 #000, inset 0 4px 0 rgba(201,162,90,.3); padding-top: 14px; color: var(--cream); }
+.styles { gap: 0; padding: 0 12px; }
+.styles button { height: 36px; border: 2px solid var(--brass-d); border-left-width: 0; border-radius: 0; color: var(--cream); background: rgba(0,0,0,.25); transition: none; }
+.styles button:first-child { border-left-width: 2px; }
+.styles button[aria-pressed="true"] { background: var(--velvet); color: var(--cream); border-color: var(--brass); box-shadow: inset 0 -4px 0 rgba(0,0,0,.3), -2px 0 0 var(--brass); }
+.tabs { gap: 20px; padding: 12px 14px 0; border-bottom: 2px solid rgba(201,162,90,.25); }
+.tabs button { color: rgba(241,228,205,.5); padding-bottom: 8px; } .tabs button[aria-selected="true"] { color: var(--brass); }
+.tabs button[aria-selected="true"]::after { bottom: -2px; height: 2px; background: var(--brass); }
+.row > span { padding: 0 14px 6px; font-size: 10px; color: var(--brass); letter-spacing: 1px; }
+.sw { gap: 7px; padding: 4px 14px 5px; }
+.sw button { width: 34px; height: 34px; border: 2px solid #000; border-radius: 0; box-shadow: inset 0 -4px 0 rgba(0,0,0,.22), inset 0 2px 0 rgba(255,255,255,.22); transition: none; }
+.sw button:active { transform: translateY(2px); }
+.sw button[aria-pressed="true"] { box-shadow: inset 0 -4px 0 rgba(0,0,0,.22), inset 0 2px 0 rgba(255,255,255,.22), 0 0 0 2px var(--wood), 0 0 0 4px var(--brass); }
+.sw button.orig::after { width: 6px; height: 6px; border-radius: 0; background: var(--cream); box-shadow: 0 0 0 1px #000; }
+.sw button.none { background: #2c1d14 linear-gradient(135deg, transparent 45%, #c8323c 45% 55%, transparent 55%); }
+.photo { background: rgba(10,6,4,.8); }
 </style>
 <div id="app">
   <div class="room" id="room"></div>
   <div id="stage" aria-label="케바야를 입은 나. 끌면 돌아가요."></div>
   <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
   <div class="curtain l"><img src="dress/curtain_l.webp?v=1" alt=""></div><div class="curtain r"><img src="dress/curtain_r.webp?v=1" alt=""></div>
-  <p class="title">케바야 피팅룸</p>
+  <p class="title">KEBAYA 피팅룸</p>
   <p class="wait" id="wait" hidden style="z-index:3">갈아입는 중…</p>
   <button class="wearOut" id="wearOut" type="button">입고 나가기</button>
   <button class="snap" id="snap" type="button" aria-label="사진 찍기"><img src="bridge/camera.png?v=3" alt=""></button>
