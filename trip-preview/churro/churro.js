@@ -145,6 +145,15 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .opts.pics button { min-height: 0; padding: 4px 2px 7px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; border: 1.5px solid var(--amber-d); background: rgba(243,227,195,.07); font-size: 11.5px; line-height: 1.2; text-align: center; }
 .opts.pics button img { width: 100%; aspect-ratio: 1; object-fit: contain; opacity: 0; transition: opacity .2s; pointer-events: none; } .opts.pics button img.on { opacity: 1; }
 .opts.pics button:active { background: var(--amber); color: var(--board); }
+/* ---------- no boxes: the things stand in a row on the counter's shelf, each with its paper tag ---------- */
+.opts.pics, .opts.pics.kinds, .opts.pics.four, .opts.pics:not(.kinds) { gap: 0; margin-top: 2px; }
+.opts.pics button { padding: 0 0 4px; gap: 0; border: 0; background: none; }
+.opts.pics button img { border-bottom: 3px solid var(--amber); box-shadow: 0 5px 0 #4a2c12, 0 12px 10px -4px rgba(0,0,0,.55); filter: drop-shadow(0 3px 2px rgba(0,0,0,.5)); transition: opacity .2s, transform .12s; }
+.opts.pics.kinds button img { padding: 0 8px; box-sizing: border-box; }
+.opts.pics button span { margin-top: 13px; padding: 3px 7px 2px; background: var(--cream); color: #2b1a0e; font-size: 11px; box-shadow: 0 2px 0 rgba(0,0,0,.45); transform: rotate(-2deg); }
+.opts.pics button:nth-child(even) span { transform: rotate(1.5deg); }
+.opts.pics button:active { background: none; color: inherit; } .opts.pics button:active img { transform: translateY(-7px); filter: drop-shadow(0 10px 3px rgba(0,0,0,.45)); } .opts.pics button:active span { background: var(--amber); }
+@media (prefers-reduced-motion: reduce) { .opts.pics button img { transition: none; } }
 </style>
 <div id="app">
   <div class="awning"></div><div class="sign">CHURRERÍA</div>
@@ -315,8 +324,8 @@ function thumb(key, make, half) {
     const S = 256, rt = new T.WebGLRenderTarget(S, S); rt.texture.encoding = T.sRGBEncoding;
     tScene.add(obj); obj.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(obj), c = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
     const r = Math.max(sz.x, sz.y, sz.z * .6) * .56, dist = r / Math.tan(T.MathUtils.degToRad(11));
-    tCam.position.set(c.x, c.y + dist * .22, c.z + dist); tCam.lookAt(c); tCam.updateProjectionMatrix();
-    if (half) renderer.clippingPlanes = [new T.Plane(new T.Vector3(0, -1, 0), c.y)];      // half an order: the lower half of one
+    c.y = bb.min.y + r * .9; tCam.position.set(c.x, c.y + dist * .22, c.z + dist); tCam.lookAt(c);      // it stands on the bottom edge, which is the shelf tCam.updateProjectionMatrix();
+    if (half) renderer.clippingPlanes = [new T.Plane(new T.Vector3(0, -1, 0), bb.min.y + sz.y / 2)];      // half an order: the lower half of one
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(tScene, tCam);
     const px = new Uint8Array(S * S * 4); renderer.readRenderTargetPixels(rt, 0, 0, S, S, px); renderer.setRenderTarget(null); renderer.clippingPlanes = []; rt.dispose(); tScene.remove(obj);
     const cv = document.createElement("canvas"); cv.width = cv.height = S; const x = cv.getContext("2d"), im = x.createImageData(S, S);
