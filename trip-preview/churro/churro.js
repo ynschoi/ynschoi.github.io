@@ -7,9 +7,9 @@ const root = host.attachShadow({ mode: "open" });
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const KINDS = [      // what each is like, in a line: bite, taste, where it is from
-  { k: "lazo",    name: "고리형 츄로", sub: "가늘고 바삭 · 담백한 반죽 맛 · 마드리드식",          dough: "#e0a24a", len: .32 },
-  { k: "porra",   name: "포라",        sub: "굵고 속이 폭신 쫄깃 · 고소한 맛 · 마드리드 아침식", dough: "#d9973f", len: .36, flip: true },
-  { k: "relleno", name: "필링 츄로",   sub: "겉은 바삭 속은 촉촉 · 속에 소스가 가득 · 바르셀로나식", dough: "#d08c3a", len: .3 },
+  { k: "lazo",    name: "고리형 츄로", sub: "마드리드식 · 가늘고 바삭",          dough: "#e0a24a", len: .32 },
+  { k: "porra",   name: "포라",        sub: "마드리드식 · 굵고 폭신쫄깃", dough: "#d9973f", len: .36, flip: true },
+  { k: "relleno", name: "필링 츄로",   sub: "바르셀로나식 · 바삭한 속에 크림", dough: "#d08c3a", len: .3 },
 ];
 const COUNTS = [{ n: .5, name: "반 개" }, { n: 1, name: "한 개" }, { n: 2, name: "두 개" }, { n: 3, name: "세 개" }];
 const SAUCES = [
@@ -24,7 +24,7 @@ const glbCache = {};
 function churroModel(kind, key = kind.k) {      // the model stood on end, its foot at the origin, scaled to the kind's length
   const url = CHURRO_GLB[key]; if (!url) return Promise.resolve(null);
   return glbCache[key] || (glbCache[key] = Promise.resolve(getBuf(url)).then(buf => buf && new Promise(res => new THREE.GLTFLoader().parse(buf, "", res, () => res(null)))).then(g => {
-    if (!g) return null; const sc = g.scene, tip = new THREE.Group(), fit = new THREE.Group(); tip.add(sc); tip.rotation.x = kind.flip ? Math.PI / 2 : -Math.PI / 2; fit.add(tip); fit.updateMatrixWorld(true);      // it was made lying along z
+    if (!g) return null; const sc = g.scene, tip = new THREE.Group(), fit = new THREE.Group(), dip = []; sc.traverse(o => { if (/Chocolate_Dip/.test(o.name)) dip.push(o); }); dip.forEach(o => o.parent.remove(o)); tip.add(sc); tip.rotation.x = kind.flip ? Math.PI / 2 : -Math.PI / 2; fit.add(tip); fit.updateMatrixWorld(true);      // it was made lying along z
     const bb = new THREE.Box3().setFromObject(fit), k = kind.len / Math.max(.001, bb.max.y - bb.min.y);
     fit.scale.setScalar(k); fit.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
     sc.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.metalness = 0; o.material.roughness = Math.max(.45, o.material.roughness ?? .7); } } });
@@ -154,6 +154,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .opts.pics button:nth-child(even) span { transform: rotate(1.5deg); }
 .opts.pics button:active { background: none; color: inherit; } .opts.pics button:active img { transform: translateY(-7px); filter: drop-shadow(0 10px 3px rgba(0,0,0,.45)); } .opts.pics button:active span { background: var(--amber); }
 @media (prefers-reduced-motion: reduce) { .opts.pics button img { transition: none; } }
+/* straight tags, a line under each kind (where it is from, how it bites); the result is headed 궁합 */
+.opts.pics button span, .opts.pics button:nth-child(even) span { transform: none; }
+.opts.pics button img { opacity: 1; } .opts.pics.kinds button img { aspect-ratio: auto; height: 100px; }
+.opts.pics button small { display: block; margin-top: 7px; font-size: 10.5px; line-height: 1.45; color: rgba(243,227,195,.78); } .opts.pics button:active small { color: rgba(243,227,195,.78); }
+.match .mt { font-size: 11px; letter-spacing: .12em; color: var(--ink-soft); } .match .say { font-size: 12.5px; line-height: 1.6; color: var(--ink); word-break: keep-all; padding: 2px 4px 0; }
 </style>
 <div id="app">
   <div class="awning"></div><div class="sign">CHURRERÍA</div>
@@ -260,15 +265,14 @@ function clearHands() { for (const k of ["churros", "sauce"]) if (hand[k]) { han
 let giveTk = 0;
 async function giveOrder(o) {      // whatever she has chosen so far goes straight into her hands
   const tk = ++giveTk; if (!girl || !o.kind) return clearHands();
-  const fill = o.kind.k === "relleno", sauce = o.sauce, key = fill ? (sauce && sauce.k === "choco" ? "relleno" : "custard") : o.kind.k;
-  const model = await churroModel(o.kind, key), cm = sauce && !sauce.none && !fill ? await cupModel(sauce.drink ? "cafe" : "cup") : null; if (tk !== giveTk) return;
+  const fill = o.kind.k === "relleno", sauce = o.sauce, half = !!o.count && o.count.n < 1;
+  const model = await (half ? halfModel(o.kind, keyOf(o.kind, sauce)) : churroModel(o.kind, keyOf(o.kind, sauce))), cm = sauce && !sauce.none && !fill ? await cupModel(sauce.drink ? "cafe" : "cup") : null; if (tk !== giveTk) return;
   clearHands();
-  const grp = new T.Group(), n = Math.ceil(o.count ? o.count.n : 1), len = o.kind.len || .23, fan = n === 3 ? [.42, 0, -.42] : n === 2 ? [.32, -.32] : [0];      // half an order still gets a whole one
-  for (let i = 0; i < n; i++) { const c = model ? model.clone(true) : churro(o.kind, len);
-    if (fill && sauce && sauce.k !== "choco" && !sauce.none) c.traverse(m => { if (m.isMesh && /Filling/.test(m.material.name)) { m.material = m.material.clone(); m.material.color.set(sauce.col); } });      // the filling she chose
-    c.rotation.z = fan[i]; c.position.x = fan[i] * .125; c.position.z = i * .02; grp.add(c); }
+  const grp = new T.Group(), n = Math.ceil(o.count ? o.count.n : 1), len = o.kind.len || .23, fan = n === 3 ? [.42, 0, -.42] : n === 2 ? [.32, -.32] : [0];
+  for (let i = 0; i < n; i++) { const c = model ? model.clone(true) : churro(o.kind, len); fillTint(c, o.kind, sauce);
+    c.rotation.z = fan[i]; if (half) c.rotation.x = .6; c.position.x = fan[i] * .125; c.position.z = i * .02; grp.add(c); }
   const big = vis ? (vis.top - vis.bot) / 1.25 : 1.4;      // a churro is about a forearm long next to her
-  const wrapR = new T.Group(); wrapR.add(grp); grp.position.y = -len * .28; wrapR.scale.setScalar(big); wrapR.rotation.set(.1, .25, .06); scene.add(wrapR); hand.churros = wrapR;
+  const wrapR = new T.Group(); wrapR.add(grp); grp.position.y = -len * (half ? .1 : .28); wrapR.scale.setScalar(big); wrapR.rotation.set(.1, .25, .06); scene.add(wrapR); hand.churros = wrapR;
   if (cm) { const cup = cm.clone(true); if (!sauce.drink) tint(cup, /Chocolate/, sauce.col);      // the same cup, filled with the sauce she chose
     const wrapL = new T.Group(); wrapL.add(cup); cup.position.y = .01; cup.rotation.x = .5; wrapL.scale.setScalar(big); scene.add(wrapL); hand.sauce = wrapL; }
   if (!girl.hold) girl.hold = .001;
@@ -281,8 +285,7 @@ function step(q, opts, cls, extra) {
   panel.innerHTML = `<div class="q"><i>점원</i><span>${q}</span></div><div class="order" id="ord">${orderLine()}</div><div class="opts pics ${cls || ""}"></div>`;
   const box = panel.querySelector(".opts");
   for (const o of opts) { const b = document.createElement("button"); b.type = "button"; if (o.wide) b.className = "wide";
-    b.innerHTML = `<img alt="" draggable="false"><span>${o.name}</span>`; b.setAttribute("aria-label", o.full || o.name);
-    if (o.pic) { const im = b.firstChild; o.pic.then(u => { if (u) { im.src = u; im.classList.add("on"); } }); }
+    b.innerHTML = `<img alt="" draggable="false" src="${PIC(o.pic)}"><span>${o.name}</span>` + (o.sub ? `<small>${o.sub.replace(" · ", "<br>")}</small>` : "");
     b.addEventListener("click", () => { sfx("select"); o.go(); }); box.append(b); }
   if (extra) extra(box);
 }
@@ -319,34 +322,69 @@ function showPair(p) {
 /* ---------- the choices are pictures of the models themselves: each is drawn once, off screen, and kept ---------- */
 const tScene = new T.Scene(); tScene.add(new T.HemisphereLight(0xfff3e4, 0x6a5040, 1.2)); { const d = new T.DirectionalLight(0xffffff, .9); d.position.set(1, 2, 3); tScene.add(d); }
 const tCam = new T.PerspectiveCamera(22, 1, .01, 20), thumbs = {};
-function thumb(key, make, half) {
-  return thumbs[key] || (thumbs[key] = Promise.resolve().then(make).then(obj => { if (!obj) return "";
-    const S = 256, rt = new T.WebGLRenderTarget(S, S); rt.texture.encoding = T.sRGBEncoding;
+const PIC = (k) => `churro/pics/${k}.webp?v=1`;      // the pictures are baked ahead (bake(), below), so nothing has to load to choose
+function thumb(make) {
+  return Promise.resolve().then(make).then(obj => { if (!obj) return "";
+    const S = 384, rt = new T.WebGLRenderTarget(S, S); rt.texture.encoding = T.sRGBEncoding;
     tScene.add(obj); obj.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(obj), c = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
     const r = Math.max(sz.x, sz.y, sz.z * .6) * .56, dist = r / Math.tan(T.MathUtils.degToRad(11));
-    c.y = bb.min.y + r * .9; tCam.position.set(c.x, c.y + dist * .22, c.z + dist); tCam.lookAt(c);      // it stands on the bottom edge, which is the shelf tCam.updateProjectionMatrix();
-    if (half) renderer.clippingPlanes = [new T.Plane(new T.Vector3(0, -1, 0), bb.min.y + sz.y / 2)];      // half an order: the lower half of one
+    c.y = bb.min.y + r * .9; tCam.position.set(c.x, c.y + dist * .22, c.z + dist); tCam.lookAt(c); tCam.updateProjectionMatrix();
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(tScene, tCam);
-    const px = new Uint8Array(S * S * 4); renderer.readRenderTargetPixels(rt, 0, 0, S, S, px); renderer.setRenderTarget(null); renderer.clippingPlanes = []; rt.dispose(); tScene.remove(obj);
+    const px = new Uint8Array(S * S * 4); renderer.readRenderTargetPixels(rt, 0, 0, S, S, px); renderer.setRenderTarget(null); rt.dispose(); tScene.remove(obj);
     const cv = document.createElement("canvas"); cv.width = cv.height = S; const x = cv.getContext("2d"), im = x.createImageData(S, S);
-    for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); x.putImageData(im, 0, 0); return cv.toDataURL("image/png"); }).catch(() => ""));
+    for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); x.putImageData(im, 0, 0); return cv.toDataURL("image/png"); });
 }
+/* half of one: the model really is cut. everything above the middle is pressed down onto the cut, and the cut is closed with its inside (dough, and the filling where there is one) */
+const INSIDE = new T.MeshStandardMaterial({ color: "#c9984a", roughness: .95 }), FILL = { relleno: "#3b1d10", custard: "#e9c35c" };
+function cutModel(model, key) {
+  const m = model.clone(true); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
+  const bb = new T.Box3().setFromObject(m), mid = (bb.min.y + bb.max.y) / 2, eps = (bb.max.y - bb.min.y) * .02, v = new T.Vector3(), inv = new T.Matrix4(), near = { dough: [], fill: [] };
+  const each = (fn) => m.traverse(o => { if (o.isMesh) fn(o, /Filling/.test(o.material.name) ? "fill" : /Sugar/.test(o.material.name) ? "" : "dough"); });
+  each((o, kind) => { if (!kind) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (Math.abs(v.y - mid) < eps) near[kind].push([v.x, v.z]); } });
+  const groupsOf = (pts) => { if (!pts.length) return []; pts.sort((a, b) => a[0] - b[0]); const range = pts[pts.length - 1][0] - pts[0][0], gs = [[]];
+    for (let i = 0; i < pts.length; i++) { if (i && pts[i][0] - pts[i - 1][0] > range * .2) gs.push([]); gs[gs.length - 1].push(pts[i]); }
+    return gs.map(g => { let cx = 0, cz = 0, r = 0; for (const q of g) { cx += q[0]; cz += q[1]; } cx /= g.length; cz /= g.length; for (const q of g) r += Math.hypot(q[0] - cx, q[1] - cz); return { cx, cz, r: r / g.length }; }); };
+  const ends = groupsOf(near.dough), one = (g) => g.length ? [{ cx: g.reduce((t, q) => t + q.cx, 0) / g.length, cz: g.reduce((t, q) => t + q.cz, 0) / g.length, r: Math.max(...g.map(q => q.r)) }] : [], fills = one(groupsOf(near.fill));
+  each((o) => { const g = o.geometry = o.geometry.clone(), p = g.attributes.position; inv.copy(o.matrixWorld).invert();      // what was above the cut is gathered into the middle of the cut end it belongs to
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y <= mid) continue;
+      let e = ends[0], d = 1e9; for (const q of ends) { const dd = Math.hypot(v.x - q.cx, v.z - q.cz); if (dd < d) { d = dd; e = q; } }
+      if (e) v.set(e.cx, mid - eps, e.cz); else v.y = mid; v.applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z); }
+    p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); });
+  const cap = (q, mat, lift, grow) => { const d = new T.Mesh(new T.CircleGeometry(q.r * grow, 24), mat); d.rotation.x = -Math.PI / 2; d.position.set(q.cx, mid + lift, q.cz); m.add(d); };
+  for (const q of ends) cap(q, INSIDE, 0, 1.06);
+  if (fills.length) { const fm = new T.MeshBasicMaterial({ color: FILL[key] || FILL.relleno }); fm.name = "Filling cut"; for (const q of fills) cap(q, fm, .0008, 1.2); }
+  return m;
+}
+const halves = {};
+const halfModel = (kind, key) => halves[key] || (halves[key] = churroModel(kind, key).then(m => m && cutModel(m, key)));
 const tint = (o, re, col) => o.traverse(m => { if (m.isMesh && re.test(m.material.name)) { m.material = m.material.clone(); m.material.color.set(col); } });
-async function bunch(kind, n, sauce) {      // n of a kind, fanned the way she holds them
-  const fill = kind.k === "relleno", key = fill ? (!sauce || sauce.k === "choco" ? "relleno" : "custard") : kind.k, model = await churroModel(kind, key);
-  const g = new T.Group(), fan = n === 3 ? [.42, 0, -.42] : n === 2 ? [.32, -.32] : [sauce || n < 1 ? 0 : -.5];
-  for (let i = 0; i < fan.length; i++) { const c = model ? model.clone(true) : churro(kind, kind.len); if (fill && sauce && sauce.k !== "choco" && !sauce.none) tint(c, /Filling/, sauce.col);
-    c.rotation.z = fan[i]; c.position.x = fan[i] * .125; c.position.z = i * .02; g.add(c); }
+const keyOf = (kind, sauce) => kind.k === "relleno" ? (!sauce || sauce.k === "choco" ? "relleno" : "custard") : kind.k;
+const fillTint = (c, kind, sauce) => { if (kind.k === "relleno" && sauce && sauce.k !== "choco") tint(c, /Filling/, sauce.none ? "#f2d9a0" : sauce.col); };      // the filling she chose
+async function bunch(kind, n, sauce, lean) {      // n of a kind, fanned the way she holds them; under one, a cut half
+  const key = keyOf(kind, sauce), model = await (n < 1 ? halfModel(kind, key) : churroModel(kind, key));
+  const g = new T.Group(), fan = n === 3 ? [.42, 0, -.42] : n === 2 ? [.32, -.32] : [lean || 0];
+  for (let i = 0; i < fan.length; i++) { const c = model ? model.clone(true) : churro(kind, kind.len); fillTint(c, kind, sauce);
+    c.rotation.z = fan[i]; if (n < 1) c.rotation.x = .75; c.position.x = fan[i] * .125; c.position.z = i * .02; g.add(c); }
   return g;
+}
+async function kindPic(kind) {      // one of each, leaning; the filled one has a cut half in front so the filling shows
+  const g = await bunch(kind, 1, null, -.5); if (kind.k !== "relleno") return g;
+  const h = await bunch(kind, .5); h.position.set(-.08, 0, .07); g.add(h); return g;
+}
+async function bake() {      // every picture the order needs, as data urls (run once when the models change; saved to churro/pics)
+  const out = {}, add = async (k, make) => { out[k] = await thumb(make); };
+  for (const k of KINDS) { await add("k_" + k.k, () => kindPic(k)); for (const c of COUNTS) await add(`c_${k.k}_${c.n}`, () => bunch(k, c.n)); await add("s_sugar_" + k.k, () => bunch(k, 1, SAUCES[3])); }
+  for (const x of SAUCES) { if (!x.none) await add("s_" + x.k, () => cupPic(x)); await add("f_" + x.k, () => bunch(KINDS[2], .5, x)); }
+  return out;
 }
 async function cupPic(s) { const cm = await cupModel(s.drink ? "cafe" : "cup"); if (!cm) return sauceCup(s); const c = cm.clone(true); if (!s.drink) tint(c, /Chocolate/, s.col); c.rotation.x = .55; const g = new T.Group(); g.add(c); return g; }
 function askKind() {
   for (const k in order) delete order[k]; clearHands(); if (girl) girl.hold = 0; showPair(null);
-  step(from ? `${esc(otherName())}님이 보냈어요. 어떤 츄러스로 드릴까요?` : "어떤 츄러스로 드릴까요?", KINDS.map(k => ({ name: k.name, full: `${k.name}. ${k.sub}`, pic: thumb("k" + k.k, () => bunch(k, 1)), go: () => { order.kind = k; giveOrder(order); askCount(); } })), "kinds", () => {
+  step(from ? `${esc(otherName())}님이 보냈어요. 어떤 츄러스로 드릴까요?` : "어떤 츄러스로 드릴까요?", KINDS.map(k => ({ name: k.name, sub: k.sub, pic: "k_" + k.k, go: () => { order.kind = k; giveOrder(order); askCount(); } })), "kinds", () => {
     if (from) return; const b = document.createElement("button"); b.type = "button"; b.className = "code"; b.textContent = "받은 코드"; b.addEventListener("click", () => { sfx("tap"); askCode(); }); panel.querySelector(".q").append(b); });
 }
-function askCount() { step("츄러스 몇 개 드릴까요?", COUNTS.map(c => ({ name: c.name, pic: thumb("c" + order.kind.k + c.n, () => bunch(order.kind, Math.ceil(c.n)), c.n < 1), go: () => { order.count = c; giveOrder(order); askSauce(); } })), "four"); }
-function askSauce() { step(order.kind.k === "relleno" ? "필링은 뭘로 드릴까요?" : "디핑 소스는 뭘로 드릴까요?", SAUCES.map(s => ({ name: s.short || s.name, full: `${s.name}. ${s.sub}`, pic: thumb("s" + s.k + (s.none ? order.kind.k : ""), () => s.none ? bunch(order.kind, 1, s) : cupPic(s)), go: () => { order.sauce = s; giveOrder(order); served(); } }))); }
+function askCount() { step("츄러스 몇 개 드릴까요?", COUNTS.map(c => ({ name: c.name, pic: `c_${order.kind.k}_${c.n}`, go: () => { order.count = c; giveOrder(order); askSauce(); } })), "four"); }
+function askSauce() { step(order.kind.k === "relleno" ? "필링은 뭘로 드릴까요?" : "디핑 소스는 뭘로 드릴까요?", SAUCES.map(s => ({ name: s.short || s.name, pic: order.kind.k === "relleno" ? "f_" + s.k : s.none ? "s_sugar_" + order.kind.k : "s_" + s.k, go: () => { order.sauce = s; giveOrder(order); served(); } }))); }
 function field(q, html, back, ok, okLabel) {
   panel.innerHTML = `<div class="q"><i>점원</i><span>${q}</span></div><div class="field">${html}</div><div class="row"><button type="button" class="alt" id="fBack">돌아가기</button>${ok ? `<button type="button" id="fOk">${okLabel}</button>` : ""}</div>`;
   $("fBack").addEventListener("click", () => { sfx("tap"); back(); }); if (ok) $("fOk").addEventListener("click", ok);
@@ -366,12 +404,23 @@ async function send() {
   if (!how) { try { await navigator.clipboard.writeText(all); how = "복사했어요. 친구에게 붙여넣어 보내세요"; } catch (e) { how = "아래 글을 복사해 보내세요"; } }
   field(how, `<textarea id="sendTxt" readonly rows="3">${esc(all)}</textarea>`, () => served(true));
 }
-const lineOf = (o) => `${o.kind.name} · ${o.count.name} · ${o.sauce.name}`;
+/* what the score means, said sideways: which of the three agree (종류, 소스, 양), never the orders themselves */
+function sayOf(a, b) {      // a: theirs, b: mine
+  const k = a.kind.k === b.kind.k, s = a.sauce.k === b.sauce.k, c = a.count.n === b.count.n;
+  if (k && s && c) return "입맛도 양도 똑같네. 주문은 한 번에 끝나겠다.";
+  if (k && s) return b.count.n < a.count.n ? "입맛은 같은데 양이 좀 차이 나네. 내 거 뺏어 먹는 건 아니겠지?" : "입맛은 같은데 양이 좀 차이 나네. 남으면 내가 먹을게.";
+  if (k && c) return "츄러스랑 양은 같은데 찍어 먹는 게 다르네. 소스는 각자 시키자.";
+  if (s && c) return "츄러스만 다르고 나머지는 같네. 한 입씩 바꿔 먹자.";
+  if (k) return "고른 츄러스만 같네. 그래도 제일 중요한 게 같다.";
+  if (s) return "소스 취향만 같네. 컵은 하나만 시켜도 되겠다.";
+  if (c) return "먹는 양만 같네. 서로 뺏어 먹을 일은 없겠다.";
+  return "하나도 안 겹치네. 대신 서로 다른 거 맛볼 수 있겠다.";
+}
 function served(again) {
   if (!again) sfx("find");
   const p = matchOf(other(), order), me = myName.get() || "나"; order.pct = p; order.cap = `${otherName()} ♥ ${me} ${p}점`;
-  panel.innerHTML = `<div class="match"><div class="pct" style="color:${heartCol(p)}">${p}<small>점</small></div>
-    <p class="duo"><span>${esc(otherName())}</span>${lineOf(other())}<br><span>${esc(me)}</span>${lineOf(order)}</p></div>
+  panel.innerHTML = `<div class="match"><div class="mt">츄러스 궁합</div><div class="pct" style="color:${heartCol(p)}">${p}<small>점</small></div>
+    <p class="say">${sayOf(other(), order)}</p></div>
     <div class="row"><button type="button" class="alt" id="re">다시</button><button type="button" class="alt" id="shot">사진</button><button type="button" id="send">친구에게 보내기</button></div>`;
   $("re").addEventListener("click", () => { sfx("tap"); askKind(); });
   $("shot").addEventListener("click", photo);
@@ -415,9 +464,9 @@ function frame() {
 }
 return {
   show() { host.hidden = false; layout(); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame);
-    $("photo").hidden = true; $("wait").hidden = !!girl; askKind();
+    $("photo").hidden = true; $("wait").hidden = !!girl; askKind(); setTimeout(() => { for (const k in CHURRO_GLB) getBuf(CHURRO_GLB[k]); }, 1500);
     load().then(ok => { $("wait").hidden = ok; if (!ok) $("wait").textContent = "불러오지 못했어요"; layout(); }); },
   hide() { shown = false; },
-  _debug: { order, KINDS, SAUCES, COUNTS, get girl() { return girl; }, pick: (a, b, c) => { order.kind = KINDS[a]; order.sauce = SAUCES[b]; order.count = COUNTS[c]; giveOrder(order); served(); }, photo, matchOf, parseCode, askKind, hand, scene, set from(c) { from = c ? parseCode(c) : null; }, get from() { return from; } }
+  _debug: { order, KINDS, SAUCES, COUNTS, get girl() { return girl; }, pick: (a, b, c) => { order.kind = KINDS[a]; order.sauce = SAUCES[b]; order.count = COUNTS[c]; giveOrder(order); served(); }, photo, matchOf, bake, sayOf, parseCode, askKind, hand, scene, set from(c) { from = c ? parseCode(c) : null; }, get from() { return from; } }
 };
 };
