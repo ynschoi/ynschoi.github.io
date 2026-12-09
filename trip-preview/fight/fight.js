@@ -164,10 +164,11 @@ function fighter(sc, clips, x, yaw, tall) {
   sc.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
   const mixer = new T.AnimationMixer(sc), A = {}; for (const c of clips) A[c.name] = mixer.clipAction(c);
   const guard = A.Boxing_Guard || A.Idle; guard.play();
-  const f = { base, tilt, turn, yaw0: yaw, xHome: x, pose: 0, down: 0, sc, mixer, A, guard, cur: guard, x0: x, push: 0, fall: 0, shadow: floorShadow(x), dir: Math.sign(-x) };
+  const f = { base, tilt, turn, yaw0: yaw, xHome: x, pose: 0, down: 0, ln: -1, lnD: 1, sc, mixer, A, guard, cur: guard, x0: x, push: 0, fall: 0, shadow: floorShadow(x), dir: Math.sign(-x) };
   mixer.addEventListener("finished", (e) => { if (e.action !== f.cur) return; f.guard.reset().play(); f.guard.crossFadeFrom(e.action, .2, false); f.cur = f.guard; });
   return f;
 }
+function attack(f, name, ts) { const d = strike(f, name, ts); if (d) { f.ln = 0; f.lnD = d; } return d; }      // a strike with a step in, so it reaches the other one
 function strike(f, name, ts = 1.25) {
   const a = f.A[name]; if (!a) return 0;
   a.reset(); a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = true; a.timeScale = ts; a.play(); a.crossFadeFrom(f.cur, .08, false); f.cur = a;
@@ -213,7 +214,8 @@ function load() {
     const herGuard = g.animations.find(c => c.name === "Boxing_Guard");
     const herClips = g.animations.filter(c => c.name === "Boxing_Guard" || c.name === "Idle").concat(calm.animations.filter(c => /^MuayThai_/.test(c.name)).map(c => retarget(c, GB)), herGuard ? extraMoves(herGuard, GB) : []);
     me = fighter(gs, herClips, -GAP, 1.05, 1.62);
-    him = fighter(hs, calm.animations, GAP, -1.05, 1.74);
+    const hisGuard = calm.animations.find(c => c.name === "Boxing_Guard");
+    him = fighter(hs, calm.animations.concat(hisGuard ? extraMoves(hisGuard, HB) : []), GAP, -1.05, 1.74);
     return true;
   })());
 }
@@ -246,6 +248,12 @@ function extraMoves(guardClip, B) {
       UpperArm_R: [[0, z], [.1, [0, -.2, -1.1]], [.28, [-.4, .7, -1.5]], [.48, [-.2, .35, -.9]], [.62, z]],
       Forearm_R: [[0, z], [.1, [0, -1.4, 0]], [.28, [0, -1.4, 0]], [.48, [0, -.8, 0]], [.62, z]],
     }),
+    makeMove("Block", .55, guardClip, B, {      // covering up: gloves tight to the face, chin down, leaning away
+      Spine: [[0, z], [.07, [-.22, 0, 0]], [.32, [-.22, 0, 0]], [.55, z]],
+      Neck: [[0, z], [.07, [.25, 0, 0]], [.32, [.25, 0, 0]], [.55, z]],
+      UpperArm_L: [[0, z], [.07, [-.55, 0, -.15]], [.32, [-.55, 0, -.15]], [.55, z]],
+      UpperArm_R: [[0, z], [.07, [-.55, 0, .15]], [.32, [-.55, 0, .15]], [.55, z]],
+    }),
     makeMove("Roundhouse", 1.0, guardClip, B, {      // left roundhouse: chamber, pivot on the standing foot, the shin swings through
       Hips: [[0, z], [.16, [0, .2, 0]], [.42, [0, -1.1, 0]], [.72, [0, -.5, 0]], [1, z]],
       Spine: [[0, z], [.16, z], [.42, [0, 0, -.4]], [.72, [0, 0, -.15]], [1, z]],
@@ -257,20 +265,22 @@ function extraMoves(guardClip, B) {
 }
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
+const HPMAX = 170;
+const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, elbow: 2 };
 const PAT = {
   jab:    { label: "잽",       notes: [["A", 0]],                     dmg: 7,  clip: "MuayThai_Jab" },
   cross:  { label: "크로스",   notes: [["B", 0]],                     dmg: 9,  clip: "MuayThai_Cross" },
   teep:   { label: "앞차기",   notes: [["C", 0]],                     dmg: 10, clip: "MuayThai_Front_Kick" },
   knee:   { label: "니킥",     notes: [["D", 0]],                     dmg: 12, clip: "MuayThai_Knee" },
-  guard:  { label: "막았다!",  notes: [["E", 1]],                     guard: true },
+  guard:  { label: "막았다!",  notes: [["E", 0]],                     guard: true },
   onetwo: { label: "원투",     notes: [["A", 0], ["B", .5]],          dmg: 14, clip: "MuayThai_Jab", then: "MuayThai_Cross" },
   round:  { label: "돌려차기", notes: [["C", 0], ["C", 1]],           dmg: 18, clip: "Roundhouse" },
   hook:   { label: "훅",       notes: [["A", 0], ["A", 1]],           dmg: 12, clip: "Hook" },
   elbow:  { label: "엘보",     notes: [["B", 0], ["B", .5], ["B", 1]], dmg: 16, clip: "Elbow" },
 };
-const POOLS = [["jab", "cross", "teep", "knee"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "round", "guard"], ["cross", "teep", "knee", "guard", "onetwo", "round", "hook", "elbow", "guard", "elbow", "round"]];
+const POOLS = [["jab", "cross", "teep", "knee", "guard"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "round", "guard"], ["cross", "teep", "knee", "guard", "onetwo", "round", "hook", "elbow", "guard", "elbow", "round", "guard"]];
 const KIND = { A: "h", B: "h", C: "f", D: "f", E: "e" };
-const WIN_P = .07, WIN_G = .15, PX = 150, HITX = 22;      // seconds either side for 퍼펙트 / 굿; lane speed in px per second
+const WIN_P = .07, WIN_G = .15, PX = 210, HITX = 22;      // seconds either side for 퍼펙트 / 굿; lane speed in px per second
 
 /* ---------- sound: glong drum + ching cymbals, on the same clock as the notes ---------- */
 let ac = null, out = null;
@@ -302,24 +312,24 @@ const timers = new Set();
 const later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
 function stopRound() { timers.forEach(clearTimeout); timers.clear(); if (G) { G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); } $("count").hidden = true; }
 function hud() {
-  $("hpHim").style.width = Math.max(0, G.hp) + "%"; $("combo").textContent = G.combo;
+  $("hpHim").style.width = Math.max(0, G.hp / HPMAX * 100) + "%"; $("combo").textContent = G.combo;
   root.querySelectorAll("#hearts i").forEach((e, i) => e.classList.toggle("off", i >= G.lives));
 }
 function start() {
   stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio();
-  for (const f of [me, him]) { f.fall = 0; f.down = 0; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
+  for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
   const t0 = now() + .4;
-  G = { hp: 100, lives: 3, combo: 0, best: 0, done: 0, bars: [], next: t0, k: 0, sched: t0, bpm: 92, over: false, t0 };
+  G = { hp: HPMAX, lives: 3, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: 112, over: false, t0 };
   hud(); face("calm"); beltOn(false);
   addBar(true);      // a bar to count in
 }
-/* bars are made a little ahead; each is four beats, the pattern on its first beats */
+/* slots are made a little ahead: two or three beats each (four to count in, or after she goes down), the pattern on their first beats */
 function addBar(countIn) {
-  const spb = 60 / G.bpm, bar = { t: G.next, spb, notes: [], els: [], pat: null, state: "wait" };
+  const spb = 60 / G.bpm, bar = { t: G.next, spb, notes: [], els: [], pat: null, state: "wait", beats: countIn ? 4 : 2 };
   if (!countIn && !G.rest) {
     const lvl = G.done < 3 ? 0 : G.done < 8 ? 1 : 2, pool = POOLS[lvl];
     let key = pool[Math.floor(Math.random() * pool.length)]; if (key === G.lastKey && Math.random() < .6) key = pool[Math.floor(Math.random() * pool.length)];
-    G.lastKey = key; bar.pat = PAT[key]; bar.key = key;
+    G.lastKey = key; bar.pat = PAT[key]; bar.key = key; bar.beats = BEATS[key];
     bar.notes = bar.pat.notes.map(([L, b]) => ({ L, t: bar.t + b * spb, st: 0 }));
     let prev = null;
     for (const n of bar.notes) { const e = document.createElement("div"); e.className = "note " + KIND[n.L]; e.textContent = n.L; lane.append(e); n.el = e; bar.els.push(e);
@@ -327,11 +337,11 @@ function addBar(countIn) {
       prev = n; }
     if (bar.pat.guard) bar.atk = bar.notes[0].t;
   }
-  G.rest = false;
+  if (G.rest) { bar.beats = 4; G.rest = false; }
   const line = document.createElement("div"); line.className = "bar"; lane.append(line); bar.els.push(line); bar.line = line;
-  for (let i = 0; i < 4; i++) { const t = bar.t + i * spb; (i % 2 ? SND.thon : SND.glong)(t, i ? .7 : 1); (i % 2 ? SND.ching : SND.chap)(t); SND.chap(t + spb / 2); }      // glong on 1 and 3, ching on 2 and 4
+  for (let i = 0; i < bar.beats; i++) { const t = bar.t + i * spb, k = G.beat + i; (k % 2 ? SND.thon : SND.glong)(t, k % 4 ? .7 : 1); (k % 2 ? SND.ching : SND.chap)(t); SND.chap(t + spb / 2); }      // glong on 1 and 3, ching on 2 and 4
   if (countIn) bar.count = true;
-  G.bars.push(bar); G.next = bar.t + 4 * spb;
+  G.bars.push(bar); G.next = bar.t + bar.beats * spb; G.beat += bar.beats;
 }
 function press(L) {
   const b = root.querySelector(`.panel button[data-k=${L}]`); if (b) { b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 110); }
@@ -354,20 +364,25 @@ function miss(n, bar, why) {
   if (bar.state !== "wait") return; bar.state = "fail";
   bar.notes.forEach(x => { if (!x.st) { x.st = -1; x.el.classList.add("miss"); } });
   G.combo = 0; hud(); judge(why || "미스", "m");
-  counter(bar.pat && bar.pat.guard ? 0 : .05);
+  if (bar.pat && bar.pat.guard) { later(Math.max(0, (bar.atk - now()) * 1000), () => { if (G && !G.over) knockdown(); }); return; }      // his strike was already coming
+  counter(.05);
 }
 function landed(bar) {      // she throws the move the notes spelled
   bar.state = "ok"; G.done += 1;
-  if (bar.pat.guard) { moveText("막았다!"); me.push = .05; return; }
-  const p = bar.pat, d = strike(me, p.clip, 1.35); moveText(p.label + "!");
-  if (p.then) later(d * 420, () => strike(me, p.then, 1.5));
-  later((p.then ? d * 420 + 200 : d * 420), () => { if (!G || G.over) return; G.hp -= p.dmg; hud(); hit(him, "-" + p.dmg); faceFor("strain", .7); play("hit");
+  if (bar.pat.guard) { strike(me, "Block", 1.3); moveText("막았다!"); later(120, () => { me.push = .08; play("blk"); }); return; }
+  const p = bar.pat, d = attack(me, p.clip, 1.6); moveText(p.label + "!");
+  if (p.then) later(d * 380, () => attack(me, p.then, 1.7));
+  const imp = p.then ? d * 380 + 180 : d * 400, cover = G.hp > p.dmg && Math.random() < .3;      // sometimes he gets his guard up in time
+  if (cover) later(Math.max(0, imp - 90), () => { if (G && !G.over) strike(him, "Block", 1.4); });
+  later(imp, () => { if (!G || G.over) return;
+    if (cover) { const dm = Math.ceil(p.dmg * .35); G.hp -= dm; hud(); him.push = .08; pop(him, "가드! -" + dm, ""); play("blk"); return; }
+    G.hp -= p.dmg; hud(); hit(him, "-" + p.dmg); faceFor("strain", .7); play("hit");
     if (G.hp <= 0) win(); });
 }
 /* he answers: a punch or a kick, and she goes down */
 function counter(delay) {
-  const k = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "MuayThai_Knee"][Math.floor(Math.random() * 4)];
-  later(delay * 1000, () => { if (!G || G.over) return; const d = strike(him, k, 1.4); faceFor("fierce", d + .4);
+  const k = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "MuayThai_Knee", "Roundhouse", "Hook"][Math.floor(Math.random() * 6)];
+  later(delay * 1000, () => { if (!G || G.over) return; const d = attack(him, k, 1.6); faceFor("fierce", d + .4);
     later(d * 420, () => { if (!G || G.over) return; knockdown(); }); });
 }
 function knockdown() {
@@ -380,7 +395,7 @@ function knockdown() {
 }
 function lose() {
   G.over = true; me.fall = .001; faceUntil = Infinity; face("calm");
-  later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `가한 대미지 <b>${100 - Math.max(0, G.hp)}</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 바로 반격이 와요!`; $("result").hidden = false; sfx("tap"); });
+  later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `남은 체력 <b>${Math.round(Math.max(0, G.hp) / HPMAX * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 바로 반격이 와요!`; $("result").hidden = false; sfx("tap"); });
 }
 function win() {
   G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; play("boom");
@@ -406,7 +421,7 @@ $("again2").addEventListener("click", () => { sfx("select"); start(); });
 function chart() {
   if (!G || G.over) return;
   const t = now();
-  while (G.next < t + 3) { if (G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(124, G.bpm + 6); } addBar(false); }      // speeds up as she goes
+  while (G.next < t + 3) { if (G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(142, G.bpm + 6); } addBar(false); }      // speeds up as she goes
   const W = lane.clientWidth;
   for (const bar of G.bars) {
     bar.line.style.transform = `translateX(${HITX + (bar.t - t) * PX}px)`;
@@ -414,10 +429,10 @@ function chart() {
       if (G.auto && !n.st && t > n.t - .05) press(n.L);      // test autoplay
       if (!n.st && t > n.t + WIN_G) miss(n, bar); }
     if (bar.tie) { const a = HITX + (bar.tie.a.t - t) * PX, b = HITX + (bar.tie.b.t - t) * PX; bar.tie.el.style.left = a + "px"; bar.tie.el.style.width = Math.max(0, b - a) + "px"; }
-    if (bar.atk && !bar.atkGo && t > bar.atk - .38) { bar.atkGo = true; const d = strike(him, ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick"][Math.floor(Math.random() * 3)], 1.4); faceFor("fierce", d + .3); }      // he comes in so his strike meets her guard on the beat
+    if (bar.atk && !bar.atkGo && t > bar.atk - .3) { bar.atkGo = true; const d = attack(him, ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee"][Math.floor(Math.random() * 5)], 1.7); faceFor("fierce", d + .3); }      // he comes in so his strike meets her guard on the beat
     if (bar.count) { const i = Math.floor((t - bar.t) / bar.spb); const c = $("count"); if (i >= 0 && i < 4) { c.hidden = false; c.textContent = ["3", "2", "1", "파이트!"][i]; } else if (i >= 4) { c.hidden = true; bar.count = false; } }
   }
-  G.bars = G.bars.filter(bar => { if (bar.t + 4 * bar.spb < t - 1) { bar.els.forEach(e => e.remove()); return false; } return true; });
+  G.bars = G.bars.filter(bar => { if (bar.t + bar.beats * bar.spb < t - 1) { bar.els.forEach(e => e.remove()); return false; } return true; });
   if (W) {}
 }
 
@@ -431,7 +446,8 @@ function frame() {
   if (faceUntil && t > faceUntil) { face("calm"); faceUntil = 0; }
   for (const f of [me, him]) { if (!f) continue;
     f.mixer.update(dt);
-    f.push *= Math.pow(.02, dt); f.base.position.x = f.x0 - f.dir * f.push;      // knocked back a step, then back in
+    f.push *= Math.pow(.02, dt); let ln = 0; if (f.ln >= 0) { f.ln += dt / f.lnD; ln = Math.sin(Math.PI * Math.min(1, f.ln * 1.15)) * .42; if (f.ln >= 1) f.ln = -1; }
+    f.base.position.x = f.x0 - f.dir * f.push + f.dir * Math.max(0, ln);      // knocked back a step, then back in
     if (f.pose) { f.pose = Math.min(1, f.pose + dt / .8); const e = 1 - Math.pow(1 - f.pose, 3); f.turn.rotation.y = f.yaw0 + (.25 - f.yaw0) * e; f.x0 = f.xHome + (-.15 - f.xHome) * e; }      // the new champion steps up and shows the belt
     if (f.fall) { f.fall = Math.min(1, f.fall + dt / .6); const e = 1 - Math.pow(1 - f.fall, 3); f.tilt.rotation.set(-1.4 * e, 0, .25 * f.dir * e); }      // flat on the mat, back into the ring
     else if (f.down) { f.down = Math.min(1, f.down + dt / 1.9); const u = f.down, a = u < .2 ? 1 - Math.pow(1 - u / .2, 3) : u < .6 ? 1 : 1 - (u - .6) / .4 * ((u - .6) / .4) * (3 - 2 * (u - .6) / .4);
