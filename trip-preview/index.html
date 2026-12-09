@@ -181,6 +181,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 #bubble.choosing b::after { content: none; }
 #bubOpts { display: none; margin-top: 8px; text-align: left; }
 #bubble.choosing #bubOpts { display: block; }
+#bubble.enter b::after { content: none; } #bubble.enter #bubOpts { display: flex; } #bubble.enter #bubOpts button { padding: 5px 14px 6px; background: #111; color: #fff; font-size: 13px; } #bubble.enter #bubOpts button::after { content: " ▶"; font-size: 10px; animation: bubBlink .9s steps(2) infinite; }
 #bubOpts.row { display: flex !important; gap: 6px; justify-content: center; }
 #bubOpts button { display: block; width: 100%; background: none; border: 0; padding: 4px 4px 4px 16px; position: relative; font: inherit; font-size: 13px; color: #111; text-align: left; cursor: pointer; word-spacing: .2em; }
 #bubOpts.row button { width: auto; border: 1.5px solid rgba(40,40,40,.8); background: rgba(255,255,255,.7); padding: 4px 8px 5px; font-size: 12px; }
@@ -1982,7 +1983,7 @@ function drawAtlas() {
   fresh = "";
 }
 const PIN = '<svg class="pinI" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a8f99" d="M5 7h1v6H5z"/><path fill="#e0312b" d="M4 0h3v1H4zM3 1h5v1H3zM2 2h7v4H2zM3 6h5v1H3z"/><path fill="#a81c1c" d="M7 4h1v2H7zM6 5h1v1H6z"/><path fill="#ff8a80" d="M4 2h1v1H4zM3 3h1v1H3z"/><path fill="#fff" d="M4 2h1v1H4z"/></svg>';
-const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까?" }, borobudur: { name: "BOROBUDUR, INDONESIA", line: "케바야 입어볼까?" }, phuketmuaythai: { name: "PHUKET, THAILAND", line: "한 판 붙어볼까?" }, barcelona: { name: "BARCELONA, SPAIN", line: "츄러스 먹고 갈래?" } };
+const PLACE_LINE = { malagahike: { name: "EL SALTILLO, SPAIN", line: "다리를 건너볼까?" }, borobudur: { name: "BOROBUDUR, INDONESIA", line: "케바야 입어볼까?" }, phuketmuaythai: { name: "PHUKET, THAILAND", line: "한 판 붙어볼까?" }, barcelona: { name: "BARCELONA, SPAIN", line: "츄러스 먹고 갈래?", go: "들어가기" } };
 const LOCK = '<svg class="lock" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#555" d="M2 0h5v1H2zM1 1h1v3H1zM7 1h1v3H7z"/><path fill="#e2a400" d="M0 4h9v6H0z"/><path fill="#7a5200" d="M4 6h1v2H4z"/></svg>';
 /* the bubble talks like a dating-sim: before the first crossing it just invites her onto the bridge;
    after that it asks "다리 건널까?" 응 / 아니, and 아니 asks where to go next: 근처 · 멀리 · 아무데나 */
@@ -2005,7 +2006,8 @@ function drawTalk() {
   opts.replaceChildren(); bub.querySelector(".bubX")?.remove();
   if (talk === "where") { const x = document.createElement("button"); x.type = "button"; x.className = "bubX"; x.setAttribute("aria-label", "닫기");      // a small pixel ✕ at the top right closes 어디 갈까?
     x.innerHTML = ICO.no; x.addEventListener("click", (e) => { e.stopPropagation(); sfx("tap"); talk = ""; bub.dataset.for = ""; $("goBtn").setAttribute("aria-expanded", "false"); }); bub.append(x); }
-  if (mode === "intro") { line.textContent = (L && L.line) || "다리를 건너볼까?"; }
+  bub.classList.toggle("enter", mode === "intro" && !!(L && L.go));
+  if (mode === "intro") { line.textContent = (L && L.line) || "다리를 건너볼까?"; if (L && L.go) opts.append(mk(L.go, () => bub.click())); }      // some places have a door: a button to go in
   else if (mode === "ask") { line.textContent = "다리 건널까?"; opts.append(mk("응", enterBridge, false, "yes"), mk("아니", () => { talk = "where"; drawTalk(); }, false, "no")); }
   else { line.innerHTML = mode === "locked" ? LOCK + "아직 잠겨 있어요 · 어디 갈까?" : "어디 갈까?";
     opts.append(mk("근처", () => goList(nearList()), !nearList().length, "near"), mk("멀리", () => goList(farList()), !farList().length, "far"), mk("아무데나", () => goList(choices("dice")), !choices("dice").length, "any")); }
