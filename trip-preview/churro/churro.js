@@ -7,9 +7,9 @@ const root = host.attachShadow({ mode: "open" });
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const KINDS = [      // what each is like, in a line: bite, taste, where it is from
-  { k: "lazo",    name: "고리형 츄로", sub: "가늘고 바삭 · 과자 같은 식감",          dough: "#e0a24a", len: .32 },
-  { k: "porra",   name: "포라",        sub: "굵고 폭신쫄깃 · 빵 같은 식감", dough: "#d9973f", len: .36, flip: true },
-  { k: "relleno", name: "필링 츄로",   sub: "겉은 바삭 · 속엔 크림 가득", dough: "#d08c3a", len: .3 },
+  { k: "lazo",    name: "츄로 데 라소", es: "Churro de lazo", sub: "가늘고 골이 져서 겉이 과자처럼 바삭해요. 속살은 거의 없고 담백해서 소스에 찍어 먹기 좋아요.",          dough: "#e0a24a", len: .32 },
+  { k: "porra",   name: "포라", es: "Porra", sub: "굵고 속에 공기구멍이 많아 폭신하고 쫄깃해요. 튀긴 빵처럼 고소하고 하나만 먹어도 든든해요.", dough: "#d9973f", len: .36, flip: true },
+  { k: "relleno", name: "츄로 레예노", es: "Churro relleno", sub: "바삭한 츄로 속을 초콜릿이나 크림으로 꽉 채웠어요. 따로 안 찍어도 달고 진해요.", dough: "#d08c3a", len: .3 },
 ];
 const COUNTS = [{ n: .5, name: "반 개" }, { n: 1, name: "한 개" }, { n: 2, name: "두 개" }, { n: 3, name: "세 개" }];
 const SAUCES = [
@@ -159,6 +159,16 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .opts.pics button img { opacity: 1; } .opts.pics.kinds button img { aspect-ratio: auto; height: 100px; }
 .opts.pics button small { display: block; margin-top: 7px; font-size: 10.5px; line-height: 1.45; color: rgba(243,227,195,.78); } .opts.pics button:active small { color: rgba(243,227,195,.78); }
 .match .mt { font-size: 11px; letter-spacing: .12em; color: var(--ink-soft); } .match .say { font-size: 12.5px; line-height: 1.6; color: var(--ink); word-break: keep-all; padding: 2px 4px 0; }
+/* the three kinds are a list: its picture, its own name with the korean beside it, and what it is like to eat */
+#panel { overflow-y: auto; } .order:empty { display: none; }
+.opts.pics.kinds { grid-template-columns: 1fr; gap: 0; margin-top: 0; }
+.opts.pics.kinds button { flex-direction: row; align-items: center; gap: 10px; padding: 4px 0; text-align: left; border-bottom: 1px dotted rgba(240,166,58,.4); }
+.opts.pics.kinds button:last-child { border-bottom: 0; }
+.opts.pics.kinds button img { flex: none; width: 58px; height: 58px; padding: 0; border: 0; box-shadow: none; }
+.opts.pics.kinds .tx { flex: 1; min-width: 0; } .opts.pics.kinds .tx b { font-weight: 400; font-size: 14px; color: var(--amber); margin-right: 7px; }
+.opts.pics.kinds .tx span { display: inline-block; margin: 0; padding: 0; background: none; box-shadow: none; color: var(--cream); font-size: 11.5px; }
+.opts.pics.kinds .tx small { margin-top: 4px; font-size: 10.5px; line-height: 1.5; word-break: keep-all; }
+.opts.pics.kinds button:active img { transform: none; } .opts.pics.kinds button:active { background: rgba(240,166,58,.14); } .opts.pics.kinds button:active span { background: none; }
 </style>
 <div id="app">
   <div class="awning"></div><div class="sign">CHURRERÍA</div>
@@ -285,7 +295,7 @@ function step(q, opts, cls, extra) {
   panel.innerHTML = `<div class="q"><i>점원</i><span>${q}</span></div><div class="order" id="ord">${orderLine()}</div><div class="opts pics ${cls || ""}"></div>`;
   const box = panel.querySelector(".opts");
   for (const o of opts) { const b = document.createElement("button"); b.type = "button"; if (o.wide) b.className = "wide";
-    b.innerHTML = `<img alt="" draggable="false" src="${PIC(o.pic)}"><span>${o.name}</span>` + (o.sub ? `<small>${o.sub.replace(" · ", "<br>")}</small>` : "");
+    b.innerHTML = `<img alt="" draggable="false" src="${PIC(o.pic)}">` + (o.es ? `<div class="tx"><b>${o.es}</b><span>${o.name}</span><small>${o.sub}</small></div>` : `<span>${o.name}</span>`);
     b.addEventListener("click", () => { sfx("select"); o.go(); }); box.append(b); }
   if (extra) extra(box);
 }
@@ -380,7 +390,7 @@ async function bake() {      // every picture the order needs, as data urls (run
 async function cupPic(s) { const cm = await cupModel(s.drink ? "cafe" : "cup"); if (!cm) return sauceCup(s); const c = cm.clone(true); if (!s.drink) tint(c, /Chocolate/, s.col); c.rotation.x = .55; const g = new T.Group(); g.add(c); return g; }
 function askKind() {
   for (const k in order) delete order[k]; clearHands(); if (girl) girl.hold = 0; showPair(null);
-  step(from ? `${esc(otherName())}님이 보냈어요. 어떤 츄러스로 드릴까요?` : "어떤 츄러스로 드릴까요?", KINDS.map(k => ({ name: k.name, sub: k.sub, pic: "k_" + k.k, go: () => { order.kind = k; giveOrder(order); askCount(); } })), "kinds", () => {
+  step(from ? `${esc(otherName())}님이 보냈어요. 어떤 츄러스로 드릴까요?` : "어떤 츄러스로 드릴까요?", KINDS.map(k => ({ name: k.name, es: k.es, sub: k.sub, pic: "k_" + k.k, go: () => { order.kind = k; giveOrder(order); askCount(); } })), "kinds", () => {
     if (from) return; const b = document.createElement("button"); b.type = "button"; b.className = "code"; b.textContent = "받은 코드"; b.addEventListener("click", () => { sfx("tap"); askCode(); }); panel.querySelector(".q").append(b); });
 }
 function askCount() { step("츄러스 몇 개 드릴까요?", COUNTS.map(c => ({ name: c.name, pic: `c_${order.kind.k}_${c.n}`, go: () => { order.count = c; giveOrder(order); askSauce(); } })), "four"); }
@@ -445,7 +455,7 @@ async function photo() {
   const r2 = Math.max(W / src.width, ph / src.height); x.drawImage(src, P + (W - src.width * r2) / 2, P + (ph - src.height * r2) / 2, src.width * r2, src.height * r2);
   x.restore();
   x.fillStyle = "#2b241e"; x.font = '30px "Galmuri11", sans-serif'; x.textAlign = "center";
-  x.fillText(`바르셀로나 · ${order.kind.name} 츄러스`, c.width / 2, ph + P + 52);
+  x.fillText(`바르셀로나 · ${order.kind.name}`, c.width / 2, ph + P + 52);
   x.fillStyle = "#c8343a"; x.font = '24px "Galmuri11", sans-serif'; x.fillText(order.cap || "", c.width / 2, ph + P + 92);
   photoURL = c.toDataURL("image/jpeg", .9); $("photoImg").src = photoURL;
   setTimeout(() => { $("photo").hidden = false; sfx("find"); }, reduceMotion ? 0 : 260);
