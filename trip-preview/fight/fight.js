@@ -437,11 +437,11 @@ function extraMoves(guardClip, B) {
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
 const STAGE = {
-  easy: { name: "이지",   prize: "몽콘",          hp: 300, lives: 8, lvl: 0, bpm: 92,  top: 108 },
-  med:  { name: "미디엄", prize: "쇼츠와 메달",   hp: 450, lives: 8, lvl: 1, bpm: 100, top: 120 },
-  hard: { name: "하드",   prize: "챔피언 벨트",   hp: 600, lives: 6, lvl: 2, bpm: 104, top: 132 } };
+  easy: { name: "이지",   prize: "몽콘",          hp: 450, lives: 8, lvl: 1, bpm: 100, top: 120 },      // what 미디엄 used to be
+  med:  { name: "미디엄", prize: "쇼츠와 메달",   hp: 620, lives: 7, lvl: 2, bpm: 106, top: 134 },      // a little past the old 하드
+  hard: { name: "하드",   prize: "챔피언 벨트",   hp: 800, lives: 5, lvl: 3, bpm: 112, top: 146, win: .17 } };      // off-beats, odd rhythms, hand and foot together, and less room either side of a note
 let stageKey = "easy";
-const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, upper: 3, elbow: 2, fknee: 2, otk: 2, rush4: 3, kick4: 3, mix: 3, storm: 4 };
+const BEATS = { jab: 2, cross: 2, teep: 2, knee: 2, guard: 2, onetwo: 2, round: 3, hook: 3, upper: 3, elbow: 2, fknee: 2, otk: 2, rush4: 3, kick4: 3, mix: 3, storm: 4, off: 2, synco: 3, trip: 2, hk: 2, hk2: 2, dchord: 3, dot: 3, fake: 2, gcross: 2, holdtap: 3, zig: 3 };
 const PAT = {
   jab:    { label: "잽",         notes: [["A", 0]],            dmg: 7,  clip: "MuayThai_Jab" },
   cross:  { label: "크로스",     notes: [["B", 0]],            dmg: 9,  clip: "MuayThai_Cross" },
@@ -458,9 +458,24 @@ const PAT = {
   kick4:  { label: "연속 킥",     notes: [["C", 0], ["D", .5], ["C", 1], ["D", 1.5]],           dmg: 22, clip: "MuayThai_Knee" },
   mix:    { label: "손발 콤보",   notes: [["A", 0], ["C", .5], ["B", 1], ["D", 1.5]],           dmg: 22, clip: "Roundhouse" },
   storm:  { label: "폭풍 연타",   notes: [["A", 0], ["B", .5], ["A", 1], ["B", 1.5], ["A", 2], ["B", 2.5]], dmg: 28, clip: "Elbow" },
-  round:  { label: "돌려차기",   notes: [["C", 0, 1.5]],       dmg: 20, clip: "Roundhouse" },      // left foot held for a beat and a half
+  round:  { label: "돌려차기",   notes: [["C", 0, 1.5]],       dmg: 20, clip: "Roundhouse" },
+  /* the harder ones. off the beat: */
+  off:    { label: "엇박 크로스", notes: [["B", .5]],                                           dmg: 12, clip: "MuayThai_Cross" },
+  synco:  { label: "엇박 원투",   notes: [["A", .5], ["B", 1.5]],                               dmg: 18, clip: "MuayThai_Jab", then: "MuayThai_Cross" },
+  trip:   { label: "속사",        notes: [["A", 0], ["B", .25], ["A", .5]],                     dmg: 20, clip: "Hook" },      // three inside half a beat
+  /* odd rhythms: */
+  dot:    { label: "변칙 콤보",   notes: [["A", 0], ["B", .75], ["D", 1.5]],                    dmg: 22, clip: "MuayThai_Knee" },
+  fake:   { label: "페이크",      notes: [["A", 0], ["A", .5], ["B", .75]],                     dmg: 20, clip: "Uppercut", hop: .16 },
+  zig:    { label: "지그재그",    notes: [["A", 0], ["D", .5], ["B", 1], ["C", 1.25], ["A", 1.75]], dmg: 26, clip: "Roundhouse" },
+  gcross: { label: "막고 크로스", notes: [["E", 0], ["B", .5]],                                 dmg: 18, clip: "MuayThai_Cross" },
+  /* two at once, a hand and a foot: */
+  hk:     { label: "크로스 킥",   notes: [["B", 0], ["C", 0]],                                  dmg: 24, clip: "Roundhouse", chord: true },
+  hk2:    { label: "잽 니킥",     notes: [["A", 0], ["D", 0]],                                  dmg: 24, clip: "MuayThai_Knee", chord: true },
+  dchord: { label: "더블 엘보",   notes: [["A", 0], ["B", 0], ["A", 1], ["B", 1]],              dmg: 30, clip: "Elbow", chord: true },
+  holdtap: { label: "차면서 훅",  notes: [["C", 0, 1.5], ["B", .75]],                           dmg: 28, clip: "Roundhouse" },      // the left foot stays down while the right hand goes      // left foot held for a beat and a half
 };
-const POOLS = [["jab", "cross", "teep", "knee", "guard", "onetwo", "otk"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "otk", "hook", "elbow", "upper", "rush4", "rush4", "kick4", "guard"], ["cross", "knee", "guard", "onetwo", "hook", "upper", "elbow", "fknee", "round", "rush4", "kick4", "mix", "mix", "storm", "storm", "guard"]];
+const POOLS = [["jab", "cross", "teep", "knee", "guard", "onetwo", "otk"], ["jab", "cross", "teep", "knee", "guard", "onetwo", "otk", "hook", "elbow", "upper", "rush4", "rush4", "kick4", "guard"], ["cross", "knee", "guard", "onetwo", "hook", "upper", "elbow", "fknee", "round", "rush4", "kick4", "mix", "mix", "storm", "storm", "guard", "off", "synco", "hk", "gcross"],
+  ["onetwo", "hook", "upper", "elbow", "fknee", "round", "rush4", "kick4", "mix", "storm", "guard", "off", "off", "synco", "synco", "trip", "trip", "dot", "dot", "fake", "fake", "zig", "zig", "gcross", "hk", "hk", "hk2", "hk2", "dchord", "dchord", "holdtap", "holdtap"]];
 const KIND = { A: "h", B: "h", C: "f", D: "f", E: "e" };
 const WIN_P = .085, WIN_G = .21, PX = 300, SIDE = { A: -1, C: -1, B: 1, D: 1, E: 0 };      // seconds either side for 퍼펙트 / 굿; lane speed in px per second
 
@@ -530,7 +545,7 @@ function addBar(countIn) {
   const spb = 60 / G.bpm, bar = { t: G.next, spb, notes: [], els: [], pat: null, state: "wait", beats: countIn ? 4 : 2 };
   if (!countIn && !G.rest && G.rushQ) { G.rushQ = false; bar.rush = true; bar.beats = 8; }      // he is reeling: eight beats with no notes at all, just hit him as fast as she can
   else if (!countIn && !G.rest) {
-    const lvl = Math.min(G.sg.lvl, G.done < 3 ? 0 : G.done < 7 ? 1 : 2), pool = POOLS[lvl];
+    const up = G.sg.lvl > 2 ? 2 : G.sg.lvl > 1 ? 1 : 0, lvl = Math.min(G.sg.lvl, G.done < 3 - up ? Math.min(1, G.sg.lvl - 1) : G.done < 7 - up * 2 ? 1 : G.done < 11 - up * 3 ? 2 : 3), pool = POOLS[lvl];      // each stage warms up on the one below it, the harder ones for less long
     let key = pool[Math.floor(Math.random() * pool.length)]; if (key === G.lastKey && Math.random() < .6) key = pool[Math.floor(Math.random() * pool.length)];
     if (G.force) key = G.force;      // test: one technique over and over
     G.lastKey = key; bar.pat = PAT[key]; bar.key = key; bar.beats = BEATS[key];
@@ -563,7 +578,7 @@ function press(L, auto) {
   if (auto) { padDown(L); setTimeout(() => padUp(L), 90); }
   if (!G || G.over || me.fall) return;
   const t = now(); let best = null;
-  for (const bar of G.bars) for (const n of bar.notes) if (!n.st && n.L === L && Math.abs(n.t - t) < WIN_G && (!best || Math.abs(n.t - t) < Math.abs(best.n.t - t))) best = { n, bar };
+  for (const bar of G.bars) for (const n of bar.notes) if (!n.st && n.L === L && Math.abs(n.t - t) < (G.sg.win || WIN_G) && (!best || Math.abs(n.t - t) < Math.abs(best.n.t - t))) best = { n, bar };
   if (!best) return G.rush && t < G.rush.end ? rushHit(L) : swing(L);
   const { n, bar } = best, perfect = Math.abs(n.t - t) < WIN_P;
   judge(perfect ? "퍼펙트!" : "굿", perfect ? "p" : "g"); ring(L); padGood(L);
@@ -710,7 +725,7 @@ function chart() {
       if (n.st !== 1) { const y = Y(n.t); if (n.L === "E") { n.el.style.width = (W - 152) + "px"; n.el.style.translate = `76px ${y}px`; }      // the guard is a bar right across, between the lanes
         else n.el.style.translate = `${X(n)}px ${n.end ? y - (n.end - n.t) * PX : y}px`; }
       if (G.auto && !n.st && t > n.t - .05 && Math.random() < (G.autoP ?? 1)) press(n.L, true);      // test autoplay
-      if (!n.st && t > n.t + WIN_G) miss(n, bar); }
+      if (!n.st && t > n.t + (G.sg.win || WIN_G)) miss(n, bar); }
     if (bar.rush) { if (!bar.on && t >= bar.t - .1) rushOn(bar);
       if (G.rush && bar.on) { $("rushT").style.width = Math.max(0, (G.rush.end - t) / (G.rush.end - G.rush.t0) * 100) + "%"; if (G.auto && t - (G.rush.last || 0) > .11) { G.rush.last = t; press(G.rush.n % 2 ? "B" : "A", true); } if (t >= G.rush.end) rushOff(); } }
     if (bar.tie) { const ya = Y(bar.tie.a.t), yb = Y(bar.tie.b.t); bar.tie.el.style.translate = `${X(bar.tie.a)}px ${Math.min(ya, yb)}px`; bar.tie.el.style.height = Math.abs(ya - yb) + "px"; }
@@ -721,7 +736,7 @@ function chart() {
     if (bar.count) { const i = Math.floor((t - bar.t) / bar.spb); const c = $("count"); if (i >= 0 && i < 4) { c.hidden = false; c.textContent = ["3", "2", "1", "파이트!"][i]; } else if (i >= 4) { c.hidden = true; bar.count = false; } }
   }
   if (nextBar !== G.nextBar) { G.nextBar = nextBar; const el = $("next"); el.hidden = !nextBar;
-    if (nextBar) { const p = nextBar.pat, ns = p.notes; el.innerHTML = `<b>${p.label}</b>` + ns.map((n, i) => `${i ? `<em>${p.chord ? "+" : "›"}</em>` : ""}<i class="${KIND[n[0]]}${SIDE[n[0]] > 0 ? " r" : ""}">${ICON[KIND[n[0]]]}</i>${n[2] ? "<em>꾹</em>" : ""}`).join(""); } }
+    if (nextBar) { const p = nextBar.pat, ns = p.notes; el.innerHTML = `<b>${p.label}</b>` + ns.map((n, i) => `${i ? `<em>${ns[i][1] === ns[i - 1][1] ? "+" : "›"}</em>` : ""}<i class="${KIND[n[0]]}${SIDE[n[0]] > 0 ? " r" : ""}">${ICON[KIND[n[0]]]}</i>${n[2] ? "<em>꾹</em>" : ""}`).join(""); } }
   G.bars = G.bars.filter(bar => { if (bar.t + bar.beats * bar.spb < t - 1) { bar.els.forEach(e => e.remove()); return false; } return true; });
   if (W) {}
 }
