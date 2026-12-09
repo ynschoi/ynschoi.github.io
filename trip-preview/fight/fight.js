@@ -181,6 +181,14 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .note svg { width: 26px; height: 26px; } .note.e { clip-path: none; border: 2px solid #000; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
 .note.hold, .note.hold b { border-radius: 0; } .note.holding { box-shadow: inset 0 0 0 4px var(--gold); }
 .lane .ring { border-radius: 0; }
+
+/* what is coming: the technique's name and its keys, in one fixed place */
+.next { position: absolute; z-index: 3; left: 50%; top: 56px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; background: var(--ink); border: 2px solid #000; box-shadow: 0 3px 0 rgba(0,0,0,.5); white-space: nowrap; }
+.next b { font-weight: 400; font-size: 14px; color: var(--paper); margin-right: 4px; }
+.next i { display: grid; place-items: center; width: 20px; height: 20px; color: #fff; } .next i.h { background: var(--hand); } .next i.f { background: var(--foot); } .next i svg { width: 14px; height: 14px; display: block; } .next i.r svg { transform: scaleX(-1); }
+.next em { font-style: normal; font-size: 11px; color: var(--gold); }
+.judge { top: 92px; } .move { top: 110px; }
+.note.e { height: 26px; margin-top: -13px; letter-spacing: 4px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.22), 0 0 0 2px var(--gold); }
 </style>
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
@@ -189,6 +197,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="hud"><div class="hearts" id="hearts"><b>나</b><i>♥</i><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div><div class="combo" id="combo">0</div><div class="hp"><b>챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
   <div class="fvbar" aria-hidden="true"><i id="fv"></i></div>
   <div class="lane" id="lane" aria-hidden="true"><div class="col l"></div><div class="col r"></div><div class="ring" id="ring"></div><div class="ring f" id="ringF"></div></div>
+  <div class="next" id="next" hidden></div>
   <div class="judge" id="judge"></div>
   <div class="move" id="move"></div>
   <div class="count" id="count" hidden></div>
@@ -483,7 +492,7 @@ function addBar(countIn) {
       if (prev && n.t - prev.t > spb * .75) { const tie = document.createElement("div"); tie.className = "tie"; lane.append(tie); bar.els.push(tie); bar.tie = { el: tie, a: prev, b: n }; }      // a long beat between: drawn as a little tie
       prev = n; }
     if (bar.pat.guard) bar.atk = bar.notes[0].t;
-    if (bar.notes.length > 1 || bar.notes[0].end) { const tn = document.createElement("div"); tn.className = "tname"; tn.textContent = bar.pat.label; lane.append(tn); bar.els.push(tn); bar.tn = tn; }      // a technique: its name comes down with its notes
+    if (bar.notes.length > 1 || bar.notes[0].end) bar.tech = true;      // a technique: its name and keys show in the "next" plaque, never falling (only the guard bar falls through the middle)
   }
   if (G.rest) { bar.beats = 4; G.rest = false; }
   const line = document.createElement("div"); line.className = "bar"; lane.append(line); bar.els.push(line); bar.line = line;
@@ -618,7 +627,7 @@ function chart() {
   if (!G || G.over) return;
   const t = now();
   while (G.next < t + 3) { if (G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(128, G.bpm + 4); } addBar(false); }      // speeds up as she goes
-  const W = lane.clientWidth;
+  const W = lane.clientWidth; let nextBar = null;
   while (G.bt.length && G.bt[0] <= t) { G.bt.shift(); bop = 1; if (G.fever) { SND.glong(t, .8); SND.chap(t + .12); SND.chap(t + .24); } }      // every beat the whole ring bounces
   if (G.fever && t > G.fever) feverOff();
   for (const bar of G.bars) {
@@ -631,12 +640,14 @@ function chart() {
       if (G.auto && !n.st && t > n.t - .05 && Math.random() < (G.autoP ?? 1)) press(n.L, true);      // test autoplay
       if (!n.st && t > n.t + WIN_G) miss(n, bar); }
     if (bar.tie) { const ya = Y(bar.tie.a.t), yb = Y(bar.tie.b.t); bar.tie.el.style.translate = `${X(bar.tie.a)}px ${Math.min(ya, yb)}px`; bar.tie.el.style.height = Math.abs(ya - yb) + "px"; }
-    if (bar.tn) { if (bar.state !== "wait") bar.tn.style.opacity = "0"; else bar.tn.style.translate = `${W / 2}px ${Y(bar.notes[0].t) - 50}px`; }
+    if (bar.tech && !nextBar && bar.state === "wait" && bar.notes[0].t - t < 2.6) nextBar = bar;
     if (bar.atk && !bar.atkGo) { if (!bar.atkK) bar.atkK = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee", "Roundhouse"][Math.floor(Math.random() * 6)];
       const dd = him.A[bar.atkK] ? him.A[bar.atkK].getClip().duration / 1.35 : .5;
       if (t > bar.atk - dd * .44) { bar.atkGo = true; attack(him, bar.atkK, 1.35); faceFor("fierce", dd + .3); } }      // he comes in so his strike meets her on the beat
     if (bar.count) { const i = Math.floor((t - bar.t) / bar.spb); const c = $("count"); if (i >= 0 && i < 4) { c.hidden = false; c.textContent = ["3", "2", "1", "파이트!"][i]; } else if (i >= 4) { c.hidden = true; bar.count = false; } }
   }
+  if (nextBar !== G.nextBar) { G.nextBar = nextBar; const el = $("next"); el.hidden = !nextBar;
+    if (nextBar) { const p = nextBar.pat, ns = p.notes; el.innerHTML = `<b>${p.label}</b>` + ns.map((n, i) => `${i ? `<em>${p.chord ? "+" : "›"}</em>` : ""}<i class="${KIND[n[0]]}${SIDE[n[0]] > 0 ? " r" : ""}">${ICON[KIND[n[0]]]}</i>${n[2] ? "<em>꾹</em>" : ""}`).join(""); } }
   G.bars = G.bars.filter(bar => { if (bar.t + bar.beats * bar.spb < t - 1) { bar.els.forEach(e => e.remove()); return false; } return true; });
   if (W) {}
 }

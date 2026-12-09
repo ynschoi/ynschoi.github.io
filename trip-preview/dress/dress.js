@@ -116,7 +116,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .photo figure, .back.spin { animation: none; } }
 
 /* ---------- one look: a velvet-and-brass dressing room. walnut, brass, curtain red, cream. hard edges ---------- */
-:host { --wood: #1a110b; --wood2: #24160d; --brass: #c9a25a; --brass-d: #6f5326; --velvet: #7a1f27; --cream: #f1e4cd; --accent: #c9a25a; --r: 0px; }
+:host { --wood: #1a110b; --wood2: #24160d; --brass: #c9a25a; --brass-d: #6f5326; --velvet: #7a1f27; --cream: #f1e4cd; --accent: #c9a25a; --r: 0px; --panel: 35%; }
 #app::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 7px; background: linear-gradient(#e6c680 0 2px, var(--brass) 2px 5px, var(--brass-d) 5px); pointer-events: none; }      /* the curtain rail */
 .title { top: 18px; padding: 6px 14px 5px; background: var(--wood); color: var(--brass); border: 2px solid var(--brass); border-radius: 0; box-shadow: 0 3px 0 rgba(0,0,0,.55); letter-spacing: 2px; }
 .wearOut { top: 16px; right: 10px; height: 32px; padding: 0 10px; background: var(--brass); color: var(--wood); border: 2px solid #000; border-radius: 0; box-shadow: 0 3px 0 #000; }
@@ -147,6 +147,24 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .row > span { padding: 0 0 0 14px; font-size: 11px; }
 .sw { padding: 4px 14px 5px 2px; }
 .sw button { width: 30px; height: 30px; }
+
+/* two columns of three: clothes left, her look right; a few colours each and + for the rest */
+.rows { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px 10px; align-content: start; padding: 12px 12px 14px; }
+.row { display: block; padding: 0; min-width: 0; }
+.row > span { display: block; padding: 0 0 6px; font-size: 11px; }
+.sw { padding: 0; gap: 5px; overflow: visible; flex-wrap: nowrap; }
+.sw button { width: 28px; height: 28px; }
+.sw button.more { background: transparent; border: 2px solid var(--brass); color: var(--brass); font: 16px/1 var(--px); box-shadow: none; }
+.pal { position: absolute; z-index: 2; left: 0; right: 0; top: 0; bottom: 0; background: linear-gradient(var(--wood2), var(--wood)); padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
+.palHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; } .palHead b { font-weight: 400; font-size: 14px; color: var(--brass); letter-spacing: 1px; }
+.palX { height: 30px; padding: 0 12px; background: var(--brass); color: var(--wood); border: 2px solid #000; box-shadow: 0 3px 0 #000; font: 12px var(--px); cursor: pointer; } .palX:active { transform: translateY(3px); box-shadow: none; }
+.sw.grid { flex-wrap: wrap; gap: 9px; } .sw.grid button, .any { width: 38px; height: 38px; }
+.any { position: relative; flex: 0 0 auto; border: 2px solid #000; background: conic-gradient(#e33, #ec3, #3c5, #3be, #63e, #e3a, #e33); cursor: pointer; }
+.any::after { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 18px; text-shadow: 0 0 0 #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; pointer-events: none; }
+.any input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.palExtra { display: flex; align-items: center; gap: 0; margin-top: 16px; } .palExtra span { font-size: 11px; color: var(--brass); margin-right: 12px; }
+.palExtra button { height: 32px; padding: 0 14px; background: rgba(0,0,0,.25); color: var(--cream); border: 2px solid var(--brass-d); font: 12px var(--px); cursor: pointer; } .palExtra button + button { border-left: 0; }
+.palExtra button[aria-pressed="true"] { background: var(--velvet); border-color: var(--brass); }
 </style>
 <div id="app">
   <div class="room" id="room"></div>
@@ -160,7 +178,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="panel">
     <div class="styles" id="styles" role="group" aria-label="스타일"></div>
     <div class="tabs" role="tablist"><button type="button" role="tab" id="tCloth">옷</button><button type="button" role="tab" id="tLook">화장 · 헤어</button></div>
-    <div class="rows" id="rows" role="tabpanel"></div>
+    <div class="rows" id="rows"></div>
+    <div class="pal" id="pal" hidden></div>
   </div>
   <div class="photo" id="photo" hidden><figure><canvas id="shot"></canvas><figcaption>KEBAYA FITTING ROOM<small>SEP 2025 · 눌러서 닫기</small></figcaption></figure></div>
   <div class="flash" id="flash"></div>
@@ -357,53 +376,76 @@ function paint(M, mats, mode, hex) {
     else { u.uMode.value = 1; u.uTint.value.copy(t); u.uBase.value = Math.max(.02, lum(b0)); }
   }
 }
+const hexOf = (pal, v) => typeof v === "string" ? v : v >= 0 ? pal[v] : null;      // a choice is a palette index, or any colour she picked herself
 function applyAll(M, id) {
   const st = STYLES[id], c = cloth(id);
-  for (const p of st.parts) { const i = c[p.k] ?? p.def ?? -1; paint(M, p.mats, p.mode || 1, i >= 0 ? p.pal[i] : null); }
+  for (const p of st.parts) { const i = c[p.k] ?? p.def ?? -1; paint(M, p.mats, p.mode || 1, hexOf(p.pal, i)); }
   for (const p of LOOK) {
     const i = S.look[p.k] ?? -1;
-    if (p.mats) paint(M, p.mats, 1, i >= 0 ? p.pal[i] : null);
+    if (p.mats) paint(M, p.mats, 1, hexOf(p.pal, i));
     else if (p.decal && M.face) { for (const m of M.face[p.decal]) { m.visible = i >= 0; if (i >= 0) m.material.color.set(p.pal[i]); } }
     else if (p.blush) { const bi = c.blush ?? st.blush ?? -2; M.blushNodes.forEach(o => { o.visible = bi !== -2; });
       const bl = M.info["Blush | baked wide"], own = M.info[Object.keys(M.info).find(k => M.info[k].masked && !/^Blush/.test(k)) || "Skin | warm peach | tonal vertex shades"];
       if (bl && own && (S.look.skin ?? -1) < 0) { const u = bl.u; u.uMode.value = 3; u.uTint.value.copy(own.base); u.uRef.value.copy(bl.base); } }      // made on the Encim face: moved onto this face's own skin
     else if (p.flower && st.flower) { const fi = c.flower ?? -1, pal = st.flower.pal || p.pal;      // -2 = none, -1 = as made, n = colour
-      M.flowerNodes.forEach(o => { o.visible = fi !== -2; }); paint(M, st.flower.mats, 1, fi >= 0 ? pal[fi] : null); }
+      M.flowerNodes.forEach(o => { o.visible = fi !== -2; }); paint(M, st.flower.mats, 1, hexOf(pal, fi)); }
   }
 }
 
 /* ---------- the panel ---------- */
-function swatches(row, pal, cur, pick, opt) {
-  const sw = document.createElement("div"); sw.className = "sw"; row.append(sw);
-  const add = (cls, bg, idx, label) => { const b = document.createElement("button"); b.type = "button"; if (cls) b.className = cls; if (bg) b.style.background = bg;
-    b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", String(cur === idx)); b.addEventListener("click", () => { window.sfx?.("tap"); pick(idx); }); sw.append(b); };
-  if (opt.none) add("none", "", -2, "없음");
-  if (opt.orig !== false) add("orig", opt.origBg || "#ddd", -1, "원래 색");
-  pal.forEach((hex, i) => add("", hex, i, hex));
-}
+/* six things to colour, two columns of three: clothes on the left, her own look on the right.
+   Each shows a few suggested colours; + opens the whole palette (and any colour she likes). */
+const REC = { top: [-1, 0, 3, 5], skirt: [-1, 2, 3, 4], shoe: [-1, 0, 11, 3], skin: [-1, 0, 2, 3], hair: [-1, 0, 2, 4], flower: [-1, 0, 2, 3] };
 const srgbHex = (c) => "#" + new T.Color(Math.pow(c.r, 1 / 2.2), Math.pow(c.g, 1 / 2.2), Math.pow(c.b, 1 / 2.2)).getHexString();
-function drawPanel() {
-  const st = STYLES[S.style], rows = $("rows"), keepY = rows.scrollTop, keepX = [...rows.querySelectorAll(".sw")].map(e => e.scrollLeft); rows.replaceChildren();      // everything in one list; where she had scrolled to is kept
-  $("tCloth").setAttribute("aria-selected", String(tab === "cloth")); $("tLook").setAttribute("aria-selected", String(tab === "look"));
-  const M = models[S.style];
+let palOpen = null;
+function cells() {
+  const st = STYLES[S.style], M = models[S.style], c = cloth(S.style), out = [];
   const origBg = (mats, ground) => { const it = M && mats && M.info[mats.find(n => M.info[n])]; return it ? srgbHex(ground && it.base.ground || it.base) : "#ddd"; };
-  const mkRow = (label) => { const r = document.createElement("div"); r.className = "row"; const s = document.createElement("span"); s.textContent = label; r.append(s); rows.append(r); return r; };
-  {
-    const c = cloth(S.style);
-    for (const p of st.parts) swatches(mkRow(p.label), p.pal, c[p.k] ?? p.def ?? -1, (i) => { c[p.k] = i; save(); refresh(); }, { origBg: origBg(p.mats, p.mode === 2) });
+  for (const k of ["top", "skirt", "shoe"]) { const p = st.parts.find(x => x.k === k); if (!p) continue;
+    out.push({ k, label: p.label, pal: p.pal, cur: c[k] ?? p.def ?? -1, set: (v) => { c[k] = v; }, origBg: origBg(p.mats, p.mode === 2) }); }
+  for (const k of ["skin", "hair"]) { const p = LOOK.find(x => x.k === k); out.push({ k, label: p.label, pal: p.pal, cur: S.look[k] ?? -1, set: (v) => { S.look[k] = v; }, origBg: origBg(p.mats) }); }
+  if (st.flower) { const p = LOOK.find(x => x.flower); out.push({ k: "flower", label: "장식", pal: st.flower.pal || p.pal, cur: c.flower ?? -1, set: (v) => { c.flower = v; }, origBg: origBg(st.flower.mats), none: true }); }
+  return out;
+}
+function chip(cell, v, big) {
+  const b = document.createElement("button"); b.type = "button";
+  if (v === -2) { b.className = "none"; b.setAttribute("aria-label", "없음"); }
+  else if (v === -1) { b.className = "orig"; b.style.background = cell.origBg; b.setAttribute("aria-label", "원래 색"); }
+  else { const hex = hexOf(cell.pal, v); b.style.background = hex; b.setAttribute("aria-label", hex); }
+  b.setAttribute("aria-pressed", String(cell.cur === v));
+  b.addEventListener("click", () => { window.sfx?.("tap"); cell.set(v); save(); refresh(); });
+  return b;
+}
+function drawPanel() {
+  const rows = $("rows"); rows.replaceChildren();
+  const all = cells();
+  for (const cell of all) {
+    const r = document.createElement("div"); r.className = "row"; const s = document.createElement("span"); s.textContent = cell.label; r.append(s);
+    const sw = document.createElement("div"); sw.className = "sw"; r.append(sw);
+    const rec = (REC[cell.k] || [-1, 0, 1, 2]).filter(v => v < cell.pal.length).slice(0, 4);
+    if (!rec.includes(cell.cur)) rec[rec.length - 1] = cell.cur;      // whatever she is wearing is always among them
+    for (const v of rec) sw.append(chip(cell, v));
+    const more = document.createElement("button"); more.type = "button"; more.className = "more"; more.textContent = "+"; more.setAttribute("aria-label", cell.label + " 팔레트 열기");
+    more.addEventListener("click", () => { window.sfx?.("tap"); palOpen = cell.k; drawPanel(); }); sw.append(more);
+    rows.append(r);
   }
-  {
-    for (const p of LOOK) {
-      if (p.flower && !st.flower) continue;
-      if (st.baked && (p.decal || p.k === "lip")) continue;      // her eyes, eye makeup and lips are painted on
-      const c = cloth(S.style);
-      if (p.blush) { swatches(mkRow(p.label), p.pal, (c.blush ?? st.blush ?? -2) === -2 ? -2 : -1, (i) => { c.blush = i; save(); refresh(); }, { none: true, origBg: "#f2a38f" }); continue; }
-      if (p.flower) { swatches(mkRow(p.label), st.flower.pal || p.pal, c.flower ?? -1, (i) => { c.flower = i; save(); refresh(); }, { none: true, origBg: origBg(st.flower.mats) }); continue; }
-      if (p.decal) { swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -2, (i) => { S.look[p.k] = i; save(); refresh(); }, { none: true, orig: false }); continue; }
-      swatches(mkRow(p.label), p.pal, S.look[p.k] ?? -1, (i) => { S.look[p.k] = i; save(); refresh(); }, { origBg: origBg(p.mats) });
-    }
+  // the whole palette for one of them
+  const pal = $("pal"), cell = all.find(x => x.k === palOpen); pal.hidden = !cell; if (!cell) { palOpen = null; return; }
+  pal.replaceChildren();
+  const head = document.createElement("div"); head.className = "palHead"; head.innerHTML = `<b>${cell.label}</b>`;
+  const x = document.createElement("button"); x.type = "button"; x.className = "palX"; x.textContent = "완료"; x.addEventListener("click", () => { window.sfx?.("tap"); palOpen = null; drawPanel(); }); head.append(x); pal.append(head);
+  const grid = document.createElement("div"); grid.className = "sw grid"; pal.append(grid);
+  if (cell.none) grid.append(chip(cell, -2));
+  grid.append(chip(cell, -1)); cell.pal.forEach((h, i) => grid.append(chip(cell, i)));
+  if (typeof cell.cur === "string") grid.append(chip(cell, cell.cur));
+  const any = document.createElement("label"); any.className = "any"; any.setAttribute("aria-label", "직접 고르기"); const inp = document.createElement("input"); inp.type = "color"; inp.value = typeof cell.cur === "string" ? cell.cur : (hexOf(cell.pal, cell.cur) || "#c8323c");
+  inp.addEventListener("input", () => { cell.set(inp.value); cell.cur = inp.value; save(); if (cur) applyAll(cur, S.style); }); inp.addEventListener("change", () => refresh()); any.append(inp); grid.append(any);
+  if (cell.k === "skin") {      // her cheeks go with her skin
+    const st = STYLES[S.style], c = cloth(S.style), on = (c.blush ?? st.blush ?? -2) !== -2, bl = document.createElement("div"); bl.className = "palExtra"; bl.innerHTML = "<span>볼터치</span>";
+    for (const [txt, v] of [["없음", -2], ["있음", -1]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.setAttribute("aria-pressed", String(on === (v === -1)));
+      b.addEventListener("click", () => { window.sfx?.("tap"); c.blush = v; save(); refresh(); }); bl.append(b); }
+    pal.append(bl);
   }
-  rows.scrollTop = keepY; rows.querySelectorAll(".sw").forEach((e, k) => { if (keepX[k]) e.scrollLeft = keepX[k]; });
 }
 function drawStyles() {
   const box = $("styles"); box.replaceChildren();
