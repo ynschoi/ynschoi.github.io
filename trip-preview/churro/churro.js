@@ -21,10 +21,22 @@ const SAUCES = [
 const CHURRO_GLB = { porra: "churro/porra.json?v=1", relleno: "churro/relleno.json?v=1", custard: "churro/custard.json?v=1", lazo: "churro/lazo.json?v=1", lazohalf: "churro/lazohalf.json?v=5", porrahalf: "churro/porrahalf.json?v=3", rellenohalf: "churro/rellenohalf.json?v=2" };      // her own models, one per kind
 const getBuf = window.glbBuf || ((url) => fetch(url).then(r => r.json()).then(o => { const bin = atob(o.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; }).catch(() => null));
 const glbCache = {};
+const SUGARED = { lazo: { n: 1500, s: .0011 }, porra: { n: 1700, s: .0012 } };      // the whole loop and the whole porra came without sugar; grains are scattered over their surface here
+function sugarOn(sc, { n, s }) {
+  sc.updateMatrixWorld(true); const tris = [], e1 = new THREE.Vector3(), e2 = new THREE.Vector3(); let total = 0, seed = 7;
+  const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  sc.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position, ix = o.geometry.index, m = ix ? ix.count : p.count;
+    for (let i = 0; i + 2 < m; i += 3) { const v = [0, 1, 2].map(j => new THREE.Vector3().fromBufferAttribute(p, ix ? ix.getX(i + j) : i + j).applyMatrix4(o.matrixWorld)); total += e1.subVectors(v[1], v[0]).cross(e2.subVectors(v[2], v[0])).length() / 2; tris.push(v, total); } });
+  if (!total) return; const im = new THREE.InstancedMesh(new THREE.BoxGeometry(s, s, s), new THREE.MeshStandardMaterial({ roughness: .5 }), n), d = new THREE.Object3D(), nr = new THREE.Vector3(); im.material.color.setRGB(.95, .87, .72); im.name = "Sugar_Crystals";
+  for (let k = 0; k < n; k++) { const t = rnd() * total; let lo = 0, hi = tris.length / 2 - 1; while (lo < hi) { const mid = lo + hi >> 1; if (tris[mid * 2 + 1] < t) lo = mid + 1; else hi = mid; }
+    const v = tris[lo * 2]; let u = rnd(), w = rnd(); if (u + w > 1) { u = 1 - u; w = 1 - w; } e1.subVectors(v[1], v[0]); e2.subVectors(v[2], v[0]); nr.crossVectors(e1, e2).normalize();
+    d.position.copy(v[0]).addScaledVector(e1, u).addScaledVector(e2, w).addScaledVector(nr, s * .3); d.rotation.set(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3); d.scale.setScalar(.6 + rnd() * .9); d.updateMatrix(); im.setMatrixAt(k, d.matrix); }
+  sc.add(im);
+}
 function churroModel(kind, key = kind.k) {      // the model stood on end, its foot at the origin, scaled to the kind's length
   const url = CHURRO_GLB[key]; if (!url) return Promise.resolve(null);
   return glbCache[key] || (glbCache[key] = Promise.resolve(getBuf(url)).then(buf => buf && new Promise(res => new THREE.GLTFLoader().parse(buf, "", res, () => res(null)))).then(g => {
-    if (!g) return null; const sc = g.scene, tip = new THREE.Group(), fit = new THREE.Group(), dip = []; sc.traverse(o => { if (/Chocolate_Dip/.test(o.name)) dip.push(o); }); dip.forEach(o => o.parent.remove(o)); tip.add(sc); tip.rotation.x = kind.flip ? Math.PI / 2 : -Math.PI / 2; fit.add(tip); fit.updateMatrixWorld(true);      // it was made lying along z
+    if (!g) return null; const sc = g.scene, tip = new THREE.Group(), fit = new THREE.Group(), dip = []; sc.traverse(o => { if (/Chocolate_Dip/.test(o.name)) dip.push(o); }); dip.forEach(o => o.parent.remove(o)); if (SUGARED[key]) sugarOn(sc, SUGARED[key]); tip.add(sc); tip.rotation.x = kind.flip ? Math.PI / 2 : -Math.PI / 2; fit.add(tip); fit.updateMatrixWorld(true);      // it was made lying along z
     const bb = new THREE.Box3().setFromObject(fit), k = kind.len / Math.max(.001, bb.max.y - bb.min.y);
     fit.scale.setScalar(k); fit.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
     sc.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.metalness = 0; o.material.roughness = Math.max(.45, o.material.roughness ?? .7); } } });
@@ -332,7 +344,7 @@ function showPair(p) {
 /* ---------- the choices are pictures of the models themselves: each is drawn once, off screen, and kept ---------- */
 const tScene = new T.Scene(); tScene.add(new T.HemisphereLight(0xfff3e4, 0x6a5040, 1.2)); { const d = new T.DirectionalLight(0xffffff, .9); d.position.set(1, 2, 3); tScene.add(d); }
 const tCam = new T.PerspectiveCamera(22, 1, .01, 20), thumbs = {};
-const PIC = (k) => `churro/pics/${k}.webp?v=9`;      // the pictures are baked ahead (bake(), below), so nothing has to load to choose
+const PIC = (k) => `churro/pics/${k}.webp?v=10`;      // the pictures are baked ahead (bake(), below), so nothing has to load to choose
 function thumb(make) {
   return Promise.resolve().then(make).then(obj => { if (!obj) return "";
     const S = 384, rt = new T.WebGLRenderTarget(S, S); rt.texture.encoding = T.sRGBEncoding;
