@@ -308,11 +308,11 @@ let me = null, him = null, faces = {}, ready = null;
 const belt = { his: [], her: null, local: null, hisSep: 1, herScale: 1, t: -1 };
 const sepOf = (B) => { const a = B.Thigh_L, b = B.Thigh_R, h = B.Hips; if (!a || !b || !h) return 1; h.updateMatrixWorld(true);
   return h.worldToLocal(a.getWorldPosition(new T.Vector3())).distanceTo(h.worldToLocal(b.getWorldPosition(new T.Vector3()))); };
-const gear = { mongkol: [], shorts: [], medal: null }, GEARFIT = [1.3, 1, 1.3, .12];
+const gear = { mongkol: [], thai: [], camo: [], medal: null };
 const WON = { get: () => { try { return JSON.parse(localStorage.getItem("fightWon") || "{}"); } catch (e) { return {}; } }, set: (k) => { const w = WON.get(); w[k] = (w[k] || 0) + 1; try { localStorage.setItem("fightWon", JSON.stringify(w)); } catch (e) {} return w[k]; } };
 function dress(extra) {      // she wears what she has won
   const w = Object.assign(WON.get(), extra || {});
-  gear.mongkol.forEach(o => { o.visible = !!w.easy; }); gear.shorts.forEach(([o, a, b]) => { o.material = w.med ? b : a; }); if (gear.medal) gear.medal.visible = !!w.med;
+  gear.mongkol.forEach(o => { o.visible = !!w.easy; }); gear.thai.forEach(o => { o.visible = !!w.med; }); gear.camo.forEach(o => { o.visible = !(w.med && gear.thai.length); }); if (gear.medal) gear.medal.visible = !!w.med;
 }
 let gleamTex = null;
 function gleam() {      // a little studio-light reflection so the gold reads as polished metal
@@ -324,8 +324,8 @@ function beltOn(hers) { belt.his.forEach(o => { o.visible = !hers; }); if (belt.
 const FACE = /^(Brow|Eye|Smile_|Closed_mouth)/;
 function load() {
   return ready || (ready = (async () => {
-    const [g, calm, fierce, strain, beltG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
-      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
+    const [g, calm, fierce, strain, beltG, prizeG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
+      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
     if (!g || !calm) return false;
     const hs = calm.scene || calm.scenes[0]; hs.updateMatrixWorld(true);
     const HB = bonesOf(hs);
@@ -345,28 +345,22 @@ function load() {
     hs.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (/tan skin/i.test(m.name)) m.color.setRGB(.33, .135, .05); });      // sun-tanned brown
     const gs = g.scene; gs.updateMatrixWorld(true); const GB = bonesOf(gs);
     if (belt.local && GB.Hips) { const grp = new T.Group(); belt.local.forEach(m => grp.add(m.clone())); belt.herScale = sepOf(GB) / belt.hisSep * 1.06; grp.visible = false; GB.Hips.add(grp); belt.her = grp; }
-    /* her prizes. his mongkhon and prajiad are refitted to her head and arms; her shorts turn to red satin; a medal hangs at her chest */
-    const restGeo = (sm) => { const P = sm.geometry.attributes.position, a = new Float32Array(P.count * 3), v = new T.Vector3();
-      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); sm.boneTransform(i, v).applyMatrix4(sm.matrixWorld); a[i * 3] = v.x; a[i * 3 + 1] = v.y; a[i * 3 + 2] = v.z; }
-      const g2 = new T.BufferGeometry(); g2.setAttribute("position", new T.BufferAttribute(a, 3)); if (sm.geometry.index) g2.setIndex(sm.geometry.index.clone()); return g2; };
-    const boxOf = (sc, re) => { const b = new T.Box3(); sc.traverse(o => { if (o.isSkinnedMesh && re.test(strip(o.name))) { const g2 = restGeo(o); g2.computeBoundingBox(); b.union(g2.boundingBox); } }); return b; };
-    const refit = (src, ref, bone, fx, fy, fz, dy = 0) => { const a = boxOf(hs, ref), b = boxOf(gs, ref); if (a.isEmpty() || b.isEmpty() || !bone) return null;
-      const ca = a.getCenter(new T.Vector3()), cb = b.getCenter(new T.Vector3()), sa = a.getSize(new T.Vector3()), sb = b.getSize(new T.Vector3()), grp = new T.Group();
-      hs.traverse(o => { if (!o.isSkinnedMesh || !src.test(o.name)) return; const g2 = restGeo(o), P = g2.attributes.position;
-        for (let i = 0; i < P.count; i++) P.setXYZ(i, cb.x + (P.getX(i) - ca.x) * sb.x / sa.x * fx, cb.y + (P.getY(i) - ca.y) * sb.y / sa.y * fy + dy * sb.y, cb.z + (P.getZ(i) - ca.z) * sb.z / sa.z * fz);
-        g2.computeVertexNormals(); grp.add(new T.Mesh(g2, o.material)); });
-      gs.add(grp); bone.attach(grp); grp.visible = false; return grp; };
-    gear.mongkol = [refit(/^(Mongkhon_|Tail_gold_)/, /^Head_shell_and_ears$/, GB.Head, GEARFIT[0], GEARFIT[1], GEARFIT[2], GEARFIT[3])].filter(Boolean);
-    gear.mongkol.push(...[["L", GB.UpperArm_L], ["R", GB.UpperArm_R]].map(([sd, bn]) => refit(new RegExp("^Prajiad_" + sd), new RegExp("^UpperArm_" + sd + "$"), bn, 1.12, 1, 1.12)).filter(Boolean));
-    { const satin = new T.MeshStandardMaterial({ color: 0x8e0c14, roughness: .5, metalness: 0 }), trim = new T.MeshStandardMaterial({ color: 0xe8b52e, roughness: .35, metalness: .5 });
-      gs.traverse(o => { if (o.isMesh && /^Shorts_/.test(o.name)) gear.shorts.push([o, o.material, /waistband|hem/.test(o.name) ? trim : satin]); });
-      const tb = boxOf(gs, /^Top_main_shell$/); if (!tb.isEmpty() && GB.Spine) { const c = tb.getCenter(new T.Vector3()), sz = tb.getSize(new T.Vector3()), r = sz.x * .2, m = new T.Group();
-        const gold = new T.MeshStandardMaterial({ color: 0xf2b92c, roughness: .25, metalness: .9, envMap: gleam(), envMapIntensity: 1.5 });
-        const disc = new T.Mesh(new T.CylinderGeometry(r, r, r * .28, 20), gold); disc.rotation.x = Math.PI / 2; disc.position.set(c.x, tb.min.y + sz.y * .12, tb.max.z + r * .3); m.add(disc);
-        const star = new T.Mesh(new T.CylinderGeometry(r * .55, r * .55, r * .4, 5), new T.MeshStandardMaterial({ color: 0xb3141f, roughness: .5 })); star.rotation.x = Math.PI / 2; star.position.copy(disc.position); m.add(star);
-        for (const sd of [-1, 1]) { const top = new T.Vector3(c.x + sd * sz.x * .3, tb.max.y + sz.y * .12, tb.max.z - sz.z * .25), bot = disc.position.clone().add(new T.Vector3(0, r * .8, -r * .1)), len = top.distanceTo(bot);
-          const rb = new T.Mesh(new T.BoxGeometry(r * .7, len, r * .1), new T.MeshStandardMaterial({ color: sd < 0 ? 0xb3141f : 0x1f3fa8, roughness: .6 })); rb.position.copy(top).add(bot).multiplyScalar(.5); rb.lookAt(top); rb.rotateX(Math.PI / 2); m.add(rb); }
-        gs.add(m); GB.Spine.attach(m); m.visible = false; gear.medal = m; } }
+    /* her prizes are her own (fight/prize.json, made on her body): mongkol and prajiad, thai shorts and a medal, and a belt of her own. the soft ones ride her bones as they were skinned; the belt and the medal sit rigid on her hips and chest */
+    if (prizeG) { const ps = prizeG.scene || prizeG.scenes[0]; ps.updateMatrixWorld(true); const soft = [], hard = []; ps.traverse(o => { if (o.isSkinnedMesh) soft.push(o); else if (o.isMesh) hard.push(o); });
+      const nameOf = (o) => o.name + "|" + (o.parent ? o.parent.name : ""), rig = soft[0] && soft[0].skeleton;
+      for (const o of soft.concat(hard)) for (const m of [].concat(o.material)) if (/gold/i.test(m.name)) { m.envMap = gleam(); m.envMapIntensity = 1.4; }
+      for (const sm of soft) { const bs = sm.skeleton.bones.map(b => GB[strip(b.name)]); if (bs.some(x => !x)) continue; const w = sm.matrixWorld.clone(), key = nameOf(sm);
+        gs.add(sm); w.decompose(sm.position, sm.quaternion, sm.scale); sm.bind(new T.Skeleton(bs, sm.skeleton.boneInverses.map(m => m.clone())), sm.bindMatrix); sm.frustumCulled = false; sm.visible = false;
+        (/Mongkol|Prajiad/.test(key) ? gear.mongkol : gear.thai).push(sm); }
+      const bindOf = (name) => { if (!rig) return null; const i = rig.bones.findIndex(b => strip(b.name) === name); return i < 0 ? null : new T.Matrix4().copy(rig.boneInverses[i]).invert(); };      // where that bone stands in the pose the prizes were made in
+      const onBone = (list, bone, bind) => { if (!list.length || !bone || !bind) return null; const box = new T.Box3(); list.forEach(o => box.expandByObject(o)); const c = box.getCenter(new T.Vector3()), grp = new T.Group();
+        new T.Matrix4().copy(bind).invert().multiply(new T.Matrix4().makeTranslation(c.x, c.y, c.z)).decompose(grp.position, grp.quaternion, grp.scale);
+        for (const o of list) { const w = new T.Matrix4().makeTranslation(-c.x, -c.y, -c.z).multiply(o.matrixWorld); grp.add(o); w.decompose(o.position, o.quaternion, o.scale); }
+        grp.visible = false; bone.add(grp); return grp; };
+      const isMedal = (o) => /^(Ribbon_|Gold_Medal|Medal_)/.test(o.name) || /^(Ribbon_|Gold_Medal|Medal_)/.test(o.parent ? o.parent.name : "");
+      gear.medal = onBone(hard.filter(isMedal), GB.Spine, bindOf("Spine"));
+      const mine = onBone(hard.filter(o => !isMedal(o)), GB.Hips, bindOf("Hips")); if (mine) { if (belt.her) belt.her.parent.remove(belt.her); belt.her = mine; belt.herScale = 1; }
+      gs.traverse(o => { if (o.isMesh && /^Shorts_/.test(o.name) && !gear.thai.includes(o)) gear.camo.push(o); }); }
     const herGuard = g.animations.find(c => c.name === "Boxing_Guard");
     const herClips = g.animations.filter(c => c.name === "Boxing_Guard" || c.name === "Idle").concat(calm.animations.filter(c => /^MuayThai_/.test(c.name)).map(c => retarget(c, GB)), herGuard ? extraMoves(herGuard, GB) : []);
     me = fighter(gs, herClips, -GAP, 1.3, 1.4);
