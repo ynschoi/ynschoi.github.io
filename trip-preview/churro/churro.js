@@ -7,9 +7,9 @@ const root = host.attachShadow({ mode: "open" });
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const KINDS = [      // what each is like, in a line: bite, taste, where it is from
-  { k: "lazo",    name: "고리형 츄로", sub: "마드리드식 · 가늘고 바삭",          dough: "#e0a24a", len: .32 },
-  { k: "porra",   name: "포라",        sub: "마드리드식 · 굵고 폭신쫄깃", dough: "#d9973f", len: .36, flip: true },
-  { k: "relleno", name: "필링 츄로",   sub: "바르셀로나식 · 바삭한 속에 크림", dough: "#d08c3a", len: .3 },
+  { k: "lazo",    name: "고리형 츄로", sub: "가늘고 바삭 · 과자 같은 식감",          dough: "#e0a24a", len: .32 },
+  { k: "porra",   name: "포라",        sub: "굵고 폭신쫄깃 · 빵 같은 식감", dough: "#d9973f", len: .36, flip: true },
+  { k: "relleno", name: "필링 츄로",   sub: "겉은 바삭 · 속엔 크림 가득", dough: "#d08c3a", len: .3 },
 ];
 const COUNTS = [{ n: .5, name: "반 개" }, { n: 1, name: "한 개" }, { n: 2, name: "두 개" }, { n: 3, name: "세 개" }];
 const SAUCES = [
