@@ -305,7 +305,9 @@ function strike(f, name, ts = 1.25) {
 
 /* ---------- loading: her (a fresh copy from the app), him (+ his two other faces) ---------- */
 let me = null, him = null, faces = {}, ready = null;
-const belt = { his: [], her: null, local: null, hisSep: 1, herScale: 1, t: -1 };
+const foes = { base: null, pro: null };      // the championship has an opponent of its own (fight/muay_pro.json): the strongest one, with his own mongkhon and belt
+function pickFoe() { const f = stageKey === "hard" && foes.pro ? foes.pro : foes.base; for (const o of [foes.base, foes.pro]) if (o) { o.base.visible = o === f; o.shadow.visible = o === f; } if (f) him = f; }
+const belt = { pro: [], his: [], her: null, local: null, hisSep: 1, herScale: 1, t: -1 };
 const sepOf = (B) => { const a = B.Thigh_L, b = B.Thigh_R, h = B.Hips; if (!a || !b || !h) return 1; h.updateMatrixWorld(true);
   return h.worldToLocal(a.getWorldPosition(new T.Vector3())).distanceTo(h.worldToLocal(b.getWorldPosition(new T.Vector3()))); };
 const gear = { mongkol: [], thai: [], camo: [], medal: null, tiger: [], top: [], shirt: [] };
@@ -321,12 +323,12 @@ function gleam() {      // a little studio-light reflection so the gold reads as
   const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, "#fff8e0"); g.addColorStop(.35, "#c9a25a"); g.addColorStop(.5, "#3a2a18"); g.addColorStop(1, "#1a120c"); x.fillStyle = g; x.fillRect(0, 0, 256, 128);
   x.fillStyle = "rgba(255,255,255,.95)"; for (const [px, w] of [[30, 26], [120, 14], [190, 34]]) x.fillRect(px, 18, w, 22);
   gleamTex = new T.CanvasTexture(c); gleamTex.mapping = T.EquirectangularReflectionMapping; gleamTex.encoding = T.sRGBEncoding; return gleamTex; }
-function beltOn(hers) { belt.his.forEach(o => { o.visible = !hers && stageKey === "hard"; }); if (belt.her) { belt.her.visible = hers; belt.her.scale.setScalar(hers ? .001 : belt.herScale); } belt.t = hers ? 0 : -1; }
+function beltOn(hers) { belt.his.forEach(o => { o.visible = !hers && stageKey === "hard" && him === foes.base; }); belt.pro.forEach(o => { o.visible = !hers; }); if (belt.her) { belt.her.visible = hers; belt.her.scale.setScalar(hers ? .001 : belt.herScale); } belt.t = hers ? 0 : -1; }
 const FACE = /^(Brow|Eye|Smile_|Closed_mouth)/;
 function load() {
   return ready || (ready = (async () => {
-    const [g, calm, fierce, strain, beltG, prizeG, tigerG, topG, hfG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
-      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/tiger.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/goldtop.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/herface.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
+    const [g, calm, fierce, strain, beltG, prizeG, tigerG, topG, hfG, proG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
+      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/tiger.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/goldtop.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/herface.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_pro.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
     if (!g || !calm) return false;
     const hs = calm.scene || calm.scenes[0]; hs.updateMatrixWorld(true);
     const HB = bonesOf(hs);
@@ -378,7 +380,14 @@ function load() {
     me = fighter(gs, herClips, -GAP, 1.3, 1.4);
     const hisGuard = calm.animations.find(c => c.name === "Boxing_Guard");
     him = fighter(hs, calm.animations.concat(hisGuard ? extraMoves(hisGuard, HB) : []), GAP, -1.3, 1.74);
-    for (const f of [me, him]) { f.mixer.update(0); const lo = lowest(f); if (lo !== null) f.turn.children[0].position.y -= lo; }      // feet flat on the mat
+    foes.base = him;
+    if (proG) { const ps = proG.scene || proG.scenes[0]; ps.updateMatrixWorld(true); const PB = bonesOf(ps), pg = proG.animations.find(c => c.name === "Boxing_Guard");
+      if (pg) { foes.pro = fighter(ps, proG.animations.concat(extraMoves(pg, PB)), GAP, -1.3, 1.74); { const span = (B) => { const u = new T.Vector3(), v = new T.Vector3(); (B.Head || B.Neck || B.Spine).getWorldPosition(u); B.Foot_L.getWorldPosition(v); return Math.abs(u.y - v.y); };      // sized by his bones against the other one's, so both stand the same height whatever their meshes measure
+          const fb = foes.base.turn.children[0], fp = foes.pro.turn.children[0]; fb.updateMatrixWorld(true); fp.updateMatrixWorld(true); const k = fp.scale.x * span(foes.base.B) / Math.max(1e-4, span(PB)), hp = new T.Vector3(); fp.scale.setScalar(k); fp.position.set(0, 0, 0); fp.updateMatrixWorld(true);
+          PB.Hips.getWorldPosition(hp); fp.worldToLocal(hp); const hw = new T.Vector3(); PB.Hips.getWorldPosition(hw); const pw = new T.Vector3(); foes.pro.turn.getWorldPosition(pw); const loc = foes.pro.turn.worldToLocal(hw.clone()); fp.position.set(-loc.x, 0, -loc.z); }
+        ps.traverse(o => { if (o.isMesh && (/^Champion_belt/.test(o.name) || /^Champion_belt/.test(o.parent ? o.parent.name : ""))) belt.pro.push(o); }); } }
+    pickFoe();
+    for (const f of [me, foes.base, foes.pro]) { if (!f) continue; f.mixer.update(0); const lo = lowest(f); if (lo !== null) f.turn.children[0].position.y -= lo; }      // feet flat on the mat
     return true;
   })());
 }
@@ -547,7 +556,7 @@ function hud() {
   root.querySelectorAll("#hearts i").forEach((e, i) => e.classList.toggle("off", i >= G.lives));
 }
 function start() {
-  stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio();
+  stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio(); pickFoe();
   for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
   const t0 = now() + .4;
   const sg = STAGE[stageKey];
