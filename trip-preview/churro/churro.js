@@ -56,7 +56,7 @@ function cupModel(k) {      // a cup on its saucer, standing at the origin, abou
 root.innerHTML = `<style>
 :host { --paper: #fbf8f1; --ink: #2b241e; --ink-soft: #74695d; --accent: #e3a535; --red: #c8343a; --px: "Galmuri11", "Apple SD Gothic Neo", sans-serif; --panel: 236px; user-select: none; -webkit-user-select: none; }
 [hidden] { display: none !important; }
-#app { position: absolute; inset: 0; overflow: hidden; font-family: var(--px); color: var(--ink); background: #3a2416 url("churro/shop.jpg?v=1") center top / cover no-repeat; -webkit-tap-highlight-color: transparent; }
+#app { position: absolute; inset: 0; overflow: hidden; font-family: var(--px); color: var(--ink); background: #14100c url("churro/shop.jpg?v=1") center top / cover no-repeat; -webkit-tap-highlight-color: transparent; }
 #app::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(40,20,10,.25), rgba(40,20,10,.05) 40%, rgba(40,20,10,.35)); }
 /* the churrería: striped awning, sign, counter */
 .awning { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 74px;
@@ -225,7 +225,7 @@ const H = 1.7;      // her height in this scene
 function layout() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h;
-  const top = vis ? vis.top : H, bot = vis ? vis.top - (vis.top - vis.bot) * .72 : H * .4;      // from about her waist up to the top of her head, with room for what she holds
+  const top = vis ? vis.top : H, bot = vis ? vis.top - (vis.top - vis.bot) * .82 : H * .3;      // from about her waist up to the top of her head, with room for what she holds
   const span = Math.max((top - bot) * 1.3, (top - bot) * .7 / camera.aspect), cy = (top + bot) / 2 + span * .08;
   const dist = (span / 2) / Math.tan(T.MathUtils.degToRad(camera.fov / 2));
   camera.position.set(0, cy + .05, dist); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix();

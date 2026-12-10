@@ -203,10 +203,16 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .stage:nth-child(2) { background: var(--gold); } .stage:nth-child(3) { background: var(--ink); color: var(--paper); } .stage:nth-child(3) em { color: var(--gold); }
 .stage.won em { color: inherit; opacity: .7; } .card .stage.shut { opacity: .45; cursor: default; }
 #belt h2 { color: var(--red); font-size: 24px; }
+
+/* the walk-on: lamps off, the lanes and pads away, a name under each face */
+.dark { position: absolute; inset: 0; z-index: 2; background: #05040a; opacity: 0; pointer-events: none; transition: opacity .3s; } .dark.on { opacity: .88; transition: none; }
+.plate { position: absolute; z-index: 5; left: 50%; bottom: calc(var(--panel) + 40px); transform: translate(-50%, 8px); padding: 6px 18px; background: var(--ink); color: var(--paper); border: 2px solid var(--gold, #e3a535); font-size: 18px; letter-spacing: 2px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
+.plate.on { opacity: 1; transform: translate(-50%, 0); }
+#app.entering .lane, #app.entering .hud, #app.entering .judge, #app.entering .move { opacity: 0; } #app.entering .panel { opacity: .35; }
 </style>
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
-  <div class="flash" id="flash"></div>
+  <div class="flash" id="flash"></div><div class="dark" id="dark"></div><div class="plate" id="plate"></div>
   <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
   <div class="hud"><div class="hearts" id="hearts"><b>나</b></div><div class="combo" id="combo">0</div><div class="hp"><b id="foe">챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
   <div class="fvbar" aria-hidden="true"><i id="fv"></i></div>
@@ -242,6 +248,7 @@ function exit() { if (leaving) return; leaving = true; const b = $("back"); b.cl
   setTimeout(() => { b.classList.remove("spin"); leaving = false; onExit(); }, reduceMotion ? 0 : 420); }
 $("back").addEventListener("click", exit);
 $("out").addEventListener("click", () => { sfx("tap"); exit(); });
+$("app").addEventListener("pointerdown", () => { if (ent && ent.t > .4) start(true); });      // a tap skips the walk-on
 $("out2").addEventListener("click", () => { sfx("tap"); exit(); });
 
 /* ---------- three ---------- */
@@ -328,7 +335,7 @@ const FACE = /^(Brow|Eye|Smile_|Closed_mouth)/;
 function load() {
   return ready || (ready = (async () => {
     const [g, calm, fierce, strain, beltG, prizeG, tigerG, topG, hfG, proG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
-      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/tiger.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/goldtop.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/herface.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_pro.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
+      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/tiger.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/goldtop.json?v=1").then(b => b && parseGlb(b.slice(0))), Promise.resolve(null), getBuf("fight/muay_pro.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
     if (!g || !calm) return false;
     const hs = calm.scene || calm.scenes[0]; hs.updateMatrixWorld(true);
     const HB = bonesOf(hs);
@@ -461,9 +468,9 @@ function extraMoves(guardClip, B) {
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
 const STAGE = {
-  easy: { name: "Training Camp", foe: "스파링 상대", prize: "쇼츠와 몽콘",  hp: 520, lives: 6, lvl: 2, bpm: 104, top: 126 },      // what 미디엄 used to be
-  med:  { name: "Fight Night", foe: "프로 선수", prize: "금메달, 타이거 쇼츠, 레오파드 탑",  hp: 700, lives: 5, lvl: 3, bpm: 108, top: 136 },      // a little past the old 하드
-  hard: { name: "Championship", foe: "챔피언", prize: "챔피언 벨트",  hp: 880, lives: 5, lvl: 3, bpm: 114, top: 148 } };      // off-beats, odd rhythms, hand and foot together, and less room either side of a note
+  easy: { name: "Training Camp", crowd: 0, foe: "스파링 상대", prize: "쇼츠와 몽콘",  hp: 520, lives: 6, lvl: 2, bpm: 104, top: 126 },      // what 미디엄 used to be
+  med:  { name: "Fight Night", crowd: 1, foe: "프로 선수", prize: "금메달, 타이거 쇼츠, 레오파드 탑",  hp: 700, lives: 5, lvl: 3, bpm: 108, top: 136 },      // a little past the old 하드
+  hard: { name: "Championship", crowd: 2, foe: "챔피언", prize: "챔피언 벨트",  hp: 880, lives: 5, lvl: 3, bpm: 114, top: 148 } };      // off-beats, odd rhythms, hand and foot together, and less room either side of a note
 let stageKey = "easy";
 const setBg = (k) => { stage.style.background = `#14100e url("fight/bg_${k}.webp?v=1") center bottom / cover no-repeat`; };      // each stage has its own hall: the gym, the arena, the gilded one
 setBg(stageKey); setTimeout(() => { for (const k of ["med", "hard"]) new Image().src = `fight/bg_${k}.webp?v=1`; }, 2500);
@@ -555,12 +562,32 @@ function hud() {
   $("hpHim").style.width = Math.max(0, G.hp / G.hpMax * 100) + "%"; const cb = $("combo"); if (cb.textContent !== String(G.combo)) { cb.textContent = G.combo; cb.classList.remove("bump"); void cb.offsetWidth; if (G.combo) cb.classList.add("bump"); }
   root.querySelectorAll("#hearts i").forEach((e, i) => e.classList.toggle("off", i >= G.lives));
 }
-function start() {
-  stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio(); pickFoe();
+/* the walk-on (fight night, championship): the hall is dark, both walk out, the lamps come on, the camera goes to each face in turn, then back for the bell. a tap skips it */
+let ent = null; const entC = { pos: new T.Vector3(), look: new T.Vector3() }, entV = new T.Vector3();
+function entrance(sg) {
+  for (const f of [me, him]) f.x0 = f.xHome - f.dir * 1.7;
+  $("app").classList.add("entering"); $("dark").classList.add("on"); ent = { t: 0, t0: now(), lit: false, who: "", sg, home: { pos: camera.position.clone(), look: new T.Vector3(0, camera.position.y - .25, 0) } };
+  entC.pos.copy(ent.home.pos); entC.look.copy(ent.home.look);
+}
+function entStep(dt) {
+  const e = ent; e.t = now() - e.t0; const t = e.t, k = Math.min(1, t / 1.5), ease = 1 - Math.pow(1 - k, 2);
+  for (const f of [me, him]) { f.x0 = f.xHome - f.dir * 1.7 * (1 - ease); f.base.position.y = k < 1 ? Math.abs(Math.sin(t * 9)) * .03 : 0; }
+  if (t > 1.5 && !e.lit) { e.lit = true; $("dark").classList.remove("on"); const fl = $("flash"); fl.classList.remove("red", "on"); void fl.offsetWidth; fl.classList.add("on"); cheer(e.sg.crowd); buzz(30); }
+  const who = t > 1.9 && t < 3.2 ? me : t >= 3.2 && t < 4.5 ? him : null, tp = e.home.pos, tl = e.home.look;
+  for (const f of [me, him]) { const want = f === who ? -f.dir * .4 : f.yaw0; f.turn.rotation.y += (want - f.turn.rotation.y) * Math.min(1, dt * 7); }
+  if (who) { const hb = who.B.Head || who.B.Neck; who.sc.updateMatrixWorld(true); hb.getWorldPosition(entV); entV.y += .04; entC.look.lerp(entV, Math.min(1, dt * 6)); entC.pos.lerp(entV.clone().add(new T.Vector3(0, .05, 2.3)), Math.min(1, dt * 6));
+    const name = who === me ? "나" : e.sg.foe; if (e.who !== name) { e.who = name; const p = $("plate"); p.textContent = name; p.classList.add("on"); } }
+  else { entC.look.lerp(tl, Math.min(1, dt * 5)); entC.pos.lerp(tp, Math.min(1, dt * 5)); if (e.who) { e.who = ""; $("plate").classList.remove("on"); } }
+  camera.position.copy(entC.pos); camera.lookAt(entC.look);
+  if (t > 5.2) start(true);
+}
+function start(skipIn) {
+  stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio(); pickFoe(); ent = null; $("app").classList.remove("entering"); $("dark").classList.remove("on"); $("plate").classList.remove("on"); layout();
   for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
-  const t0 = now() + .4;
   const sg = STAGE[stageKey];
   setBg(stageKey); $("foe").textContent = sg.foe;
+  if (!skipIn && sg.crowd && !reduceMotion) { face("calm"); beltOn(false); dress(); return entrance(sg); }      // the two bigger stages open with a walk-on
+  const t0 = now() + .4;
   G = { sg, hpMax: sg.hp, livesMax: sg.lives, hp: sg.hp, lives: sg.lives, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: sg.bpm, over: false, t0, bt: [], fv: 0, fever: 0 };
   $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; gauge();
   $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(G.livesMax);
@@ -665,7 +692,7 @@ function gauge() { $("fv").style.width = (G.fever ? 100 : G.fv * 100) + "%"; }
 function feverOn() { G.fever = now() + 9; $("app").classList.add("fever"); shout("피버!!"); cheer(); gauge(); }
 function feverOff() { G.fever = 0; G.fv = 0; $("app").classList.remove("fever"); gauge(); }
 function shout(txt) { const el = document.createElement("div"); el.className = "shout"; el.textContent = txt; $("app").append(el); setTimeout(() => el.remove(), 1000); }
-function cheer() { if (!ac) return; const t = now(), lv = G ? G.sg.lvl : 2; if (lv < 2) return;      // nobody watches in the gym; the title fight has the loudest crowd
+function cheer(c) { if (!ac) return; const t = now(), lv = (c !== undefined ? c : G ? G.sg.crowd : 1) + 1; if (lv < 2) return;      // nobody watches in the gym; the title fight has the loudest crowd
   if (lv > 2) { hiss(t, 1.8, 1000, .6, .3); hiss(t + .1, 1.5, 3200, .35, .5); } hiss(t, 1.1, 1400, .5, .4); hiss(t + .05, .9, 2600, .3, .6); for (let i = 0; i < 3; i++) osc(t + i * .07, PI[3 + i * 2], .25, .12, "triangle"); }
 function charge(n) { if (!ac) return; const t = now(), d = Math.max(.1, n.end - t); osc(t, 220, d, .12, "sawtooth", 660); }      // a rising hum while it is held
 function tick() { if (ac) osc(now(), 900, .04, .08, "square"); }
@@ -802,9 +829,10 @@ function frame() {
       f.tilt.rotation.set(-1.2 * a, 0, .2 * f.dir * a); if (u >= 1) { f.down = 0; f.tilt.rotation.set(0, 0, 0); } }      // down, a beat on the mat, back up
     f.shadow.position.x = f.base.position.x; }
   if (belt.t >= 0 && belt.her) { belt.t = Math.min(1, belt.t + dt / .7); const u = belt.t, e = u < 1 ? 1 + Math.sin(u * Math.PI * 2.5) * (1 - u) * .35 : 1; belt.her.scale.setScalar(belt.herScale * Math.min(1, u * 2.2) * e); belt.her.rotation.y = (1 - u) * 6.28; if (u >= 1) belt.t = -1; }
+  if (ent) entStep(dt);
   freeze = Math.max(0, freeze - dt); shake = Math.max(0, shake - dt); const s = shake * .06;
   bop = Math.max(0, bop - dt * 5); camera.zoom = 1 + bop * (G && G.fever ? .035 : .018); camera.updateProjectionMatrix(); $("lane").style.setProperty("--bop", (1 + bop * .12).toFixed(3));
-  camera.position.x = (Math.random() - .5) * s; renderer.render(scene, camera); camera.position.x = 0;
+  const cx = ent ? camera.position.x : 0; camera.position.x = cx + (Math.random() - .5) * s; renderer.render(scene, camera); camera.position.x = cx;
 }
 return {
   show() { host.hidden = false; layout(); shown = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame);

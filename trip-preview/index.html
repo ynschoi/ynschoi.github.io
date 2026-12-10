@@ -2076,18 +2076,18 @@ function closeDress(wear) {
 
 /* ---- the muay thai bout at Phuket: its own little game (fight/fight.js), fetched the first time ---- */
 let fight = null, fightJs = null;
-function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=26"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=27"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
 async function freshGirl(id = "box") {      // a copy of her in an outfit of her own, not shared with the globe
   try { id = girlOf(id); const cfg = GIRL_OUTFITS[id]; if (!cfg.file) return null; const buf = await glbBuf(cfg.file); if (!buf) return null; const g = await parseGlb(buf.slice(0));
     if (g && id !== "beach" && id !== "kebaya" && id !== "run") await swapBody(g); if (g && id === "kebaya") await upHair(g); return g; } catch (e) { return null; }
 }
 /* ---- the churros shop in Barcelona (churro/churro.js) ---- */
 let churro = null, churroJs = null;
-function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=27"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=28"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
 function openChurro() {
   if (entering) return; entering = true; const host = $("churroHost"), outfit = outfitAt(here);
   $("dim").classList.add("on");
-  Promise.all([loadChurro(), new Promise(r => setTimeout(r, reduceMotion ? 0 : 450))]).then(([ok]) => {
+  Promise.all([loadChurro(), new Promise(r => setTimeout(r, reduceMotion ? 0 : 450)), new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = "churro/shop.jpg?v=1"; setTimeout(r, 4000); })]).then(([ok]) => {
     if (!ok || !window.startChurro) { $("dim").classList.remove("on"); entering = false; return; }
     if (!churro) churro = window.startChurro(host, closeChurro, () => freshGirl(outfit));
     host.hidden = false; churro.show(); requestAnimationFrame(() => { host.classList.add("on"); $("dim").classList.remove("on"); });
@@ -2338,13 +2338,9 @@ syncCard(); markActive(); restoreTraces(); setSky(here.id, true);
 requestAnimationFrame(tick);
 /* the globe shows at once; she drops in the moment her model is in, then the bridge is built quietly in the background */
 let girlIn = false;
-{ /* the subtitle types itself out, one letter at a time, with a block cursor */
-  const el = $("splashSub"), txt = "ON A TINY GLOBE"; el.innerHTML = [...txt].map(c => "<i>" + (c === " " ? "&nbsp;" : c) + "</i>").join("");
-  const ls = el.querySelectorAll("i"), cur = document.createElement("b"); let n = 0; el.prepend(cur);
-  const done = () => { cur.style.opacity = "0"; const t = $("splashBub"); if (t) t.classList.add("on"); };      // one thing at a time: the cursor goes, then the hint comes in quietly
-  if (reduceMotion) { ls.forEach(x => x.classList.add("on")); done(); }
-  else { const go = () => { const t = setInterval(() => { if (!el.isConnected || n >= ls.length) { clearInterval(t); setTimeout(done, 500); return; } ls[n].classList.add("on"); ls[n].after(cur); n++; }, 85); };
-    (document.fonts ? document.fonts.load('11px "Galmuri11"').catch(() => {}) : Promise.resolve()).then(() => setTimeout(go, 500)); } }
+{ /* the subtitle is simply there; the hint comes in a moment later */
+  const el = $("splashSub"); el.innerHTML = [..."ON A TINY GLOBE"].map(c => '<i class="on">' + (c === " " ? "&nbsp;" : c) + "</i>").join("");
+  setTimeout(() => { const t = $("splashBub"); if (t) t.classList.add("on"); }, reduceMotion ? 0 : 700); }
 { /* her bubble sits just above her head; the picture is "center bottom / cover", so its place follows the picture's scale */
   const put = () => { const a = $("splash"), b = $("splashBub"), t = $("splashSub"); if (!a || !b) return removeEventListener("resize", put);
     const W = a.clientWidth, H = a.clientHeight, k = W / H > .7 ? H / 1672 : Math.max(W / 941, H / 1672);      // same rule as the CSS: cover on phones, full height on wide screens
