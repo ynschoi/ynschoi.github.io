@@ -233,7 +233,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <h2 id="beltH">챔피언 벨트 획득!</h2><p id="beltP"></p>
     <div class="row"><button type="button" class="alt" id="out2">지구로</button><button type="button" id="again2">한 판 더</button></div></div></div>
   <div class="card" id="result" hidden><div><h2 id="resT"></h2><p id="resP"></p>
-    <div class="row"><button type="button" class="alt" id="out">지구로</button><button type="button" id="again">한 판 더</button></div></div></div>
+    <div class="row"><button type="button" class="alt" id="out">지구로</button><button type="button" id="again">다시 도전</button></div></div></div>
 </div>`;
 const $ = (id) => root.getElementById(id);
 const sfx = (n) => window.sfx?.(n);
@@ -461,9 +461,9 @@ function extraMoves(guardClip, B) {
 
 /* ---------- the patterns: letters on the beat → a move ---------- */
 const STAGE = {
-  easy: { name: "Training Camp", foe: "스파링 상대", prize: "쇼츠와 몽콘",  hp: 450, lives: 8, lvl: 1, bpm: 100, top: 120 },      // what 미디엄 used to be
-  med:  { name: "Fight Night", foe: "프로 선수", prize: "금메달, 타이거 쇼츠, 레오파드 탑",  hp: 620, lives: 7, lvl: 2, bpm: 106, top: 134 },      // a little past the old 하드
-  hard: { name: "Championship", foe: "챔피언", prize: "챔피언 벨트",  hp: 800, lives: 5, lvl: 3, bpm: 112, top: 146, win: .17 } };      // off-beats, odd rhythms, hand and foot together, and less room either side of a note
+  easy: { name: "Training Camp", foe: "스파링 상대", prize: "쇼츠와 몽콘",  hp: 520, lives: 6, lvl: 2, bpm: 104, top: 126 },      // what 미디엄 used to be
+  med:  { name: "Fight Night", foe: "프로 선수", prize: "금메달, 타이거 쇼츠, 레오파드 탑",  hp: 700, lives: 5, lvl: 3, bpm: 108, top: 136 },      // a little past the old 하드
+  hard: { name: "Championship", foe: "챔피언", prize: "챔피언 벨트",  hp: 880, lives: 5, lvl: 3, bpm: 114, top: 148 } };      // off-beats, odd rhythms, hand and foot together, and less room either side of a note
 let stageKey = "easy";
 const setBg = (k) => { stage.style.background = `#14100e url("fight/bg_${k}.webp?v=1") center bottom / cover no-repeat`; };      // each stage has its own hall: the gym, the arena, the gilded one
 setBg(stageKey); setTimeout(() => { for (const k of ["med", "hard"]) new Image().src = `fight/bg_${k}.webp?v=1`; }, 2500);
@@ -605,17 +605,21 @@ function press(L, auto) {
   if (auto) { padDown(L); setTimeout(() => padUp(L), 90); }
   if (!G || G.over || me.fall) return;
   const t = now(); let best = null;
-  for (const bar of G.bars) for (const n of bar.notes) if (!n.st && n.L === L && Math.abs(n.t - t) < (G.sg.win || WIN_G) && (!best || Math.abs(n.t - t) < Math.abs(best.n.t - t))) best = { n, bar };
-  if (!best) return G.rush && t < G.rush.end ? rushHit(L) : swing(L);
-  const { n, bar } = best, perfect = Math.abs(n.t - t) < WIN_P;
-  judge(perfect ? "퍼펙트!" : "굿", perfect ? "p" : "g"); ring(L); padGood(L);
+  for (const bar of G.bars) for (const n of bar.notes) if (!n.st && n.L === L && Math.abs(n.t - t) < WIN_G && (!best || Math.abs(n.t - t) < Math.abs(best.n.t - t))) best = { n, bar };
+  if (!best) { if (G.rush && t < G.rush.end) return rushHit(L);
+    let near = null, other = false;      // nothing to hit: say whether it was the timing or the button, so the rule can be felt
+    for (const bar of G.bars) for (const n of bar.notes) { if (n.st) continue; const d = t - n.t; if (n.L === L) { if (Math.abs(d) < .55 && (near === null || Math.abs(d) < Math.abs(near))) near = d; } else if (Math.abs(d) < WIN_G) other = true; }
+    if (near !== null) judge(near < 0 ? "너무 빨라" : "너무 늦어", "m"); else if (other) judge("다른 버튼", "m");
+    return swing(L); }
+  const { n, bar } = best, off = t - n.t, perfect = Math.abs(off) < WIN_P;
+  judge(perfect ? "퍼펙트" : off < 0 ? "굿 · 빠름" : "굿 · 늦음", perfect ? "p" : "g"); ring(L); padGood(L); buzz(perfect ? 22 : 12);
   if (n.end) { n.st = 3; n.el.classList.add("holding"); charge(n); strike(me, "Block", .9); return; }      // a long note: she coils up while it is held
   noteDone(n, bar, perfect);
 }
 /* 연타 찬스: every press is a hit. the more she lands, the harder the last one */
 function rushOn(bar) { bar.on = true; G.rush = { t0: now(), end: bar.t + (bar.beats - 1.5) * bar.spb, n: 0 }; $("app").classList.add("rushing"); $("rush").hidden = false; $("rushN").textContent = "0 HIT"; shout("연타 찬스!"); cheer(); faceFor("strain", 4); strike(him, "Hit", .7); }
 function rushHit(L) {
-  const r = G.rush; r.n += 1; const k = QUICK[L] ? L : r.n % 2 ? "A" : "B"; padGood(L); ring(k);
+  const r = G.rush; r.n += 1; buzz(8); const k = QUICK[L] ? L : r.n % 2 ? "A" : "B"; padGood(L); ring(k);
   snap(me, QUICK[k], 2); me.lnA = .12;
   G.hp = Math.max(1, G.hp - 3); G.combo += 1; G.best = Math.max(G.best, G.combo); hud();
   spark(me, him); him.push = .06; if (r.n % 2) strike(him, "Hit", 1.6); shake = Math.max(shake, .14); freeze = .025;
@@ -667,12 +671,15 @@ function charge(n) { if (!ac) return; const t = now(), d = Math.max(.1, n.end - 
 function tick() { if (ac) osc(now(), 900, .04, .08, "square"); }
 function ring(L) { const rs = L === "E" ? [$("ring"), $("ringF")] : [$(SIDE[L] > 0 ? "ringF" : "ring")]; for (const r of rs) flashRing(r); }
 function flashRing(r) { r.classList.add("flash"); setTimeout(() => r.classList.remove("flash"), 90); }
-function judge(txt, cls) { const j = $("judge"); j.textContent = txt; j.className = "judge " + cls; clearTimeout(judge.t); judge.t = setTimeout(() => { j.textContent = ""; }, 450); }
+/* a tick in the hand: the vibration api where there is one; on iphones, flipping a hidden switch gives the system's own tick */
+const hapSw = document.createElement("label"); hapSw.innerHTML = '<input type="checkbox" switch>'; hapSw.style.cssText = "position:absolute;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; $("app").append(hapSw);
+function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); else hapSw.click(); } catch (e) {} }
+function judge(txt, cls) { const j = $("judge"); j.textContent = txt; j.className = "judge " + cls; clearTimeout(judge.t); judge.t = setTimeout(() => { j.textContent = ""; }, 650); }
 function moveText(txt, bad) { const m = $("move"); m.textContent = txt; m.className = "move" + (bad ? " bad" : ""); void m.offsetWidth; m.classList.add("on"); }
 function miss(n, bar, why) {
-  if (bar.state !== "wait") return; bar.state = "fail";
-  bar.notes.forEach(x => { if (!x.st) { x.st = -1; x.el.classList.add("miss"); } });
-  G.combo = 0; hud(); judge(why || "미스", "m"); if (!G.fever) { G.fv = Math.max(0, G.fv - .2); gauge(); }
+  if (n && !n.st) { n.st = -1; n.el.classList.add("miss"); }      // only the note that was missed is lost; the rest of the bar can still be hit
+  G.combo = 0; hud(); judge(why || "놓침", "m");
+  if (bar.state !== "wait") return; bar.state = "fail"; if (!G.fever) { G.fv = Math.max(0, G.fv - .2); gauge(); }
   if (bar.pat && bar.pat.guard) { later(Math.max(0, (bar.atk - now()) * 1000), () => { if (G && !G.over) ouch(); }); return; }      // his strike was already coming
   counter(.05);
 }
@@ -689,7 +696,7 @@ function counter(delay) {
     later(LEAD * 1000, () => { if (!G || G.over) return; ouch(); }); });
 }
 function ouch() {
-  G.lives -= 1; hud(); hit(me, G.lives > 0 ? "아얏!" : "K.O", true); play(G.lives > 0 ? "hit" : "boom"); if (G.lives <= 0) { moveText("K.O", true); lose(); }
+  G.lives -= 1; hud(); buzz([45, 40, 45]); hit(me, G.lives > 0 ? "아얏!" : "K.O", true); play(G.lives > 0 ? "hit" : "boom"); if (G.lives <= 0) { moveText("K.O", true); lose(); }
 }
 const knockdown = ouch;
 function lose() {
@@ -699,9 +706,15 @@ function lose() {
 function win() {
   G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; herFace("Happy"); herUntil = Infinity; play("boom");
   const hard = stageKey === "hard", n = WON.set(stageKey), sg = G.sg; if (hard) { try { localStorage.setItem("fightBelts", String(n)); } catch (e) {} }
-  later(900, () => { if (hard) beltOn(true); else dress(); me.pose = .001; pop(me, hard ? "챔피언!" : sg.prize + "!", "good"); sfx("select"); });      // hard: the belt comes off him and onto her; otherwise she puts her prize on
-  later(3200, () => { $("beltSvg").style.display = hard ? "" : "none"; $("beltH").textContent = sg.prize + " 획득!";
-    $("beltP").innerHTML = `${sg.name} 클리어 · 최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${G.livesMax - G.lives}</b>번` + (n > 1 ? `<br><b>${n}</b>번째` : ""); $("belt").hidden = false; sfx("select"); });
+  buzz(90); const keys = Object.keys(STAGE), nextK = keys[keys.indexOf(stageKey) + 1], stats = `${sg.name} 클리어 · 최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${G.livesMax - G.lives}</b>번` + (n > 1 ? ` · <b>${n}</b>번째` : "");
+  const card = (h, p, belt, btns) => { $("beltSvg").style.display = belt ? "" : "none"; $("beltH").textContent = h; $("beltP").innerHTML = p; const row = $("belt").querySelector(".row"); row.replaceChildren();
+    for (const [txt, go, alt] of btns) { const b = document.createElement("button"); b.type = "button"; if (alt) b.className = "alt"; b.textContent = txt; b.addEventListener("click", go); row.append(b); } $("belt").hidden = false; sfx("select"); };
+  const wear = () => { $("belt").hidden = true; sfx("select"); const t0 = now(); let on = false;      // she spins once and comes round wearing it
+    const iv = setInterval(() => { const k = Math.min(1, (now() - t0) / .8); if (!me || !G || G.sg !== sg) return clearInterval(iv); me.turn.rotation.y = me.yaw0 + k * Math.PI * 2;
+      if (k >= .5 && !on) { on = true; if (hard) beltOn(true); else dress(); pop(me, hard ? "챔피언!" : "갈아입었다!", "good"); buzz(30); sfx("find"); }
+      if (k >= 1) { clearInterval(iv); me.turn.rotation.y = me.yaw0; me.pose = .001; } }, 16);
+    later(2600, () => card(nextK ? `다음 상대 · ${STAGE[nextK].foe}` : "챔피언 등극", nextK ? `${STAGE[nextK].name}에서 기다리고 있어요` : stats, hard, [["지구로", () => { sfx("tap"); exit(); }, true], nextK ? ["다음 단계로", () => { sfx("select"); stageKey = nextK; start(); }] : ["처음으로", () => { sfx("select"); menu(); }]])); };
+  later(1800, () => card(sg.prize + " 획득!", stats, false, [[hard ? "벨트 차기" : "갈아입기", wear]]));
 }
 function hit(f, txt, bad) { spark(f === me ? him : me, f); freeze = .09; if (f === me && !me.fall) strike(me, "Hit", 1); f.push = .14; pop(f, txt, bad || f === me ? "bad" : "good"); const fl = $("flash"); fl.classList.toggle("red", f === me); fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on"); shake = .25; }
 /* where it landed: the attacker's fist, elbow, knee or foot nearest the other one's head and body */
@@ -734,7 +747,7 @@ function menu() {      // pick a stage: each has its own prize
     b.innerHTML = `<div><small>STAGE 0${Object.keys(STAGE).indexOf(k) + 1}</small><b>${sg.name}</b><span>보상 · ${sg.prize}</span></div><em>${!can ? "잠김" : w[k] ? "획득" : "♥ " + sg.lives}</em>`; b.addEventListener("click", () => { sfx("select"); stageKey = k; start(); }); box.append(b); }
   $("intro").hidden = false; if (me) { beltOn(false); dress(); }
 }
-$("again").addEventListener("click", () => { sfx("select"); menu(); });
+$("again").addEventListener("click", () => { sfx("select"); start(); });
 $("again2").addEventListener("click", () => { sfx("select"); menu(); });
 
 /* ---------- the chart, every frame ---------- */
@@ -753,7 +766,7 @@ function chart() {
       if (n.st !== 1) { const y = Y(n.t); if (n.L === "E") { n.el.style.width = (W - 152) + "px"; n.el.style.translate = `76px ${y}px`; }      // the guard is a bar right across, between the lanes
         else n.el.style.translate = `${X(n)}px ${n.end ? y - (n.end - n.t) * PX : y}px`; }
       if (G.auto && !n.st && t > n.t - .05 && Math.random() < (G.autoP ?? 1)) press(n.L, true);      // test autoplay
-      if (!n.st && t > n.t + (G.sg.win || WIN_G)) miss(n, bar); }
+      if (!n.st && t > n.t + WIN_G) miss(n, bar); }
     if (bar.rush) { if (!bar.on && t >= bar.t - .1) rushOn(bar);
       if (G.rush && bar.on) { $("rushT").style.width = Math.max(0, (G.rush.end - t) / (G.rush.end - G.rush.t0) * 100) + "%"; if (G.auto && t - (G.rush.last || 0) > .11) { G.rush.last = t; press(G.rush.n % 2 ? "B" : "A", true); } if (t >= G.rush.end) rushOff(); } }
     if (bar.tie) { const ya = Y(bar.tie.a.t), yb = Y(bar.tie.b.t); bar.tie.el.style.translate = `${X(bar.tie.a)}px ${Math.min(ya, yb)}px`; bar.tie.el.style.height = Math.abs(ya - yb) + "px"; }
