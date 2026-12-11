@@ -614,7 +614,7 @@ function start(skipIn) {
   $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(G.livesMax);
   hud(); face("calm"); herFace("Determined"); herUntil = 0; beltOn(false); dress();
   $("app").classList.toggle("drilling", drill); $("drill").hidden = !drill;
-  if (drill) { G.drill = { i: 0, n: 0 }; G.bpm = 92; him.base.visible = him.shadow.visible = false; drillShow(); }
+  if (drill) { G.drill = { i: 0, n: 0 }; G.bpm = 92; him.base.visible = him.shadow.visible = false; me.turn.rotation.y = .55; me.x0 = 0; drillShow(); }      // on her own: in the middle, facing out
   addBar(true);      // a bar to count in
 }
 /* slots are made a little ahead: two or three beats each (four to count in, or after she goes down), the pattern on their first beats */
@@ -850,6 +850,7 @@ function frame() {
     f.mixer.update(freeze > 0 ? 0 : dt);
     f.push *= Math.pow(.02, dt); let ln = 0; if (f.ln >= 0) { f.ln += dt / f.lnD; ln = Math.sin(Math.PI * Math.min(1, f.ln * 1.15)) * (f.lnA || .2); if (f.ln >= 1) f.ln = -1; }
     f.base.position.x = f.x0 - f.dir * f.push + f.dir * Math.max(0, ln);
+    if (G && G.drill && f === me && !G.over) { f.base.position.x = f.x0; f.base.position.z = Math.max(0, ln) * .5; } else f.base.position.z = 0;      // drilling: the step goes towards us
     if (f.hop >= 0) { f.hop += dt / .42; f.base.position.y = Math.sin(Math.PI * Math.min(1, f.hop)) * (f.hopA || .38); if (f.hop >= 1) { f.hop = -1; f.base.position.y = 0; } }      // off the mat for the flying knee      // knocked back a step, then back in
     if (f.pose) { f.pose = Math.min(1, f.pose + dt / .8); const e = 1 - Math.pow(1 - f.pose, 3); f.turn.rotation.y = f.yaw0 + (.25 - f.yaw0) * e; f.x0 = f.xHome + (-.15 - f.xHome) * e; }      // the new champion steps up and shows the belt
     if (f.fall) { f.fall = Math.min(1, f.fall + dt / .6); const e = 1 - Math.pow(1 - f.fall, 3); f.tilt.rotation.set(-1.4 * e, 0, .25 * f.dir * e); }      // flat on the mat, back into the ring
