@@ -208,6 +208,13 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dark { position: absolute; inset: 0; z-index: 2; background: #05040a; opacity: 0; pointer-events: none; transition: opacity .3s; } .dark.on { opacity: .88; transition: none; }
 .plate { position: absolute; z-index: 5; left: 50%; bottom: calc(var(--panel) + 40px); transform: translate(-50%, 8px); padding: 6px 18px; background: var(--ink); color: var(--paper); border: 2px solid var(--gold, #e3a535); font-size: 18px; letter-spacing: 2px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
 .plate.on { opacity: 1; transform: translate(-50%, 0); }
+/* drills: on her own, the HUD away, what to press at the top */
+.drill { position: absolute; z-index: 4; left: 64px; right: 12px; top: 10px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 6px 10px; background: rgba(251,248,241,.94); border: 1.5px solid rgba(40,40,40,.8); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.drill small { font-size: 10px; color: var(--ink-soft); } .drill b { font-weight: 400; font-size: 16px; } .drill span { font-size: 12px; color: var(--red); letter-spacing: 2px; }
+.drill button { grid-column: 2; grid-row: 1 / 4; height: 32px; padding: 0 10px; border: 1.5px solid rgba(40,40,40,.8); background: #fff; color: var(--ink); font: 12px var(--px); cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+#app.drilling .hud, #app.drilling .fvbar { visibility: hidden; }
+.panel button.cue { outline: 3px dashed #fff; outline-offset: -9px; animation: cue .7s ease-in-out infinite alternate; }
+@keyframes cue { to { outline-color: rgba(255,255,255,.25); } }
 #app.entering .lane, #app.entering .hud, #app.entering .judge, #app.entering .move { opacity: 0; } #app.entering .panel { opacity: .35; }
 </style>
 <div id="app">
@@ -218,6 +225,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="fvbar" aria-hidden="true"><i id="fv"></i></div>
   <div class="lane" id="lane" aria-hidden="true"><div class="col l"></div><div class="col r"></div><div class="ring" id="ring"></div><div class="ring f" id="ringF"></div></div>
   <div class="next" id="next" hidden></div>
+  <div class="drill" id="drill" hidden><small>동작 익히기 · <em id="drillI" style="font-style:normal"></em></small><b id="drillS"></b><span id="drillN"></span><button type="button" id="drillSkip">건너뛰기</button></div>
   <div class="rush" id="rush" hidden><b>연타!!</b><span id="rushN">0 HIT</span><i><u id="rushT"></u></i></div>
   <div class="judge" id="judge"></div>
   <div class="move" id="move"></div>
@@ -557,7 +565,7 @@ let G = null;
 const lane = $("lane");
 const timers = new Set();
 const later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
-function stopRound() { timers.forEach(clearTimeout); timers.clear(); if (G) { G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); } $("count").hidden = true; }
+function stopRound() { timers.forEach(clearTimeout); timers.clear(); if (G) { G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); } $("count").hidden = true; $("drill").hidden = true; $("app").classList.remove("drilling"); root.querySelectorAll(".panel button.cue").forEach(b => b.classList.remove("cue")); }
 function hud() {
   $("hpHim").style.width = Math.max(0, G.hp / G.hpMax * 100) + "%"; const cb = $("combo"); if (cb.textContent !== String(G.combo)) { cb.textContent = G.combo; cb.classList.remove("bump"); void cb.offsetWidth; if (G.combo) cb.classList.add("bump"); }
   root.querySelectorAll("#hearts i").forEach((e, i) => e.classList.toggle("off", i >= G.lives));
@@ -581,28 +589,44 @@ function entStep(dt) {
   camera.position.copy(entC.pos); camera.lookAt(entC.look);
   if (t > 5.2) start(true);
 }
+const DRILL = [
+  { key: "jab", say: "잽 · 왼손", n: 2 }, { key: "cross", say: "크로스 · 오른손", n: 2 }, { key: "teep", say: "앞차기 · 왼발", n: 2 }, { key: "knee", say: "니킥 · 오른발", n: 2 },
+  { key: "guard", say: "가드 · 가운데", n: 2 }, { key: "onetwo", say: "원투 · 왼손 다음 오른손", n: 2 }, { key: "elbow", say: "엘보 · 두 손 같이", n: 2 }, { key: "round", say: "돌려차기 · 왼발 꾹", n: 2 } ];
+function drillShow() { const d = G.drill, s = DRILL[d.i]; $("drillI").textContent = Math.min(d.i + 1, DRILL.length) + " / " + DRILL.length; $("drillS").textContent = s ? s.say : "준비 끝";
+  $("drillN").textContent = s ? "●".repeat(d.n) + "○".repeat(s.n - d.n) : "";
+  const ks = s ? PAT[s.key].notes.map(n => n[0]) : []; root.querySelectorAll(".panel button[data-k]").forEach(b => b.classList.toggle("cue", ks.includes(b.dataset.k))); }      // the pads to press are ringed
+function drillOk(bar) {
+  const d = G.drill, s = DRILL[d.i]; if (!s || bar.key !== s.key) return; d.n += 1; drillShow(); buzz(12); if (d.n < s.n) return;
+  d.i += 1; d.n = 0; SND.ching(now()); buzz(30);
+  G.bars.forEach(b => { if (b !== bar && b.state === "wait" && b.notes.length && b.notes.every(n => !n.st)) { b.state = "skip"; b.notes.forEach(n => { n.st = -2; }); b.els.forEach(e => e.remove()); } });      // the ones already falling for the move just learnt go
+  drillShow();
+  if (d.i >= DRILL.length) { later(900, () => { if (G && G.drill) moveText("이제 스파링"); }); later(2200, () => { if (G && G.drill) start(true); }); }
+}
 function start(skipIn) {
   stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio(); pickFoe(); ent = null; $("app").classList.remove("entering"); $("dark").classList.remove("on"); $("plate").classList.remove("on"); layout();
   for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
   const sg = STAGE[stageKey];
   setBg(stageKey); $("foe").textContent = sg.foe;
   if (!skipIn && sg.crowd && !reduceMotion) { face("calm"); beltOn(false); dress(); return entrance(sg); }      // the two bigger stages open with a walk-on
-  const t0 = now() + .4;
+  const t0 = now() + .4, drill = !skipIn && stageKey === "easy";      // training camp opens with drills on her own
   G = { sg, hpMax: sg.hp, livesMax: sg.lives, hp: sg.hp, lives: sg.lives, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: sg.bpm, over: false, t0, bt: [], fv: 0, fever: 0 };
   $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; gauge();
   $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(G.livesMax);
   hud(); face("calm"); herFace("Determined"); herUntil = 0; beltOn(false); dress();
+  $("app").classList.toggle("drilling", drill); $("drill").hidden = !drill;
+  if (drill) { G.drill = { i: 0, n: 0 }; G.bpm = 92; him.base.visible = him.shadow.visible = false; drillShow(); }
   addBar(true);      // a bar to count in
 }
 /* slots are made a little ahead: two or three beats each (four to count in, or after she goes down), the pattern on their first beats */
 function addBar(countIn) {
   const spb = 60 / G.bpm, bar = { t: G.next, spb, notes: [], els: [], pat: null, state: "wait", beats: countIn ? 4 : 2 };
   if (!countIn && !G.rest && G.rushQ) { G.rushQ = false; bar.rush = true; bar.beats = 8; }      // he is reeling: eight beats with no notes at all, just hit him as fast as she can
-  else if (!countIn && !G.rest) {
+  else if (!countIn && !G.rest && !(G.drill && !DRILL[G.drill.i])) {
     const up = G.sg.lvl > 2 ? 2 : G.sg.lvl > 1 ? 1 : 0, lvl = Math.min(G.sg.lvl, G.done < 3 - up ? Math.min(1, G.sg.lvl - 1) : G.done < 7 - up * 2 ? 1 : G.done < 11 - up * 3 ? 2 : 3), pool = POOLS[lvl];      // each stage warms up on the one below it, the harder ones for less long
     let key = pool[Math.floor(Math.random() * pool.length)]; if (key === G.lastKey && Math.random() < .6) key = pool[Math.floor(Math.random() * pool.length)];
     if (G.force) key = G.force;      // test: one technique over and over
-    G.lastKey = key; bar.pat = PAT[key]; bar.key = key; bar.beats = BEATS[key];
+    if (G.drill) key = DRILL[G.drill.i].key;
+    G.lastKey = key; bar.pat = PAT[key]; bar.key = key; bar.beats = BEATS[key] + (G.drill ? 2 : 0);
     bar.notes = bar.pat.notes.map(([L, b, h]) => ({ L, t: bar.t + b * spb, st: 0, end: h ? bar.t + (b + h) * spb : 0 }));
     let prev = null;
     for (const n of bar.notes) { const e = document.createElement("div"); e.className = "note " + KIND[n.L] + (n.L === "B" || n.L === "D" ? " r" : ""); e.innerHTML = ICON[KIND[n.L]] + (n.L === "E" ? "가드" : ""); lane.append(e); n.el = e; bar.els.push(e);
@@ -661,10 +685,11 @@ function rushOff() {
 function swing(L) {
   if (L === "E") { strike(me, "Block", 1.6); osc(now(), 300, .05, .2, "triangle", 200); return; }
   snap(me, QUICK[L]); herFaceFor("Fighting", .45); hiss(now(), .09, 1800, .35, .7);
-  later(LEAD * 1000, () => { if (!G || G.over) return; spark(me, him, true); him.push = .04; osc(now(), 240, .05, .3, "triangle", 150); });
+  later(LEAD * 1000, () => { if (!G || G.over || G.drill) return; spark(me, him, true); him.push = .04; osc(now(), 240, .05, .3, "triangle", 150); });
 }
 function impact(dm, perfect, big) {
   if (!G || G.over) return;
+  if (G.drill) { hiss(now(), .09, 1800, .3, .7); return; }      // nobody there: the air whistles
   if (G.fever) dm = Math.round(dm * 1.5);
   const h0 = G.hp; G.hp -= dm; for (const f of [2 / 3, 1 / 3]) if (h0 > G.hpMax * f && G.hp <= G.hpMax * f && G.hp > 0) G.rushQ = true;
   hud(); hit(him, "-" + dm); strike(him, "Hit", 1.1); faceFor("strain", .5); play(big ? "boom" : "hit"); if (perfect) SND.ching(now());
@@ -674,8 +699,8 @@ function impact(dm, perfect, big) {
 function noteDone(n, bar, perfect) {
   n.st = 1; n.el.classList.add("hit"); G.combo += 1; G.best = Math.max(G.best, G.combo); hud();
   osc(now(), PI[G.combo % PI.length] / 2, .1, .22, "triangle");      // each hit rings a step up the tune's own scale
-  if (!G.fever) { G.fv = Math.min(1, G.fv + (perfect ? .075 : .05)); if (G.fv >= 1) feverOn(); gauge(); }
-  if (G.combo % 10 === 0) { shout(G.combo + " 콤보!"); cheer(); }
+  if (!G.fever && !G.drill) { G.fv = Math.min(1, G.fv + (perfect ? .075 : .05)); if (G.fv >= 1) feverOn(); gauge(); }
+  if (G.combo % 10 === 0 && !G.drill) { shout(G.combo + " 콤보!"); cheer(); }
   if (G.combo % 15 === 0 && G.lives < G.livesMax) { G.lives += 1; hud(); pop(me, "♥+1", "good"); }      // a long run earns a heart back
   const last = bar.notes.every(x => x.st === 1), fin = last && (bar.notes.length > 1 || !!n.end);      // the note that finishes a combo throws the combo's own move
   if (n.L === "E") strike(me, "Block", 1.4);
@@ -706,12 +731,14 @@ function moveText(txt, bad) { const m = $("move"); m.textContent = txt; m.classN
 function miss(n, bar, why) {
   if (n && !n.st) { n.st = -1; n.el.classList.add("miss"); }      // only the note that was missed is lost; the rest of the bar can still be hit
   G.combo = 0; hud(); judge(why || "놓침", "m");
+  if (G.drill) return;      // drills: nothing lost, the next one comes round
   if (bar.state !== "wait") return; bar.state = "fail"; if (!G.fever) { G.fv = Math.max(0, G.fv - .2); gauge(); }
   if (bar.pat && bar.pat.guard) { later(Math.max(0, (bar.atk - now()) * 1000), () => { if (G && !G.over) ouch(); }); return; }      // his strike was already coming
   counter(.05);
 }
 function landed(bar, fin) {
   bar.state = "ok"; G.done += 1; const p = bar.pat;
+  if (G.drill) { moveText(p.label + "!"); if (fin) snap(me, p.then || p.clip, 1.15); return drillOk(bar); }
   if (p.guard) { moveText("막았다!"); later(Math.max(0, (bar.atk - now()) * 1000), () => { me.push = .08; play("blk"); spark(him, me, true); freeze = .06; shake = .12; }); return; }
   moveText(p.label + "!"); herFaceFor("Satisfied", .9);
   if (fin) { snap(me, p.then || p.clip, 1.15); me.lnA = .4; me.lnD = .5; me.ln = .22; if (p.hop) { me.hop = .15; me.hopA = p.hop; } later(LEAD * 1000 + 30, () => impact(p.dmg, true, true)); }
@@ -774,14 +801,15 @@ function menu() {      // pick a stage: each has its own prize
     b.innerHTML = `<div><small>STAGE 0${Object.keys(STAGE).indexOf(k) + 1}</small><b>${sg.name}</b><span>보상 · ${sg.prize}</span></div><em>${!can ? "잠김" : w[k] ? "획득" : "♥ " + sg.lives}</em>`; b.addEventListener("click", () => { sfx("select"); stageKey = k; start(); }); box.append(b); }
   $("intro").hidden = false; if (me) { beltOn(false); dress(); }
 }
-$("again").addEventListener("click", () => { sfx("select"); start(); });
+$("again").addEventListener("click", () => { sfx("select"); start(true); });      // a retry goes straight to the bell
+$("drillSkip").addEventListener("click", (e) => { e.stopPropagation(); sfx("select"); start(true); });
 $("again2").addEventListener("click", () => { sfx("select"); menu(); });
 
 /* ---------- the chart, every frame ---------- */
 function chart() {
   if (!G || G.over) return;
   const t = now();
-  while (G.next < t + 3) { if (G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(G.sg.top, G.bpm + 4); } addBar(false); }      // speeds up as she goes
+  while (G.next < t + 3) { if (!G.drill && G.done && G.done % 4 === 0 && G.bpmAt !== G.done) { G.bpmAt = G.done; G.bpm = Math.min(G.sg.top, G.bpm + 4); } addBar(false); }      // speeds up as she goes
   const W = lane.clientWidth; let nextBar = null;
   while (G.bt.length && G.bt[0] <= t) { G.bt.shift(); bop = 1; if (G.fever) { SND.glong(t, .8); SND.chap(t + .12); SND.chap(t + .24); } }      // every beat the whole ring bounces
   if (G.fever && t > G.fever) feverOff();
@@ -798,10 +826,10 @@ function chart() {
       if (G.rush && bar.on) { $("rushT").style.width = Math.max(0, (G.rush.end - t) / (G.rush.end - G.rush.t0) * 100) + "%"; if (G.auto && t - (G.rush.last || 0) > .11) { G.rush.last = t; press(G.rush.n % 2 ? "B" : "A", true); } if (t >= G.rush.end) rushOff(); } }
     if (bar.tie) { const ya = Y(bar.tie.a.t), yb = Y(bar.tie.b.t); bar.tie.el.style.translate = `${X(bar.tie.a)}px ${Math.min(ya, yb)}px`; bar.tie.el.style.height = Math.abs(ya - yb) + "px"; }
     if (bar.tech && !nextBar && bar.state === "wait" && bar.notes[0].t - t < 2.6) nextBar = bar;
-    if (bar.atk && !bar.atkGo) { if (!bar.atkK) bar.atkK = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee", "Roundhouse"][Math.floor(Math.random() * 6)];
+    if (bar.atk && !bar.atkGo && !G.drill) { if (!bar.atkK) bar.atkK = ["MuayThai_Jab", "MuayThai_Cross", "MuayThai_Front_Kick", "Hook", "MuayThai_Knee", "Roundhouse"][Math.floor(Math.random() * 6)];
       const dd = him.A[bar.atkK] ? him.A[bar.atkK].getClip().duration / 1.35 : .5;
       if (t > bar.atk - dd * .44) { bar.atkGo = true; attack(him, bar.atkK, 1.35); faceFor("fierce", dd + .3); } }      // he comes in so his strike meets her on the beat
-    if (bar.count) { const i = Math.floor((t - bar.t) / bar.spb); const c = $("count"); if (i >= 0 && i < 4) { c.hidden = false; c.textContent = ["3", "2", "1", "파이트!"][i]; } else if (i >= 4) { c.hidden = true; bar.count = false; } }
+    if (bar.count) { const i = Math.floor((t - bar.t) / bar.spb); const c = $("count"); if (i >= 0 && i < 4) { c.hidden = false; c.textContent = ["3", "2", "1", G.drill ? "시작!" : "파이트!"][i]; } else if (i >= 4) { c.hidden = true; bar.count = false; } }
   }
   if (nextBar !== G.nextBar) { G.nextBar = nextBar; const el = $("next"); el.hidden = !nextBar;
     if (nextBar) { const p = nextBar.pat, ns = p.notes; el.innerHTML = `<b>${p.label}</b>` + ns.map((n, i) => `${i ? `<em>${ns[i][1] === ns[i - 1][1] ? "+" : "›"}</em>` : ""}<i class="${KIND[n[0]]}${SIDE[n[0]] > 0 ? " r" : ""}">${ICON[KIND[n[0]]]}</i>${n[2] ? "<em>꾹</em>" : ""}`).join(""); } }
