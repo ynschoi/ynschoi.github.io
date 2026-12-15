@@ -198,7 +198,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #app.rushing .panel button:not([data-k=E]) { filter: brightness(1.25); }
 .hearts i { font-size: 13px; margin-right: -1px; }
 .stages { display: grid; gap: 8px; margin-top: 12px; }
-.stage small { display: block; font-size: 9px; letter-spacing: 1px; opacity: .65; } .stage b { display: block; margin: 4px 0 3px; } .stage span { display: block; } .card .stage { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 68px; padding: 0 12px; text-align: left; background: var(--paper); color: var(--ink); }
+.stage small { display: block; font-size: 9px; letter-spacing: 1px; opacity: .65; } .stage b { display: block; margin: 4px 0 3px; } .stage span { display: block; } .card .stage { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; width: 100%; min-width: 0; height: auto; min-height: 68px; padding: 8px 12px; text-align: left; background: var(--paper); color: var(--ink); }
 .stage b { font-weight: 400; font-size: 16px; } .stage span { font-size: 11px; opacity: .8; } .stage em { font-style: normal; font-size: 11px; color: var(--red); }
 .stage:nth-child(2) { background: var(--gold); } .stage:nth-child(3) { background: var(--ink); color: var(--paper); } .stage:nth-child(3) em { color: var(--gold); }
 .stage.won em { color: inherit; opacity: .7; } .card .stage.shut { opacity: .45; cursor: default; }
@@ -777,7 +777,7 @@ function lose() {
 function win() {
   G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; herFace("Happy"); herUntil = Infinity; play("boom");
   const hard = stageKey === "hard", n = WON.set(stageKey), sg = G.sg; if (hard) { try { localStorage.setItem("fightBelts", String(n)); } catch (e) {} }
-  buzz(90); const keys = Object.keys(STAGE), nextK = keys[keys.indexOf(stageKey) + 1], stats = (G.test ? `${sg.name} 통과 · 테스트 <b>${G.test.ok}</b> / ${G.test.n}` : `${sg.name} 클리어 · 최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${G.livesMax - G.lives}</b>번`) + (n > 1 ? ` · <b>${n}</b>번째` : "");
+  buzz(90); const keys = Object.keys(STAGE), nextK = keys[keys.indexOf(stageKey) + 1], stats = (G.test ? `${sg.name} 통과 · 테스트 <b>${G.test.ok}</b> / ${G.test.n}` : `${sg.name} 클리어 · 최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${G.livesMax - G.lives}</b>`) + (n > 1 ? ` · ${n}번째` : "");
   const card = (h, p, belt, btns) => { $("beltSvg").style.display = belt ? "" : "none"; $("beltH").textContent = h; $("beltP").innerHTML = p; const row = $("belt").querySelector(".row"); row.replaceChildren();
     for (const [txt, go, alt] of btns) { const b = document.createElement("button"); b.type = "button"; if (alt) b.className = "alt"; b.textContent = txt; b.addEventListener("click", go); row.append(b); } $("belt").hidden = false; sfx("select"); };
   const wear = () => { $("belt").hidden = true; sfx("select"); const t0 = now(); let on = false;      // she spins once and comes round wearing it

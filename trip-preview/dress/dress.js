@@ -187,7 +187,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sw.grid button[aria-pressed="true"] { height: 50px; margin-bottom: -8px; }
 .sw.grid button[aria-pressed="true"]::before { top: 5px; }
 .any { grid-column: 1 / -1; width: auto; height: 36px; margin-top: 8px; border: 2px solid var(--brass-d); background: rgba(0,0,0,.25); }
-.any::after { content: "직접 고르기"; color: var(--cream); font: 12px var(--px); letter-spacing: 1px; text-shadow: none; }
+.any::after { content: var(--t-custom, "직접 고르기"); color: var(--cream); font: 12px var(--px); letter-spacing: 1px; text-shadow: none; }
 .any:active { background: var(--velvet); border-color: var(--brass); }
 </style>
 <div id="app">

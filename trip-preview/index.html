@@ -1,4 +1,425 @@
 <title>도트 여행 지구</title>
+<script>/*I18N-BEGIN*/
+/* three languages. the app is written in Korean; every piece of Korean text that reaches the page (text and a few attributes, in the page and in each module's shadow root)
+   is looked up here and swapped. English unless the phone is set to Korean or Indonesian; the choice on the title page is remembered. */
+(function () {
+const D = {
+/* ---- title page, globe ---- */
+"도트 여행 지구": ["Pixel Travel Globe", "Globe Perjalanan Piksel"],
+"지금": ["Now", "Kini"],
+"말라가 출렁다리 안으로 들어가기": ["Step onto the Málaga suspension bridge", "Masuk ke jembatan gantung Málaga"],
+"들어가기 ▸": ["Enter ▸", "Masuk ▸"],
+"출발": ["Start", "Mulai"],
+"Random Walk 시작하기": ["Start Random Walk", "Mulai Random Walk"],
+"여행 지구 위 3D 도트 캐릭터. 캐릭터 머리를 누르면 하트를 남길 수 있어요.": ["A 3D pixel character on the travel globe. Tap her head to leave a heart.", "Karakter piksel 3D di atas globe perjalanan. Ketuk kepalanya untuk memberi hati."],
+"나의 도트 여행 지구 · 새 캐릭터 미리보기": ["My pixel travel globe · new character preview", "Globe perjalanan pikselku · pratinjau karakter baru"],
+"옷 갈아입기": ["Change outfit", "Ganti baju"],
+"찰칵!": ["Snap!", "Cekrek!"],
+"여행 이동과 사진": ["Travel and photos", "Perjalanan dan foto"],
+"이전 여행지": ["Previous place", "Tempat sebelumnya"],
+"보물상자": ["Treasure chest", "Peti harta"],
+"여행 도감 열기": ["Open the travel log", "Buka buku perjalanan"],
+"어떻게 갈까": ["How to go", "Naik apa"],
+"주사위: 아무 데나": ["Dice: anywhere", "Dadu: ke mana saja"],
+"걸어서: 같은 나라": ["On foot: same country", "Jalan kaki: negara yang sama"],
+"점프해서: 가까운 나라": ["Jump: a nearby country", "Lompat: negara dekat"],
+"날아서: 먼 나라": ["Fly: a far country", "Terbang: negara jauh"],
+"이동하기": ["Move", "Pindah"],
+"다음 여행지": ["Next place", "Tempat berikutnya"],
+"여행 도감": ["Travel log", "Buku perjalanan"],
+"닫기": ["Close", "Tutup"],
+"카드를 누르면 그곳으로 가요 · 가본 곳은 색이 채워져요": ["Tap a card to go there · visited places are in colour", "Ketuk kartu untuk ke sana · tempat yang sudah dikunjungi berwarna"],
+"족자": ["Yogya", "Yogya"],
+"푸켓": ["Phuket", "Phuket"],
+"바르셀로나": ["Barcelona", "Barcelona"],
+"다리를 건너볼까?": ["Cross the bridge?", "Mau menyeberang jembatan?"],
+"말라가 보물상자 속": ["Inside the Málaga chest", "Isi peti Málaga"],
+"밀어서 뒤적이기 · 톡 누르면 뒷면": ["Swipe to browse · tap to flip", "Geser untuk melihat · ketuk untuk membalik"],
+"여행 앨범": ["Travel album", "Album perjalanan"],
+"이전 사진": ["Previous photo", "Foto sebelumnya"],
+"다음 사진": ["Next photo", "Foto berikutnya"],
+"발리 · 꾸따 서핑": ["Bali · Kuta surfing", "Bali · Selancar di Kuta"],
+"처음 발리와 사랑에 빠졌던 해": ["The year I first fell for Bali", "Tahun pertama aku jatuh cinta pada Bali"],
+"몽골": ["Mongolia", "Mongolia"],
+"발리 · 우붓": ["Bali · Ubud", "Bali · Ubud"],
+"발리 · 울루와뚜": ["Bali · Uluwatu", "Bali · Uluwatu"],
+"발리 · 트루냔 힐스": ["Bali · Trunyan Hills", "Bali · Trunyan Hills"],
+"푸꾸옥 하이킹": ["Phu Quoc hike", "Hiking di Phu Quoc"],
+"수마트라 · 부킷라왕": ["Sumatra · Bukit Lawang", "Sumatra · Bukit Lawang"],
+"자바 · 툼팍세우": ["Java · Tumpak Sewu", "Jawa · Tumpak Sewu"],
+"자바 · 브로모": ["Java · Bromo", "Jawa · Bromo"],
+"자바 · 이젠": ["Java · Ijen", "Jawa · Ijen"],
+"족자카르타 러닝": ["Yogyakarta run", "Lari di Yogyakarta"],
+"족자 · 보로부두르·프람바난": ["Yogya · Borobudur & Prambanan", "Yogya · Borobudur & Prambanan"],
+"메르바부산": ["Mt Merbabu", "Gunung Merbabu"],
+"게데산": ["Mt Gede", "Gunung Gede"],
+"반둥": ["Bandung", "Bandung"],
+"자카르타 · 가도가도": ["Jakarta · Gado-gado", "Jakarta · Gado-gado"],
+"롬복 · 린자니": ["Lombok · Rinjani", "Lombok · Rinjani"],
+"덕유산 일출": ["Deogyusan sunrise", "Matahari terbit di Deogyusan"],
+"타만네가라": ["Taman Negara", "Taman Negara"],
+"쿠알라룸푸르": ["Kuala Lumpur", "Kuala Lumpur"],
+"그라나다": ["Granada", "Granada"],
+"말라가": ["Málaga", "Málaga"],
+"말라가 하이킹": ["Málaga hike", "Hiking di Málaga"],
+"푸켓 무에타이": ["Phuket Muay Thai", "Muay Thai di Phuket"],
+"푸켓 등산": ["Phuket hike", "Mendaki di Phuket"],
+"대기": ["Idle", "Diam"],
+"점프": ["Jump", "Lompat"],
+"인사": ["Wave", "Sapa"],
+"근육자랑": ["Flex", "Pamer otot"],
+"스쿼트": ["Squat", "Squat"],
+"운동복": ["Gym wear", "Baju olahraga"],
+"하이킹": ["Hiking", "Hiking"],
+"바캉스": ["Holiday", "Liburan"],
+"시티룩": ["City look", "Gaya kota"],
+"트레킹": ["Trekking", "Trekking"],
+"무에타이": ["Muay Thai", "Muay Thai"],
+"수영복": ["Swimwear", "Baju renang"],
+"케바야": ["Kebaya", "Kebaya"],
+"케바야 입어보기": ["Try on a kebaya", "Coba kebaya"],
+"여기에 이 사진에 대한 내 코멘트가 들어가요.": ["My note about this photo goes here.", "Catatanku tentang foto ini ada di sini."],
+"출렁다리 위에서": ["On the suspension bridge", "Di atas jembatan gantung"],
+"산양 만난 날": ["The day I met an ibex", "Hari aku bertemu ibex"],
+"코스 · (여기에 코스)": ["Route · (route here)", "Rute · (rute di sini)"],
+"소요 · (여기에 시간)": ["Time · (time here)", "Waktu · (waktu di sini)"],
+"가는 법 · (여기에 교통)": ["Getting there · (transport here)", "Cara ke sana · (transportasi di sini)"],
+"문의 · (여기에 연락처)": ["Contact · (contact here)", "Kontak · (kontak di sini)"],
+"사진을 찍어야 열리는 상자": ["A chest that opens once you take a photo", "Peti yang terbuka setelah kamu memotret"],
+"내 사진": ["My photo", "Fotoku"],
+"자리": ["Slot", "Tempat"],
+"메모": ["Note", "Catatan"],
+"여기에 이 여행에 대한 짧은 이야기를 써요.": ["A short story about this trip goes here.", "Cerita singkat tentang perjalanan ini ada di sini."],
+"다리 위에서 찍은 사진이에요.": ["A photo taken on the bridge.", "Foto yang diambil di atas jembatan."],
+"사진 크게 보기": ["View photo larger", "Lihat foto lebih besar"],
+"· 사진 준비 중": ["· photo coming soon", "· foto segera hadir"],
+"아직 안 가봤어요": ["Not visited yet", "Belum pernah ke sini"],
+"케바야 입어볼까?": ["Try on a kebaya?", "Mau coba kebaya?"],
+"한 판 붙어볼까?": ["Up for a fight?", "Mau bertanding?"],
+"츄러스 먹고 갈래?": ["Stop for churros?", "Mampir makan churros?"],
+"다리 건널까?": ["Cross the bridge?", "Menyeberang jembatan?"],
+"응": ["Yes", "Ya"],
+"아니": ["No", "Tidak"],
+"아직 잠겨 있어요 · 어디 갈까?": ["Still locked · where to?", "Masih terkunci · mau ke mana?"],
+"어디 갈까?": ["Where to?", "Mau ke mana?"],
+"근처": ["Nearby", "Dekat"],
+"멀리": ["Far", "Jauh"],
+"아무데나": ["Anywhere", "Ke mana saja"],
+/* ---- bridge ---- */
+"냠": ["Nom", "Nyam"],
+"냠!": ["Nom!", "Nyam!"],
+"#개 더 숨어 있어요": ["# more hidden", "# lagi masih tersembunyi"],
+"다 찾았어요. 찰칵을 눌러 사진을 찍어요": ["Found them all. Tap Snap to take a photo", "Semua ketemu. Ketuk Cekrek untuk memotret"],
+"찾은 것": ["Found", "Ketemu"],
+"찾은 것 # / #": ["Found # / #", "Ketemu # / #"],
+"야호~!": ["Yahoo~!", "Yuhuu~!"],
+"야호~": ["Yahoo~", "Yuhuu~"],
+"야호…": ["Yahoo…", "Yuhuu…"],
+"산양이 다리 끝으로 도망갔어요. 다시 누르면 돌아와요": ["The ibex ran to the end of the bridge. Tap again and it comes back", "Ibex lari ke ujung jembatan. Ketuk lagi dan ia kembali"],
+"난 벌써 찾았지롱~": ["I already found it~", "Aku sudah ketemu duluan~"],
+"찾았어?": ["Found it?", "Sudah ketemu?"],
+"고개를 들어 산을 보라!": ["Look up at the mountain!", "Lihat ke atas, ke gunung!"],
+"발밑이 어둡다.": ["It's dark underfoot.", "Di bawah kaki gelap."],
+"누가 바위에 뭘 두고 갔나 봐!": ["Someone left something on the rock!", "Sepertinya ada yang tertinggal di batu!"],
+"안녕\n엘 살티요 다리에 온 걸 환영해": ["Hi\nWelcome to the El Saltillo bridge", "Hai\nSelamat datang di jembatan El Saltillo"],
+"안녕": ["Hi", "Hai"],
+"엘 살티요 다리에 온 걸 환영해": ["Welcome to the El Saltillo bridge", "Selamat datang di jembatan El Saltillo"],
+"여기는 스페인 남부, 말라가야": ["This is Málaga, in southern Spain", "Ini Málaga, di selatan Spanyol"],
+"8월 말라가, 진짜 더웠어": ["Málaga in August was really hot", "Málaga di bulan Agustus panas sekali"],
+"여기서 진짜 산양 만났어!": ["I met a real ibex here!", "Aku bertemu ibex sungguhan di sini!"],
+"산염소는 진짜 절벽을 기어올라!": ["Mountain goats really do climb cliffs!", "Kambing gunung benar-benar memanjat tebing!"],
+"다리가 흔들흔들~": ["The bridge is wobbling~", "Jembatannya goyang-goyang~"],
+"유럽 와본 건 이번이 처음이야": ["This is my first time in Europe", "Ini pertama kalinya aku ke Eropa"],
+"바람 시원하다~": ["The breeze feels good~", "Anginnya sejuk~"],
+"다음엔 이탈리아 가고 싶어": ["Next I want to go to Italy", "Berikutnya aku mau ke Italia"],
+"나 잡아봐라~": ["Catch me~", "Tangkap aku~"],
+"힌트 줄까?": ["Want a hint?", "Mau petunjuk?"],
+"역시 빠르군!": ["Quick as ever!", "Cepat juga!"],
+"신기록이야!": ["A new record!", "Rekor baru!"],
+"다 찾았다!": ["Found them all!", "Semua ketemu!"],
+"숨은그림 찾기": ["Hidden pictures", "Cari gambar tersembunyi"],
+"이 그림 속에 셋이 숨어 있어요": ["Three things are hidden in this picture", "Ada tiga yang tersembunyi di gambar ini"],
+"눌러서 시작 ▶": ["Tap to start ▶", "Ketuk untuk mulai ▶"],
+"← 지구": ["← Globe", "← Globe"],
+"말라가 출렁다리. 다리 위를 누르거나 손가락으로 끌면 캐릭터가 따라와요.": ["The Málaga suspension bridge. Tap or drag on the bridge and she follows.", "Jembatan gantung Málaga. Ketuk atau seret di jembatan dan ia akan mengikuti."],
+"숨어 있는 산양": ["Hidden ibex", "Ibex tersembunyi"],
+"숨어 있는 솔방울": ["Hidden pinecone", "Buah pinus tersembunyi"],
+"숨어 있는 바게트": ["Hidden baguette", "Baguette tersembunyi"],
+"찾을 것": ["To find", "Yang dicari"],
+"산양": ["Ibex", "Ibex"],
+"솔방울": ["Pinecone", "Buah pinus"],
+"바게트": ["Baguette", "Baguette"],
+"AUG 2026 · 눌러서 닫기": ["AUG 2026 · tap to close", "AUG 2026 · ketuk untuk menutup"],
+/* ---- kebaya fitting room ---- */
+"구두": ["Shoes", "Sepatu"],
+"자와": ["Java", "Jawa"],
+"상의": ["Top", "Atasan"],
+"치마": ["Skirt", "Rok"],
+"순다": ["Sunda", "Sunda"],
+"발리": ["Bali", "Bali"],
+"엔침": ["Encim", "Encim"],
+"피부": ["Skin", "Kulit"],
+"머리": ["Hair", "Rambut"],
+"립": ["Lips", "Bibir"],
+"볼터치": ["Blush", "Perona pipi"],
+"아이섀도": ["Eyeshadow", "Perona mata"],
+"머리꽃": ["Hair flower", "Bunga rambut"],
+"직접 고르기": ["Custom", "Pilih sendiri"],
+"케바야를 입은 나. 끌면 돌아가요.": ["Me in a kebaya. Drag to turn.", "Aku memakai kebaya. Seret untuk memutar."],
+"여행 지구로 돌아가기": ["Back to the globe", "Kembali ke globe"],
+"KEBAYA 피팅룸": ["KEBAYA fitting room", "Ruang pas KEBAYA"],
+"갈아입는 중…": ["Changing…", "Sedang ganti baju…"],
+"입고 나가기": ["Wear it out", "Pakai dan keluar"],
+"사진 찍기": ["Take a photo", "Ambil foto"],
+"스타일": ["Style", "Gaya"],
+"옷": ["Clothes", "Baju"],
+"화장 · 헤어": ["Make-up · Hair", "Riasan · Rambut"],
+"SEP 2025 · 눌러서 닫기": ["SEP 2025 · tap to close", "SEP 2025 · ketuk untuk menutup"],
+"장식": ["Trim", "Hiasan"],
+"없음": ["None", "Tanpa"],
+"원래 색": ["Original colour", "Warna asli"],
+"팔레트 열기": ["Open palette", "Buka palet"],
+"완료": ["Done", "Selesai"],
+"있음": ["On", "Ada"],
+/* ---- muay thai ---- */
+"나": ["Me", "Aku"],
+"챔피언": ["Champion", "Juara"],
+"건너뛰기": ["Skip", "Lewati"],
+"연타!!": ["Mash!!", "Pukul cepat!!"],
+"링에 오르는 중…": ["Stepping into the ring…", "Naik ke ring…"],
+"왼손": ["Left hand", "Tangan kiri"],
+"오른손": ["Right hand", "Tangan kanan"],
+"가드": ["Guard", "Tangkis"],
+"왼발": ["Left foot", "Kaki kiri"],
+"오른발": ["Right foot", "Kaki kanan"],
+"박자에 맞춰 눌러요. 긴 노트는 꾹!": ["Tap on the beat. Hold the long notes!", "Ketuk sesuai irama. Tahan not yang panjang!"],
+"지구로": ["Globe", "Globe"],
+"한 판 더": ["Again", "Lagi"],
+"다시 도전": ["Try again", "Coba lagi"],
+"스파링 상대": ["Sparring partner", "Lawan sparring"],
+"쇼츠와 몽콘": ["Shorts and mongkhon", "Celana dan mongkhon"],
+"프로 선수": ["Pro fighter", "Petarung pro"],
+"금메달, 타이거 쇼츠, 레오파드 탑": ["Gold medal, tiger shorts, leopard top", "Medali emas, celana macan, atasan macan tutul"],
+"챔피언 벨트": ["Champion belt", "Sabuk juara"],
+"잽": ["Jab", "Jab"],
+"크로스": ["Cross", "Cross"],
+"앞차기": ["Teep", "Teep"],
+"니킥": ["Knee", "Lutut"],
+"막았다!": ["Blocked!", "Tertangkis!"],
+"원투": ["One-two", "One-two"],
+"훅": ["Hook", "Hook"],
+"어퍼컷": ["Uppercut", "Uppercut"],
+"엘보": ["Elbow", "Siku"],
+"플라잉 니킥": ["Flying knee", "Lutut terbang"],
+"원투 니킥": ["One-two knee", "One-two lutut"],
+"#연타": ["#-hit rush", "# pukulan beruntun"],
+"연속 킥": ["Kick chain", "Tendangan beruntun"],
+"손발 콤보": ["Hand-foot combo", "Kombo tangan-kaki"],
+"폭풍 연타": ["Storm rush", "Pukulan badai"],
+"돌려차기": ["Roundhouse", "Tendangan putar"],
+"엇박 크로스": ["Off-beat cross", "Cross sinkop"],
+"엇박 원투": ["Off-beat one-two", "One-two sinkop"],
+"속사": ["Rapid fire", "Tembak cepat"],
+"변칙 콤보": ["Odd-time combo", "Kombo tak terduga"],
+"페이크": ["Feint", "Tipuan"],
+"지그재그": ["Zigzag", "Zigzag"],
+"막고 크로스": ["Block and cross", "Tangkis lalu cross"],
+"크로스 킥": ["Cross kick", "Cross tendang"],
+"잽 니킥": ["Jab knee", "Jab lutut"],
+"더블 엘보": ["Double elbow", "Siku ganda"],
+"차면서 훅": ["Kick with a hook", "Tendang sambil hook"],
+"잽 · 왼손": ["Jab · left hand", "Jab · tangan kiri"],
+"크로스 · 오른손": ["Cross · right hand", "Cross · tangan kanan"],
+"앞차기 · 왼발": ["Teep · left foot", "Teep · kaki kiri"],
+"니킥 · 오른발": ["Knee · right foot", "Lutut · kaki kanan"],
+"가드 · 가운데": ["Guard · middle", "Tangkis · tengah"],
+"원투 · 왼손 다음 오른손": ["One-two · left then right", "One-two · kiri lalu kanan"],
+"엘보 · 두 손 같이": ["Elbow · both hands together", "Siku · dua tangan bersamaan"],
+"돌려차기 · 왼발 꾹": ["Roundhouse · hold left foot", "Tendangan putar · tahan kaki kiri"],
+"테스트 · # / #": ["Test · # / #", "Tes · # / #"],
+"#개 이상 맞히면 통과": ["Hit # or more to pass", "Kena # atau lebih untuk lulus"],
+"동작 익히기 · # / #": ["Learn the moves · # / #", "Belajar gerakan · # / #"],
+"준비 끝": ["Ready", "Siap"],
+"조금만 더": ["Almost there", "Sedikit lagi"],
+"테스트": ["Test", "Tes"],
+"/ # · #개 이상이면 통과": ["/ # · # or more to pass", "/ # · # atau lebih untuk lulus"],
+"이제 테스트": ["Now the test", "Sekarang tes"],
+"너무 빨라": ["Too early", "Terlalu cepat"],
+"너무 늦어": ["Too late", "Terlambat"],
+"다른 버튼": ["Wrong button", "Tombol salah"],
+"퍼펙트": ["Perfect", "Sempurna"],
+"굿 · 빠름": ["Good · early", "Bagus · cepat"],
+"굿 · 늦음": ["Good · late", "Bagus · lambat"],
+"연타 찬스!": ["Rush chance!", "Kesempatan beruntun!"],
+"# HIT 피니시!": ["# HIT finish!", "# HIT penutup!"],
+"# 콤보!": ["# combo!", "# kombo!"],
+"너무 빨리 뗐어!": ["Let go too soon!", "Terlalu cepat dilepas!"],
+"피버!!": ["Fever!!", "Fever!!"],
+"놓침": ["Miss", "Meleset"],
+"아얏!": ["Ouch!", "Aduh!"],
+"K.O… 졌다": ["K.O… you lost", "K.O… kalah"],
+"남은 체력": ["Opponent's health left", "Sisa tenaga lawan"],
+"· 최고 콤보": ["· best combo", "· kombo terbaik"],
+"노트를 놓치면 한 대 맞아요": ["Miss a note and you take a hit", "Kalau meleset, kamu kena pukul"],
+"· 맞은 횟수": ["· hits taken", "· kena pukul"],
+"· #번째": ["· win no. #", "· menang ke-#"],
+"챔피언!": ["Champion!", "Juara!"],
+"갈아입었다!": ["Changed!", "Sudah ganti!"],
+"챔피언 등극": ["The new champion", "Juara baru"],
+"다음 단계로": ["Next stage", "Tahap berikutnya"],
+"처음으로": ["Stage select", "Pilih tahap"],
+"벨트 차기": ["Put on the belt", "Pakai sabuk"],
+"갈아입기": ["Change", "Ganti baju"],
+"잠김": ["Locked", "Terkunci"],
+"획득": ["Earned", "Didapat"],
+"연습 · 테스트": ["Practice · test", "Latihan · tes"],
+"시작!": ["Go!", "Mulai!"],
+"파이트!": ["Fight!", "Fight!"],
+"꾹": ["hold", "tahan"],
+"불러오지 못했어요": ["Couldn't load", "Gagal memuat"],
+/* ---- churros ---- */
+"츄로 데 라소": ["Churro de lazo", "Churro de lazo"],
+"가늘고 바삭": ["Thin and crisp", "Tipis dan renyah"],
+"담백한 맛": ["Plain taste", "Rasa ringan"],
+"찍어 먹기 좋음": ["Good for dipping", "Enak dicocol"],
+"가늘고 골이 져서 겉이 과자처럼 바삭해요. 속살은 거의 없고 담백해서 소스에 찍어 먹기 좋아요.": ["Thin and ridged, so the outside is crisp like a biscuit. Hardly any crumb and a plain taste, good for dipping.", "Tipis dan beralur, jadi luarnya renyah seperti biskuit. Hampir tanpa isi dan rasanya ringan, enak dicocol saus."],
+"포라": ["Porra", "Porra"],
+"굵고 폭신 쫄깃": ["Thick, soft, chewy", "Tebal, empuk, kenyal"],
+"빵처럼 고소": ["Toasty like bread", "Gurih seperti roti"],
+"하나로도 든든": ["One is filling", "Satu saja kenyang"],
+"굵고 속에 공기구멍이 많아 폭신하고 쫄깃해요. 튀긴 빵처럼 고소하고 하나만 먹어도 든든해요.": ["Thick with lots of air inside, so it is soft and chewy. Toasty like fried bread, and one is filling.", "Tebal dan berongga, jadi empuk dan kenyal. Gurih seperti roti goreng, satu saja sudah kenyang."],
+"츄로 레예노": ["Churro relleno", "Churro relleno"],
+"속을 꽉 채움": ["Filled to the ends", "Isinya penuh"],
+"달고 진한 맛": ["Sweet and rich", "Manis dan pekat"],
+"안 찍어도 충분": ["No dip needed", "Tanpa cocolan pun cukup"],
+"바삭한 츄로 속을 초콜릿이나 크림으로 꽉 채웠어요. 따로 안 찍어도 달고 진해요.": ["A crisp churro filled with chocolate or cream. Sweet and rich without a dip.", "Churro renyah berisi cokelat atau krim. Manis dan pekat tanpa cocolan."],
+"반 개": ["Half", "Setengah"],
+"한 개": ["One", "Satu"],
+"두 개": ["Two", "Dua"],
+"세 개": ["Three", "Tiga"],
+"초콜릿": ["Chocolate", "Cokelat"],
+"진한 스페인식 핫초코": ["Thick Spanish hot chocolate", "Cokelat panas Spanyol yang kental"],
+"라떼": ["Latte", "Latte"],
+"카페 콘 레체": ["Café con leche", "Café con leche"],
+"화이트 초콜릿": ["White chocolate", "Cokelat putih"],
+"화이트": ["White", "Putih"],
+"부드럽고 달콤": ["Smooth and sweet", "Lembut dan manis"],
+"설탕만": ["Sugar only", "Gula saja"],
+"소스 없이 그대로": ["As it is, no dip", "Apa adanya, tanpa saus"],
+"가게 문 여는 중…": ["Opening the shop…", "Toko sedang dibuka…"],
+"츄러스를 든 사진": ["Photo with the churros", "Foto sambil memegang churros"],
+"사진을 길게 눌러도 저장돼요": ["You can also press and hold the photo to save it", "Tekan lama fotonya juga bisa untuk menyimpan"],
+"저장": ["Save", "Simpan"],
+"점원": ["Clerk", "Pelayan"],
+"영수": ["Youngsu", "Youngsu"],
+"친구": ["Friend", "Teman"],
+"내 이름 바꾸기": ["Change my name", "Ganti namaku"],
+"어떤 츄러스로 드릴까요?": ["Which churro would you like?", "Mau churro yang mana?"],
+"받은 코드": ["Got a code", "Punya kode"],
+"츄러스 몇 개 드릴까요?": ["How many churros?", "Mau berapa churros?"],
+"필링은 뭘로 드릴까요?": ["Which filling?", "Mau isi apa?"],
+"디핑 소스는 뭘로 드릴까요?": ["Which dip?", "Mau saus cocol apa?"],
+"돌아가기": ["Back", "Kembali"],
+"코드를 다시 확인해 주세요": ["Please check the code again", "Coba periksa lagi kodenya"],
+"받은 코드를 알려주세요": ["Tell me the code you got", "Beri tahu kode yang kamu terima"],
+"예: porra-white-1": ["e.g. porra-white-1", "mis. porra-white-1"],
+"확인": ["OK", "OK"],
+"이름을 알려주세요": ["Tell me your name", "Siapa namamu"],
+"내 이름": ["My name", "Namaku"],
+"코드": ["Code", "Kode"],
+"츄러스 궁합 볼래?": ["Check our churro match?", "Cek kecocokan churros kita?"],
+"보냈어요": ["Sent", "Terkirim"],
+"복사했어요. 친구에게 붙여넣어 보내세요": ["Copied. Paste it to a friend", "Disalin. Tempel dan kirim ke teman"],
+"아래 글을 복사해 보내세요": ["Copy the text below and send it", "Salin teks di bawah dan kirim"],
+"입맛도 양도 똑같네. 주문은 한 번에 끝나겠다.": ["Same taste, same amount. One order will do.", "Selera dan porsinya sama. Pesannya cukup sekali."],
+"입맛은 같은데 양이 좀 차이 나네. 내 거 뺏어 먹는 건 아니겠지?": ["Same taste, different amounts. You won't eat mine, will you?", "Seleranya sama, porsinya beda. Jangan ambil punyaku, ya?"],
+"입맛은 같은데 양이 좀 차이 나네. 남으면 내가 먹을게.": ["Same taste, different amounts. I'll eat what's left.", "Seleranya sama, porsinya beda. Kalau sisa, aku yang makan."],
+"츄러스랑 양은 같은데 찍어 먹는 게 다르네. 소스는 각자 시키자.": ["Same churro and amount, different dips. Let's each order our own.", "Churros dan porsinya sama, sausnya beda. Sausnya pesan sendiri-sendiri."],
+"츄러스만 다르고 나머지는 같네. 한 입씩 바꿔 먹자.": ["Only the churro differs. Let's trade a bite.", "Cuma churrosnya yang beda. Tukar segigit, yuk."],
+"고른 츄러스만 같네. 그래도 제일 중요한 게 같다.": ["Only the churro matches. Still, that's the main thing.", "Cuma churrosnya yang sama. Tapi itu yang paling penting."],
+"소스 취향만 같네. 컵은 하나만 시켜도 되겠다.": ["Only the dip matches. One cup will do.", "Cuma sausnya yang sama. Cukup pesan satu cangkir."],
+"먹는 양만 같네. 서로 뺏어 먹을 일은 없겠다.": ["Only the amount matches. No stealing from each other.", "Cuma porsinya yang sama. Tidak perlu rebutan."],
+"하나도 안 겹치네. 대신 서로 다른 거 맛볼 수 있겠다.": ["Nothing in common. At least we can taste each other's.", "Tidak ada yang sama. Tapi kita bisa saling mencicipi."],
+"#점": ["# pts", "# poin"],
+"점": ["pts", "poin"],
+"츄러스 궁합": ["Churro match", "Kecocokan churros"],
+"츄러스 들고 바르셀로나 구경하기": ["Walk around Barcelona with the churros", "Jalan-jalan di Barcelona sambil bawa churros"],
+"다시": ["Again", "Lagi"],
+"사진": ["Photo", "Foto"],
+"친구에게 보내기": ["Send", "Kirim"],
+};
+/* pieces put together at run time: [pattern, english, indonesian], with t() for the parts that are themselves in the table */
+const RULES = [
+  [/^(.+) 획득!$/, (m, t) => t(m[1]) + " earned!", (m, t) => "Dapat " + t(m[1]).toLowerCase() + "!"],
+  [/^다음 상대 · (.+)$/, (m, t) => "Next opponent · " + t(m[1]), (m, t) => "Lawan berikutnya · " + t(m[1])],
+  [/^(.+)에서 기다리고 있어요$/, (m) => "Waiting at " + m[1], (m) => "Menunggu di " + m[1]],
+  [/^보상 · (.+)$/, (m, t) => "Prize · " + t(m[1]), (m, t) => "Hadiah · " + t(m[1])],
+  [/^(.+) 통과 · 테스트$/, (m) => m[1] + " passed · test", (m) => m[1] + " lulus · tes"],
+  [/^(.+) 클리어 · 최고 콤보$/, (m) => m[1] + " cleared · best combo", (m) => m[1] + " selesai · kombo terbaik"],
+  [/^바르셀로나 · (.+)$/, (m, t) => "Barcelona · " + t(m[1]), (m, t) => "Barcelona · " + t(m[1])],
+  [/^(.+)님이 보냈어요\. 어떤 츄러스로 드릴까요\?$/, (m, t) => t(m[1]) + " sent this. Which churro would you like?", (m, t) => "Dari " + t(m[1]) + ". Mau churro yang mana?"],
+  [/^(.+), 가본 곳( · 누르면 이동)?$/, (m, t) => t(m[1]) + ", visited" + (m[2] ? " · tap to go" : ""), (m, t) => t(m[1]) + ", sudah dikunjungi" + (m[2] ? " · ketuk untuk ke sana" : "")],
+  [/^(.+), 아직 안 가본 곳( · 누르면 이동)?$/, (m, t) => t(m[1]) + ", not visited yet" + (m[2] ? " · tap to go" : ""), (m, t) => t(m[1]) + ", belum dikunjungi" + (m[2] ? " · ketuk untuk ke sana" : "")],
+  [/^(.+) · 사진 준비 중$/, (m, t) => t(m[1]) + " · photo coming soon", (m, t) => t(m[1]) + " · foto segera hadir"],
+  [/^(.+) ♥ (.+) (\d+)점$/, (m, t, has) => (has(m[1]) ? t(m[1]) : m[1]) + " ♥ " + (has(m[2]) ? t(m[2]) : m[2]) + " " + m[3] + " pts", (m, t, has) => (has(m[1]) ? t(m[1]) : m[1]) + " ♥ " + (has(m[2]) ? t(m[2]) : m[2]) + " " + m[3] + " poin"],
+  [/^(.+) · (.+)$/, (m, t, has) => has(m[1]) && has(m[2]) ? t(m[1]) + " · " + t(m[2]) : null, (m, t, has) => has(m[1]) && has(m[2]) ? t(m[1]) + " · " + t(m[2]) : null],
+  [/^(.+) 팔레트 열기$/, (m, t) => "Open the " + t(m[1]).toLowerCase() + " palette", (m, t) => "Buka palet " + t(m[1]).toLowerCase()],
+  [/^(.+)!$/, (m, t, has) => has(m[1]) ? t(m[1]) + "!" : null, (m, t, has) => has(m[1]) ? t(m[1]) + "!" : null],
+];
+const CSSVARS = { "--t-now": ["지금 ", "Now ", "Kini "], "--t-custom": ["직접 고르기", "Custom", "Pilih sendiri"] };
+const KO = /[가-힣ㄱ-ㅎ]/, ATTRS = ["aria-label", "title", "placeholder", "alt"];
+const pick = () => { let s = null; try { s = localStorage.getItem("lang"); } catch (e) {} if (s === "en" || s === "ko" || s === "id") return s;
+  const l = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase(); return l.startsWith("ko") ? "ko" : l.startsWith("id") || l.startsWith("in") ? "id" : "en"; };
+let lang = pick();
+const miss = new Set();
+const lookup = (core, i) => { let e = D[core]; if (e) return e[i]; const nums = core.match(/\d+/g); if (nums) { e = D[core.replace(/\d+/g, "#")]; if (e) { let k = 0; return e[i].replace(/#/g, () => nums[k++] ?? ""); } } return null; };
+function tr(s) {
+  if (lang === "ko" || typeof s !== "string" || !KO.test(s)) return s;
+  const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2], i = lang === "en" ? 0 : 1;
+  let out = lookup(core, i);
+  if (out === null) for (const r of RULES) { const mm = core.match(r[0]); if (mm) { out = r[i + 1](mm, tr, (x) => lookup(x, i) !== null); if (out !== null && out !== undefined) break; out = null; } }
+  if (out === null) { miss.add(core); return s; }
+  return m[1] + out + m[3];
+}
+const seen = new WeakMap(), roots = new Set();      // node or element -> what the app wrote (Korean) and what we put in its place
+function text(n) {
+  const cur = n.data, rec = seen.get(n), ko = rec && cur === rec.out ? rec.ko : cur;
+  if (!KO.test(ko)) { if (rec) seen.delete(n); return; }
+  const out = tr(ko); seen.set(n, { ko, out }); if (out !== cur) n.data = out;
+}
+function attrs(el) {
+  let rec = seen.get(el);
+  for (const a of ATTRS) { if (!el.hasAttribute(a)) continue; const cur = el.getAttribute(a), r = rec && rec[a], ko = r && cur === r.out ? r.ko : cur;
+    if (!KO.test(ko)) { if (r) delete rec[a]; continue; }
+    const out = tr(ko); if (!rec) { rec = {}; seen.set(el, rec); } rec[a] = { ko, out }; if (out !== cur) el.setAttribute(a, out); }
+}
+const skip = (n) => { const p = n.nodeType === 1 ? n : n.parentElement; return !!p && (p.closest("[translate=no]") || /^(SCRIPT|STYLE)$/.test(p.tagName)); };
+function walk(root) {
+  if (root.nodeType === 3) { if (!skip(root)) text(root); return; }
+  if (root.nodeType !== 1 && root.nodeType !== 11 && root.nodeType !== 9) return;
+  if (root.nodeType === 1) { if (skip(root)) return; attrs(root); }
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let n;
+  while ((n = w.nextNode())) { if (n.nodeType === 3) { if (!skip(n)) text(n); } else if (!skip(n)) attrs(n); }
+}
+const mo = new MutationObserver((list) => { for (const m of list) {
+  if (m.type === "characterData") { if (!skip(m.target)) text(m.target); }
+  else if (m.type === "attributes") { if (!skip(m.target)) attrs(m.target); }
+  else m.addedNodes.forEach(walk); } });
+const watch = (root) => { roots.add(root); mo.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }); walk(root); };
+const shadow = Element.prototype.attachShadow;
+Element.prototype.attachShadow = function (o) { const r = shadow.call(this, o); try { watch(r); } catch (e) {} return r; };      // each module lives in a shadow root of its own
+let title0 = null;
+function apply() {
+  const de = document.documentElement; de.lang = lang; const i = lang === "ko" ? 0 : lang === "en" ? 1 : 2;
+  for (const k in CSSVARS) de.style.setProperty(k, JSON.stringify(CSSVARS[k][i]));
+  if (title0 === null) title0 = document.title; document.title = tr(title0);
+  roots.forEach(walk);
+}
+watch(document); apply();
+window.i18n = { get lang() { return lang; }, set(l) { if (l !== "en" && l !== "ko" && l !== "id") return; lang = l; try { localStorage.setItem("lang", l); } catch (e) {} apply(); }, tr, miss };
+})();
+
+/*I18N-END*/</script>
 <link rel="preload" href="bridge/malaga5c.jpg" as="image">
 <link rel="preload" href="hike.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="body.json" as="fetch" crossorigin="anonymous">
@@ -224,6 +645,10 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 #splashBub { position: absolute; left: 50%; bottom: 40%; transform: translate(-50%, 4px); opacity: 0; padding: 7px 10px 6px; background: #fdf1e1; color: #0a1024; font: 400 12px "Galmuri11", "Apple SD Gothic Neo", sans-serif; letter-spacing: .04em; white-space: nowrap; border-radius: 2px; transition: opacity .25s var(--ease), transform .35s var(--ease); }
 #splashBub::after { content: ""; position: absolute; left: 50%; top: 100%; width: 6px; height: 6px; margin-left: -3px; background: #fdf1e1; clip-path: polygon(0 0, 100% 0, 100% 34%, 67% 34%, 67% 67%, 34% 67%, 34% 100%, 0 100%); }
 #splashBub.on { opacity: 1; transform: translate(-50%, 0); }
+#langSw { position: absolute; z-index: 61; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); display: flex; }
+#langSw button { padding: 6px 8px 5px; border: 1px solid rgba(253,241,225,.55); margin-left: -1px; background: rgba(10,16,36,.5); color: #fdf1e1; font: 11px "Galmuri11", "Apple SD Gothic Neo", sans-serif; cursor: pointer; }
+#langSw button[aria-pressed=true] { background: #fdf1e1; color: #0a1024; }
+#app:not(.splashing) #langSw { display: none; }
 #splashTap { position: absolute; inset: 0; z-index: 60; background: none; border: 0; padding: 0; cursor: pointer; }
 #app.splashing > .top, #app.splashing > .actions, #app.splashing > #labels, #app.splashing > #hearts, #app.splashing > .mcsky { opacity: 0 !important; pointer-events: none !important; }
 #app.splashing #girlPre, #app.mosaic #girlPre { display: none; }
@@ -373,7 +798,7 @@ html, body { background: #1c1410 !important; }
 .dexC.off::after { content: "?"; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; display: grid; place-items: center; color: rgba(251,248,241,.55); font-size: 26px; }
 .dexC.off span { color: #74695d; }
 .dexC[aria-current] { outline: 2px solid #e3a535; outline-offset: -2px; }
-.dexC[aria-current] span::before { content: "지금 "; color: #b9791b; }
+.dexC[aria-current] span::before { content: var(--t-now, "지금 "); color: #b9791b; }
 .dexC:active { transform: scale(.97); }
 .atlasCard .atlasHelp { color: #74695d; margin-top: 12px; }
 .dexC:focus-visible { outline: 3px solid #e3a535; outline-offset: 1px; }
@@ -390,6 +815,7 @@ html, body { background: #1c1410 !important; }
   <div id="splash"><div id="splashBub">출발</div></div>
   <div id="splashTitle" lang="en"><h1>RANDOM<br>WALK</h1></div>
   <button id="splashTap" aria-label="Random Walk 시작하기"></button>
+  <div id="langSw" translate="no" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">English</button><button type="button" data-l="ko" lang="ko">한국어</button><button type="button" data-l="id" lang="id">Indonesia</button></div>
   <img id="girlPre" alt="" src="data:image/webp;base64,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">
   <div id="stage" aria-label="여행 지구 위 3D 도트 캐릭터. 캐릭터 머리를 누르면 하트를 남길 수 있어요."></div>
   <div class="hearts" id="hearts" aria-live="polite"></div>
@@ -442,7 +868,7 @@ html, body { background: #1c1410 !important; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-document.documentElement.lang = "ko";
+document.documentElement.lang = window.i18n ? window.i18n.lang : "ko";
 /* ---- small sounds and a tap of vibration: synthesised on the spot (no files), quiet, only after the first touch ---- */
 /* model files are fetched and unpacked off the main thread (so nothing stutters while they come in) and shared by the globe and the bridge */
 window.glbBuf = (() => { const cache = {}, wait = {}; let w = null, n = 0;
@@ -2054,7 +2480,7 @@ $("bubble").addEventListener("click", () => { if (!$("bubble").classList.contain
 $("bubble").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !$("bubble").classList.contains("choosing")) { e.preventDefault(); stepIn(); } });
 /* ---- the kebaya fitting at Borobudur: its own little scene (dress/dress.js), fetched the first time ---- */
 let dress = null, dressJs = null;
-function loadDress() { return dressJs || (dressJs = new Promise((res) => { const s = document.createElement("script"); s.src = "dress/dress.js?v=22"; s.onload = () => res(true); s.onerror = () => { dressJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadDress() { return dressJs || (dressJs = new Promise((res) => { const s = document.createElement("script"); s.src = "dress/dress.js?v=23"; s.onload = () => res(true); s.onerror = () => { dressJs = null; res(false); }; document.body.appendChild(s); })); }
 function openDress() {
   if (entering) return; entering = true; const host = $("dressHost");
   $("dim").classList.add("on");
@@ -2073,14 +2499,14 @@ function closeDress(wear) {
 
 /* ---- the muay thai bout at Phuket: its own little game (fight/fight.js), fetched the first time ---- */
 let fight = null, fightJs = null;
-function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=30"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=31"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
 async function freshGirl(id = "box") {      // a copy of her in an outfit of her own, not shared with the globe
   try { id = girlOf(id); const cfg = GIRL_OUTFITS[id]; if (!cfg.file) return null; const buf = await glbBuf(cfg.file); if (!buf) return null; const g = await parseGlb(buf.slice(0));
     if (g && id !== "beach" && id !== "kebaya" && id !== "run") await swapBody(g); if (g && id === "kebaya") await upHair(g); return g; } catch (e) { return null; }
 }
 /* ---- the churros shop in Barcelona (churro/churro.js) ---- */
 let churro = null, churroJs = null;
-function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=28"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=29"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
 function openChurro() {
   if (entering) return; entering = true; const host = $("churroHost"), outfit = outfitAt(here);
   $("dim").classList.add("on");
@@ -2335,6 +2761,9 @@ syncCard(); markActive(); restoreTraces(); setSky(here.id, true);
 requestAnimationFrame(tick);
 /* the globe shows at once; she drops in the moment her model is in, then the bridge is built quietly in the background */
 let girlIn = false;
+{ /* the language: English unless the phone says Korean or Indonesian; a tap here changes it and is remembered */
+  const sw = $("langSw"), mark = () => sw.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === window.i18n.lang)));
+  sw.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; e.stopPropagation(); window.i18n.set(b.dataset.l); mark(); sfx("tap"); }); mark(); }
 { /* her bubble comes in a moment after the picture */
   setTimeout(() => { const t = $("splashBub"); if (t) t.classList.add("on"); }, reduceMotion ? 0 : 700); }
 { /* her bubble sits just above her head; the picture is "center bottom / cover", so its place follows the picture's scale */
@@ -2347,7 +2776,7 @@ let girlIn = false;
 $("splashTap").addEventListener("click", () => { $("splashTap").remove(); sfx("select");
   if (/[?#&]churro=/.test(location.search + location.hash)) setTimeout(() => { tapTrip("barcelona"); const iv = setInterval(() => { if (here.id === "barcelona" && !move) { clearInterval(iv); openChurro(); } }, 300); }, 1300);      // a friend's churro link: straight to the churrería
   const a = $("splash"), t = $("splashTitle"), app = $("app"), fast = reduceMotion;
-  const swap = () => { if (a) a.remove(); if (t) t.remove(); app.classList.remove("splashing"); splashing = false; };
+  const swap = () => { if (a) a.remove(); if (t) t.remove(); { const sw = $("langSw"); if (sw) sw.remove(); } app.classList.remove("splashing"); splashing = false; };
   if (fast) { swap(); return; }
   const k = document.createElement("div"); k.style.cssText = "position:absolute;inset:0;z-index:70;background:#000;opacity:0;transition:opacity .28s var(--ease)";
   app.appendChild(k); requestAnimationFrame(() => requestAnimationFrame(() => { k.style.opacity = "1"; }));

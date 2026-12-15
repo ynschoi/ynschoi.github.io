@@ -320,7 +320,7 @@ function step(q, opts, cls, extra) {
   panel.innerHTML = `<div class="q"><i>점원</i><span>${q}</span></div><div class="order" id="ord">${orderLine()}</div><div class="opts pics ${cls || ""}"></div>`;
   const box = panel.querySelector(".opts");
   for (const o of opts) { const b = document.createElement("button"); b.type = "button"; if (o.wide) b.className = "wide";
-    b.innerHTML = `<img alt="" draggable="false" src="${PIC(o.pic)}">` + (o.es ? `<div class="tx"><b>${o.es}</b><span>${o.name}</span>${o.tags.map(t => `<small>${t}</small>`).join("")}</div>` : `<span>${o.name}</span>`);
+    b.innerHTML = `<img alt="" draggable="false" src="${PIC(o.pic)}">` + (o.es ? `<div class="tx"><b>${o.es}</b>${tr(o.name) === o.es ? "" : `<span>${o.name}</span>`}${o.tags.map(t => `<small>${t}</small>`).join("")}</div>` : `<span>${o.name}</span>`);
     b.addEventListener("click", () => { sfx("select"); o.go(); }); box.append(b); }
   if (extra) extra(box);
 }
@@ -413,9 +413,10 @@ function askName() {
   field("이름을 알려주세요", `<input id="nameIn" type="text" maxlength="12" autocomplete="off" placeholder="내 이름" value="${esc(myName.get())}">`, () => served(true),
     () => { sfx("select"); myName.set($("nameIn").value.trim().replace(/-/g, " ")); served(true); }, "확인");
 }
+const tr = (s) => window.i18n ? window.i18n.tr(s) : s;      // text that never reaches the page (the share message, the words painted on the photo)
 async function send() {
   const name = myName.get(), code = codeOf(order, name), base = /^https?:$/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.hostname) ? location.origin + location.pathname : "";
-  const url = base ? base + "?churro=" + encodeURIComponent(code) : "", text = (name ? name + ": " : "") + "츄러스 궁합 볼래?" + (url ? "" : `\n코드: ${code}`), all = url ? text + "\n" + url : text;
+  const url = base ? base + "?churro=" + encodeURIComponent(code) : "", text = (name ? name + ": " : "") + tr("츄러스 궁합 볼래?") + (url ? "" : `\n${tr("코드")}: ${code}`), all = url ? text + "\n" + url : text;
   let how = ""; try { if (navigator.share) { await navigator.share(url ? { text, url } : { text }); how = "보냈어요"; } } catch (e) { how = ""; }
   if (!how) { try { await navigator.clipboard.writeText(all); how = "복사했어요. 친구에게 붙여넣어 보내세요"; } catch (e) { how = "아래 글을 복사해 보내세요"; } }
   field(how, `<textarea id="sendTxt" readonly rows="3">${esc(all)}</textarea>`, () => served(true));
@@ -463,8 +464,8 @@ async function photo() {
   const r2 = Math.max(W / src.width, ph / src.height); x.drawImage(src, P + (W - src.width * r2) / 2, P + (ph - src.height * r2) / 2, src.width * r2, src.height * r2);
   x.restore();
   x.fillStyle = "#2b241e"; x.font = '30px "Galmuri11", sans-serif'; x.textAlign = "center";
-  x.fillText(`바르셀로나 · ${order.kind.name}`, c.width / 2, ph + P + 52);
-  x.fillStyle = "#c8343a"; x.font = '24px "Galmuri11", sans-serif'; x.fillText(order.cap || "", c.width / 2, ph + P + 92);
+  x.fillText(tr(`바르셀로나 · ${order.kind.name}`), c.width / 2, ph + P + 52);
+  x.fillStyle = "#c8343a"; x.font = '24px "Galmuri11", sans-serif'; x.fillText(tr(order.cap || ""), c.width / 2, ph + P + 92);
   photoURL = c.toDataURL("image/jpeg", .9); $("photoImg").src = photoURL;
   setTimeout(() => { $("photo").hidden = false; sfx("find"); }, reduceMotion ? 0 : 260);
 }
