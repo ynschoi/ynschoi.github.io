@@ -28,8 +28,10 @@ reference-photo review and iPhone Safari/PWA checks are complete.
   `inferenceMs` includes the worker's load and session creation on cold runs.
 - Open `/heart/filter-compare.html` from the branch preview. Select the original
   and optional target. Compare the combined result, existing filter, learned skin
-  only and color only. Set the two strengths and turn on 1:1 view to inspect
-  the native pixels. The files stay in browser memory and the page is unlinked
+  only and color only. Set each photo's rotation independently before running
+  the comparison if either appears sideways or upside down. Set the two strengths
+  and turn on 1:1 view to inspect the native pixels. The files stay in browser memory
+  and the page is unlinked
   from the camera UI.
 
 ## Model sources and reproduction
