@@ -10,7 +10,7 @@
     ["color", "폴라로이드 색감"]
   ];
 
-  for (const id of ["skin", "color"]) {
+  for (const id of ["skin", "color", "vignette", "soft"]) {
     byId(id).oninput = () => { byId(id + "-value").textContent = byId(id).value + "%"; };
   }
   byId("native").onchange = () => results.classList.toggle("native", byId("native").checked);
@@ -71,7 +71,15 @@
     const original = byId("original").files[0];
     const target = byId("target").files[0];
     if (!original) return;
-    const options = {skinStrength: Number(byId("skin").value) / 100, film: {look: Number(byId("color").value) / 100}};
+    const options = {
+      readyTimeoutMs: 15000, skinTimeoutMs: 30000,
+      skinStrength: Number(byId("skin").value) / 100,
+      film: {
+        look: Number(byId("color").value) / 100,
+        vignette: Number(byId("vignette").value) / 100,
+        soft: Number(byId("soft").value) / 100
+      }
+    };
     const controls = Array.from(form.elements).filter(element => element.matches("input, select, button"));
     controls.forEach(control => { control.disabled = true; });
     results.querySelectorAll("canvas").forEach(canvas => { canvas.width = canvas.height = 0; });
@@ -84,7 +92,9 @@
       for (const [variant, name] of variants) {
         status.textContent = name + " 처리 중…";
         await new Promise(resolve => setTimeout(resolve, 0));
-        const result = await window.HeartEnhancement.enhance(source, {...options, variant, readyTimeoutMs: 15000, skinTimeoutMs: 30000});
+        const result = await window.HeartEnhancement.enhance(source, {
+          ...options, variant, film: variant === "legacy" ? undefined : options.film
+        });
         const diagnostics = [
           result.mode, variant === "color" ? null : `얼굴 ${result.faces}개`, `${result.elapsedMs}ms`,
           result.learnedRetouch ? `실제 WASM 추론 ${result.retouchedFaces}개 / 로드·추론 ${result.inferenceMs}ms` : "AI 추론 결과 없음",
