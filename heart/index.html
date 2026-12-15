@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<script>window.__segDelay=3000</script><script defer src="filter.js"></script>
+<script>window.__segDelay=3000</script><script defer src="filter.js"></script><script defer src="enhancement.js"></script>
 <title>Draw Me a Heart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400&family=Special+Elite&display=swap" rel="stylesheet">
@@ -264,7 +264,26 @@ function shoot(){if(!camOn||!cam.videoWidth)return false;const slot=cam.parentNo
  shot.width=W;shot.height=H;const x=shot.getContext('2d',{willReadFrequently:true});x.save();if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
  x.drawImage(cam,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();
  setRot(false);setState('shot');window.__lock&&window.__lock();stampNow();commit();keepHeart();
- setTimeout(()=>{try{window.__film&&window.__film(shot,{soft:0,look:.45,vignette:.4,smooth:.7});}catch(e){}slot.classList.add('dev');try{shot.toBlob(b=>{if(R&&b){R.photo=b;commit();}},'image/jpeg',.92);}catch(e){}outside();},30);return true;}
+ const record=R;let source=null;
+ try{source=window.HeartEnhancement?.captureCrop(cam,W/H,facing==='user');}catch(e){}
+ setTimeout(async()=>{
+   let result=null,blob=null;
+   try{
+     if(source&&window.HeartEnhancement){
+       result=await window.HeartEnhancement.enhance(source);
+       blob=await window.HeartEnhancement.encode(result.canvas);
+       if(R===record){shot.getContext('2d').drawImage(result.canvas,0,0,W,H);window.__heartEnhancementStatus={mode:result.mode,faces:result.faces,faceModelReady:result.faceModelReady,learnedRetouch:result.learnedRetouch,elapsedMs:result.elapsedMs,width:result.width,height:result.height,error:result.error};}
+     }else if(R===record){
+       window.__film&&window.__film(shot,{soft:0,look:.45,vignette:.4,smooth:.7});
+       blob=await new Promise(resolve=>shot.toBlob(resolve,'image/jpeg',.92));
+     }
+   }catch(e){console.warn('Heart enhancement failed',e);}
+   if(R!==record||st!=='shot')return;
+   slot.classList.add('dev');
+   if(blob){R.photo=blob;commit();}
+   else{try{shot.toBlob(b=>{if(R===record&&b){R.photo=b;commit();}},'image/jpeg',.92);}catch(e){}}
+   outside();
+ },30);return true;}
 // after US the outside camera opens and plays behind the card, ready for HERE
 async function outside(){facing='environment';busy=true;try{await openCam();const v=$('bgv');v.srcObject=cam.srcObject;await v.play().catch(()=>{});if(st==='shot')v.classList.add('on');}catch(e){}busy=false;}
 // HERE: the place, taken with the outside camera, laid behind the card
