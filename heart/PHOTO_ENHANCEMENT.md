@@ -28,10 +28,9 @@ reference-photo review and iPhone Safari/PWA checks are complete.
   `inferenceMs` includes the worker's load and session creation on cold runs.
 - Open `/heart/filter-compare.html` from the branch preview. Select the original
   and optional target. Compare the combined result, existing filter, learned skin
-  only and color only. Set each photo's rotation independently before running
-  the comparison if either appears sideways or upside down. Adjust skin strength,
-  color, vignette and soft focus independently. The legacy panel keeps its default
-  settings as a baseline. Turn on 1:1 view to inspect the native pixels. The files stay in browser memory
+  only and color only. Adjust skin strength, color, vignette and soft focus
+  independently. The legacy panel keeps its default settings as a baseline.
+  Turn on 1:1 view to inspect the native pixels. The files stay in browser memory
   and the page is unlinked
   from the camera UI.
 
@@ -75,8 +74,8 @@ assets needs a connection for the first successful inference.
 
 ## Validation
 
-The original and target can be seen in the chat. Rotate the original 180° and
-leave the target upright. By visual inspection, the target has softer under-eye
+The original and target can be seen in the chat. By visual inspection, the
+target has softer under-eye
 shadows, more even skin, cooler neutral tones, darker corners and softer fine
 detail across the scene. Those observations guide the comparison controls. The
 image files are unavailable in the workspace, so numerical comparisons and WASM

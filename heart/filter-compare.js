@@ -15,27 +15,17 @@
   }
   byId("native").onchange = () => results.classList.toggle("native", byId("native").checked);
 
-  async function readPhoto(file, degrees) {
+  async function readPhoto(file) {
     const url = URL.createObjectURL(file);
     try {
       const image = new Image();
       image.src = url;
       await image.decode();
       const canvas = document.createElement("canvas");
-      const width = image.naturalWidth;
-      const height = image.naturalHeight;
-      const swapAxes = degrees % 180 !== 0;
-      canvas.width = swapAxes ? height : width;
-      canvas.height = swapAxes ? width : height;
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
       const ctx = canvas.getContext("2d", {willReadFrequently: true});
-      if (degrees === 0) {
-        ctx.drawImage(image, 0, 0);
-      } else {
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        ctx.rotate(degrees * Math.PI / 180);
-        ctx.drawImage(image, -width / 2, -height / 2);
-        ctx.resetTransform();
-      }
+      ctx.drawImage(image, 0, 0);
       // Some browsers return an unusable context for oversized decoded images.
       ctx.getImageData(0, 0, 1, 1);
       return canvas;
@@ -80,15 +70,15 @@
         soft: Number(byId("soft").value) / 100
       }
     };
-    const controls = Array.from(form.elements).filter(element => element.matches("input, select, button"));
+    const controls = Array.from(form.elements).filter(element => element.matches("input, button"));
     controls.forEach(control => { control.disabled = true; });
     results.querySelectorAll("canvas").forEach(canvas => { canvas.width = canvas.height = 0; });
     results.replaceChildren();
     status.textContent = "사진을 여는 중…";
     try {
-      const source = await readPhoto(original, Number(byId("original-rotation").value));
+      const source = await readPhoto(original);
       addPhoto("원본", source, "original");
-      if (target) addPhoto("목표", await readPhoto(target, Number(byId("target-rotation").value)), "target");
+      if (target) addPhoto("목표", await readPhoto(target), "target");
       for (const [variant, name] of variants) {
         status.textContent = name + " 처리 중…";
         await new Promise(resolve => setTimeout(resolve, 0));

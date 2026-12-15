@@ -13,8 +13,7 @@
   h1 { margin: 0 0 8px; font-size: 1.65rem; }
   p { margin: 8px 0 16px; }
   form { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: end; }
-  label, input, select { display: block; max-width: 100%; }
-  select { margin-top: 4px; font: inherit; }
+  label, input { display: block; max-width: 100%; }
   input { margin-top: 4px; accent-color: #eebaa4; }
   button { color: #201914; background: #eebaa4; border: 0; padding: 8px 16px; border-radius: 4px; font: inherit; }
   button:disabled { opacity: .6; }
@@ -35,24 +34,8 @@
 <h1>Heart 필터 비교</h1>
 <p>원본과 목표 사진을 선택하세요. 이미지는 이 브라우저에서 처리됩니다.</p>
 <form id="compare">
-  <div>
-    <label>원본 사진 <input id="original" type="file" accept="image/*" required></label>
-    <label>원본 회전
-      <select id="original-rotation">
-        <option value="0">0°</option><option value="90">90°</option>
-        <option value="180">180°</option><option value="270">270°</option>
-      </select>
-    </label>
-  </div>
-  <div>
-    <label>목표 사진 (선택) <input id="target" type="file" accept="image/*"></label>
-    <label>목표 회전
-      <select id="target-rotation">
-        <option value="0">0°</option><option value="90">90°</option>
-        <option value="180">180°</option><option value="270">270°</option>
-      </select>
-    </label>
-  </div>
+  <label>원본 사진 <input id="original" type="file" accept="image/*" required></label>
+  <label>목표 사진 (선택) <input id="target" type="file" accept="image/*"></label>
   <label>AI 피부 보정 <output id="skin-value" for="skin">65%</output>
     <input id="skin" type="range" min="0" max="100" value="65">
   </label>
