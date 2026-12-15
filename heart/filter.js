@@ -5,7 +5,12 @@ const P={"base":2.0,"det":0.7,"gain":0.6,"V":[[1.0,1.0,1.0],[1.0016,1.0,0.9987],
 let LUT=null;const lutOf=()=>{if(!LUT){const s=atob(B64);LUT=new Float32Array(s.length);for(let i=0;i<s.length;i++)LUT[i]=s.charCodeAt(i)/255;}return LUT;};
 // face landmarks (loaded in the background; without them only the colour look is applied)
 let FACE=null;const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-window.__segReady=new Promise(res=>setTimeout(async()=>{try{const V=await import(MP+'/vision_bundle.mjs'),fs=await V.FilesetResolver.forVisionTasks(MP+'/wasm');
+let vision;
+function loadVision(){
+ if(!vision)vision=import(MP+'/vision_bundle.mjs').then(async V=>[V,await V.FilesetResolver.forVisionTasks(MP+'/wasm')]).catch(error=>{vision=null;throw error;});
+ return vision;
+}
+window.__segReady=new Promise(res=>setTimeout(async()=>{try{const [V,fs]=await loadVision();
  FACE=await V.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'face.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:8,minFaceDetectionConfidence:0.3});}catch(e){FACE=null;}res(!!FACE);},window.__segDelay===undefined?1200:window.__segDelay));
 const OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109],
  LEYE=[263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466],REYE=[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],
@@ -27,6 +32,16 @@ function hull(p){p=p.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const c=(o,a,b)=>
  for(const q of p){while(lo.length>1&&c(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>1&&c(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
  return lo.slice(0,-1).concat(up.slice(0,-1));}
+function detect(cv){
+ if(!FACE)return [];
+ const w=cv.width,h=cv.height;
+ return (FACE.detect(cv).faceLandmarks||[]).map(face=>face.map(p=>[p.x*w,p.y*h]));
+}
+window.HeartFace=Object.freeze({
+ detect,loadVision,oval:Object.freeze(OVAL),
+ exclusions:Object.freeze([LEYE,REYE,LBROW,RBROW,LIPS,NOST].map(indices=>Object.freeze(indices))),
+ hull
+});
 const SL=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;SL[i]=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}
 const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4),gam=c=>c<=.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-.055;
 const fL=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,iL=f=>{const t=f*f*f;return t>.008856?t:(f-16/116)/7.787;};
@@ -99,9 +114,9 @@ window.__upside=function(cv){if(!FACE)return null;
  const up=c=>{let f=[];try{f=FACE.detect(c).faceLandmarks||[];}catch(e){}return f.filter(x=>{const ex=(x[33].x+x[263].x)/2,ey=(x[33].y+x[263].y)/2,dx=x[13].x-ex,dy=x[13].y-ey,w=Math.hypot(x[263].x-x[33].x,x[263].y-x[33].y);return dy>Math.abs(dx)*1.2&&dy>w*.5;}).length;};
  const r=document.createElement('canvas');r.width=cv.width;r.height=cv.height;const g=r.getContext('2d');g.translate(r.width,r.height);g.rotate(Math.PI);g.drawImage(cv,0,0);
  const a=up(cv),b=up(r);return a===b?null:b>a;};
-window.__film=function(cv,opt){opt=opt||{};const wr=opt.wrinkle===undefined?0.7:opt.wrinkle,lk=opt.look===undefined?1:opt.look,vg=opt.vignette===undefined?1:opt.vignette,sf=opt.soft===undefined?1:opt.soft,sm=opt.smooth||0;
+window.__film=function(cv,opt,knownFaces){opt=opt||{};const wr=opt.wrinkle===undefined?0.7:opt.wrinkle,lk=opt.look===undefined?1:opt.look,vg=opt.vignette===undefined?1:opt.vignette,sf=opt.soft===undefined?1:opt.soft,sm=opt.smooth||0;
  const w=cv.width,h=cv.height,n=w*h,cx=cv.getContext('2d',{willReadFrequently:true});
- let faces=[];if(FACE&&(wr>0||sm>0)){try{const r=FACE.detect(cv);faces=(r.faceLandmarks||[]).map(f=>f.map(p=>[p.x*w,p.y*h]));}catch(e){faces=[];}}
+ let faces=[];if(wr>0||sm>0){try{faces=knownFaces??detect(cv);}catch(e){faces=[];}}
  const img=cx.getImageData(0,0,w,h),d=img.data,C=[new Float32Array(n),new Float32Array(n),new Float32Array(n)];
  for(let i=0;i<n;i++){C[0][i]=d[i*4]/255;C[1][i]=d[i*4+1]/255;C[2][i]=d[i*4+2]/255;}
  if(faces.length){try{soften(C,w,h,faces,wr,sm);}catch(e){}}
