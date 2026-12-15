@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart 필터 비교</title>
+<script defer src="filter.js"></script>
+<script defer src="enhancement.js"></script>
+<script defer src="filter-compare.js"></script>
+<style>
+  :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { margin: 0 auto; padding: 24px; max-width: 1360px; background: #191919; color: #f5f2ee; }
+  h1 { margin: 0 0 8px; font-size: 1.65rem; }
+  p { margin: 8px 0 16px; }
+  form { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: end; }
+  label, input { display: block; max-width: 100%; }
+  input { margin-top: 4px; accent-color: #eebaa4; }
+  button { color: #201914; background: #eebaa4; border: 0; padding: 8px 16px; border-radius: 4px; font: inherit; }
+  button:disabled { opacity: .6; }
+  #results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+  figure { margin: 0; padding: 12px; background: #272725; min-width: 0; }
+  figure div { overflow: auto; }
+  canvas { display: block; max-width: 100%; height: auto; }
+  .native { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)) !important; }
+  .native canvas { max-width: none; }
+  figcaption { margin-top: 8px; overflow-wrap: anywhere; }
+  small { display: block; color: #dfd8d3; }
+  .toggle { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+  .toggle input { margin: 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Heart 필터 비교</h1>
+<p>원본과 목표 사진을 선택하세요. 이미지는 이 브라우저에서 처리됩니다.</p>
+<form id="compare">
+  <label>원본 사진 <input id="original" type="file" accept="image/*" required></label>
+  <label>목표 사진 (선택) <input id="target" type="file" accept="image/*"></label>
+  <label>AI 피부 보정 <output id="skin-value" for="skin">65%</output>
+    <input id="skin" type="range" min="0" max="100" value="65">
+  </label>
+  <label>폴라로이드 색감 <output id="color-value" for="color">45%</output>
+    <input id="color" type="range" min="0" max="100" value="45">
+  </label>
+  <button type="submit">비교 실행</button>
+</form>
+<label class="toggle"><input id="native" type="checkbox"> 원본 픽셀 크기로 보기</label>
+<p id="status" role="status"></p>
+<section id="results" aria-label="필터 비교 결과"></section>
+</main>
+</body>
+</html>

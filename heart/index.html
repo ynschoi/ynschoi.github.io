@@ -272,12 +272,16 @@ function shoot(){if(!camOn||!cam.videoWidth)return false;const slot=cam.parentNo
      if(source&&window.HeartEnhancement){
        result=await window.HeartEnhancement.enhance(source);
        blob=await window.HeartEnhancement.encode(result.canvas);
-       if(R===record){shot.getContext('2d').drawImage(result.canvas,0,0,W,H);window.__heartEnhancementStatus={mode:result.mode,faces:result.faces,faceModelReady:result.faceModelReady,learnedRetouch:result.learnedRetouch,elapsedMs:result.elapsedMs,width:result.width,height:result.height,error:result.error};}
+       if(R===record){shot.getContext('2d').drawImage(result.canvas,0,0,W,H);const {canvas,...status}=result;window.__heartEnhancementStatus=status;}
      }else if(R===record){
        window.__film&&window.__film(shot,{soft:0,look:.45,vignette:.4,smooth:.7});
        blob=await new Promise(resolve=>shot.toBlob(resolve,'image/jpeg',.92));
      }
    }catch(e){console.warn('Heart enhancement failed',e);}
+   finally{
+     if(result?.canvas&&result.canvas!==source)result.canvas.width=result.canvas.height=0;
+     if(source)source.width=source.height=0;
+   }
    enhancing=false;
    if(R!==record||st!=='shot')return;
    slot.classList.add('dev');

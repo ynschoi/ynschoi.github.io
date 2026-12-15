@@ -51,24 +51,76 @@
     }
     return output;
   }
+  function applyFilm(source,aw,ah,film,faces) {
+    const before=canvas(aw,ah),after=canvas(aw,ah);
+    ctx(before).drawImage(source,0,0,aw,ah);ctx(after).drawImage(before,0,0);
+    let result;
+    try {
+      window.__film(after,film,faces);
+      result=aw===source.width&&ah===source.height?after:transfer(source,before,after);
+      return result;
+    } finally {
+      before.width=before.height=0;
+      if(result!==after)after.width=after.height=0;
+    }
+  }
+
   async function enhance(source,options={}) {
     const start=performance.now(),w=source.width,h=source.height;
     if(!w||!h)throw Error("Empty photo");
-    const timeout=options.readyTimeoutMs??3500,ready=await waitReady(timeout);
+    const variant=options.variant??"combined";
     const max=Math.max(1,Math.min(1600,options.analysisMax??1100));
     const scale=Math.min(1,max/Math.max(w,h)),aw=Math.max(1,Math.round(w*scale)),ah=Math.max(1,Math.round(h*scale));
-    const before=canvas(aw,ah),after=canvas(aw,ah);
-    ctx(before).drawImage(source,0,0,aw,ah);ctx(after).drawImage(before,0,0);
-    let result=source,faces=0,mode="original",error=null;
+    const film={...defaults,...options.film},color={...film,wrinkle:0,smooth:0};
+    let result=source,ready=false,faces=[],mode="original",retouchedFaces=0,inferenceMs=0,error=null,fallbackReason=null;
     try {
-      if(typeof window.__film!=="function")throw Error("Legacy film unavailable");
-      window.__filmFaces=0;
-      window.__film(after,{...defaults,...options.film,...(!ready?{wrinkle:0,smooth:0}:{})});
-      faces=Number(window.__filmFaces)||0;
-      result=(aw===w&&ah===h)?after:transfer(source,before,after);
-      mode=faces?"landmark-retouch":"color-only";
-    } catch(e){error=String(e);result=source;mode="original";}
-    return {canvas:result,width:w,height:h,faceModelReady:ready,faces,mode,learnedRetouch:false,error,elapsedMs:Math.round(performance.now()-start)};
+      if(variant!=="color"){
+        ready=await waitReady(options.readyTimeoutMs??3500);
+        if(ready){
+          const analysis=canvas(aw,ah);
+          try{
+            ctx(analysis).drawImage(source,0,0,aw,ah);
+            faces=window.HeartFace.detect(analysis);
+          }catch(e){error=String(e);}
+          finally{analysis.width=analysis.height=0;}
+        }
+      }
+      let learned,modelFailed=false;
+      if((variant==="combined"||variant==="learned")&&faces.length){
+        const strength=Math.min(1,Math.max(0,options.skinStrength??.65));
+        if(strength>0){
+          const timeoutMs=options.skinTimeoutMs??9000;
+          let timer;
+          try{
+            const nativeFaces=faces.map(face=>face.map(([x,y])=>[x*w/aw,y*h/ah]));
+            const startSkin=performance.now();
+            const {retouch}=await Promise.race([
+              import("./learned-retouch.mjs"),
+              new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Skin adapter load timed out")),timeoutMs);})
+            ]);
+            learned=await retouch(source,nativeFaces,{strength,timeoutMs:Math.max(1,timeoutMs-(performance.now()-startSkin))});
+            if(!learned.retouchedFaces)fallbackReason="No eligible face-skin region";
+          }catch(e){modelFailed=true;error=String(e);fallbackReason="Skin model unavailable";}
+          finally{clearTimeout(timer);}
+        }
+      }
+      if(variant==="learned"){
+        if(learned?.retouchedFaces){result=learned.canvas;mode="learned-only";}
+      }else if(learned?.retouchedFaces){
+        try{result=applyFilm(learned.canvas,aw,ah,color,[]);}
+        finally{learned.canvas.width=learned.canvas.height=0;}
+        mode="learned+color";
+      }else{
+        const legacy=faces.length&&(variant==="legacy"||(variant==="combined"&&modelFailed));
+        result=applyFilm(source,aw,ah,legacy?film:color,faces);
+        mode=legacy?"landmark-retouch":"color-only";
+      }
+      retouchedFaces=learned?.retouchedFaces??0;
+      inferenceMs=learned?.inferenceMs??0;
+      if(variant!=="color"&&!ready)fallbackReason="Face landmarks unavailable";
+    }catch(e){error=String(e);result=source;mode="original";}
+    return {canvas:result,width:w,height:h,faceModelReady:ready,faces:faces.length,mode,
+      learnedRetouch:retouchedFaces>0,retouchedFaces,inferenceMs,fallbackReason,error,elapsedMs:Math.round(performance.now()-start)};
   }
   function encode(c,quality=.98) {return new Promise((resolve,reject)=>{c.toBlob(b=>b?resolve(b):reject(Error("JPEG encoding failed")),"image/jpeg",quality);});}
   window.HeartEnhancement=Object.freeze({captureCrop,enhance,encode});
