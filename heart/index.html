@@ -48,7 +48,7 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
 .slot canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .slot canvas#shot{pointer-events:none;opacity:0}
 .slot .dim{position:absolute;inset:0;background:#1a1a1a url(bg_dark.jpg) center/cover;opacity:1;transition:opacity 1.6s ease;pointer-events:none}
-.slot.live .dim{opacity:.9}
+.slot.live .dim{opacity:.95}
 .slot.dev canvas#shot{opacity:1}
 .slot.dev .dim{opacity:0!important;transition:opacity 5s ease-in!important}
 .slot.dev video{opacity:0!important;transition:none!important}
@@ -148,7 +148,7 @@ function full(s,x){s.r=rng(s.seed);const p=s.p;if(p.length===1){seg(s,p[0],[p[0]
 function redraw(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);strokes.forEach(s=>full(s));}
 cv.addEventListener('pointerdown',e=>{if(locked)return;cv.setPointerCapture(e.pointerId);ctx.setTransform(DPR,0,0,DPR,0,0);cur={c:color,seed:(Math.random()*2e9|0)+1,p:[pt(e)]};cur.r=rng(cur.seed);});
 cv.addEventListener('pointermove',e=>{if(!cur)return;const q=pt(e),l=cur.p[cur.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.8)return;cur.p.push(q);seg(cur,l,q);ink+=Math.hypot(q[0]-l[0],q[1]-l[1]);shade();});
-let ink=0;function shade(){const d=cv.parentNode.querySelector('.dim');if(!d)return;if(!ink){d.style.opacity='';return;}d.style.opacity=(.9-.3*Math.min(1,ink/(2.75*W))).toFixed(3);}
+let ink=0;function shade(){const d=cv.parentNode.querySelector('.dim');if(!d)return;if(!ink){d.style.opacity='';return;}d.style.opacity=(.95-.35*Math.min(1,ink/(2.75*W))).toFixed(3);}
 const end=()=>{if(!cur)return;if(cur.p.length===1)seg(cur,cur.p[0],[cur.p[0][0]+.5,cur.p[0][1]+.5]);strokes.push(cur);cur=null;};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 // redraw a heart from its saved strokes (same seeds, so the same picture)
