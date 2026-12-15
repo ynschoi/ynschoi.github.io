@@ -253,7 +253,12 @@ function setRot(v){if(v===stage.classList.contains('rot'))return;stage.classList
 window.__rot=setRot;
 function onOri(e){if((st!=='ask'&&st!=='done')||e.beta==null)return;if(e.beta<-12)setRot(true);else if(e.beta>12)setRot(false);}
 function askOri(){try{const D=window.DeviceOrientationEvent;if(!D||oriOn)return;const add=()=>{if(!oriOn){oriOn=true;addEventListener('deviceorientation',onOri);}};
- if(typeof D.requestPermission==='function')D.requestPermission().then(r=>{r==='granted'&&add();}).catch(()=>{});else add();}catch(e){}}
+ if(typeof D.requestPermission==='function')faceOri();else add();}catch(e){}}
+// iPhone asks before it gives the tilt, so there the selfie camera decides instead: a face seen upside down means the top points at them
+let foT=0;function faceOri(){if(foT)return;let last=null,n=0;const c=document.createElement('canvas');
+ foT=setInterval(()=>{if(st!=='ask'&&st!=='done'){last=null;n=0;return;}if(!camOn||facing!=='user'||!cam.videoWidth||!window.__upside)return;
+  const s=240/Math.max(cam.videoWidth,cam.videoHeight);c.width=Math.round(cam.videoWidth*s);c.height=Math.round(cam.videoHeight*s);c.getContext('2d').drawImage(cam,0,0,c.width,c.height);
+  const u=window.__upside(c);if(u===null){n=0;return;}if(u===last)n++;else{last=u;n=1;}if(n>=2)setRot(u);},450);}
 // ---- stamp: place, then date and time, then the name if one was heard
 async function stampNow(){if(stage.classList.contains('stamped'))return;window.__typing=true;const P=window.__locText?window.__locText():'',D=window.__date();if(R)R.date=D;
  pl.textContent=' ';dt.textContent=' ';nm.textContent=' ';pl.classList.add('in');dt.classList.add('in');stage.classList.add('stamped');
