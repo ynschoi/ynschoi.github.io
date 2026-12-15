@@ -93,6 +93,12 @@ function look(C,w,h,strength,vig,soft){const T=lutOf(),n=w*h,sc=Math.max(w,h)/24
   for(let c=0;c<3;c++){const c000=T[o+c],c001=T[o+3+c],c010=T[o+N*3+c],c011=T[o+N*3+3+c],c100=T[o+N2*3+c],c101=T[o+N2*3+3+c],c110=T[o+N2*3+N*3+c],c111=T[o+N2*3+N*3+3+c];
    const x00=c000+(c001-c000)*tr,x01=c010+(c011-c010)*tr,x10=c100+(c101-c100)*tr,x11=c110+(c111-c110)*tr,y0=x00+(x01-x00)*tg,y1=x10+(x11-x10)*tg,lv=y0+(y1-y0)*tb;
    const vm=1+vig*(P.V[j][c]+(P.V[j+1][c]-P.V[j][c])*u-1),lk=lv*vm+P.gain*(D[c][i]-B[c][i])*vm,s=C[c][i],v=s+strength*(lk-s);C[c][i]=v<0?0:v>1?1:v;}}}
+// which way up is the face the selfie camera sees? true: upside down, false: upright, null: no face
+window.__upside=function(cv){if(!FACE)return null;
+ // a face counts only where the fitted eyes sit clearly above the mouth; look at the frame both ways up
+ const up=c=>{let f=[];try{f=FACE.detect(c).faceLandmarks||[];}catch(e){}return f.filter(x=>{const ex=(x[33].x+x[263].x)/2,ey=(x[33].y+x[263].y)/2,dx=x[13].x-ex,dy=x[13].y-ey,w=Math.hypot(x[263].x-x[33].x,x[263].y-x[33].y);return dy>Math.abs(dx)*1.2&&dy>w*.5;}).length;};
+ const r=document.createElement('canvas');r.width=cv.width;r.height=cv.height;const g=r.getContext('2d');g.translate(r.width,r.height);g.rotate(Math.PI);g.drawImage(cv,0,0);
+ const a=up(cv),b=up(r);return a===b?null:b>a;};
 window.__film=function(cv,opt){opt=opt||{};const wr=opt.wrinkle===undefined?0.7:opt.wrinkle,lk=opt.look===undefined?1:opt.look,vg=opt.vignette===undefined?1:opt.vignette,sf=opt.soft===undefined?1:opt.soft,sm=opt.smooth||0;
  const w=cv.width,h=cv.height,n=w*h,cx=cv.getContext('2d',{willReadFrequently:true});
  let faces=[];if(FACE&&(wr>0||sm>0)){try{const r=FACE.detect(cv);faces=(r.faceLandmarks||[]).map(f=>f.map(p=>[p.x*w,p.y*h]));}catch(e){faces=[];}}
