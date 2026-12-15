@@ -48,13 +48,13 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
 .slot canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .slot canvas#shot{pointer-events:none;opacity:0}
 .slot .dim{position:absolute;inset:0;background:#1a1a1a url(bg_dark.jpg) center/cover;opacity:1;transition:opacity 1.6s ease;pointer-events:none}
-.slot.live .dim{opacity:.5}
+.slot.live .dim{opacity:.9}
 .slot.dev canvas#shot{opacity:1}
 .slot.dev .dim{opacity:0!important;transition:opacity 5s ease-in!important}
 .slot.dev video{opacity:0!important;transition:none!important}
 /* memo area under the photo: DONE while drawing, then place / date / name */
 #dnb{display:none;position:absolute;left:50%;top:318px;transform:translateX(-50%);z-index:3;border:0;background:none;padding:14px 26px;font:inherit;font-size:11px;letter-spacing:3px;color:#8d8880;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#stage[data-st=ask] #dnb{display:block}#dnb:active{opacity:.45}
+#dnb:active{opacity:.45}
 .w .t{position:absolute;left:22px;right:22px;top:317px;text-align:center;z-index:2;visibility:hidden}
 #stage.stamped .w .t{visibility:visible}
 .ln{display:block;white-space:nowrap;line-height:1}
@@ -67,7 +67,7 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
 .k.main{visibility:visible;order:1}.k[data-k=box]{order:0}.k[data-k=save]{order:2}
 #stage[data-st=idle] .k[data-k=box],#stage[data-st=start] .k[data-k=box],#stage[data-st=end] .k[data-k=box],
 #stage[data-st=ask] .k[data-k=save],#stage[data-st=done] .k[data-k=save],#stage[data-st=shot] .k[data-k=save]{visibility:visible}
-#stage.rot .k:not(.main),#stage.rot #micw,#stage[data-st=ask] .k.main{visibility:hidden}
+#stage.rot .k:not(.main),#stage.rot #micw{visibility:hidden}
 .k button{position:absolute;left:-10px;top:-8px;width:calc(100% + 20px);height:calc(100% + 16px);margin:0;padding:0;border:0;border-radius:8px;background:none;opacity:0;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .k span{white-space:nowrap;pointer-events:none;font-size:9px;letter-spacing:2.5px;color:#b3afa8;text-shadow:0 1px 0 rgba(255,255,255,.95),0 -1px 0 rgba(0,0,0,.13);transition:opacity .15s}
 .k.main span{font-size:11px;color:#8d8880;padding-bottom:5px;border-bottom:1px solid rgba(0,0,0,.2);box-shadow:0 1px 0 rgba(255,255,255,.95)}
@@ -147,13 +147,14 @@ function seg(s,a,b,x=ctx){const ctx=x,r=s.r,R=4.4;const dx=b[0]-a[0],dy=b[1]-a[1
 function full(s,x){s.r=rng(s.seed);const p=s.p;if(p.length===1){seg(s,p[0],[p[0][0]+.5,p[0][1]+.5],x);return;}for(let i=1;i<p.length;i++)seg(s,p[i-1],p[i],x);}
 function redraw(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);strokes.forEach(s=>full(s));}
 cv.addEventListener('pointerdown',e=>{if(locked)return;cv.setPointerCapture(e.pointerId);ctx.setTransform(DPR,0,0,DPR,0,0);cur={c:color,seed:(Math.random()*2e9|0)+1,p:[pt(e)]};cur.r=rng(cur.seed);});
-cv.addEventListener('pointermove',e=>{if(!cur)return;const q=pt(e),l=cur.p[cur.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.8)return;cur.p.push(q);seg(cur,l,q);});
+cv.addEventListener('pointermove',e=>{if(!cur)return;const q=pt(e),l=cur.p[cur.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.8)return;cur.p.push(q);seg(cur,l,q);ink+=Math.hypot(q[0]-l[0],q[1]-l[1]);shade();});
+let ink=0;function shade(){const d=cv.parentNode.querySelector('.dim');if(!d)return;if(!ink){d.style.opacity='';return;}d.style.opacity=(.9-.3*Math.min(1,ink/(2.75*W))).toFixed(3);}
 const end=()=>{if(!cur)return;if(cur.p.length===1)seg(cur,cur.p[0],[cur.p[0][0]+.5,cur.p[0][1]+.5]);strokes.push(cur);cur=null;};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 // redraw a heart from its saved strokes (same seeds, so the same picture)
 window.__heartOf=st=>new Promise(res=>{try{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);
  for(const o of st||[])if(o.p&&o.p.length)full({c:o.c,seed:o.seed,p:o.p},x);c.toBlob(res,'image/png');}catch(e){res(null);}});
-window.__strokes=()=>strokes.map(s=>({c:s.c,seed:s.seed,p:s.p}));window.__clearDraw=()=>{strokes=[];redraw();};
+window.__strokes=()=>strokes.map(s=>({c:s.c,seed:s.seed,p:s.p}));window.__clearDraw=()=>{strokes=[];ink=0;shade();redraw();};
 }
 </script>
 <script>{const $=i=>document.getElementById(i),el=$('tr'),hd=$('hd'),go=$('go'),gol=$('gol'),stage=$('stage'),ha=$('ha'),hb=$('hb'),pl=$('pl'),dt=$('dt'),nm=$('nm'),cvs=$('cv');
@@ -198,7 +199,7 @@ function styleLine(){const t=line(),k=lang==='ko',n=Array.from(t).length,cx=['ar
 function type(i,tok){if(tok!==typeTok)return;const a=Array.from(line());el.innerHTML=a.slice(0,i).join('')+'<span class="cur"></span>';if(i<a.length)setTimeout(()=>type(i+1,tok),90+Math.random()*80);}
 function retype(){const k=++typeTok;el.innerHTML='';styleLine();if(line())setTimeout(()=>type(1,k),250);}
 function typeText(node,text,ms,ok){return new Promise(res=>{const a=Array.from(text);let i=0;node.textContent='';(function f(){if(ok&&!ok())return res(false);node.textContent=a.slice(0,++i).join('');if(i<a.length)setTimeout(f,ms+Math.random()*ms);else res(true);})();});}
-const LBL={idle:'START',start:'ASK',ask:'DONE',done:'US',shot:'HERE',end:'NEW'};
+const LBL={idle:'START',start:'ASK',ask:'US',done:'US',shot:'HERE',end:'NEW'};
 function setState(x){st=x;stage.dataset.st=x;gol.textContent=LBL[x];}
 function setLang(k){if(!(k in LINES)||k===lang)return;lang=k;if(st==='ask'||st==='done'){retype();hd.classList.toggle('on',!!line());}touch();}
 const CC={KR:'ko',JP:'ja',CN:'zh',TW:'zt',HK:'zt',MO:'zt',FR:'fr',MC:'fr',DE:'de',AT:'de',CH:'de',IT:'it',PT:'pt',BR:'pt',ID:'id',TH:'th',VN:'vi',RU:'ru',BY:'ru',KZ:'ru',IN:'hi',TR:'tr',NL:'nl',BE:'nl'};
@@ -286,7 +287,7 @@ go.onclick=()=>{
  if(st==='idle'){R={id:Date.now(),ts:Date.now()};setState('start');window.__stamp();window.__listen();++hTok;
   ha.textContent='If you please —';hb.innerHTML='DRAW ME A HEART'+HEART;hd.classList.remove('ink');void hd.offsetWidth;hd.classList.add('ink');}
  else if(st==='start'){setState('ask');reveal();window.__unlock();askOri();retype();hd.classList.toggle('on',!!line());}
- else if(st==='ask'){done();}
+ else if(st==='ask'){done();if(!shoot())saveNow();}
  else if(st==='done'){if(!shoot())saveNow();}
  else if(st==='shot'){take2();}
  else if(st==='end'){reset();}};}</script>
