@@ -45,6 +45,8 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
 .slot{position:absolute;left:22.43px;top:26.42px;width:275.15px;height:253.7px;overflow:hidden;background:#808080}
 .slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
 .slot video.on{opacity:1}.slot video.mirror{transform:scaleX(-1)}
+/* card turned round: the camera picture stays the right way up for the person looking at it */
+#stage.rot .slot video{transform:rotate(180deg)}#stage.rot .slot video.mirror{transform:scaleY(-1)}
 .slot canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .slot canvas#shot{pointer-events:none;opacity:0}
 .slot .dim{position:absolute;inset:0;background:#1a1a1a url(bg_dark.jpg) center/cover;opacity:1;transition:opacity 1.6s ease;pointer-events:none}
@@ -262,7 +264,7 @@ function askOri(){try{const D=window.DeviceOrientationEvent;if(!D||oriOn)return;
 let foT=0;function faceOri(){if(foT)return;let last=null,n=0;const c=document.createElement('canvas');
  foT=setInterval(()=>{if(st!=='ask'&&st!=='done'){last=null;n=0;return;}if(!camOn||facing!=='user'||!cam.videoWidth||!window.__upside)return;
   const s=240/Math.max(cam.videoWidth,cam.videoHeight);c.width=Math.round(cam.videoWidth*s);c.height=Math.round(cam.videoHeight*s);c.getContext('2d').drawImage(cam,0,0,c.width,c.height);
-  const u=window.__upside(c);if(u===null){n=0;return;}if(u===last)n++;else{last=u;n=1;}if(n>=2)setRot(u);},450);}
+  const u=window.__upside(c);if(u===null){n=0;return;}if(u===last)n++;else{last=u;n=1;}if(n>=2)setRot(u);},180);}
 // ---- stamp: place, then date and time, then the name if one was heard
 async function stampNow(){if(stage.classList.contains('stamped'))return;window.__typing=true;const P=window.__locText?window.__locText():'',D=window.__date();if(R)R.date=D;
  pl.textContent=' ';dt.textContent=' ';nm.textContent=' ';pl.classList.add('in');dt.classList.add('in');stage.classList.add('stamped');
@@ -272,11 +274,11 @@ function keepHeart(){try{cvs.toBlob(b=>{if(R&&b){R.heart=b;commit();}},'image/pn
 function shoot(){if(!camOn||!cam.videoWidth)return false;const slot=cam.parentNode,shot=$('shot');
  try{frame().toBlob(b=>{if(R&&b){R.orig=b;commit();}},'image/jpeg',.95);}catch(e){}
  const W=1100,H=Math.round(W*slot.clientHeight/slot.clientWidth),vw=cam.videoWidth,vh=cam.videoHeight,sc=Math.max(W/vw,H/vh),dw=vw*sc,dh=vh*sc;
- shot.width=W;shot.height=H;const x=shot.getContext('2d',{willReadFrequently:true});x.save();if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
+ const rt=stage.classList.contains('rot');shot.width=W;shot.height=H;const x=shot.getContext('2d',{willReadFrequently:true});x.save();if(rt){x.translate(W,H);x.rotate(Math.PI);}if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
  x.drawImage(cam,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();
  slot.classList.add('snap');setTimeout(()=>{if(slot.classList.contains('snap'))slot.classList.add('pre');},250);setRot(false);setState('shot');window.__lock&&window.__lock();stampNow();commit();keepHeart();
  const record=R;let source=null;enhancing=true;
- try{source=window.HeartEnhancement?.captureCrop(cam,W/H,facing==='user');}catch(e){}
+ try{source=window.HeartEnhancement?.captureCrop(cam,W/H,facing==='user');if(source&&rt){const c=document.createElement('canvas');c.width=source.width;c.height=source.height;const g=c.getContext('2d');g.translate(c.width,c.height);g.rotate(Math.PI);g.drawImage(source,0,0);source.width=source.height=0;source=c;}}catch(e){}
  setTimeout(async()=>{
    let result=null,blob=null,fin=null;
    try{
