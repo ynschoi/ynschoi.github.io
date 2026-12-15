@@ -270,7 +270,7 @@ function shoot(){if(!camOn||!cam.videoWidth)return false;const slot=cam.parentNo
    let result=null,blob=null;
    try{
      if(source&&window.HeartEnhancement){
-       result=await window.HeartEnhancement.enhance(source);
+       result=await window.HeartEnhancement.enhance(source,{autoOrient:true});
        blob=await window.HeartEnhancement.encode(result.canvas);
        if(R===record){shot.getContext('2d').drawImage(result.canvas,0,0,W,H);const {canvas,...status}=result;window.__heartEnhancementStatus=status;}
      }else if(R===record){

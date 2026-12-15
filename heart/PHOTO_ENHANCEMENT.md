@@ -8,7 +8,12 @@ reference-photo review and iPhone Safari/PWA checks are complete.
 
 - The existing camera crop stays in native sensor pixels, with front-camera mirroring.
   The existing 1100 px preview and print animation use the processed crop after capture.
-  The saved crop is JPEG encoded once at quality 0.98.
+  The saved crop is JPEG encoded once at quality 0.98. For camera portraits,
+  the landmark detector tries a 180° view if faces are missing or all detected
+  faces point up. It rotates the native crop only when the alternate view confirms
+  upright faces. The preview and saved processed crop use the corrected orientation.
+  The original download retains the capture orientation. The separate file
+  comparison page uses each photo's decoded orientation.
 - The camera adapter detects landmarks at up to 1100 px. It runs learned inference on
   up to four eligible face crops, largest first. It uses the original RGB pixels at
   full resolution when compositing the model's blend map. Skin strength defaults to 65%,
@@ -25,7 +30,8 @@ reference-photo review and iPhone Safari/PWA checks are complete.
   9 s budget in addition to up to 3.5 s for landmark readiness.
 - The capture diagnostics are available at `window.__heartEnhancementStatus`.
   `learnedRetouch` is true after successful inference and compositing.
-  `inferenceMs` includes the worker's load and session creation on cold runs.
+  `rotationDegrees` reports 0 or 180. `inferenceMs` includes the worker's load
+  and session creation on cold runs.
 - Open `/heart/filter-compare.html` from the branch preview. Select the original
   and optional target. Compare the combined result, existing filter, learned skin
   only and color only. Adjust skin strength, color, vignette and soft focus
@@ -92,7 +98,9 @@ side pose and mobile memory limits still need device testing before merge.
   retouched both faces, and the synthetic no-face fixture used color only.
 - Combined filter preserved a 2048 × 2048 test image through JPEG encoding.
   The 1920 × 1080 fake camera produced a 1169 × 1080 JPEG and preserved the
-  front mirroring, transition to the rear stream, gallery read, and reset.
+  front mirroring, transition to the rear stream, gallery read, and reset. The
+  180° fake feed exercised the rotation and saved the same crop dimensions.
+  A rotated fixture produced the same combined canvas pixels as the upright fixture.
 - Cold comparison on the 512 × 512 fixture took 6.3 s total, including the
   existing landmark delay and 2.5 s for WASM load and inference. Warm AI-only
   processing took 2.0 s total, including 1.3 s for inference. Online and cached
@@ -108,4 +116,5 @@ outside the checkout.
 ```sh
 python -m http.server 3000
 python heart/tools/test-photo-enhancement.py /path/to/astronaut.png
+python heart/tools/test-photo-enhancement.py /path/to/astronaut.png --upside-down
 ```

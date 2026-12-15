@@ -24,6 +24,33 @@
     x.drawImage(video,(vw-w)/2,(vh-h)/2,w,h,0,0,w,h);
     return c;
   }
+  function rotate180(source) {
+    const output=canvas(source.width,source.height),x=ctx(output);
+    x.setTransform(-1,0,0,-1,source.width,source.height);
+    x.drawImage(source,0,0);
+    x.resetTransform();
+    return output;
+  }
+  // Eye midpoint to chin gives the down direction regardless of front-camera mirroring.
+  function faceDirection(face) {
+    const [left,right,chin]=[face[33],face[263],face[152]];
+    const dx=chin[0]-(left[0]+right[0])/2,dy=chin[1]-(left[1]+right[1])/2;
+    return dy/(Math.hypot(dx,dy)||1);
+  }
+  function detectPhoto(analysis,autoOrient) {
+    const faces=window.HeartFace.detect(analysis);
+    if(!autoOrient||faces.some(face=>faceDirection(face)>=-.5))return {faces,rotationDegrees:0};
+
+    // An inverted face can go entirely undetected until the image is upright.
+    const rotated=rotate180(analysis);
+    try{
+      const upright=window.HeartFace.detect(rotated);
+      if(upright.length>0&&upright.length>=faces.length&&upright.every(face=>faceDirection(face)>.5)){
+        return {faces:upright,rotationDegrees:180};
+      }
+      return {faces,rotationDegrees:0};
+    }finally{rotated.width=rotated.height=0;}
+  }
   // The existing film implementation runs at a bounded analysis resolution.
   // Transfer the signed RGB correction to native resolution rather than
   // replacing the native image with the low-resolution result.
@@ -72,7 +99,7 @@
     const max=Math.max(1,Math.min(1600,options.analysisMax??1100));
     const scale=Math.min(1,max/Math.max(w,h)),aw=Math.max(1,Math.round(w*scale)),ah=Math.max(1,Math.round(h*scale));
     const film={...defaults,...options.film},color={...film,wrinkle:0,smooth:0};
-    let result=source,ready=false,faces=[],mode="original",retouchedFaces=0,inferenceMs=0,error=null,fallbackReason=null;
+    let working=source,result=source,rotationDegrees=0,ready=false,faces=[],mode="original",retouchedFaces=0,inferenceMs=0,error=null,fallbackReason=null;
     try {
       if(variant!=="color"){
         ready=await waitReady(options.readyTimeoutMs??3500);
@@ -80,7 +107,13 @@
           const analysis=canvas(aw,ah);
           try{
             ctx(analysis).drawImage(source,0,0,aw,ah);
-            faces=window.HeartFace.detect(analysis);
+            const detected=detectPhoto(analysis,options.autoOrient);
+            if(detected.rotationDegrees){
+              working=rotate180(source);
+              result=working;
+              rotationDegrees=detected.rotationDegrees;
+            }
+            faces=detected.faces;
           }catch(e){error=String(e);}
           finally{analysis.width=analysis.height=0;}
         }
@@ -98,7 +131,7 @@
               import("./learned-retouch.mjs"),
               new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Skin adapter load timed out")),timeoutMs);})
             ]);
-            learned=await retouch(source,nativeFaces,{strength,timeoutMs:Math.max(1,timeoutMs-(performance.now()-startSkin))});
+            learned=await retouch(working,nativeFaces,{strength,timeoutMs:Math.max(1,timeoutMs-(performance.now()-startSkin))});
             if(!learned.retouchedFaces)fallbackReason="No eligible face-skin region";
           }catch(e){modelFailed=true;error=String(e);fallbackReason="Skin model unavailable";}
           finally{clearTimeout(timer);}
@@ -112,14 +145,15 @@
         mode="learned+color";
       }else{
         const legacy=faces.length&&(variant==="legacy"||(variant==="combined"&&modelFailed));
-        result=applyFilm(source,aw,ah,legacy?film:color,faces);
+        result=applyFilm(working,aw,ah,legacy?film:color,faces);
         mode=legacy?"landmark-retouch":"color-only";
       }
       retouchedFaces=learned?.retouchedFaces??0;
       inferenceMs=learned?.inferenceMs??0;
       if(variant!=="color"&&!ready)fallbackReason="Face landmarks unavailable";
-    }catch(e){error=String(e);result=source;mode="original";}
-    return {canvas:result,width:w,height:h,faceModelReady:ready,faces:faces.length,mode,
+    }catch(e){error=String(e);result=working;mode="original";}
+    finally{if(working!==source&&working!==result)working.width=working.height=0;}
+    return {canvas:result,width:w,height:h,rotationDegrees,faceModelReady:ready,faces:faces.length,mode,
       learnedRetouch:retouchedFaces>0,retouchedFaces,inferenceMs,fallbackReason,error,elapsedMs:Math.round(performance.now()-start)};
   }
   function encode(c,quality=.98) {return new Promise((resolve,reject)=>{c.toBlob(b=>b?resolve(b):reject(Error("JPEG encoding failed")),"image/jpeg",quality);});}

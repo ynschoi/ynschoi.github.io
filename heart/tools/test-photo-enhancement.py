@@ -20,10 +20,18 @@ DRIVE = """async () => {
   blank.width = 2048; blank.height = 1024;
   const bctx = blank.getContext('2d');
   bctx.fillStyle = '#d69374'; bctx.fillRect(0,0,2048,1024);
-  const noFace = await HeartEnhancement.enhance(blank);
+  const noFace = await HeartEnhancement.enhance(blank,{autoOrient:true});
   bctx.drawImage(source,90,0,300,300,0,0,1024,1024);
   bctx.drawImage(source,90,0,300,300,1024,0,1024,1024);
-  const group = await HeartEnhancement.enhance(blank);
+  const group = await HeartEnhancement.enhance(blank,{autoOrient:true});
+  const inverted = document.createElement('canvas');
+  inverted.width = source.width; inverted.height = source.height;
+  const ictx = inverted.getContext('2d');
+  ictx.setTransform(-1,0,0,-1,source.width,source.height);
+  ictx.drawImage(source,0,0);
+  const corrected = await HeartEnhancement.enhance(inverted,{autoOrient:true});
+  const upright = document.querySelector('[data-variant=combined] canvas');
+  const samePixels = corrected.canvas.toDataURL() === upright.toDataURL();
   const before = source.getContext('2d').getImageData(0,0,512,512).data;
   const after = document.querySelector('[data-variant=learned] canvas').getContext('2d').getImageData(0,0,512,512).data;
   let changed = 0, boundary = 0, maxDelta = 0;
@@ -37,11 +45,12 @@ DRIVE = """async () => {
     }
   }
   return {size,combined:combined.mode,retouched:combined.retouchedFaces,
-    noFace:[noFace.mode,noFace.faces,noFace.learnedRetouch],
-    group:[group.faces,group.retouchedFaces,group.mode],changed,boundary,maxDelta};
+    noFace:[noFace.mode,noFace.faces,noFace.learnedRetouch,noFace.rotationDegrees],
+    group:[group.faces,group.retouchedFaces,group.mode,group.rotationDegrees],
+    corrected:[corrected.rotationDegrees,corrected.learnedRetouch,samePixels],changed,boundary,maxDelta};
 }"""
 
-def camera(page, base, offline=False):
+def camera(page, base, rotation, offline=False):
     page.goto(base)
     page.wait_for_function("document.querySelector('#cam').videoWidth > 0")
     page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
@@ -61,6 +70,7 @@ def camera(page, base, offline=False):
     status = page.evaluate("window.__heartEnhancementStatus")
     print("camera offline" if offline else "camera online",status,flush=True)
     assert status["mode"]=="learned+color" and status["height"]==1080
+    assert status["rotationDegrees"] == rotation
     page.wait_for_function("document.querySelector('#bgv').srcObject && !document.querySelector('#cam').classList.contains('mirror')")
     page.wait_for_function("""() => {
       if (window.__st()==='shot') document.querySelector('#go').click();
@@ -78,7 +88,7 @@ def camera(page, base, offline=False):
     page.evaluate("document.querySelector('#bxc').click(); document.querySelector('#go').click()")
     page.wait_for_function("window.__st()==='idle' && document.querySelector('#cam').classList.contains('mirror')")
 
-def check(base, fixture, chromium, video):
+def check(base, fixture, chromium, video, rotation):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=chromium,args=[
             "--no-sandbox","--use-fake-ui-for-media-stream","--use-fake-device-for-media-stream",
@@ -102,19 +112,20 @@ def check(base, fixture, chromium, video):
         stats=page.evaluate(DRIVE)
         print("image assertions",stats,flush=True)
         assert stats["size"]==[2048,2048] and stats["retouched"]==1
-        assert stats["noFace"]==["color-only",0,False]
-        assert stats["group"]==[2,2,"learned+color"]
+        assert stats["noFace"]==["color-only",0,False,0]
+        assert stats["group"]==[2,2,"learned+color",0]
+        assert stats["corrected"]==[180,True,True]
         assert stats["changed"]>100 and stats["boundary"]==0 and stats["maxDelta"]<=10
         assert all(method=="GET" and data is None for method,url,data in requests),requests
         assert not page_errors,page_errors
-        camera(page,base)
+        camera(page,base,rotation)
         model_cached = page.evaluate("""async () => {
           const cache = await caches.open('heart-v2');
           return Boolean(await cache.match(new URL('models/skin-v1/skin-blend.onnx', location.href)));
         }""")
         assert model_cached
         context.set_offline(True)
-        camera(page,base,True)
+        camera(page,base,rotation,offline=True)
         context.close()
 
         context = browser.new_context(service_workers="block")
@@ -135,12 +146,16 @@ if __name__ == "__main__":
     parser.add_argument("fixture", type=Path, help="Path to the 512x512 public astronaut.png fixture")
     parser.add_argument("--base", default="http://127.0.0.1:3000/heart/")
     parser.add_argument("--chromium", default=shutil.which("chromium"))
+    parser.add_argument("--upside-down", action="store_true", help="Use a 180-degree fake camera feed")
     args = parser.parse_args()
+    vf = "scale=1080:1080,pad=1920:1080:420:0:gray"
+    if args.upside_down:
+        vf += ",hflip,vflip"
     with TemporaryDirectory() as temp:
         video = Path(temp) / "camera.y4m"
         subprocess.run([
             "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(args.fixture),
-            "-vf", "scale=1080:1080,pad=1920:1080:420:0:gray",
+            "-vf", vf,
             "-pix_fmt", "yuv420p", "-frames:v", "1", str(video),
         ], check=True)
-        check(args.base.rstrip("/") + "/", args.fixture, args.chromium, video)
+        check(args.base.rstrip("/") + "/", args.fixture, args.chromium, video, 180 if args.upside_down else 0)
