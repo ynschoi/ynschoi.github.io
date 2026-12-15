@@ -49,6 +49,8 @@ body::before{content:"";position:absolute;left:0;right:0;top:0;height:100vh;heig
 .slot canvas#shot{pointer-events:none;opacity:0}
 .slot .dim{position:absolute;inset:0;background:#1a1a1a url(bg_dark.jpg) center/cover;opacity:1;transition:opacity 1.6s ease;pointer-events:none}
 .slot.live .dim{opacity:.95}
+.slot.snap video{opacity:0!important;transition:opacity .12s!important}
+.slot.snap .dim{opacity:1!important;transition:opacity .2s!important}
 .slot.dev canvas#shot{opacity:1}
 .slot.dev .dim{opacity:0!important;transition:opacity 5s ease-in!important}
 .slot.dev video{opacity:0!important;transition:none!important}
@@ -270,7 +272,7 @@ function shoot(){if(!camOn||!cam.videoWidth)return false;const slot=cam.parentNo
  const W=1100,H=Math.round(W*slot.clientHeight/slot.clientWidth),vw=cam.videoWidth,vh=cam.videoHeight,sc=Math.max(W/vw,H/vh),dw=vw*sc,dh=vh*sc;
  shot.width=W;shot.height=H;const x=shot.getContext('2d',{willReadFrequently:true});x.save();if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
  x.drawImage(cam,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();
- setRot(false);setState('shot');window.__lock&&window.__lock();stampNow();commit();keepHeart();
+ slot.classList.add('snap');setRot(false);setState('shot');window.__lock&&window.__lock();stampNow();commit();keepHeart();
  const record=R;let source=null;enhancing=true;
  try{source=window.HeartEnhancement?.captureCrop(cam,W/H,facing==='user');}catch(e){}
  setTimeout(async()=>{
@@ -306,7 +308,7 @@ $('sv').onclick=()=>{if(!enhancing&&(st==='ask'||st==='done'||st==='shot'))saveN
 // DONE: the drawing is finished; the request gives way to the thank-you line
 function done(){window.__lock&&window.__lock();setState('done');dn=true;stage.classList.add('dn');hd.classList.remove('ink');const T='NOW I HAVE YOUR HEART';if(line()){hb.innerHTML=T+HEART;}else{const k=++hTok;typeText(hb,T,75,()=>k===hTok).then(ok=>{if(ok)hb.innerHTML=T+HEART;});}retype();hd.classList.toggle('on',!!line());}
 $('bx').onclick=()=>{window.__openBox&&window.__openBox();};
-function reset(){setState('idle');dn=false;stage.classList.remove('stamped','dn','rot','nohd');window.__fit&&window.__fit();const slot=cam.parentNode;slot.classList.remove('dev','live');cam.classList.remove('on');revealed=false;
+function reset(){setState('idle');dn=false;stage.classList.remove('stamped','dn','rot','nohd');window.__fit&&window.__fit();const slot=cam.parentNode;slot.classList.remove('dev','live','snap');cam.classList.remove('on');revealed=false;
  window.__clearDraw&&window.__clearDraw();window.__lock&&window.__lock();talk.length=0;nm.dataset.v='';delete nm.dataset.user;nm.textContent=' ';hTok++;typeTok++;hd.classList.remove('ink');ha.innerHTML='&nbsp;';hb.innerHTML='&nbsp;';el.innerHTML='';hd.classList.remove('on');
  $('bgp').classList.remove('on');$('bgv').classList.remove('on');window.__stopListen();R=null;lang='ko';if(facing!=='user'){facing='user';openCam().catch(()=>{});}}
 // ask camera + location right away on open; keep the stream alive so it is not asked again in this session
