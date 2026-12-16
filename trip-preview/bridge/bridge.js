@@ -825,7 +825,7 @@ const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TO
 let tauntN = 0, tellN = 0; const hinted = {};
 let saidCatch = false, sayAt = 0, sayN = 0, tripN = 0, helloN = 0, sayOff = 0, saidDone = false, huntT0 = 0, lastFindT = 0, asking = false;
 const sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.setAttribute("aria-live", "polite"); sayEl.innerHTML = "<b></b><small></small>";
-function say(line, ms, ask) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = line[1];
+function say(line, ms, ask) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = ""; sayEl.lastChild.hidden = true;      // one language only: the line itself follows the chosen language, so no English under it
   if (!sayEl.isConnected) $("app").appendChild(sayEl);
   sayEl.style.width = "max-content"; sayEl.style.width = Math.ceil(Math.min(230, sayEl.offsetWidth + 1)) + "px";      // sized to this line, then held while she says it
   sayEl.classList.add("on"); sayEl.classList.toggle("ask", !!ask); asking = !!ask; sayOff = clock.elapsedTime + ms / 1000; }
