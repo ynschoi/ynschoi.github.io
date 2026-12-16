@@ -68,9 +68,11 @@ function soften(C,w,h,faces,strength,smooth,spot,bright){
   const h1=holes([.035,.03,.02,0].map(g=>Math.max(1,Math.floor(fw*g))));
   const ycc=(x,y)=>{x=Math.max(0,Math.min(w-1,x|0));y=Math.max(0,Math.min(h-1,y|0));const i=y*w+x,r=(C[0][i]*255)|0,g=(C[1][i]*255)|0,b=(C[2][i]*255)|0,Y=Math.round(.299*r+.587*g+.114*b);return [Y,Math.round((r-Y)*.713+128),Math.round((b-Y)*.564+128)];};
   const med=a=>{a=a.slice().sort((p,q)=>p-q);return (a[1]+a[2])/2;},ref=CHEEKS.map(i=>ycc(pts[i][0],pts[i][1])),ry=med(ref.map(r=>r[0])),rcr=med(ref.map(r=>r[1])),rcb=med(ref.map(r=>r[2]));
-  let skin=new Float32Array(n);
-  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x;if(!oval[i]||h1[i])continue;const c=ycc(x+X0,y+Y0);if(c[0]<=ry*.6)continue;const dc=Math.hypot(c[1]-rcr,c[2]-rcb),m=1-(dc-8)/10;skin[i]=m<0?0:m>1?1:m;}
-  skin=gauss(skin,bw,bh,Math.max(1,fw*.02));
+  let skin=new Float32Array(n),own=new Float32Array(n);
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x;if(!oval[i]||h1[i])continue;const c=ycc(x+X0,y+Y0);if(c[0]<=ry*.6)continue;const dc=Math.hypot(c[1]-rcr,c[2]-rcb),m=1-(dc-8)/10;skin[i]=m<0?0:m>1?1:m;const l=(c[0]/ry-.68)/.17;own[i]=skin[i]*(l<0?0:l>1?1:l);}
+  // own: how much this very pixel is skin (hair across the forehead is not), lightly feathered; tone changes use it
+  own=gauss(own,bw,bh,Math.max(.7,fw*.004));
+  skin=gauss(skin,bw,bh,Math.max(1,fw*.02));for(let i=0;i<n;i++)own[i]=Math.min(own[i],skin[i]);
   // spots: small dark marks on the skin (dark in every direction, unlike a hair or a crease) are filled with the skin around them
   if(spot>0){const L=new Float32Array(n);for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const j=(y+Y0)*w+x+X0;L[y*bw+x]=.299*C[0][j]+.587*C[1][j]+.114*C[2][j];}
    const r=Math.max(3,Math.ceil(fw*.03)),rd=Math.max(2,Math.round(r/1.414)),c0=lineClose(L,bw,bh,r,1,0),c1=lineClose(L,bw,bh,r,0,1),c2=lineClose(L,bw,bh,rd,1,1),c3=lineClose(L,bw,bh,rd,1,-1);
@@ -107,10 +109,10 @@ function soften(C,w,h,faces,strength,smooth,spot,bright){
   if(smooth>0){const s0=Math.max(.8,fw*.006),s1=Math.max(2,fw*.035),k0=boxg(skin,bw,bh,s0),k1=boxg(skin,bw,bh,s1),a=new Float32Array(n);
    for(let c=0;c<3;c++){for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x;a[i]=C[c][(y+Y0)*w+x+X0]*skin[i];}
     const m=boxg(a,bw,bh,s0),l=boxg(a,bw,bh,s1);
-    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x,k=skin[i];if(k<.02||k0[i]<.05||k1[i]<.05)continue;const j=(y+Y0)*w+x+X0;
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x,k=own[i];if(k<.02||k0[i]<.05||k1[i]<.05)continue;const j=(y+Y0)*w+x+X0;
      let v=C[c][j]-smooth*k*(m[i]/k0[i]-l[i]/k1[i]);v+=.16*smooth*k*v*(1-v);C[c][j]=v<0?0:v>1?1:v;}}}
   // a brighter face: lift the mid-tones of the skin
-  if(bright>0)for(let c=0;c<3;c++)for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const k=skin[y*bw+x];if(k<.02)continue;const j=(y+Y0)*w+x+X0,v=C[c][j];C[c][j]=Math.min(1,v+bright*k*v*(1-v));}}}
+  if(bright>0)for(let c=0;c<3;c++)for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const k=own[y*bw+x];if(k<.02)continue;const j=(y+Y0)*w+x+X0,v=C[c][j];C[c][j]=Math.min(1,v+bright*k*v*(1-v));}}}
 // polaroid look: soft base through the 3D LUT + reduced detail, radial vignette
 function look(C,w,h,strength,vig,soft){const T=lutOf(),n=w*h,sc=Math.max(w,h)/2448,K=P.V.length,N1=N-1,N2=N*N;
  const r2=new Float32Array(n);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=(x-w/2)/(w/2),b=(y-h/2)/(h/2);r2[y*w+x]=Math.sqrt(a*a+b*b)/Math.SQRT2;}
