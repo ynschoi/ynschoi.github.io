@@ -2698,6 +2698,10 @@ function resize() { const w = stage.clientWidth, h = stage.clientHeight; rendere
   camera.setViewOffset(w, h, 0, -h * .2, w, h);   // low eye level: globe fills about the bottom quarter   // push the view down: globe sits low, more of the picture shows above
   camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
+/* shown inside another page, the frame can be taller than the screen and its bottom is cut off without the page knowing. a marker the size of the frame is watched; when its bottom is out of sight the app is made as tall as the part that shows */
+if (window.IntersectionObserver) { const mk = document.createElement("div"); mk.style.cssText = "position:fixed;inset:0;pointer-events:none;visibility:hidden"; document.body.append(mk); let last = -1;
+  new IntersectionObserver((es) => { const e = es[es.length - 1], r = e.intersectionRect, full = e.boundingClientRect.height, h = e.isIntersecting && r.top < 2 && r.height > 200 && r.bottom < full - 3 ? Math.floor(r.bottom) : 0;
+    if (h === last) return; last = h; $("app").style.height = h ? h + "px" : ""; dispatchEvent(new Event("resize")); }, { threshold: Array.from({ length: 201 }, (_, i) => i / 200) }).observe(mk); }
 const wp = new THREE.Vector3(), v3 = new THREE.Vector3(), clock = new THREE.Clock();
 function turnTo(root, turn, dirWorld) {
   root.getWorldPosition(wp);
