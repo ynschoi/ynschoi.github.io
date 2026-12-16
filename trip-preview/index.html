@@ -390,6 +390,8 @@ const D = {
 "린자니 올라가볼까?": ["Shall we climb Rinjani?", "Naik Rinjani yuk?"],
 "불러오는 중…": ["Loading…", "Lagi dimuat…"],
 "왼쪽": ["Left", "Kiri"],
+"다리를 건너야 열린대!": ["It opens once you cross the bridge!", "Kebukanya kalau udah nyebrang jembatan!"],
+"케바야를 입어봐야 열린대!": ["It opens once you try on a kebaya!", "Kebukanya kalau udah nyobain kebaya!"],
 "오른쪽": ["Right", "Kanan"],
 "사진": ["Photo", "Foto"],
 "친구에게 보내기": ["Send", "Kirim"],
@@ -594,7 +596,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 .chest.wiggle img { animation: wiggle .45s cubic-bezier(.22,1,.36,1); }
 @keyframes wiggle { 20% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 80% { transform: rotate(-3deg); } }
 .chest:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-.chestTip { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -6px); background: #fff; color: #111; border: 1.5px solid #222; padding: 4px 8px; font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; font-size: 11px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.chestTip { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 14px); background: #fff; color: #111; border: 1.5px solid #222; padding: 4px 8px; font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; font-size: 11px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s; }
 .chestTip.on { opacity: 1; }
 /* ---- inside the chest: polaroids and notes to rummage through ---- */
 .trove { position: absolute; inset: 0; z-index: 30; background: #120a06; overflow: hidden; touch-action: none; animation: troveIn .35s cubic-bezier(.22,1,.36,1); }
@@ -2133,6 +2135,7 @@ $("chest").addEventListener("click", () => { sfx($("chest").classList.contains("
   const ch = $("chest");
   if (!TROVE[here.id] || !(SNAPS[here.id] || []).length) {     // still shut: a rattle, and a hint
     ch.classList.remove("wiggle"); void ch.offsetWidth; ch.classList.add("wiggle");
+    if (CHEST_LINE[here.id]) { $("chestTip").classList.remove("on"); talk = "chest"; $("bubble").dataset.for = ""; return; }      // where a game opens it, she says so in her bubble, and the bubble takes you in
     const tip = $("chestTip"); tip.textContent = "사진을 찍어야 열리는 상자"; tip.classList.add("on"); clearTimeout(tip._t); tip._t = setTimeout(() => tip.classList.remove("on"), 2200); return; }
   openTrove(here.id);
 });
@@ -2485,7 +2488,8 @@ const LOCK = '<svg class="lock" viewBox="0 0 9 10" shape-rendering="crispEdges" 
 /* the bubble talks like a dating-sim: before the first crossing it just invites her onto the bridge;
    after that it asks "다리 건널까?" 응 / 아니, and 아니 asks where to go next: 근처 · 멀리 · 아무데나 */
 const ICO = {yes: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1z"/></svg>',no: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM1 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1z"/></svg>',near: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h1v1h-1zM4 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1z"/></svg>',far: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM4 8h1v1h-1z"/></svg>',any: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM0 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1z"/></svg>'};
-let talk = "";      // "" → the place's own first line; "where" → 어디 갈까?
+let talk = "";      // "" → the place's own first line; "where" → 어디 갈까?; "chest" → how the chest here opens
+const CHEST_LINE = { malagahike: "다리를 건너야 열린대!", borobudur: "케바야를 입어봐야 열린대!" };
 const crossed = () => { try { return localStorage.getItem("crossed") === "1"; } catch (e) { return false; } };
 const nearList = () => { const w = choices("walk"); return w.length ? w : choices("leap").length ? choices("leap") : choices("float"); };
 const farList = () => { const f = choices("float"); return f.length ? f : choices("leap"); };
@@ -2495,7 +2499,8 @@ function goList(list) { if (move || flight || entering || !list.length) return; 
 function drawTalk() {
   const bub = $("bubble"), L = PLACE_LINE[here.id], opts = $("bubOpts"), line = $("bubLine");
   $("bubName").textContent = (L && L.name) || (EN[here.id] || here.name).toUpperCase();
-  let mode = talk || (ENTER[here.id] || DRESS_AT[here.id] || FIGHT_AT[here.id] || CHURRO_AT[here.id] || RINJANI_AT[here.id] ? "intro" : "locked");      // always the place's own line, also after a crossing (the 응 / 아니 ask is gone)
+  if (talk === "chest" && !CHEST_LINE[here.id]) talk = "";
+  let mode = talk === "chest" ? "intro" : talk || (ENTER[here.id] || DRESS_AT[here.id] || FIGHT_AT[here.id] || CHURRO_AT[here.id] || RINJANI_AT[here.id] ? "intro" : "locked");      // always the place's own line, also after a crossing (the 응 / 아니 ask is gone)
   bub.classList.toggle("locked", mode === "locked"); bub.classList.toggle("choosing", mode !== "intro");
   opts.className = mode === "ask" ? "" : "row"; bub.setAttribute("role", mode === "intro" ? "button" : "group"); bub.tabIndex = mode === "intro" ? 0 : -1;
   const mk = (label, fn, off, ico) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = (ico ? ICO[ico] : "") + "<span></span>"; b.lastChild.textContent = label; b.disabled = !!off;
@@ -2504,7 +2509,7 @@ function drawTalk() {
   if (talk === "where") { const x = document.createElement("button"); x.type = "button"; x.className = "bubX"; x.setAttribute("aria-label", "닫기");      // a small pixel ✕ at the top right closes 어디 갈까?
     x.innerHTML = ICO.no; x.addEventListener("click", (e) => { e.stopPropagation(); sfx("tap"); talk = ""; bub.dataset.for = ""; $("goBtn").setAttribute("aria-expanded", "false"); }); bub.append(x); }
   bub.classList.toggle("enter", mode === "intro" && !!(L && L.go));
-  if (mode === "intro") { line.textContent = (L && L.line) || "다리를 건너볼까?"; if (L && L.go) opts.append(mk(L.go, () => bub.click())); }      // some places have a door: a button to go in
+  if (mode === "intro") { line.textContent = talk === "chest" ? CHEST_LINE[here.id] : (L && L.line) || "다리를 건너볼까?"; if (L && L.go) opts.append(mk(L.go, () => bub.click())); }      // some places have a door: a button to go in
   else if (mode === "ask") { line.textContent = "다리 건널까?"; opts.append(mk("응", enterBridge, false, "yes"), mk("아니", () => { talk = "where"; drawTalk(); }, false, "no")); }
   else { line.innerHTML = mode === "locked" ? LOCK + "아직 잠겨 있어요 · 어디 갈까?" : "어디 갈까?";
     opts.append(mk("근처", () => goList(nearList()), !nearList().length, "near"), mk("멀리", () => goList(farList()), !farList().length, "far"), mk("아무데나", () => goList(choices("dice")), !choices("dice").length, "any")); }
@@ -2755,11 +2760,32 @@ if (window.IntersectionObserver) { const mk = document.createElement("div"); mk.
   new IntersectionObserver((es) => { const e = es[es.length - 1], r = e.intersectionRect, full = e.boundingClientRect.height, h = e.isIntersecting && r.top < 2 && r.height > 200 && r.bottom < full - 3 ? Math.floor(r.bottom) : 0;
     if (h === last) return; last = h; $("app").style.height = h ? h + "px" : ""; dispatchEvent(new Event("resize")); }, { threshold: Array.from({ length: 201 }, (_, i) => i / 200) }).observe(mk); }
 /* a stop right next to where she is (Málaga beside El Saltillo) is moved a little aside, away from her, so the two minis stand side by side instead of on top of each other */
-const MINI_GAP = .1, miniD = new THREE.Vector3();
+const MINI_GAP = .1, miniD = new THREE.Vector3(), miniS = new THREE.Vector3(), miniP = new THREE.Vector3();
+let landM = null;
+function landPixels() {      // the globe's own map picture (1024 wide), read once: land is whatever isn't sea-blue
+  if (landM) return landM.d ? landM : null;
+  landM = {}; const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+    landM = { W: im.width, H: im.height, d: g.getImageData(0, 0, im.width, im.height).data }; }; im.src = "tex/earth_1024.png";
+  return null;
+}
+function onLand(v) {
+  const L = landPixels(); if (!L) return null;
+  const { lat, lng } = v2ll(v), x = Math.floor((lng + 180) / 360 * L.W) % L.W, y = Math.min(L.H - 1, Math.floor((90 - lat) / 180 * L.H)), i = (y * L.W + x) * 4;
+  return !(L.d[i + 2] > L.d[i] + 40 && L.d[i + 2] > L.d[i + 1] + 10);
+}
 function placeMini(m, hn) {
-  const c = m.base.dot(hn); if (m.trip === here || c < Math.cos(MINI_GAP)) { m.sp.position.copy(m.base); return; }
-  miniD.copy(m.base).addScaledVector(hn, -c); if (miniD.lengthSq() < 1e-10) miniD.set(-hn.z, 0, hn.x); miniD.normalize();
-  m.sp.position.copy(hn).multiplyScalar(Math.cos(MINI_GAP)).addScaledVector(miniD, Math.sin(MINI_GAP));
+  const c = m.base.dot(hn); if (m.trip === here || c < Math.cos(MINI_GAP)) { m.sp.position.copy(m.base); m.aside = null; return; }
+  if (m.aside && m.asideFor === here.id) { m.sp.position.copy(m.aside); return; }
+  if (!landPixels()) return false;      // the map picture isn't in yet: wait for it rather than guess
+  miniD.copy(m.base).addScaledVector(hn, -c); if (miniD.lengthSq() < 1e-10) miniD.set(-hn.z, 0, hn.x); miniD.normalize();      // away from her
+  miniS.crossVectors(hn, miniD);      // and sideways
+  let pick = null;
+  for (const deg of [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]) {      // the first way round, nearest "away", that keeps it on land
+    const a = deg * Math.PI / 180; miniP.copy(miniD).multiplyScalar(Math.cos(a)).addScaledVector(miniS, Math.sin(a));
+    let land = true; for (const f of [.1, .2, .3, .4, .5, .6, .7, .8, .9, 1, 1.2]) { const w = hn.clone().multiplyScalar(Math.cos(MINI_GAP * f)).addScaledVector(miniP, Math.sin(MINI_GAP * f)); if (!onLand(w)) { land = false; break; } }      // land all the way there and a bit beyond: no hop over the sea (Málaga to Morocco), not right on a coast
+    if (land) { pick = hn.clone().multiplyScalar(Math.cos(MINI_GAP)).addScaledVector(miniP, Math.sin(MINI_GAP)); break; } }
+  m.aside = pick || hn.clone().multiplyScalar(Math.cos(MINI_GAP)).addScaledVector(miniD, Math.sin(MINI_GAP)); m.asideFor = here.id;
+  m.sp.position.copy(m.aside);
 }
 const wp = new THREE.Vector3(), v3 = new THREE.Vector3(), clock = new THREE.Clock();
 function turnTo(root, turn, dirWorld) {
@@ -2783,7 +2809,7 @@ function tick() {
   }
   placeCamera(); if (intro) introCam();
   { const d = camera.position.length(), far = sm(1.8, 2.6, d), h = .05 * d * far, hn = ll2v(here.lat, here.lng).normalize();      // a stop right beside where she stands (Málaga next to El Saltillo) is moved aside by placeMini
-    for (const m of minis) { placeMini(m, hn); m.sp.visible = far > .02 && (m.trip !== here || (far > .3 && !move)) && m.sp.getWorldPosition(v3).dot(camera.position) / d > .25; if (m.sp.visible) m.sp.scale.set(h * .5, h, 1); }
+    for (const m of minis) { m.sp.visible = placeMini(m, hn) !== false && far > .02 && (m.trip !== here || (far > .3 && !move)) && m.sp.getWorldPosition(v3).dot(camera.position) / d > .25; if (m.sp.visible) m.sp.scale.set(h * .5, h, 1); }
     anchor.visible = !(far > .3 && !move); }      // from far off her own spot shows the same kind of picture as the others, not the top of her head
   for (const f of flags.values()) f.root.visible = false;   // signposts off (preview)
   for (const id in traceOf) {                       // copies left behind: face you, hide the one where she stands now
