@@ -1,7 +1,7 @@
 // My Heart post-capture enhancement adapter. No external image upload.
 (function () {
   "use strict";
-  const defaults = Object.freeze({soft:0,look:.45,vignette:.4,smooth:.7,wrinkle:.7,spot:1,bright:.3});
+  const defaults = Object.freeze({soft:0,look:.45,vignette:.4,smooth:.7,wrinkle:.7,spot:1,bright:.18});
   function waitReady(ms) {
     let timer;
     return Promise.race([
