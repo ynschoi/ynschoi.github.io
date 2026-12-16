@@ -2713,7 +2713,8 @@ function tick() {
     if (k >= 1) { const t = move.trip; move = null; markSeen(here.id); flyLift = 0; act = "signature"; actT0 = time + .7; markActive(); changeOutfit(outfitAt(t)); syncCard(); }
   }
   placeCamera(); if (intro) introCam();
-  { const d = camera.position.length(), far = sm(1.8, 2.6, d), h = .05 * d * far; for (const m of minis) { m.sp.visible = far > .02 && m.trip !== here && m.sp.getWorldPosition(v3).dot(camera.position) / d > .25; if (m.sp.visible) m.sp.scale.set(h * .5, h, 1); } }
+  { const d = camera.position.length(), far = sm(1.8, 2.6, d), h = .05 * d * far; for (const m of minis) { m.sp.visible = far > .02 && (m.trip !== here || (far > .3 && !move)) && m.sp.getWorldPosition(v3).dot(camera.position) / d > .25; if (m.sp.visible) m.sp.scale.set(h * .5, h, 1); }
+    anchor.visible = !(far > .3 && !move); }      // from far off her own spot shows the same kind of picture as the others, not the top of her head
   for (const f of flags.values()) f.root.visible = false;   // signposts off (preview)
   for (const id in traceOf) {                       // copies left behind: face you, hide the one where she stands now
     const tr = traceOf[id]; tr.root.visible = !(id === here.id && !move);
