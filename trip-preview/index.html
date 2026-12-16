@@ -61,6 +61,11 @@ const D = {
 "쿠알라룸푸르": ["Kuala Lumpur", "Kuala Lumpur"],
 "그라나다": ["Granada", "Granada"],
 "말라가": ["Málaga", "Málaga"],
+"스페인": ["Spain", "Spanyol"],
+"인도네시아": ["Indonesia", "Indonesia"],
+"태국": ["Thailand", "Thailand"],
+"족자카르타 Kebaya": ["Yogyakarta Kebaya", "Yogyakarta Kebaya"],
+"푸켓 Muay Thai": ["Phuket Muay Thai", "Phuket Muay Thai"],
 "말라가 하이킹": ["Málaga hike", "Hiking di Málaga"],
 "푸켓 무에타이": ["Phuket Muay Thai", "Muay Thai di Phuket"],
 "푸켓 등산": ["Phuket hike", "Naik gunung di Phuket"],
@@ -811,7 +816,8 @@ html, body { background: #1c1410 !important; }
 .dexC.off::after { content: "?"; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; display: grid; place-items: center; color: rgba(251,248,241,.55); font-size: 26px; }
 .dexC.off span { color: #74695d; }
 .dexC[aria-current] { outline: 2px solid #e3a535; outline-offset: -2px; }
-.dexC[aria-current] span::before { content: var(--t-now, "지금 "); color: #b9791b; }
+.dexC span i { display: block; font-style: normal; font-size: 10px; color: #74695d; margin-bottom: 1px; } .dexC span b { display: block; font-weight: 400; white-space: normal; overflow-wrap: anywhere; }
+.dexC[aria-current] span b::before { content: var(--t-now, "지금 "); color: #b9791b; }
 .dexC:active { transform: scale(.97); }
 .atlasCard .atlasHelp { color: #74695d; margin-top: 12px; }
 .dexC:focus-visible { outline: 3px solid #e3a535; outline-offset: 1px; }
@@ -949,10 +955,10 @@ const TRIPS = [   // 내 여행 기록 (시간 순). outfit: sport 운동복 · 
 ];
 /* six-stop tour, in this order; each stop has its own picture behind the globe */
 { const PLAN = [
-    ["malagahike", "hike", "2026.08", "bridge/malaga5c.jpg"], ["rinjani", "trek", "2025.12", "bg/rinjani.jpg"],
-    ["borobudur", "kebaya", "2025.09", "bg/borobudur.jpg"], ["barcelona", "sport", "2026.08", "bg/barcelona.jpg"],
-    ["malaga", "fashion", "2026.08", "bg/malaga.jpg"], ["phuketmuaythai", "box", "2026.11", "bg/phuketmuaythai.jpg"]];
-  const pick = PLAN.map(([id, outfit, date, bg]) => Object.assign(TRIPS.find(x => x.id === id), { outfit, date, bg }));
+    ["malagahike", "hike", "2026.08", "bridge/malaga5c.jpg", "스페인", "El Saltillo"], ["rinjani", "trek", "2025.12", "bg/rinjani.jpg", "인도네시아", "Rinjani"],
+    ["borobudur", "kebaya", "2025.09", "bg/borobudur.jpg", "인도네시아", "족자카르타 Kebaya"], ["phuketmuaythai", "box", "2026.11", "bg/phuketmuaythai.jpg", "태국", "푸켓 Muay Thai"],
+    ["malaga", "fashion", "2026.08", "bg/malaga.jpg", "스페인", "말라가"], ["barcelona", "sport", "2026.08", "bg/barcelona.jpg", "스페인", "바르셀로나"]];
+  const pick = PLAN.map(([id, outfit, date, bg, country, name]) => Object.assign(TRIPS.find(x => x.id === id), { outfit, date, bg, country, name }));
   TRIPS.length = 0; TRIPS.push(...pick); }
 
 /* ---------- small pixel postcards for examples ---------- */
@@ -2432,7 +2438,7 @@ function drawAtlas() {
     const c = document.createElement("button"); c.type = "button"; c.className = "dexC" + (on ? "" : " off") + (t.id === fresh ? " new" : "");
     if (t === here) c.setAttribute("aria-current", "true");
     c.innerHTML = `<img src="${CARD(t.id)}" alt="" loading="lazy" decoding="async"><span></span>`;
-    c.lastChild.textContent = t.name; const sm = document.createElement("small"); sm.textContent = on ? t.date : "아직 안 가봤어요"; c.lastChild.append(sm);
+    { const ct = document.createElement("i"), nm = document.createElement("b"), sm = document.createElement("small"); ct.textContent = t.country || ""; nm.textContent = t.name; sm.textContent = on ? t.date : "아직 안 가봤어요"; c.lastChild.append(ct, nm, sm); }
     c.setAttribute("aria-label", t.name + (on ? ", 가본 곳" : ", 아직 안 가본 곳") + " · 누르면 이동");
     c.addEventListener("click", () => { sfx("select"); go(t.id); }); dex.appendChild(c); });
   fresh = "";
