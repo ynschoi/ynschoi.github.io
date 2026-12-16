@@ -46,6 +46,7 @@ reference-photo review and iPhone Safari/PWA checks are complete.
 | --- | --- |
 | `models/skin-v1/skin-blend.onnx` | ModelScope [cv_unet_skin-retouching](https://www.modelscope.cn/models/damo/cv_unet_skin-retouching), Apache 2.0. Global blend generator from `pytorch_model.pt` at `72b82f86fb9720b0e2adf05be0a0ea47cc6f329d`. Source SHA-256 `760d0c0b95c4e0a692165677fe2b82dbdf8fbbd4a3780ca966599c627b082993`. |
 | `models/skin-v1/selfie_multiclass.tflite` | Google [MediaPipe Selfie Multiclass](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Multiclass), Float32 v1, Apache 2.0. SHA-256 `c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0`. |
+| `models/skin-v1/hair_segmenter.tflite` | Google MediaPipe Hair Segmenter (`mediapipe-models/image_segmenter/hair_segmenter/float32/latest`), Apache 2.0. Run on each face crop at 512 px so skin edits stop at the fringe. |
 | `models/skin-v1/runtime/` | Microsoft [ONNX Runtime Web 1.22.0](https://www.npmjs.com/package/onnxruntime-web/v/1.22.0), MIT and included third-party notices. WASM runs in a dedicated module worker with one thread. |
 
 The ONNX export uses opset 17 with fixed float32 RGB input `rgb` in NCHW
