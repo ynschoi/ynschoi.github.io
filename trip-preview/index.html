@@ -730,7 +730,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .card .toggle { align-self: flex-start; border: 0; background: none; padding: 0; color: var(--ui-soft); font-size: .75rem; text-decoration: underline; }
 
 .actions { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 16px; }
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 max(30px, calc(env(safe-area-inset-bottom, 0px) + 12px)); }      /* inside the Claude app the page can run under the home bar without being told: keep the row clear of it */
 .actions-inner { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .act { padding: 9px 12px; font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; font-size: 1rem; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; }
 .act small { font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; font-size: .42rem; color: var(--ui-soft); }
