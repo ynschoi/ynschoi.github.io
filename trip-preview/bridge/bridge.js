@@ -822,7 +822,7 @@ const LINES = {
   record: ["신기록이야!", "That's a record!"],
   done: ["다 찾았다!", "All found!"] };
 const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
-let tauntN = 0; const hinted = {};
+let tauntN = 0, tellN = 0; const hinted = {};
 let saidCatch = false, sayAt = 0, sayN = 0, tripN = 0, helloN = 0, sayOff = 0, saidDone = false, huntT0 = 0, lastFindT = 0, asking = false;
 const sayEl = document.createElement("div"); sayEl.className = "say"; sayEl.setAttribute("aria-live", "polite"); sayEl.innerHTML = "<b></b><small></small>";
 function say(line, ms, ask) { sayEl.firstChild.textContent = line[0]; sayEl.lastChild.textContent = line[1];
@@ -861,7 +861,14 @@ function sayTick(time) {
   else if (helloN === 0 && time > sayAt && time > sayOff + .6) { if (act === "idle" && !walk && !goTo) { act = "wave"; actT0 = time; faceFront = true; }      // 1. she waves hello
     say(LINES.hello[0], 3400); helloN = 1; sayAt = time; }
   else if (!saidCatch && helloN === 1 && time > sayAt && time > sayOff + .5) { saidCatch = true; say(LINES.catchme, 2800); runAway(.8, true); sayAt = time + 3; }      // 2. off she runs
-  else if (helloN === 1 && saidCatch && time > sayAt && time > sayOff + .5) { say(LINES.hello[1], 3400); helloN = 2; sayAt = time + 8 + Math.random() * 3; }      // 3. then where we are
+  else if (helloN === 1 && saidCatch && time > sayAt && time > sayOff + .5) { say(LINES.hello[1], 3400); helloN = 2; sayAt = time + 4; }      // 3. then where we are
+  else if (helloN >= 2 && tellN < 3 && time > sayAt && time > sayOff + .6) {      // 4. what to look for: the two she remembers, "what was the other one?", "oh, the baguette!" (anything already found is left out)
+    let line = null, gap = 3.2;
+    while (!line && tellN < 3) { const k = tellN++;
+      if (k === 0) line = !found.ibex && !found.cone ? ["산양하고 솔방울 찾으면 돼", "Find the ibex and the pinecone"] : !found.ibex ? ["산양 찾으면 돼", "Find the ibex"] : !found.cone ? ["솔방울 찾으면 돼", "Find the pinecone"] : null;
+      else if (k === 1) { line = found.bag ? null : ["다른 하나는 뭐였더라?", "What was the other one?"]; gap = 2.2; }
+      else { line = found.bag ? null : ["아 바게트!", "Oh, the baguette!"]; gap = 7 + Math.random() * 3; } }
+    if (line) { say(line, tellN === 2 ? 2400 : 3000); sayAt = time + gap; } }
   else if (helloN >= 2 && time > sayAt && time > sayOff + 1) { const left = ["ibex", "cone", "bag"].filter(k => !found[k] && !hinted[k]);
     const pick = [() => tauntN < LINES.taunt.length && LINES.taunt[tauntN++], () => tripN < LINES.trip.length && LINES.trip[tripN++], () => { if (!left.length) return null; const k = left[Math.floor(Math.random() * left.length)]; hinted[k] = 1; return LINES[k]; }];
     let line = null; for (let i = 0; i < 3 && !line; i++) line = pick[(sayN + i) % 3]();      // tease → the trip → a hint, in turn; every line only once

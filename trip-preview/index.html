@@ -121,6 +121,11 @@ const D = {
 "야호~": ["Yahoo~", "Yuhuu~"],
 "야호…": ["Yahoo…", "Yuhuu…"],
 "산양이 다리 끝으로 도망갔어요. 다시 누르면 돌아와요": ["The ibex ran to the end of the bridge. Tap again and it comes back", "Ibex-nya kabur ke ujung jembatan. Ketuk lagi, nanti balik"],
+"산양하고 솔방울 찾으면 돼": ["Find the ibex and the pinecone", "Cari ibex sama buah pinus ya"],
+"산양 찾으면 돼": ["Find the ibex", "Cari ibex ya"],
+"솔방울 찾으면 돼": ["Find the pinecone", "Cari buah pinus ya"],
+"다른 하나는 뭐였더라?": ["What was the other one?", "Satu lagi apa ya?"],
+"아 바게트!": ["Oh, the baguette!", "Oh iya, baguette!"],
 "난 벌써 찾았지롱~": ["I already found it~", "Aku udah nemu duluan~"],
 "찾았어?": ["Found it?", "Udah ketemu?"],
 "고개를 들어 산을 보라!": ["Look up at the mountain!", "Coba lihat ke atas, ke gunung!"],
@@ -2396,7 +2401,7 @@ const ENTER = { malagahike: { vx: .497, vy: .478, w: 1087, h: 1447 } };
 const DRESS_AT = { borobudur: true }, FIGHT_AT = { phuketmuaythai: true }, CHURRO_AT = { barcelona: true };          // places whose bubble opens a little game instead of a picture to walk into          // where on that picture the way in is
 let bridge = null, entering = false, bridgeJs = null, splashing = true;
 const bridgeOff = () => { const h = $("bridgeHost"); return h.hidden || h.style.visibility === "hidden"; };      // being built out of sight still counts as off
-function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js?v=36"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
+function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js?v=37"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
   } return bridgeJs; }
 /* the bridge is built in the background right after start-up, out of sight, so stepping in is instant */
 function warmBridge() { return loadBridge().then(ok => { if (!ok || bridge || !window.startBridge) return; const host = $("bridgeHost");
