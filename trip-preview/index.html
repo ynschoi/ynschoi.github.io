@@ -2408,13 +2408,16 @@ function portalPoint() { const e = ENTER[here.id], W = $("app").clientWidth, Hh 
 let overview = false;
 /* the opening look round: after the title page the camera starts far out over Asia, turns the globe round to where she stands, showing her at every stop on the way, then comes down to her */
 let intro = null;
+/* once we are down beside her: a wave, then the pinecone juggling (not before, or it is over by the time we arrive) */
+function hello() { if (girlIn) { act = "wave"; actT0 = clock.elapsedTime; }
+  setTimeout(() => { if (girlIn && cones && act === "idle" && here.id === "malagahike" && !move && !entering) { act = idleLast = "juggle"; actT0 = clock.elapsedTime; idleNext = 0; } }, 1900); }
 function introCam() {
   const t = intro.fix != null ? intro.fix : (performance.now() - intro.t0) / 1000, A = 3.2, B = 1.6, P1 = camera.position.clone(), up1 = camera.up.clone(), L1 = lookPt.clone(), n = L1.clone().normalize();
   const dir = slerpDir(intro.from, n, ease(Math.min(1, t / A))), e = ease(Math.max(0, Math.min(1, (t - A) / B)));
   const far = 1.16 / Math.sin(Math.atan(Math.tan(camera.fov * Math.PI / 360) * Math.min(1, camera.aspect)));      // far enough that the whole globe fits the narrow side
   if (t >= A) $("app").classList.remove("introfar");
   camera.position.copy(dir).multiplyScalar(far).lerp(P1, e); camera.up.copy(UP).lerp(up1, e).normalize(); camera.lookAt(new THREE.Vector3().lerp(L1, e));
-  if (t >= A + B) { intro = null; $("app").classList.remove("introing"); if (girlIn) { act = "wave"; actT0 = clock.elapsedTime; } }
+  if (t >= A + B) { intro = null; $("app").classList.remove("introing"); hello(); }
 }
 function setOverview(on) { overview = on; $("globeBtn").setAttribute("aria-pressed", String(on)); closeFan(); $("atlas").hidden = !on; if (on) drawAtlas(); }
 const spinOnce = (el) => { el.classList.remove("spin"); void el.offsetWidth; el.classList.add("spin"); };
@@ -2750,7 +2753,8 @@ function tick() {
   let k = 0;
   if (act !== "idle" && act !== "walk") { k = (time - actT0) / (reduceMotion ? .01 : DUR[act]); if (k >= 1) { act = "idle"; k = 0; markActive(); } }
   /* she never just stands there: after a few quiet seconds she does a little something on her own */
-  if (act === "idle" && !move && !flight && !spin && !entering && !reduceMotion && !splashing) {
+  if (intro) idleNext = 0;      // nothing of her own while we are still on the way down
+  else if (act === "idle" && !move && !flight && !spin && !entering && !reduceMotion && !splashing) {
     if (!idleNext) idleNext = time + 3 + Math.random() * 3;
     else if (time > idleNext) { const pool = ["wave", "jump", "flex", "squat", "wave", "jump"].concat(here.id === "malagahike" && cones ? ["juggle", "juggle"] : []).filter(a => a !== idleLast); act = idleLast = pool[Math.floor(Math.random() * pool.length)]; actT0 = time; idleNext = 0; }
   } else if (act !== "idle") idleNext = 0;
@@ -2829,8 +2833,7 @@ $("splashTap").addEventListener("click", () => { $("splashTap").remove(); sfx("s
   const k = document.createElement("div"); k.style.cssText = "position:absolute;inset:0;z-index:70;background:#000;opacity:0;transition:opacity .28s var(--ease)";
   app.appendChild(k); requestAnimationFrame(() => requestAnimationFrame(() => { k.style.opacity = "1"; }));
   setTimeout(() => { swap(); k.style.transition = "opacity .45s var(--ease)"; requestAnimationFrame(() => requestAnimationFrame(() => { k.style.opacity = "0"; })); }, 380);
-  setTimeout(() => { k.remove(); if (girlIn && !intro) { act = "wave"; actT0 = clock.elapsedTime; } }, 900);
-  setTimeout(() => { if (girlIn && cones && act === "idle" && here.id === "malagahike" && !move && !entering) { act = idleLast = "juggle"; actT0 = clock.elapsedTime; idleNext = 0; } }, 900 + 1900); });      // then, while the bridge is still being built behind the scenes, a little pinecone circus
+  setTimeout(() => { k.remove(); if (!intro) hello(); }, 900); });      // then, while the bridge is still being built behind the scenes, a little pinecone circus
 girlReady.then(() => { facing.scale.setScalar(CHAR_SCALE); requestAnimationFrame(() => requestAnimationFrame(() => { girlIn = true; const gp = $("girlPre"); if (gp) gp.remove(); }));      // the real model takes the picture's place
   /* the rest is spread out over quiet moments so nothing stutters: the bridge first, then the other stops' outfits one by one */
   const idle = (f, ms) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : f()), ms);
