@@ -2,7 +2,11 @@ const size = 160;
 const plane = size * size;
 const maximumFaces = 4;
 const skinModel = new URL("./models/skin-v1/selfie_multiclass.tflite", import.meta.url);
+const hairModel = new URL("./models/skin-v1/hair_segmenter.tflite", import.meta.url);
+const hairSize = 512;
 let segmenter;
+let hairSegmenter;
+let lastHair = [];
 let worker;
 let active;
 
@@ -97,6 +101,38 @@ function path(ctx, points, crop) {
   ctx.closePath();
 }
 
+async function loadHair() {
+  const [vision, files] = await window.HeartFace.loadVision();
+  return vision.ImageSegmenter.createFromOptions(files, {
+    baseOptions: {modelAssetPath: hairModel.href, delegate: "CPU"},
+    runningMode: "IMAGE",
+    outputCategoryMask: false,
+    outputConfidenceMasks: true
+  });
+}
+
+// MediaPipe hair segmenter on the face crop: fine enough to follow a fringe across the forehead.
+function hairMap(model, source, crop) {
+  const input = canvas(hairSize, hairSize);
+  context(input).drawImage(source, crop.x, crop.y, crop.w, crop.h, 0, 0, hairSize, hairSize);
+  let map = null;
+  model.segment(input, result => {
+    const hair = result.confidenceMasks[result.confidenceMasks.length - 1];
+    if (hair.width === hairSize && hair.height === hairSize) map = hair.getAsFloat32Array().slice();
+  });
+  input.width = input.height = 0;
+  if (!map) return null;
+  // widen by a pixel or two so the soft edge of the hair is covered as well
+  const wide = new Float32Array(map.length);
+  for (let y = 0; y < hairSize; y++) for (let x = 0; x < hairSize; x++) {
+    let m = 0;
+    for (let v = Math.max(0, y - 2); v <= Math.min(hairSize - 1, y + 2); v++)
+      for (let u = Math.max(0, x - 2); u <= Math.min(hairSize - 1, x + 2); u++) m = Math.max(m, map[v * hairSize + u]);
+    wide[y * hairSize + x] = m;
+  }
+  return wide;
+}
+
 function skinMask(model, input, crop) {
   const ctx = context(canvas(size, size));
   path(ctx, crop.oval, crop);
@@ -127,7 +163,13 @@ function skinMask(model, input, crop) {
         const neighbors = (geometry[4 * (i - 1) + 3] + geometry[4 * (i + 1) + 3] +
           geometry[4 * (i - size) + 3] + geometry[4 * (i + size) + 3]) / 1020;
         const confidence = Math.max(0, Math.min(1, (probabilities[i] - .65) / .25));
-        mask[i] = a * neighbors * confidence;
+        let keep = 1;
+        if (crop.hair) {
+          const hx = Math.min(hairSize - 1, Math.floor((x + .5) * hairSize / size));
+          const hy = Math.min(hairSize - 1, Math.floor((y + .5) * hairSize / size));
+          keep = 1 - Math.max(0, Math.min(1, (crop.hair[hy * hairSize + hx] - .15) / .3));
+        }
+        mask[i] = a * neighbors * confidence * keep;
         coverage += mask[i];
       }
     }
@@ -185,6 +227,9 @@ async function run(source, faces, strength, timeoutMs) {
   const deadline = performance.now() + timeoutMs;
   segmenter ??= loadSegmenter().catch(error => { segmenter = null; throw error; });
   const model = await withTimeout(segmenter, timeoutMs);
+  hairSegmenter ??= loadHair().catch(() => { hairSegmenter = null; return null; });
+  const hair = await withTimeout(hairSegmenter, Math.min(4000, timeoutMs)).catch(() => null);
+  lastHair = [];
   const valid = [];
   const pixels = [];
   const input = canvas(size, size);
@@ -192,12 +237,14 @@ async function run(source, faces, strength, timeoutMs) {
   for (const crop of crops) {
     ctx.clearRect(0, 0, size, size);
     ctx.drawImage(source, crop.x, crop.y, crop.w, crop.h, 0, 0, size, size);
+    if (hair) { try { crop.hair = hairMap(hair, source, crop); } catch { crop.hair = null; } }
     crop.mask = skinMask(model, input, crop);
     if (crop.mask) {
       valid.push(crop);
       pixels.push(ctx.getImageData(0, 0, size, size).data);
     }
   }
+  lastHair = crops.filter(crop => crop.hair).map(({x, y, w, h, hair}) => ({x, y, w, h, n: hairSize, map: hair}));
   if (!valid.length) return {canvas: source, retouchedFaces: 0, inferenceMs: 0};
   const start = performance.now();
   if (deadline <= start) throw new Error("Skin model time budget exhausted");
@@ -233,7 +280,7 @@ export async function segment(source, timeoutMs = 4000) {
   let maps;
   model.segment(input, result => {
     const [hair, body, face] = [1, 2, 3].map(index => result.confidenceMasks[index]);
-    maps = {w: face.width, h: face.height, hair: hair.getAsFloat32Array().slice(),
+    maps = {sw: source.width, hairCrops: lastHair, w: face.width, h: face.height, hair: hair.getAsFloat32Array().slice(),
       body: body.getAsFloat32Array().slice(), face: face.getAsFloat32Array().slice()};
   });
   input.width = input.height = 0;

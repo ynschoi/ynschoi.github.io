@@ -57,7 +57,9 @@ function soften(C,w,h,faces,strength,smooth,spot,bright,seg){
  // seg: learned map of hair / body skin / face skin for the whole photo; sg(x,y) = how surely face skin and not hair
  const sm_=(m,x,y)=>{const u=Math.max(0,Math.min(seg.w-1,(x+.5)*seg.w/w-.5)),v=Math.max(0,Math.min(seg.h-1,(y+.5)*seg.h/h-.5)),x0=u|0,y0=v|0,x1=Math.min(seg.w-1,x0+1),y1=Math.min(seg.h-1,y0+1),a=u-x0,b=v-y0,t=m[y0*seg.w+x0]+(m[y0*seg.w+x1]-m[y0*seg.w+x0])*a,q=m[y1*seg.w+x0]+(m[y1*seg.w+x1]-m[y1*seg.w+x0])*a;return t+(q-t)*b;};
  const rp=(v,a,b)=>{v=(v-a)/(b-a);return v<0?0:v>1?1:v;};
- const sg=seg?(x,y)=>rp(sm_(seg.face,x,y),.5,.8)*(1-rp(sm_(seg.hair,x,y),.15,.45)):null;
+ // hair: the coarse whole-photo map, and the fine per-face map from the hair model where there is one
+ const hr=(x,y)=>{let m=sm_(seg.hair,x,y);if(seg.hairCrops){const f=seg.sw/w,X=(x+.5)*f,Y=(y+.5)*f;for(const c of seg.hairCrops){if(X<c.x||Y<c.y||X>=c.x+c.w||Y>=c.y+c.h)continue;const v=c.map[Math.min(c.n-1,((Y-c.y)*c.n/c.h)|0)*c.n+Math.min(c.n-1,((X-c.x)*c.n/c.w)|0)];if(v>m)m=v;}}return m;};
+ const sg=seg?(x,y)=>rp(sm_(seg.face,x,y),.5,.8)*(1-rp(hr(x,y),.15,.45)):null;
  for(const pts of faces){let ox0=1e9,ox1=-1e9,bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9;for(const i of OVAL){ox0=Math.min(ox0,pts[i][0]);ox1=Math.max(ox1,pts[i][0]);}
   for(const p of pts){bx0=Math.min(bx0,p[0]);bx1=Math.max(bx1,p[0]);by0=Math.min(by0,p[1]);by1=Math.max(by1,p[1]);}
   const fw=ox1-ox0;if(fw<20)continue;const pad=Math.ceil(fw*.22),X0=Math.max(0,Math.floor(bx0-pad)),Y0=Math.max(0,Math.floor(by0-pad)),X1=Math.min(w,Math.ceil(bx1+pad)),Y1=Math.min(h,Math.ceil(by1+pad)),bw=X1-X0,bh=Y1-Y0,n=bw*bh;if(bw<8||bh<8)continue;
@@ -81,7 +83,7 @@ function soften(C,w,h,faces,strength,smooth,spot,bright,seg){
   if(spot>0){const L=new Float32Array(n);for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const j=(y+Y0)*w+x+X0;L[y*bw+x]=.299*C[0][j]+.587*C[1][j]+.114*C[2][j];}
    const r=Math.max(3,Math.ceil(fw*.03)),rd=Math.max(2,Math.round(r/1.414)),c0=lineClose(L,bw,bh,r,1,0),c1=lineClose(L,bw,bh,r,0,1),c2=lineClose(L,bw,bh,rd,1,1),c3=lineClose(L,bw,bh,rd,1,-1);
    const h2=holes([.06,.045,.04,.035].map(g=>Math.max(1,Math.floor(fw*g))));let wt=new Float32Array(n);
-   for(let i=0;i<n;i++){if(!oval[i]||h2[i])continue;const d=Math.min(c0[i],c1[i],c2[i],c3[i])-L[i],t=(d-.022)/.03;wt[i]=t<0?0:t>1?1:t;}
+   for(let i=0;i<n;i++){if(!oval[i]||h2[i])continue;const d=Math.min(c0[i],c1[i],c2[i],c3[i])-L[i],t=(d-.022)/.03;wt[i]=t<0?0:t>1?1:t;if(sg&&wt[i]>0)wt[i]*=sg(i%bw+X0,((i/bw)|0)+Y0);}
    wt=morph(wt,bw,bh,Math.max(3,Math.floor(fw*.008)|1),1);wt=gauss(wt,bw,bh,Math.max(.7,fw*.004));
    const sf=Math.max(2,fw*.022),kk=new Float32Array(n),a=new Float32Array(n);for(let i=0;i<n;i++)kk[i]=(oval[i]&&!h2[i]?1:0)*(1-Math.min(1,wt[i]*1.5))*(.05+skin[i]);
    const kb=boxg(kk,bw,bh,sf);
@@ -118,7 +120,7 @@ function soften(C,w,h,faces,strength,smooth,spot,bright,seg){
   // a brighter face: lift the mid-tones of the skin
   if(bright>0&&!seg)for(let c=0;c<3;c++)for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const k=own[y*bw+x];if(k<.02)continue;const j=(y+Y0)*w+x+X0,v=C[c][j];C[c][j]=Math.min(1,v+bright*k*v*(1-v));}}
  // with the learned map: brighten all skin alike (face, neck, arms), never hair
- if(bright>0&&seg){let K=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)K[y*w+x]=rp(Math.max(sm_(seg.face,x,y),sm_(seg.body,x,y)),.5,.8)*(1-rp(sm_(seg.hair,x,y),.15,.45));
+ if(bright>0&&seg){let K=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)K[y*w+x]=rp(Math.max(sm_(seg.face,x,y),sm_(seg.body,x,y)),.5,.8)*(1-rp(hr(x,y),.15,.45));
   K=gauss(K,w,h,Math.max(1,Math.max(w,h)*.004));for(let c=0;c<3;c++)for(let i=0;i<w*h;i++){const k=K[i];if(k<.02)continue;const v=C[c][i];C[c][i]=Math.min(1,v+bright*k*v*(1-v));}}}
 // polaroid look: soft base through the 3D LUT + reduced detail, radial vignette
 function look(C,w,h,strength,vig,soft){const T=lutOf(),n=w*h,sc=Math.max(w,h)/2448,K=P.V.length,N1=N-1,N2=N*N;
