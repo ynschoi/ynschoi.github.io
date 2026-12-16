@@ -1,7 +1,7 @@
 // My Heart post-capture enhancement adapter. No external image upload.
 (function () {
   "use strict";
-  const defaults = Object.freeze({soft:0,look:.45,vignette:.4,smooth:.7,wrinkle:.7,spot:1,bright:.18});
+  const defaults = Object.freeze({soft:0,look:.45,vignette:.4,smooth:.7,wrinkle:.7,spot:1,bright:.24});
   function waitReady(ms) {
     let timer;
     return Promise.race([
@@ -127,12 +127,13 @@
           try{
             const nativeFaces=faces.map(face=>face.map(([x,y])=>[x*w/aw,y*h/ah]));
             const startSkin=performance.now();
-            const {retouch}=await Promise.race([
+            const {retouch,segment}=await Promise.race([
               import("./learned-retouch.mjs"),
               new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Skin adapter load timed out")),timeoutMs);})
             ]);
             learned=await retouch(working,nativeFaces,{strength,timeoutMs:Math.max(1,timeoutMs-(performance.now()-startSkin))});
             if(!learned.retouchedFaces)fallbackReason="No eligible face-skin region";
+            try{skin.seg=await segment(learned.canvas);}catch(e){}
           }catch(e){modelFailed=true;error=String(e);fallbackReason="Skin model unavailable";}
           finally{clearTimeout(timer);}
         }
