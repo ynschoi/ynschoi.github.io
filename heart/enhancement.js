@@ -1,7 +1,7 @@
 // My Heart post-capture enhancement adapter. No external image upload.
 (function () {
   "use strict";
-  const defaults = Object.freeze({soft:0,look:.45,vignette:.4,smooth:.7,wrinkle:.7});
+  const defaults = Object.freeze({soft:0,look:.45,vignette:.4,smooth:.7,wrinkle:.7,spot:1,bright:.3});
   function waitReady(ms) {
     let timer;
     return Promise.race([
@@ -98,7 +98,7 @@
     const variant=options.variant??"combined";
     const max=Math.max(1,Math.min(1600,options.analysisMax??1100));
     const scale=Math.min(1,max/Math.max(w,h)),aw=Math.max(1,Math.round(w*scale)),ah=Math.max(1,Math.round(h*scale));
-    const film={...defaults,...options.film},color={...film,wrinkle:0,smooth:0};
+    const film={...defaults,...options.film},color={...film,wrinkle:0,smooth:0,spot:0,bright:0},skin={...film,wrinkle:0,smooth:.3,...options.skinFilm};
     let working=source,result=source,rotationDegrees=0,ready=false,faces=[],mode="original",retouchedFaces=0,inferenceMs=0,error=null,fallbackReason=null;
     try {
       if(variant!=="color"){
@@ -140,7 +140,7 @@
       if(variant==="learned"){
         if(learned?.retouchedFaces){result=learned.canvas;mode="learned-only";}
       }else if(learned?.retouchedFaces){
-        try{result=applyFilm(learned.canvas,aw,ah,color,[]);}
+        try{result=applyFilm(learned.canvas,aw,ah,skin,faces);}
         finally{learned.canvas.width=learned.canvas.height=0;}
         mode="learned+color";
       }else{

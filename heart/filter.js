@@ -51,7 +51,9 @@ function boxg(a,w,h,s){const r=Math.max(1,Math.round((Math.sqrt(4*s*s+1)-1)/2)),
  for(let p=0;p<3;p++){for(let y=0;y<h;y++){const q=y*w;let v=0;for(let j=-r;j<=r;j++)v+=b[q+(j<0?0:j>=w?w-1:j)];for(let x=0;x<w;x++){t[q+x]=v/(2*r+1);const i=x+r+1,o=x-r;v+=b[q+(i>=w?w-1:i)]-b[q+(o<0?0:o)];}}
   const u=new Float32Array(a.length);for(let x=0;x<w;x++){let v=0;for(let j=-r;j<=r;j++)v+=t[(j<0?0:j>=h?h-1:j)*w+x];for(let y=0;y<h;y++){u[y*w+x]=v/(2*r+1);const i=y+r+1,o=y-r;v+=t[(i>=h?h-1:i)*w+x]-t[(o<0?0:o)*w+x];}}b=u;}
  return b;}
-function soften(C,w,h,faces,strength,smooth){
+// grey closing along one line direction (half-length r steps of dx,dy): fills dark things shorter than the line
+function lineClose(a,w,h,r,dx,dy){const run=(src,mx)=>{const o=new Float32Array(src.length);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=src[y*w+x];for(let j=1;j<=r;j++){let xx=x+dx*j,yy=y+dy*j;if(xx>=0&&xx<w&&yy>=0&&yy<h){const u=src[yy*w+xx];if(mx?u>v:u<v)v=u;}xx=x-dx*j;yy=y-dy*j;if(xx>=0&&xx<w&&yy>=0&&yy<h){const u=src[yy*w+xx];if(mx?u>v:u<v)v=u;}}o[y*w+x]=v;}return o;};return run(run(a,1),0);}
+function soften(C,w,h,faces,strength,smooth,spot,bright){
  for(const pts of faces){let ox0=1e9,ox1=-1e9,bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9;for(const i of OVAL){ox0=Math.min(ox0,pts[i][0]);ox1=Math.max(ox1,pts[i][0]);}
   for(const p of pts){bx0=Math.min(bx0,p[0]);bx1=Math.max(bx1,p[0]);by0=Math.min(by0,p[1]);by1=Math.max(by1,p[1]);}
   const fw=ox1-ox0;if(fw<20)continue;const pad=Math.ceil(fw*.22),X0=Math.max(0,Math.floor(bx0-pad)),Y0=Math.max(0,Math.floor(by0-pad)),X1=Math.min(w,Math.ceil(bx1+pad)),Y1=Math.min(h,Math.ceil(by1+pad)),bw=X1-X0,bh=Y1-Y0,n=bw*bh;if(bw<8||bh<8)continue;
@@ -69,6 +71,16 @@ function soften(C,w,h,faces,strength,smooth){
   let skin=new Float32Array(n);
   for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x;if(!oval[i]||h1[i])continue;const c=ycc(x+X0,y+Y0);if(c[0]<=ry*.6)continue;const dc=Math.hypot(c[1]-rcr,c[2]-rcb),m=1-(dc-8)/10;skin[i]=m<0?0:m>1?1:m;}
   skin=gauss(skin,bw,bh,Math.max(1,fw*.02));
+  // spots: small dark marks on the skin (dark in every direction, unlike a hair or a crease) are filled with the skin around them
+  if(spot>0){const L=new Float32Array(n);for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const j=(y+Y0)*w+x+X0;L[y*bw+x]=.299*C[0][j]+.587*C[1][j]+.114*C[2][j];}
+   const r=Math.max(3,Math.ceil(fw*.03)),rd=Math.max(2,Math.round(r/1.414)),c0=lineClose(L,bw,bh,r,1,0),c1=lineClose(L,bw,bh,r,0,1),c2=lineClose(L,bw,bh,rd,1,1),c3=lineClose(L,bw,bh,rd,1,-1);
+   const h2=holes([.06,.045,.04,.035].map(g=>Math.max(1,Math.floor(fw*g))));let wt=new Float32Array(n);
+   for(let i=0;i<n;i++){if(!oval[i]||h2[i])continue;const d=Math.min(c0[i],c1[i],c2[i],c3[i])-L[i],t=(d-.022)/.03;wt[i]=t<0?0:t>1?1:t;}
+   wt=morph(wt,bw,bh,Math.max(3,Math.floor(fw*.008)|1),1);wt=gauss(wt,bw,bh,Math.max(.7,fw*.004));
+   const sf=Math.max(2,fw*.022),kk=new Float32Array(n),a=new Float32Array(n);for(let i=0;i<n;i++)kk[i]=(oval[i]&&!h2[i]?1:0)*(1-Math.min(1,wt[i]*1.5))*(.05+skin[i]);
+   const kb=boxg(kk,bw,bh,sf);
+   for(let c=0;c<3;c++){for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x;a[i]=C[c][(y+Y0)*w+x+X0]*kk[i];}const m=boxg(a,bw,bh,sf);
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x,q=Math.min(1,wt[i]*1.5)*spot;if(q<.02||kb[i]<.02)continue;const j=(y+Y0)*w+x+X0;C[c][j]+=q*(m[i]/kb[i]-C[c][j]);}}}
   // zones: forehead, crow's feet, under-eye (fine lines) and smile folds
   const brow=[70,63,105,66,107,336,296,334,293,300].map(i=>[pts[i][0],pts[i][1]-.03*fw]).sort((a,b)=>a[0]-b[0]),ew=Math.hypot(pts[33][0]-pts[133][0],pts[33][1]-pts[133][1]);
   let thin=ras(x=>{x.save();path(x,ovalP);x.clip();x.beginPath();x.moveTo(X0-2,Y0-2);x.lineTo(X0-2,brow[0][1]);brow.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(X1+2,brow[brow.length-1][1]);x.lineTo(X1+2,Y0-2);x.closePath();x.fill();x.restore();
@@ -96,7 +108,9 @@ function soften(C,w,h,faces,strength,smooth){
    for(let c=0;c<3;c++){for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x;a[i]=C[c][(y+Y0)*w+x+X0]*skin[i];}
     const m=boxg(a,bw,bh,s0),l=boxg(a,bw,bh,s1);
     for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x,k=skin[i];if(k<.02||k0[i]<.05||k1[i]<.05)continue;const j=(y+Y0)*w+x+X0;
-     let v=C[c][j]-smooth*k*(m[i]/k0[i]-l[i]/k1[i]);v+=.16*smooth*k*v*(1-v);C[c][j]=v<0?0:v>1?1:v;}}}}}
+     let v=C[c][j]-smooth*k*(m[i]/k0[i]-l[i]/k1[i]);v+=.16*smooth*k*v*(1-v);C[c][j]=v<0?0:v>1?1:v;}}}
+  // a brighter face: lift the mid-tones of the skin
+  if(bright>0)for(let c=0;c<3;c++)for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const k=skin[y*bw+x];if(k<.02)continue;const j=(y+Y0)*w+x+X0,v=C[c][j];C[c][j]=Math.min(1,v+bright*k*v*(1-v));}}}
 // polaroid look: soft base through the 3D LUT + reduced detail, radial vignette
 function look(C,w,h,strength,vig,soft){const T=lutOf(),n=w*h,sc=Math.max(w,h)/2448,K=P.V.length,N1=N-1,N2=N*N;
  const r2=new Float32Array(n);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=(x-w/2)/(w/2),b=(y-h/2)/(h/2);r2[y*w+x]=Math.sqrt(a*a+b*b)/Math.SQRT2;}
@@ -114,12 +128,12 @@ window.__upside=function(cv){if(!FACE)return null;
  const up=c=>{let f=[];try{f=FACE.detect(c).faceLandmarks||[];}catch(e){}return f.filter(x=>{const ex=(x[33].x+x[263].x)/2,ey=(x[33].y+x[263].y)/2,dx=x[13].x-ex,dy=x[13].y-ey,w=Math.hypot(x[263].x-x[33].x,x[263].y-x[33].y);return dy>Math.abs(dx)*1.2&&dy>w*.5;}).length;};
  const r=document.createElement('canvas');r.width=cv.width;r.height=cv.height;const g=r.getContext('2d');g.translate(r.width,r.height);g.rotate(Math.PI);g.drawImage(cv,0,0);
  const a=up(cv),b=up(r);return a===b?null:b>a;};
-window.__film=function(cv,opt,knownFaces){opt=opt||{};const wr=opt.wrinkle===undefined?0.7:opt.wrinkle,lk=opt.look===undefined?1:opt.look,vg=opt.vignette===undefined?1:opt.vignette,sf=opt.soft===undefined?1:opt.soft,sm=opt.smooth||0;
+window.__film=function(cv,opt,knownFaces){opt=opt||{};const wr=opt.wrinkle===undefined?0.7:opt.wrinkle,lk=opt.look===undefined?1:opt.look,vg=opt.vignette===undefined?1:opt.vignette,sf=opt.soft===undefined?1:opt.soft,sm=opt.smooth||0,sp=opt.spot||0,br=opt.bright||0;
  const w=cv.width,h=cv.height,n=w*h,cx=cv.getContext('2d',{willReadFrequently:true});
- let faces=[];if(wr>0||sm>0){try{faces=knownFaces??detect(cv);}catch(e){faces=[];}}
+ let faces=[];if(wr>0||sm>0||sp>0||br>0){try{faces=knownFaces??detect(cv);}catch(e){faces=[];}}
  const img=cx.getImageData(0,0,w,h),d=img.data,C=[new Float32Array(n),new Float32Array(n),new Float32Array(n)];
  for(let i=0;i<n;i++){C[0][i]=d[i*4]/255;C[1][i]=d[i*4+1]/255;C[2][i]=d[i*4+2]/255;}
- if(faces.length){try{soften(C,w,h,faces,wr,sm);}catch(e){}}
+ if(faces.length){try{soften(C,w,h,faces,wr,sm,sp,br);}catch(e){}}
  if(lk>0)look(C,w,h,lk,vg,sf);
  for(let i=0;i<n;i++){d[i*4]=Math.round(C[0][i]*255);d[i*4+1]=Math.round(C[1][i]*255);d[i*4+2]=Math.round(C[2][i]*255);}
  cx.putImageData(img,0,0);window.__filmFaces=faces.length;return cv;};
