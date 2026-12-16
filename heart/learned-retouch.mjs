@@ -222,3 +222,20 @@ export async function retouch(source, faces, {strength, timeoutMs}) {
     active = null;
   }
 }
+
+// Whole-photo map of what is hair, body skin and face skin (MediaPipe selfie multiclass), for the tone pass.
+export async function segment(source, timeoutMs = 4000) {
+  segmenter ??= loadSegmenter().catch(error => { segmenter = null; throw error; });
+  const model = await withTimeout(segmenter, timeoutMs);
+  const scale = Math.min(1, 512 / Math.max(source.width, source.height));
+  const input = canvas(Math.max(1, Math.round(source.width * scale)), Math.max(1, Math.round(source.height * scale)));
+  context(input).drawImage(source, 0, 0, input.width, input.height);
+  let maps;
+  model.segment(input, result => {
+    const [hair, body, face] = [1, 2, 3].map(index => result.confidenceMasks[index]);
+    maps = {w: face.width, h: face.height, hair: hair.getAsFloat32Array().slice(),
+      body: body.getAsFloat32Array().slice(), face: face.getAsFloat32Array().slice()};
+  });
+  input.width = input.height = 0;
+  return maps;
+}
