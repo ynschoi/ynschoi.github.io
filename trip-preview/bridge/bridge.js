@@ -850,6 +850,23 @@ function onFound() {      // called from find(): every find gets a "역시 빠�
   const t = clock.elapsedTime, n = Object.keys(found).length, quick = t - (lastFindT || huntT0) < 6; lastFindT = t; void quick;
   if (n === TOTAL) { if (t - huntT0 < 25) { saidDone = true; say(LINES.record, 2800); } return; }
   say(LINES.found, 2400); sayAt = t + 6; }
+/* the top of her head (cap included), found once from the posed model and kept in the head bone's own frame, so it follows her head at any size */
+let topLocal = null;
+function headTop(hd) {
+  if (topLocal) return topLocal;
+  doll.updateMatrixWorld(true); const v = new THREE.Vector3(), top = new THREE.Vector3(0, -Infinity, 0);
+  const onHead = (b) => { for (let x = b; x; x = x.parent) if (x === hd) return true; return false; };      // only the head and what hangs on it (cap, hair), never a raised hand
+  doll.traverse(o => { if (!o.isMesh || !o.visible) return; const pos = o.geometry.attributes.position; if (!pos) return;
+    const si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, whole = !o.isSkinnedMesh && onHead(o);
+    if (!o.isSkinnedMesh && !whole) return;
+    const headish = o.isSkinnedMesh ? o.skeleton.bones.map(onHead) : null;
+    for (let i = 0; i < pos.count; i++) {
+      if (headish) { let best = 0, bw = -1; const ws = [sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i)], is = [si.getX(i), si.getY(i), si.getZ(i), si.getW(i)]; for (let k = 0; k < 4; k++) if (ws[k] > bw) { bw = ws[k]; best = is[k]; } if (!headish[best]) continue; }
+      v.fromBufferAttribute(pos, i); if (o.isSkinnedMesh) o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld); if (v.y > top.y) top.copy(v); } });
+  if (!isFinite(top.y)) return new THREE.Vector3();
+  const h = hd.getWorldPosition(new THREE.Vector3()); top.x = h.x; top.z = h.z;      // straight above the head bone
+  return (topLocal = hd.worldToLocal(top));
+}
 function sayTick(time) {
   if (!sayEl.isConnected) $("app").appendChild(sayEl);
   const n = Object.keys(found).length;
@@ -875,8 +892,8 @@ function sayTick(time) {
     sayN++; if (line) say(line, 3400); sayAt = time + 7 + Math.random() * 3; }
   if (sayEl.classList.contains("on")) {
     if (time > sayOff || !$("photo").hidden) { sayEl.classList.remove("on", "ask"); if (asking) { asking = false; lastFindT = time - 85; } }      // unanswered: ask again 15 s later
-    const hd = doll.userData.bone("Head"), p = (hd ? hd.getWorldPosition(new THREE.Vector3()) : her.position.clone().setY(1.9)).project(camera), r = renderer.domElement.getBoundingClientRect();
-    const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height; const hw = sayEl.offsetWidth / 2 + 4; sayEl.style.left = Math.max(hw, Math.min(r.width - hw, x)) + "px"; sayEl.style.top = Math.max(150, y - 56) + "px"; }
+    const hd = doll.userData.bone("Head"), p = (hd ? hd.localToWorld(headTop(hd).clone()) : her.position.clone().setY(1.9)).project(camera), r = renderer.domElement.getBoundingClientRect();
+    const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height; const hw = sayEl.offsetWidth / 2 + 4; sayEl.style.left = Math.max(hw, Math.min(r.width - hw, x)) + "px"; sayEl.style.top = Math.max(150, y - 10) + "px"; }      // a steady gap above the top of her cap, near or far
 }
 { const st = document.createElement("style"); st.textContent = `
 .say { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% + 4px)); opacity: 0; pointer-events: none; width: max-content; max-width: 230px; box-sizing: border-box; padding: 7px 10px 6px; text-align: center; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--lift); font-family: "Galmuri11", "Apple SD Gothic Neo", sans-serif; transition: opacity .25s var(--ease), transform .3s var(--ease); }
