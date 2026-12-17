@@ -819,7 +819,7 @@ const LINES = {
   stuck: ["힌트 줄까?", "Want a hint?"],
   found: ["역시 빠르군!", "Quick as ever!"],
   record: ["신기록이야!", "That's a record!"],
-  done: ["다 찾았다!", "All found!"] };
+  done: ["사진 찍자 하나 둘~", "Let's take a photo, one, two~"] };
 const hunting = () => introDone && !$("hunt0") && Object.keys(found).length < TOTAL && $("photo").hidden;
 let tauntN = 0, tellN = 0; const hinted = {};
 let saidCatch = false, sayAt = 0, sayN = 0, tripN = 0, helloN = 0, sayOff = 0, saidDone = false, huntT0 = 0, lastFindT = 0, asking = false;
@@ -847,7 +847,7 @@ function runAway(share, call) {
 }
 function onFound() {      // called from find(): every find gets a "역시 빠르군!"
   const t = clock.elapsedTime, n = Object.keys(found).length, quick = t - (lastFindT || huntT0) < 6; lastFindT = t; void quick;
-  if (n === TOTAL) { if (t - huntT0 < 25) { saidDone = true; say(LINES.record, 2800); } return; }
+  if (n === TOTAL) { if (t - huntT0 < 25) say(LINES.record, 2400); return; }      // then "사진 찍자" right after
   say(LINES.found, 2400); sayAt = t + 6; }
 /* the top of her head (cap included), found once from the posed model and kept in the head bone's own frame, so it follows her head at any size */
 let topLocal = null;
@@ -886,7 +886,7 @@ function goatTick(time) {
 function sayTick(time) {
   if (!sayEl.isConnected) $("app").appendChild(sayEl);
   const n = Object.keys(found).length;
-  if (n === TOTAL && !saidDone && $("photo").hidden) { saidDone = true; say(LINES.done, 3200); }
+  if (n === TOTAL && !saidDone && $("photo").hidden && time > sayOff + .3) { saidDone = true; say(LINES.done, 3200); }
   if (!hunting()) { if (n < TOTAL) { sayAt = 0; huntT0 = 0; }
     else if ($("photo").hidden && time > sayOff + 14 && tripN < LINES.trip.length) say(LINES.trip[tripN++], 3400); }      // each trip line once      // hunt over: now and then she just talks about the trip
   else if (!huntT0) { huntT0 = lastFindT = time; sayAt = time + (helloN ? 4 : 1.2); }      // a moment after the hunt starts
