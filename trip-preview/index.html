@@ -390,6 +390,10 @@ const D = {
 "린자니 올라가볼까?": ["Shall we climb Rinjani?", "Naik Rinjani yuk?"],
 "불러오는 중…": ["Loading…", "Lagi dimuat…"],
 "왼쪽": ["Left", "Kiri"],
+"(바게뜨 줘)": ["(Give me the baguette)", "(Kasih baguette dong)"],
+"(냠!)": ["(Yum!)", "(Nyam!)"],
+"(솔방울 던져줘)": ["(Throw me the pinecone)", "(Lempar pinus dong)"],
+"(나 잘했지)": ["(Good job, right?)", "(Aku pinter kan?)"],
 "다리를 건너면\n보물상자가 열린대!": ["Cross the bridge\nand the chest opens!", "Nyebrang jembatan dulu,\nnanti petinya kebuka!"],
 "케바야를 입어보면\n보물상자가 열린대!": ["Try on a kebaya\nand the chest opens!", "Cobain kebaya dulu,\nnanti petinya kebuka!"],
 "오른쪽": ["Right", "Kanan"],
@@ -2432,7 +2436,7 @@ const ENTER = { malagahike: { vx: .497, vy: .478, w: 1087, h: 1447 } };
 const DRESS_AT = { borobudur: true }, FIGHT_AT = { phuketmuaythai: true }, CHURRO_AT = { barcelona: true }, RINJANI_AT = {};      // the Rinjani game (rinjani/rinjani.js) is still being made: not offered yet          // places whose bubble opens a little game instead of a picture to walk into          // where on that picture the way in is
 let bridge = null, entering = false, bridgeJs = null, splashing = true;
 const bridgeOff = () => { const h = $("bridgeHost"); return h.hidden || h.style.visibility === "hidden"; };      // being built out of sight still counts as off
-function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js?v=39"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
+function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js?v=40"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
   } return bridgeJs; }
 /* the bridge is built in the background right after start-up, out of sight, so stepping in is instant */
 function warmBridge() { return loadBridge().then(ok => { if (!ok || bridge || !window.startBridge) return; const host = $("bridgeHost");

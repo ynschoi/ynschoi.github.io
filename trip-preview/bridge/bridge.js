@@ -368,8 +368,7 @@ function feed() { goTo = null; walk = null; act = "feed"; actT0 = clock.elapsedT
 let feedT0 = -9;
 function feedTick(time) {                                // one bite per feeding, once the ibex has its nose at the baguette
   if (feedN || time - feedT0 < 1.5) return; feedN = 1; biteBag();
-  tmpV.copy(ibex.position); tmpV.y += .8; tmpV.project(camera); const r = renderer.domElement.getBoundingClientRect(), el = document.createElement("div");
-  el.className = "heart"; el.style.color = "#fff3c4"; el.style.fontSize = "15px"; el.textContent = "냠"; el.style.left = ((tmpV.x + 1) / 2 * r.width) + "px"; el.style.top = ((1 - tmpV.y) / 2 * r.height) + "px"; $("app").appendChild(el); setTimeout(() => el.remove(), 1200);
+  const first = !goatFed; goatFed = true; goatSay("메에에에", "(냠!)", 2000, first && found.cone && !goatFetched ? () => goatSay("메에", "(솔방울 던져줘)", 3000) : null);
 }
 /* the real baguette model replaces the block one once it has loaded (5 units long along x in the file → 60 cm, stood on end like the block one) */
 loadJsonGlb("bridge/bag.json").then(g => {
@@ -489,7 +488,7 @@ renderer.domElement.addEventListener("pointerup", e => {
     else if (what === "pet") pet(); else if (what === "feed") feed(); else { act = what; actT0 = clock.elapsedTime; bitten = false; if (what === "shake") shakeT0 = actT0 + .25; }
     return; }
   /* a tap on the ibex: she strokes it */
-  if (ibexMode === "follow" && act !== "pickup" && !onArrive) { tmpV.copy(ibex.position); tmpV.y += .45; tmpV.project(camera); if (Math.hypot((tmpV.x - ndc.x) * r.width / 2, (tmpV.y - ndc.y) * r.height / 2) < 42) { pet(); return; } }
+  if (ibexMode === "follow" && act !== "pickup" && !onArrive) { tmpV.copy(ibex.position); tmpV.y += .45; tmpV.project(camera); if (Math.hypot((tmpV.x - ndc.x) * r.width / 2, (tmpV.y - ndc.y) * r.height / 2) < 42) { pet(); goatTap(); return; } }
   /* the ibex up on the mountain: a tap on it calls it back down */
   if (ibexMode === "top") { tmpV.copy(ibex.position); tmpV.project(camera); if (Math.hypot((tmpV.x - ndc.x) * r.width / 2, (tmpV.y - ndc.y) * r.height / 2) < 42) {   // one big leap straight back to her side, the way it first jumped out of the picture
     const cx = deckX(her.position.z), to = new THREE.Vector3(Math.max(cx - .72, Math.min(cx + .72, her.position.x + ibexSide * .8)), 0, her.position.z + .05);
@@ -706,7 +705,7 @@ function tick() {
       ibexWalking = true; if (d < .03) ibexGo = false;
       if (fetchJob && fetchJob.stage !== "hold" && d < .06) {
         if (fetchJob.stage === "run") { fetchJob.stage = "back"; if (ibexRig) { ibexRig.head.attach(cone); cone.position.set(.62, .1, 0); } }      // in its mouth
-        else { fetchJob.stage = "hold"; fetchJob.at = time; }                       // it keeps the pinecone in its mouth until she is asked to take it (tap the pinecone)
+        else { fetchJob.stage = "hold"; fetchJob.at = time; goatFetched = true; goatSay("메에에!", "(나 잘했지)", 2600); }                       // it keeps the pinecone in its mouth until she is asked to take it (tap the pinecone)
       }
     } else { const taking = act === "take" || act === "feed"; let a = (taking ? Math.atan2(her.position.x - ibex.position.x, her.position.z - ibex.position.z) : 0) - ibex.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); ibex.rotation.y += a * (taking ? .25 : .08); }   // standing: faces us; holding the pinecone out, it turns its nose to her
   }
@@ -739,7 +738,7 @@ function tick() {
   } else if (ibexMode === "top") { let a = 0 - ibex.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); ibex.rotation.y += a * .08; }   // stands up there looking out
   if (ibexRig) ibexRig.m.rotation.z += (pitch - ibexRig.m.rotation.z) * .15;
   ibexAnim(time, dt2, ibexWalking, ibexFast);
-  sayTick(time);
+  sayTick(time); goatTick(time);
   /* nothing glints: the only help is what she says */
   tick.lt = time;
   renderer.render(scene, camera);
@@ -867,6 +866,23 @@ function headTop(hd) {
   const h = hd.getWorldPosition(new THREE.Vector3()); top.x = h.x; top.z = h.z;      // straight above the head bone
   return (topLocal = hd.worldToLocal(top));
 }
+/* the ibex talks too: "메에" with what it means underneath. Tap it → 메에~, then it asks for the baguette;
+   fed → 메에에에 (냠!), then it asks for the pinecone; back with the pinecone → 메에에! (나 잘했지) */
+const goatEl = document.createElement("div"); goatEl.className = "say goat"; goatEl.setAttribute("aria-live", "polite"); goatEl.innerHTML = "<b></b><small></small>";
+let goatOff = 0, goatNext = null, goatFed = false, goatFetched = false;
+function goatSay(main, sub, ms, then) {
+  if (!goatEl.isConnected) $("app").appendChild(goatEl);
+  goatEl.firstChild.textContent = main; goatEl.lastChild.textContent = sub || ""; goatEl.lastChild.hidden = !sub;
+  goatEl.style.width = "max-content"; goatEl.style.width = Math.ceil(Math.min(200, goatEl.offsetWidth + 1)) + "px";
+  goatEl.classList.add("on"); goatOff = clock.elapsedTime + ms / 1000; goatNext = then || null; }
+const goatWants = () => !goatFed ? ["메에", "(바게뜨 줘)"] : !goatFetched && found.cone ? ["메에", "(솔방울 던져줘)"] : null;
+function goatTap() { goatSay("메에~", "", 1500, () => { const w = goatWants(); if (w) goatSay(w[0], w[1], 3000); }); }
+function goatTick(time) {
+  if (!goatEl.classList.contains("on")) return;
+  if (time > goatOff || ibexMode !== "follow" && ibexMode !== "leap") { goatEl.classList.remove("on"); const f = goatNext; goatNext = null; if (f && ibexMode === "follow") f(); return; }
+  const p = (ibexRig ? ibexRig.head.localToWorld(tmpV.set(.1, .55, 0)) : tmpV.copy(ibex.position).setY(1.1)).project(camera), r = renderer.domElement.getBoundingClientRect();
+  const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height, hw = goatEl.offsetWidth / 2 + 4;
+  goatEl.style.left = Math.max(hw, Math.min(r.width - hw, x)) + "px"; goatEl.style.top = Math.max(150, y - 6) + "px"; }
 function sayTick(time) {
   if (!sayEl.isConnected) $("app").appendChild(sayEl);
   const n = Object.keys(found).length;
@@ -921,6 +937,7 @@ function taunt() {
   }, 900);
 }
 return {
+  _debug: { find, goatTap, feed, get fetchJob() { return fetchJob; } },
   show(o) { host.hidden = false; layout(); shown = true; runIntro(); if (o && o.taunt) taunt(); },
   /* everything loaded and drawn once (shaders compiled, textures uploaded), so the first real visit is instant */
   warm() { const pic = bgImg.decode ? bgImg.decode().catch(() => {}) : Promise.resolve();
