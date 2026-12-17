@@ -390,8 +390,8 @@ const D = {
 "린자니 올라가볼까?": ["Shall we climb Rinjani?", "Naik Rinjani yuk?"],
 "불러오는 중…": ["Loading…", "Lagi dimuat…"],
 "왼쪽": ["Left", "Kiri"],
-"다리를 건너야 열린대!": ["It opens once you cross the bridge!", "Kebukanya kalau udah nyebrang jembatan!"],
-"케바야를 입어봐야 열린대!": ["It opens once you try on a kebaya!", "Kebukanya kalau udah nyobain kebaya!"],
+"다리를 건너면\n보물상자가 열린대!": ["Cross the bridge\nand the chest opens!", "Nyebrang jembatan dulu,\nnanti petinya kebuka!"],
+"케바야를 입어보면\n보물상자가 열린대!": ["Try on a kebaya\nand the chest opens!", "Cobain kebaya dulu,\nnanti petinya kebuka!"],
 "오른쪽": ["Right", "Kanan"],
 "사진": ["Photo", "Foto"],
 "친구에게 보내기": ["Send", "Kirim"],
@@ -642,7 +642,7 @@ body { background: var(--sky); color: var(--on-sky); font-family: "Galmuri11", "
 #bubble.locked b::after { content: none; }
 #bubble.shake { animation: bubShake .4s; }
 @keyframes bubShake { 25% { margin-left: -4px; } 75% { margin-left: 4px; } }
-#bubble b { display: block; font-weight: 400; font-size: 14px; color: #3a3a3a; }
+#bubble b { display: block; font-weight: 400; font-size: 14px; color: #3a3a3a; white-space: pre-line; }
 #bubble b::after { content: " ▶"; font-size: 11px; color: #111; animation: bubBlink .9s steps(2) infinite; }      /* like a game dialog: tap to go on */
 @keyframes bubBlink { 50% { opacity: 0; } }
 /* dating-sim style choices under the line: a numbered list, a ▶ cursor on the one you point at */
@@ -2489,7 +2489,7 @@ const LOCK = '<svg class="lock" viewBox="0 0 9 10" shape-rendering="crispEdges" 
    after that it asks "다리 건널까?" 응 / 아니, and 아니 asks where to go next: 근처 · 멀리 · 아무데나 */
 const ICO = {yes: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1z"/></svg>',no: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM1 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1z"/></svg>',near: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h1v1h-1zM4 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1z"/></svg>',far: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM4 8h1v1h-1z"/></svg>',any: '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM0 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1z"/></svg>'};
 let talk = "";      // "" → the place's own first line; "where" → 어디 갈까?; "chest" → how the chest here opens
-const CHEST_LINE = { malagahike: "다리를 건너야 열린대!", borobudur: "케바야를 입어봐야 열린대!" };
+const CHEST_LINE = { malagahike: "다리를 건너면\n보물상자가 열린대!", borobudur: "케바야를 입어보면\n보물상자가 열린대!" };
 const crossed = () => { try { return localStorage.getItem("crossed") === "1"; } catch (e) { return false; } };
 const nearList = () => { const w = choices("walk"); return w.length ? w : choices("leap").length ? choices("leap") : choices("float"); };
 const farList = () => { const f = choices("float"); return f.length ? f : choices("leap"); };
