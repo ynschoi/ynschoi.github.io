@@ -208,6 +208,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dark { position: absolute; inset: 0; z-index: 2; background: #05040a; opacity: 0; pointer-events: none; transition: opacity .3s; } .dark.on { opacity: .88; transition: none; }
 .plate { position: absolute; z-index: 5; left: 50%; bottom: calc(var(--panel) + 40px); transform: translate(-50%, 8px); padding: 6px 18px; background: var(--ink); color: var(--paper); border: 2px solid var(--gold, #e3a535); font-size: 18px; letter-spacing: 2px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
 .plate.on { opacity: 1; transform: translate(-50%, 0); }
+/* training camp: the gym boss says a word before the test */
+.coach { position: absolute; z-index: 5; left: 16px; right: 16px; top: 22%; padding: 10px 14px 12px; background: rgba(251,248,241,.96); border: 1.5px solid rgba(40,40,40,.8); box-shadow: 0 3px 0 rgba(0,0,0,.35); pointer-events: none; transition: opacity .3s; }
+.coach small { display: block; font-size: 11px; color: var(--red); letter-spacing: 1px; margin-bottom: 4px; } .coach b { display: block; font-weight: 400; font-size: 17px; line-height: 1.45; color: var(--ink); }
+.coach.off { opacity: 0; }
 /* drills: on her own, the HUD away, what to press at the top */
 .drill { position: absolute; z-index: 4; left: 64px; right: 12px; top: 10px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 6px 10px; background: rgba(251,248,241,.94); border: 1.5px solid rgba(40,40,40,.8); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
 .drill small, .drill b, .drill span { grid-column: 1; } .drill small { font-size: 10px; color: var(--ink-soft); } .drill b { font-weight: 400; font-size: 16px; } .drill span { font-size: 11px; color: var(--red); letter-spacing: 1px; white-space: nowrap; }
@@ -241,6 +245,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="rush" id="rush" hidden><b>연타!!</b><span id="rushN">0 HIT</span><i><u id="rushT"></u></i></div>
   <div class="judge" id="judge"></div>
   <div class="move" id="move"></div>
+  <div class="coach" id="coach" hidden><small>관장</small><b>기본기는 갖추고 왔겠지?<br>바로 테스트 들어간다.</b></div>
   <div class="count" id="count" hidden></div>
   <p class="wait" id="wait">링에 오르는 중…</p>
   <div class="panel" id="panel">
@@ -614,7 +619,7 @@ let G = null;
 const lane = $("lane");
 const timers = new Set();
 const later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
-function stopRound() { timers.forEach(clearTimeout); timers.clear(); if (G) { G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); } $("count").hidden = true; $("drill").hidden = true; $("loot").hidden = true; held.clear(); $("app").classList.remove("drilling", "looting"); root.querySelectorAll(".panel button.cue").forEach(b => b.classList.remove("cue")); }
+function stopRound() { timers.forEach(clearTimeout); timers.clear(); if (G) { G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); } $("count").hidden = true; $("drill").hidden = true; $("coach").hidden = true; $("loot").hidden = true; held.clear(); $("app").classList.remove("drilling", "looting"); root.querySelectorAll(".panel button.cue").forEach(b => b.classList.remove("cue")); }
 function hud() {
   $("hpHim").style.width = Math.max(0, G.hp / G.hpMax * 100) + "%"; const cb = $("combo"); if (cb.textContent !== String(G.combo)) { cb.textContent = G.combo; cb.classList.remove("bump"); void cb.offsetWidth; if (G.combo) cb.classList.add("bump"); }
   root.querySelectorAll("#hearts i").forEach((e, i) => e.classList.toggle("off", i >= G.lives));
@@ -679,8 +684,10 @@ function start(skipIn) {
   if (solo) { G.solo = true; him.base.visible = him.shadow.visible = false; me.turn.rotation.y = SOLO_YAW; me.turnTo = SOLO_YAW; me.x0 = 0;      // on her own: in the middle, facing out
     if (drill) { G.drill = { i: 0, n: 0 }; G.bpm = 92; } else { G.test = { n: 12, need: 9, made: 0, ok: 0, marks: "" }; G.bpm = 100; }
     drillShow(); }
+  if (solo && !skipIn) { G.next += COACH_S; const c = $("coach"); c.hidden = false; c.classList.remove("off"); later((COACH_S - .4) * 1000, () => c.classList.add("off")); later(COACH_S * 1000, () => { c.hidden = true; }); }      // the first time in, the boss has a word; a retry goes straight in
   addBar(true);      // a bar to count in
 }
+const COACH_S = 2.8;
 /* slots are made a little ahead: two or three beats each (four to count in, or after she goes down), the pattern on their first beats */
 function addBar(countIn) {
   const spb = 60 / G.bpm, bar = { t: G.next, spb, notes: [], els: [], pat: null, state: "wait", beats: countIn ? 4 : 2 };
