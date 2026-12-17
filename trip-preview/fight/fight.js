@@ -668,7 +668,7 @@ function start(skipIn) {
   const sg = STAGE[stageKey];
   setBg(stageKey); $("foe").textContent = sg.foe;
   if (!skipIn && sg.crowd && !reduceMotion) { face("calm"); beltOn(false); dress(); return entrance(sg); }      // the two bigger stages open with a walk-on
-  const t0 = now() + .4, solo = stageKey === "easy", drill = solo && !skipIn;      // training camp: drills on her own, then a test (a retry goes straight to the test)
+  const t0 = now() + .4, solo = stageKey === "easy", drill = false;      // training camp: straight to the test (the slow move-by-move drills were dropped; DRILL is kept in case they come back)
   G = { sg, hpMax: sg.hp, livesMax: sg.lives, hp: sg.hp, lives: sg.lives, combo: 0, best: 0, done: 0, bars: [], next: t0, beat: 0, bpm: sg.bpm, over: false, t0, bt: [], fv: 0, fever: 0 };
   $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; gauge();
   $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(G.livesMax);
@@ -941,6 +941,6 @@ return {
     $("wait").hidden = !!me; $("intro").hidden = true; $("result").hidden = true; $("belt").hidden = true;
     load().then(ok => { $("wait").hidden = true; if (!ok) { $("wait").hidden = false; $("wait").textContent = "불러오지 못했어요"; return; } layout(); face("calm"); herFace("Determined"); if (!G || G.over) menu(); }); },
   hide() { shown = false; stopRound(); G = null; try { ac && ac.suspend(); } catch (e) {} },
-  _debug: { get belt() { return belt; }, get G() { return G; }, get me() { return me; }, get him() { return him; }, press, start, face, herFace, herFaces, win, lose, dress, menu, gear, set stage(v) { stageKey = v; }, knockdown, now, get camera() { return camera; } }
+  _debug: { get belt() { return belt; }, strike, snap, get G() { return G; }, get me() { return me; }, get him() { return him; }, press, start, face, herFace, herFaces, win, lose, dress, menu, gear, set stage(v) { stageKey = v; }, knockdown, now, get camera() { return camera; } }
 };
 };
