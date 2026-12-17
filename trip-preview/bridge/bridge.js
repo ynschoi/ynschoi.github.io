@@ -917,6 +917,9 @@ function sayTick(time) {
 .say.ask { pointer-events: auto; cursor: pointer; border-color: var(--accent); }
 .say.ask b::after { content: " ▶"; color: var(--accent); }
 .say::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 6px; margin-left: -4px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.say.goat { background: rgba(116, 86, 60, .78); color: #fff; border-color: rgba(84, 60, 40, .9); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }      /* the ibex speaks in its own brown */
+.say.goat::after { background: rgba(116, 86, 60, .78); }
+.say.goat small { color: rgba(255, 255, 255, .85); }
 .say b { display: block; font-weight: 400; font-size: 12px; line-height: 1.35; word-break: keep-all; white-space: pre-line; }
 .say small { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-soft); }
 @media (prefers-reduced-motion: reduce) { .say { transition: none; } }
