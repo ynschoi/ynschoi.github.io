@@ -254,6 +254,8 @@ const D = {
 "엘보 · 두 손 같이": ["Elbow · both hands together", "Siku · dua tangan bersamaan"],
 "돌려차기 · 왼발 꾹": ["Roundhouse · hold left foot", "Tendangan putar · tahan kaki kiri"],
 "테스트 · # / #": ["Test · # / #", "Tes · # / #"],
+"테스트 · # / # · #개 맞히면 통과": ["Test · # / # · Hit # to pass", "Tes · # / # · Kena # lulus"],
+"#개 기술을 뽐내보자": ["Show me your # moves", "Ayo pamer # jurus"],
 "#개 이상 맞히면 통과": ["Hit # or more to pass", "Kena # atau lebih, lulus"],
 "동작 익히기 · # / #": ["Learn the moves · # / #", "Belajar gerakan · # / #"],
 "준비 끝": ["Ready", "Siap"],
@@ -262,7 +264,7 @@ const D = {
 "/ # · #개 이상이면 통과": ["/ # · # or more to pass", "/ # · # atau lebih, lulus"],
 "이제 테스트": ["Now the test", "Sekarang tes"],
 "관장": ["Coach", "Pelatih"],
-"기본기는 갖추고 왔겠지?": ["Got the basics down?", "Dasarnya udah bisa kan?"],
+"기본기는 갖추고 왔겠지?": ["You know the basics, right?", "Dasarnya udah bisa kan?"],
 "바로 테스트 들어간다.": ["Straight to the test.", "Langsung tes ya."],
 "너무 빨라": ["Too early", "Kecepetan"],
 "너무 늦어": ["Too late", "Telat"],
@@ -2586,7 +2588,7 @@ function closeDress(wear) {
 
 /* ---- the muay thai bout at Phuket: its own little game (fight/fight.js), fetched the first time ---- */
 let fight = null, fightJs = null;
-function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=38"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=40"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
 async function freshGirl(id = "box") {      // a copy of her in an outfit of her own, not shared with the globe
   try { id = girlOf(id); const cfg = GIRL_OUTFITS[id]; if (!cfg.file) return null; const buf = await glbBuf(cfg.file); if (!buf) return null; const g = await parseGlb(buf.slice(0));
     if (g && id !== "beach" && id !== "kebaya" && id !== "run") await swapBody(g); return g; } catch (e) { return null; }
