@@ -260,7 +260,7 @@ const D = {
 "/ # · #개 이상이면 통과": ["/ # · # or more to pass", "/ # · # atau lebih, lulus"],
 "이제 테스트": ["Now the test", "Sekarang tes"],
 "관장": ["Coach", "Pelatih"],
-"기본기는 갖추고 왔겠지?": ["You came with the basics, right?", "Dasarnya udah bisa kan?"],
+"기본기는 갖추고 왔겠지?": ["Got the basics down?", "Dasarnya udah bisa kan?"],
 "바로 테스트 들어간다.": ["Straight to the test.", "Langsung tes ya."],
 "너무 빨라": ["Too early", "Kecepetan"],
 "너무 늦어": ["Too late", "Telat"],
