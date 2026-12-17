@@ -209,8 +209,9 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .plate { position: absolute; z-index: 5; left: 50%; bottom: calc(var(--panel) + 40px); transform: translate(-50%, 8px); padding: 6px 18px; background: var(--ink); color: var(--paper); border: 2px solid var(--gold, #e3a535); font-size: 18px; letter-spacing: 2px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
 .plate.on { opacity: 1; transform: translate(-50%, 0); }
 /* training camp: the gym boss says a word before the test */
-.coach { position: absolute; z-index: 5; left: 16px; right: 16px; top: 22%; padding: 10px 14px 12px; background: rgba(251,248,241,.96); border: 1.5px solid rgba(40,40,40,.8); box-shadow: 0 3px 0 rgba(0,0,0,.35); pointer-events: none; transition: opacity .3s; }
-.coach small { display: block; font-size: 11px; color: var(--red); letter-spacing: 1px; margin-bottom: 4px; } .coach b { display: block; font-weight: 400; font-size: 17px; line-height: 1.45; color: var(--ink); }
+.coach { position: absolute; z-index: 5; left: 16px; right: 16px; top: 22%; display: grid; grid-template-columns: 56px 1fr; gap: 0 12px; align-items: center; padding: 10px 14px 10px 10px; background: rgba(34,26,22,.92); border: 1.5px dashed rgba(226,182,84,.85); border-radius: 6px; box-shadow: 0 3px 0 rgba(0,0,0,.35); pointer-events: none; transition: opacity .3s; }      /* not her: dark, gold dashed edge, a face at the side */
+.coach i { grid-row: 1 / 3; width: 56px; height: 56px; border-radius: 4px; border: 1.5px solid #e2b654; background: #b8322a url("fight/coach.png?v=1") center / cover no-repeat; }
+.coach small { display: block; font-size: 11px; color: #e2b654; letter-spacing: 1px; margin-bottom: 2px; } .coach b { display: block; font-weight: 400; font-size: 16px; line-height: 1.45; color: #fff; }
 .coach.off { opacity: 0; }
 /* drills: on her own, the HUD away, what to press at the top */
 .drill { position: absolute; z-index: 4; left: 64px; right: 12px; top: 10px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 6px 10px; background: rgba(251,248,241,.94); border: 1.5px solid rgba(40,40,40,.8); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
@@ -245,7 +246,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="rush" id="rush" hidden><b>연타!!</b><span id="rushN">0 HIT</span><i><u id="rushT"></u></i></div>
   <div class="judge" id="judge"></div>
   <div class="move" id="move"></div>
-  <div class="coach" id="coach" hidden><small>관장</small><b>기본기는 갖추고 왔겠지?<br>바로 테스트 들어간다.</b></div>
+  <div class="coach" id="coach" hidden><i></i><small>관장</small><b>기본기는 갖추고 왔겠지?<br>바로 테스트 들어간다.</b></div>
   <div class="count" id="count" hidden></div>
   <p class="wait" id="wait">링에 오르는 중…</p>
   <div class="panel" id="panel">
