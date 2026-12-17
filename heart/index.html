@@ -288,7 +288,7 @@ function shoot(){if(!camOn||!cam.videoWidth)return false;const slot=cam.parentNo
        if(R===record){fin=document.createElement('canvas');fin.width=W;fin.height=H;fin.getContext('2d').drawImage(result.canvas,0,0,W,H);const {canvas,...status}=result;window.__heartEnhancementStatus=status;}
      }else if(R===record){
        fin=document.createElement('canvas');fin.width=W;fin.height=H;fin.getContext('2d').drawImage(shot,0,0);
-       window.__film&&window.__film(fin,{soft:0,look:.45,vignette:.4,smooth:.7});
+       window.__film&&window.__film(fin,{soft:0,look:.2,vignette:.2,smooth:.7});
        blob=await new Promise(resolve=>fin.toBlob(resolve,'image/jpeg',.92));
      }
    }catch(e){console.warn('Heart enhancement failed',e);}
