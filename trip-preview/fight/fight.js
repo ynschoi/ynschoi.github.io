@@ -321,13 +321,15 @@ function fighter(sc, clips, x, yaw, tall) {
   const mixer = new T.AnimationMixer(sc), A = {}; for (const c of clips) A[c.name] = mixer.clipAction(c);
   const guard = A.Boxing_Guard || A.Idle; guard.play();
   const f = { base, tilt, turn, yaw0: yaw, xHome: x, pose: 0, down: 0, ln: -1, hop: -1, lnD: 1, B: bonesOf(sc), sc, mixer, A, guard, cur: guard, x0: x, push: 0, fall: 0, shadow: floorShadow(x), dir: Math.sign(-x) };
-  mixer.addEventListener("finished", (e) => { if (e.action !== f.cur) return; f.guard.reset().play(); f.guard.crossFadeFrom(e.action, .2, false); f.cur = f.guard; });
+  mixer.addEventListener("finished", (e) => { if (e.action !== f.cur) return; if (f.turnTo != null) f.turnTo = SOLO_YAW; f.guard.reset().play(); f.guard.crossFadeFrom(e.action, .2, false); f.cur = f.guard; });
   return f;
 }
 function attack(f, name, ts) { const d = strike(f, name, ts); if (d) { f.ln = 0; f.lnD = d; } return d; }      // a strike with a step in, so it reaches the other one
+const SOLO_YAW = .55, SOLO_CROSS = -.5;
 function strike(f, name, ts = 1.25) {
   const a = f.A[name]; if (!a) return 0;
   a.reset(); a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = true; a.timeScale = ts; a.play(); a.crossFadeFrom(f.cur, .08, false); f.cur = a;
+  if (f === me && G && G.solo) f.turnTo = name === "MuayThai_Cross" ? SOLO_CROSS : SOLO_YAW;      // on her own: she turns the other way for the cross, so it goes out across the screen instead of at us
   return a.getClip().duration / ts;
 }
 
@@ -664,7 +666,7 @@ function drillOk(bar) {
 }
 function start(skipIn) {
   stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio(); pickFoe(); ent = null; $("app").classList.remove("entering"); $("dark").classList.remove("on"); $("plate").classList.remove("on"); layout();
-  for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.show = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.x0 = f.xHome; }
+  for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.show = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.turnTo = null; f.x0 = f.xHome; }
   const sg = STAGE[stageKey];
   setBg(stageKey); $("foe").textContent = sg.foe;
   if (!skipIn && sg.crowd && !reduceMotion) { face("calm"); beltOn(false); dress(); return entrance(sg); }      // the two bigger stages open with a walk-on
@@ -674,7 +676,7 @@ function start(skipIn) {
   $("hearts").innerHTML = "<b>나</b>" + "<i>♥</i>".repeat(G.livesMax);
   hud(); face("calm"); herFace("Determined"); herUntil = 0; beltOn(false); dress();
   $("app").classList.toggle("drilling", solo); $("drill").hidden = !solo;
-  if (solo) { G.solo = true; him.base.visible = him.shadow.visible = false; me.turn.rotation.y = .55; me.x0 = 0;      // on her own: in the middle, facing out
+  if (solo) { G.solo = true; him.base.visible = him.shadow.visible = false; me.turn.rotation.y = SOLO_YAW; me.turnTo = SOLO_YAW; me.x0 = 0;      // on her own: in the middle, facing out
     if (drill) { G.drill = { i: 0, n: 0 }; G.bpm = 92; } else { G.test = { n: 12, need: 9, made: 0, ok: 0, marks: "" }; G.bpm = 100; }
     drillShow(); }
   addBar(true);      // a bar to count in
@@ -921,6 +923,7 @@ function frame() {
     f.mixer.update(freeze > 0 ? 0 : dt);
     f.push *= Math.pow(.02, dt); let ln = 0; if (f.ln >= 0) { f.ln += dt / f.lnD; ln = Math.sin(Math.PI * Math.min(1, f.ln * 1.15)) * (f.lnA || .2); if (f.ln >= 1) f.ln = -1; }
     f.base.position.x = f.x0 - f.dir * f.push + f.dir * Math.max(0, ln);
+    if (G && G.solo && f === me && !G.over && f.turnTo != null && !f.show && !f.pose) f.turn.rotation.y += (f.turnTo - f.turn.rotation.y) * Math.min(1, dt * 16);
     if (G && G.solo && f === me && !G.over) { f.base.position.x = f.x0; f.base.position.z = Math.max(0, ln) * .5; } else f.base.position.z = 0;      // drilling: the step goes towards us
     if (f.hop >= 0) { f.hop += dt / .42; f.base.position.y = Math.sin(Math.PI * Math.min(1, f.hop)) * (f.hopA || .38); if (f.hop >= 1) { f.hop = -1; f.base.position.y = 0; } }      // off the mat for the flying knee      // knocked back a step, then back in
     if (f.show) { f.show = Math.min(1, f.show + dt / 1.7); const u = f.show, e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, open = Math.min(1, u / .15) * Math.min(1, (1 - u) / .15), a = open * open * (3 - 2 * open);      // showing a prize: arms open, once round
