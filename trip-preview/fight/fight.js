@@ -355,7 +355,7 @@ function dress(extra) {      // she wears what she has won
   gear.mongkol.forEach(o => { o.visible = !!w.easy && !held.has("mongkol"); }); const tig = !!w.med && gear.tiger.length > 0 && !held.has("tiger"), thai = !!w.easy && gear.thai.length > 0 && !tig && !held.has("thai"), top = !!w.med && gear.top.length > 0 && !held.has("top");
   gear.tiger.forEach(o => { o.visible = tig; }); gear.thai.forEach(o => { o.visible = thai; }); gear.camo.forEach(o => { o.visible = !tig && !thai; }); gear.top.forEach(o => { o.visible = top; }); gear.shirt.forEach(o => { o.visible = !top; }); if (gear.medal) gear.medal.visible = !!w.med && !held.has("medal");
 }
-const LOOT = { easy: [["thai", "무에타이 쇼츠", "Hips", 1.15], ["mongkol", "몽콘", "Head", .75]], med: [["medal", "금메달", "Spine", .16], ["tiger", "타이거 쇼츠", "Hips", 1.15], ["top", "레오파드 탑", "Spine", .85]], hard: [["belt", "챔피언 벨트", "Hips", .8]] };
+const LOOT = { easy: [["thai", "무에타이 쇼츠", "Hips", 1.15], ["mongkol", "몽콘", "Head", .75]], med: [["medal", "금메달", "Spine", .3], ["tiger", "타이거 쇼츠", "Hips", 1.15], ["top", "레오파드 탑", "Spine", .85]], hard: [["belt", "챔피언 벨트", "Hips", .8]] };
 /* a small picture of one prize: that piece alone, as it sits on her, seen from her front */
 function thumb(key, bone, k) {
   try { const objs = new Set(); const take = (o) => o && o.traverse(c => objs.add(c)); if (key === "belt") take(belt.her); else if (key === "medal") take(gear.medal); else gear[key].forEach(take);
@@ -428,11 +428,15 @@ function load() {
        measure her own body (her top included) and set them on it: the belt level and centred round her waist, the medal on the front of her chest */
     if (gear.medal || belt.her) { gs.updateMatrixWorld(true); const inv = new T.Matrix4().copy(gs.matrixWorld).invert(), skip = new Set();
       if (gear.medal) gear.medal.traverse(o => skip.add(o)); if (belt.her) belt.her.traverse(o => skip.add(o));
-      const pts = [], v = new T.Vector3(); gs.traverse(o => { if (!o.isMesh || skip.has(o) || gear.mongkol.includes(o) || gear.thai.includes(o)) return; const pos = o.geometry.attributes.position; if (!pos) return;
-        for (let i = 0; i < pos.count; i += 1) { v.fromBufferAttribute(pos, i); if (o.isSkinnedMesh) o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld).applyMatrix4(inv); pts.push(v.x, v.y, v.z); } });
+      const ARM = /Shoulder|Arm|Hand|Finger|Thumb|Index|Middle|Ring|Pinky|Glove/i, pts = [], v = new T.Vector3();      // her body only: the arms (gloves up in her guard) would put the medal out in front of her fists
+      gs.traverse(o => { if (!o.isMesh || skip.has(o) || gear.mongkol.includes(o) || gear.thai.includes(o)) return; const pos = o.geometry.attributes.position; if (!pos) return;
+        if (!o.isSkinnedMesh) { for (let q = o; q; q = q.parent) if (ARM.test(q.name)) return; }
+        const si = o.isSkinnedMesh && o.geometry.attributes.skinIndex, sw = o.isSkinnedMesh && o.geometry.attributes.skinWeight;
+        for (let i = 0; i < pos.count; i += 1) { if (si) { let bi = 0, bw = -1; for (let j = 0; j < 4; j++) { const w = [sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i)][j]; if (w > bw) { bw = w; bi = [si.getX(i), si.getY(i), si.getZ(i), si.getW(i)][j]; } } const bone = o.skeleton.bones[bi]; if (bone && ARM.test(bone.name)) continue; }
+          v.fromBufferAttribute(pos, i); if (o.isSkinnedMesh) o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld).applyMatrix4(inv); pts.push(v.x, v.y, v.z); } });
       const band = (y0, y1, wx) => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < pts.length; i += 3) { const x = pts[i], y = pts[i + 1], z = pts[i + 2]; if (y < y0 || y > y1 || Math.abs(x) > wx) continue; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } return x0 < x1 ? { x: (x0 + x1) / 2, z0, z1, w: x1 - x0 } : null; };
       const gq = gs.getWorldQuaternion(new T.Quaternion());
-      const setAt = (grp, local, k = 1) => { const bone = grp.parent, ws = grp.getWorldScale(new T.Vector3()).multiplyScalar(k); bone.updateMatrixWorld(true);
+      const setAt = (grp, local, k = 1, kz = 1) => { const bone = grp.parent, ws = grp.getWorldScale(new T.Vector3()).multiplyScalar(k); ws.z *= kz; bone.updateMatrixWorld(true);
         new T.Matrix4().copy(bone.matrixWorld).invert().multiply(new T.Matrix4().compose(gs.localToWorld(local.clone()), gq, ws)).decompose(grp.position, grp.quaternion, grp.scale); };
       const boxIn = (grp) => { const s0 = grp.visible; grp.visible = true; const bx = new T.Box3().setFromObject(grp); grp.visible = s0; return new T.Box3(gs.worldToLocal(bx.min.clone()), gs.worldToLocal(bx.max.clone())); };
       let waist = null;
@@ -440,7 +444,7 @@ function load() {
       if (gear.medal) { let ty0 = Infinity, ty1 = -Infinity; for (const o of gear.top) { const pos = o.geometry.attributes.position; for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld).applyMatrix4(inv); ty0 = Math.min(ty0, v.y); ty1 = Math.max(ty1, v.y); } }
         const neck = gs.worldToLocal(GB.Neck ? GB.Neck.getWorldPosition(new T.Vector3()) : new T.Vector3()), hip = gs.worldToLocal(GB.Hips.getWorldPosition(new T.Vector3()));
         const y = ty0 < ty1 ? ty0 * .4 + ty1 * .6 : hip.y + (neck.y - hip.y) * .7, mb = boxIn(gear.medal), md = mb.max.z - mb.min.z, mh = (mb.max.y - mb.min.y) / 2;
-        const MEDAL_K = 2.4, chest = band(y - mh * MEDAL_K, y + mh * MEDAL_K, .25); if (chest) setAt(gear.medal, new T.Vector3(waist ? waist.x : chest.x, y, chest.z1 + md * MEDAL_K / 2 + .004), MEDAL_K); } }      // and a little bigger, so it reads at a glance
+        const MEDAL_K = 2.4, MEDAL_KZ = .5, chest = band(y - mh * MEDAL_K, y + mh * MEDAL_K, .25); if (chest) setAt(gear.medal, new T.Vector3(waist ? waist.x : chest.x, y, chest.z1 + .008 - md * MEDAL_K * MEDAL_KZ / 2), MEDAL_K, MEDAL_KZ); } }      // the ribbon loops back round her neck: the disc sits on her chest, the loop goes in behind it (flattened so it never comes out of her back)      // and a little bigger, so it reads at a glance
     /* her four faces (fight/herface.json): determined by default, fighting as she strikes, satisfied when a combination lands, happy when she wins. they ride her head as skinned; the face she came with steps aside */
     if (hfG) { const ps = hfG.scene || hfG.scenes[0]; ps.updateMatrixWorld(true); const soft = []; ps.traverse(o => { if (o.isSkinnedMesh) soft.push(o); });
       for (const sm of soft) { const bs = sm.skeleton.bones.map(b => GB[strip(b.name)]), k = (/Face_expression_([A-Za-z]+)/.exec(sm.name + "|" + (sm.parent ? sm.parent.name : "")) || [])[1]; if (!k || bs.some(x => !x)) continue; const w = sm.matrixWorld.clone();
