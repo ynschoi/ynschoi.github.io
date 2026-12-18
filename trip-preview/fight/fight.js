@@ -385,7 +385,7 @@ const FACE = /^(Brow|Eye|Smile_|Closed_mouth)/;
 function load() {
   return ready || (ready = (async () => {
     const [g, calm, fierce, strain, beltG, prizeG, tigerG, topG, hfG, proG] = await Promise.all([getGirl(), getBuf("fight/muay_calm.json?v=1").then(b => b && parseGlb(b.slice(0))),
-      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/tiger.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/goldtop.json?v=1").then(b => b && parseGlb(b.slice(0))), Promise.resolve(null), getBuf("fight/muay_pro.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
+      getBuf("fight/muay_fierce.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/muay_strain.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/belt.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/prize.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/tiger.json?v=1").then(b => b && parseGlb(b.slice(0))), getBuf("fight/redtop.json?v=1").then(b => b && parseGlb(b.slice(0))), Promise.resolve(null), getBuf("fight/muay_pro.json?v=1").then(b => b && parseGlb(b.slice(0)))]);
     if (!g || !calm) return false;
     const hs = calm.scene || calm.scenes[0]; hs.updateMatrixWorld(true);
     const HB = bonesOf(hs);
