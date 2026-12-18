@@ -359,17 +359,20 @@ const LOOT = { easy: [["thai", "무에타이 쇼츠", "Hips", 1.15], ["mongkol",
 /* a small picture of one prize: that piece alone, as it sits on her, seen from her front */
 function thumb(key, bone, k) {
   try { const objs = new Set(); const take = (o) => o && o.traverse(c => objs.add(c)); if (key === "belt") take(belt.her); else if (key === "medal") take(gear.medal); else gear[key].forEach(take);
-    if (!objs.size || !me.B[bone]) return null; const S = 128, rt = new T.WebGLRenderTarget(S, S); rt.texture.encoding = T.sRGBEncoding;
+    if (!objs.size || !me.B[bone]) return null; const S = 256, rt = new T.WebGLRenderTarget(S, S); rt.texture.encoding = T.sRGBEncoding;
     const was = []; scene.traverse(o => { if (o.isMesh || o.isSprite || o.isLine || o.isPoints) { was.push([o, o.visible]); o.visible = objs.has(o); } }); const up = []; objs.forEach(o => { for (let q = o; q && q !== scene; q = q.parent) if (!q.visible && !q.isMesh) { up.push(q); q.visible = true; } });
     const bs = key === "belt" && belt.her ? belt.her.scale.x : 0; if (bs) belt.her.scale.setScalar(belt.herScale);
     scene.updateMatrixWorld(true); const at = me.B[bone].getWorldPosition(new T.Vector3()); if (key === "medal" || key === "belt") { const bx = new T.Box3().setFromObject(key === "medal" ? gear.medal : belt.her); if (!bx.isEmpty()) bx.getCenter(at); }
     const head = me.B.Head.getWorldPosition(new T.Vector3()), tall = Math.max(.5, head.y - me.base.position.y), q = me.turn.getWorldQuaternion(new T.Quaternion());
-    const cam = new T.PerspectiveCamera(30, 1, .05, 50); cam.position.copy(at).add(new T.Vector3(.25, .12, 1).normalize().applyQuaternion(q).multiplyScalar(tall * k)); cam.lookAt(at);
+    const cam = new T.PerspectiveCamera(30, 1, .05, 50); cam.position.copy(at).add(new T.Vector3(.25, .12, 1).normalize().applyQuaternion(q).multiplyScalar(tall * k * 1.7)); cam.lookAt(at);      // from a step further back, so nothing falls outside; it is cropped to the piece below
     const px = new Uint8Array(S * S * 4), col = renderer.getClearColor(new T.Color()), al = renderer.getClearAlpha(); renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, S, S, px); renderer.setRenderTarget(null); renderer.setClearColor(col, al); rt.dispose();
     was.forEach(([o, v]) => { o.visible = v; }); up.forEach(o => { o.visible = false; }); if (bs) belt.her.scale.setScalar(bs);
-    const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), im = x.createImageData(S, S); let any = false;
-    for (let y = 0; y < S; y++) { const r = (S - 1 - y) * S * 4; im.data.set(px.subarray(r, r + S * 4), y * S * 4); } for (let i = 3; i < px.length; i += 4) if (px[i] > 20) { any = true; break; }
-    x.putImageData(im, 0, 0); return any ? c.toDataURL() : null; } catch (e) { return null; }
+    const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), im = x.createImageData(S, S); let x0 = S, x1 = -1, y0 = S, y1 = -1;
+    for (let y = 0; y < S; y++) { const r = (S - 1 - y) * S * 4; im.data.set(px.subarray(r, r + S * 4), y * S * 4); for (let i = 0; i < S; i++) if (px[r + i * 4 + 3] > 20) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+    if (x1 < 0) return null; x.putImageData(im, 0, 0);
+    /* the piece alone, in the middle of the tile, as big as fits with a little room round it */
+    const O = 128, out = document.createElement("canvas"); out.width = out.height = O; const w = x1 - x0 + 1, h = y1 - y0 + 1, f = O * .86 / Math.max(w, h);
+    const ox = out.getContext("2d"); ox.imageSmoothingQuality = "high"; ox.drawImage(c, x0, y0, w, h, (O - w * f) / 2, (O - h * f) / 2, w * f, h * f); return out.toDataURL(); } catch (e) { return null; }
 }
 let gleamTex = null;
 function gleam() {      // a little studio-light reflection so the gold reads as polished metal
@@ -443,8 +446,8 @@ function load() {
       if (belt.her) { const bb = boxIn(belt.her), y = (bb.min.y + bb.max.y) / 2, hh = (bb.max.y - bb.min.y) / 2; waist = band(y - hh * .5, y + hh * .5, .5); if (waist) setAt(belt.her, new T.Vector3(waist.x, y, (waist.z0 + waist.z1) / 2)); }
       if (gear.medal) { let ty0 = Infinity, ty1 = -Infinity; for (const o of gear.top) { const pos = o.geometry.attributes.position; for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld).applyMatrix4(inv); ty0 = Math.min(ty0, v.y); ty1 = Math.max(ty1, v.y); } }
         const neck = gs.worldToLocal(GB.Neck ? GB.Neck.getWorldPosition(new T.Vector3()) : new T.Vector3()), hip = gs.worldToLocal(GB.Hips.getWorldPosition(new T.Vector3()));
-        const y = ty0 < ty1 ? ty0 * .4 + ty1 * .6 : hip.y + (neck.y - hip.y) * .7, mb = boxIn(gear.medal), md = mb.max.z - mb.min.z, mh = (mb.max.y - mb.min.y) / 2;
-        const MEDAL_K = 2.4, MEDAL_KZ = .5, chest = band(y - mh * MEDAL_K, y + mh * MEDAL_K, .25); if (chest) setAt(gear.medal, new T.Vector3(waist ? waist.x : chest.x, y, chest.z1 + .008 - md * MEDAL_K * MEDAL_KZ / 2), MEDAL_K, MEDAL_KZ); } }      // the ribbon loops back round her neck: the disc sits on her chest, the loop goes in behind it (flattened so it never comes out of her back)      // and a little bigger, so it reads at a glance
+        const mb = boxIn(gear.medal), md = mb.max.z - mb.min.z, mh = (mb.max.y - mb.min.y) / 2, topY = ty0 < ty1 ? ty1 : hip.y + (neck.y - hip.y) * .85, topH = ty0 < ty1 ? ty1 - ty0 : (neck.y - hip.y) * .5;
+        const MEDAL_K = Math.max(2.4, topH * .62 / (2 * mh)), y = topY + .01 - mh * MEDAL_K, MEDAL_KZ = .5, chest = band(y - mh * MEDAL_K, y + mh * MEDAL_K, .25); if (chest) setAt(gear.medal, new T.Vector3(waist ? waist.x : chest.x, y, chest.z1 + .008 - md * MEDAL_K * MEDAL_KZ / 2), MEDAL_K, MEDAL_KZ); } }      // the ribbon loops back round her neck: the disc sits on her chest, the loop goes in behind it (flattened so it never comes out of her back)      // and a little bigger, so it reads at a glance
     /* her four faces (fight/herface.json): determined by default, fighting as she strikes, satisfied when a combination lands, happy when she wins. they ride her head as skinned; the face she came with steps aside */
     if (hfG) { const ps = hfG.scene || hfG.scenes[0]; ps.updateMatrixWorld(true); const soft = []; ps.traverse(o => { if (o.isSkinnedMesh) soft.push(o); });
       for (const sm of soft) { const bs = sm.skeleton.bones.map(b => GB[strip(b.name)]), k = (/Face_expression_([A-Za-z]+)/.exec(sm.name + "|" + (sm.parent ? sm.parent.name : "")) || [])[1]; if (!k || bs.some(x => !x)) continue; const w = sm.matrixWorld.clone();
@@ -677,7 +680,8 @@ function drillOk(bar) {
 }
 function start(skipIn) {
   stopRound(); $("intro").hidden = $("result").hidden = $("belt").hidden = true; audio(); pickFoe(); ent = null; $("app").classList.remove("entering"); $("dark").classList.remove("on"); $("plate").classList.remove("on"); layout();
-  for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.show = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.turnTo = null; f.x0 = f.xHome; }
+  for (const f of [me, him]) { f.fall = 0; f.down = 0; f.ln = -1; f.hop = -1; f.base.position.y = 0; f.push = 0; f.pose = 0; f.show = 0; f.tilt.rotation.set(0, 0, 0); f.turn.rotation.y = f.yaw0; f.turnTo = null; f.front = null; f.x0 = f.xHome;
+    if (f.fightGuard) { f.guard = f.fightGuard; f.fightGuard = null; f.guard.reset().play(); f.guard.crossFadeFrom(f.cur, .2, false); f.cur = f.guard; } }
   const sg = STAGE[stageKey];
   setBg(stageKey); $("foe").textContent = sg.foe;
   if (!skipIn && sg.crowd && !reduceMotion) { face("calm"); beltOn(false); dress(); return entrance(sg); }      // the two bigger stages open with a walk-on
@@ -835,8 +839,14 @@ function lose() {
   G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; me.fall = .001; faceUntil = Infinity; face("calm"); herFace("Determined"); herUntil = Infinity;
   later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `남은 체력 <b>${Math.round(Math.max(0, G.hp) / G.hpMax * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 한 대 맞아요`; $("result").hidden = false; sfx("tap"); });
 }
+/* the bout is won: she turns to face us, drops the guard and stands. me.front is that heading; the prize spin turns round it */
+function standFront() {
+  const p = me.base.getWorldPosition(new T.Vector3()), c = camera.position; me.front = Math.atan2(c.x - p.x, c.z - p.z); me.pose = .001; me.show = 0;
+  const idle = me.A.Idle; if (idle && me.guard !== idle) { me.fightGuard = me.guard; me.guard = idle; idle.reset().play(); idle.crossFadeFrom(me.cur, .35, false); me.cur = idle; }
+}
 function win() {
   G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; herFace("Happy"); herUntil = Infinity; play("boom");
+  standFront();      // she drops her guard, turns to us and stands: the prizes go on her like that
   const hard = stageKey === "hard", n = WON.set(stageKey), sg = G.sg; if (hard) { try { localStorage.setItem("fightBelts", String(n)); } catch (e) {} }
   buzz(90); const keys = Object.keys(STAGE), nextK = keys[keys.indexOf(stageKey) + 1], stats = (G.test ? `${sg.name} 통과 · 테스트 <b>${G.test.ok}</b> / ${G.test.n}` : `${sg.name} 클리어 · 최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${G.livesMax - G.lives}</b>`) + (n > 1 ? ` · <span>${n}번째</span>` : "");
   const card = (h, p, belt, btns) => { $("beltSvg").style.display = belt ? "" : "none"; $("beltH").textContent = h; $("beltP").innerHTML = p; const row = $("belt").querySelector(".row"); row.replaceChildren();
@@ -850,8 +860,8 @@ function win() {
     for (const [k, name, bone, dist] of items) { const b = document.createElement("button"); b.type = "button"; b.className = "lt"; const src = thumb(k, bone, dist);
       b.innerHTML = `${src ? `<img alt="" src="${src}">` : `<i></i>`}<span>${name}</span><em>획득</em>`;
       b.addEventListener("click", () => { if (!me || !G || G.sg !== sg) return; const fresh = !b.classList.contains("on"); b.classList.add("on"); b.querySelector("em").textContent = "착용";
-        held.delete(k); if (k === "belt") beltOn(true); else dress(); me.show = .001; me.pose = 0; pop(me, name, "good"); buzz(30); sfx("find");
-        if (fresh) left -= 1; if (!left) { const id = ++seq; later(2300, () => { if (id !== seq || !G || G.sg !== sg) return; $("loot").hidden = true; $("app").classList.remove("looting"); me.pose = .001; next(); }); } });
+        held.delete(k); if (k === "belt") beltOn(true); else dress(); if (!me.show) me.armQ = null; me.show = .001; pop(me, name, "good"); buzz(30); sfx("find");
+        if (fresh) left -= 1; if (!left) { const id = ++seq; later(2300, () => { if (id !== seq || !G || G.sg !== sg) return; $("loot").hidden = true; $("app").classList.remove("looting"); next(); }); } });
       row.append(b); }
     $("loot").hidden = false; $("app").classList.add("looting"); sfx("select"); });
 }
@@ -940,8 +950,11 @@ function frame() {
     if (G && G.solo && f === me && !G.over) { f.base.position.x = f.x0; f.base.position.z = Math.max(0, ln) * .5; } else f.base.position.z = 0;      // drilling: the step goes towards us
     if (f.hop >= 0) { f.hop += dt / .42; f.base.position.y = Math.sin(Math.PI * Math.min(1, f.hop)) * (f.hopA || .38); if (f.hop >= 1) { f.hop = -1; f.base.position.y = 0; } }      // off the mat for the flying knee      // knocked back a step, then back in
     if (f.show) { f.show = Math.min(1, f.show + dt / 1.7); const u = f.show, e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, open = Math.min(1, u / .15) * Math.min(1, (1 - u) / .15), a = open * open * (3 - 2 * open);      // showing a prize: arms open, once round
-      f.turn.rotation.y = f.yaw0 + e * Math.PI * 2; for (const [nm, z] of ARMS) { const b = f.B[nm]; if (b) b.quaternion.slerp(qA.setFromEuler(eA.set(0, 0, z)), a); } if (u >= 1) { f.show = 0; f.turn.rotation.y = f.yaw0; } }
-    if (f.pose) { f.pose = Math.min(1, f.pose + dt / .8); const e = 1 - Math.pow(1 - f.pose, 3); f.turn.rotation.y = f.yaw0 + (.25 - f.yaw0) * e; f.x0 = f.xHome + (-.15 - f.xHome) * e; }      // the new champion steps up and shows the belt
+      f.turn.rotation.y = (f.front ?? f.yaw0) + e * Math.PI * 2;
+      if (!f.armQ) f.armQ = ARMS.map(([nm]) => f.B[nm] && f.B[nm].quaternion.clone());      // where her arms were: standing at ease no clip holds them, so they are put back by hand
+      ARMS.forEach(([nm, z], i) => { const b = f.B[nm]; if (b && f.armQ[i]) b.quaternion.copy(f.armQ[i]).slerp(qA.setFromEuler(eA.set(0, 0, z)), a); });
+      if (u >= 1) { f.show = 0; f.turn.rotation.y = f.front ?? f.yaw0; ARMS.forEach(([nm], i) => { const b = f.B[nm]; if (b && f.armQ[i]) b.quaternion.copy(f.armQ[i]); }); f.armQ = null; } }
+    if (f.pose && !f.show) { const k = Math.min(1, dt * 5); f.turn.rotation.y += ((f.front ?? .25) - f.turn.rotation.y) * k; f.x0 += (-.15 - f.x0) * k; }      // the winner steps to the middle and turns to us, and stays so
     if (f.fall) { f.fall = Math.min(1, f.fall + dt / .6); const e = 1 - Math.pow(1 - f.fall, 3); f.tilt.rotation.set(-1.4 * e, 0, .25 * f.dir * e); }      // flat on the mat, back into the ring
     else if (f.down) { f.down = Math.min(1, f.down + dt / 1.9); const u = f.down, a = u < .2 ? 1 - Math.pow(1 - u / .2, 3) : u < .6 ? 1 : 1 - (u - .6) / .4 * ((u - .6) / .4) * (3 - 2 * (u - .6) / .4);
       f.tilt.rotation.set(-1.2 * a, 0, .2 * f.dir * a); if (u >= 1) { f.down = 0; f.tilt.rotation.set(0, 0, 0); } }      // down, a beat on the mat, back up
