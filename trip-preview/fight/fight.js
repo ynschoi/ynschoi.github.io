@@ -27,6 +27,7 @@ root.innerHTML = `<style>
   background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box; background-origin: content-box; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
 .back .lbl { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: -2px; font: 11px var(--px, "Galmuri11", "Apple SD Gothic Neo", sans-serif); line-height: 1.3; white-space: nowrap; color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; pointer-events: none; }      /* the earth is the way out, and says so */
 .back.spin { animation: gSpin .8s steps(16) 1; }
+.back { background: none !important; width: auto !important; min-width: 44px; padding: 0 4px !important; display: grid !important; place-items: center; animation: none !important; } .back .lbl { position: static; transform: none; margin: 0; font-size: 14px !important; }      /* the way out is the word alone, no earth */
 @keyframes gSpin { to { background-position: -576px 0; } }
 .hud { position: absolute; z-index: 3; left: 64px; right: 12px; top: 14px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
 .hearts { height: 26px; display: flex; gap: 3px; align-items: center; padding: 0 6px; background: rgba(251,248,241,.9); border: 1.5px solid rgba(40,40,40,.8); box-shadow: 0 3px 0 rgba(0,0,0,.35); font-size: 15px; color: var(--red); position: relative; }

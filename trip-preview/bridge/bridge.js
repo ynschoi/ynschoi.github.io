@@ -796,6 +796,7 @@ requestAnimationFrame(tick);
   padding: 4px !important; background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box !important; background-origin: content-box !important; font-size: 0 !important; color: transparent !important; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
 .back .lbl { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: -2px; font: 11px var(--px, "Galmuri11", "Apple SD Gothic Neo", sans-serif); line-height: 1.3; white-space: nowrap; color: #fff !important; font-size: 11px !important; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; pointer-events: none; }      /* the earth is the way out, and says so */
 .back.spin { animation: gSpin .8s steps(16) 1; }      /* back to the globe: the same little turning earth, in the same corner as on the globe screen */
+.back { background: none !important; width: auto !important; min-width: 44px; padding: 0 4px !important; display: grid !important; place-items: center; animation: none !important; } .back .lbl { position: static; transform: none; margin: 0; font-size: 14px !important; }      /* the way out is the word alone, no earth */
 @keyframes gSpin { to { background-position: -576px 0; } }      /* painted only inside the 36px middle, so the next frame never peeks out */
 @media (prefers-reduced-motion: reduce) { .back.spin { animation: none; } }
 .count { display: none !important; }
