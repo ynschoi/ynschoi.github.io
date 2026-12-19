@@ -834,7 +834,7 @@ html, body { background: #1c1410 !important; }
 #app { background: #1c1410 !important; }
 #bridgeHost { background: #1c1410 !important; }
 /* ---- 도감: the globe button opens a world map with pins and a 3-across grid of the places; places she has been to are in colour, the rest wait in the dark ---- */
-.globeBtn { display: grid !important; width: 44px !important; height: 44px !important; position: fixed !important; left: 12px !important; top: 10px !important; transform: none !important; z-index: 15; }      /* the earth sits top-left on every screen */
+.globeBtn { display: grid !important; width: 44px !important; height: 44px !important; }      /* the earth sits in the bottom bar, on the left, across from the compass */
 .sGlobeS { width: 36px; height: 36px; background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat; image-rendering: auto; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }      /* the same size as the compass beside it */
 .spin .sGlobeS { animation: gSpin .8s steps(16) 1; }      /* it turns once, only when pressed */
 @keyframes gSpin { to { background-position: -576px 0; } }
