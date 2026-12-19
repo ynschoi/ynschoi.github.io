@@ -534,11 +534,11 @@ function rockAt(sx, sy) {
   return null;
 }
 function shout(text, wx, wy, wz, size, delay) { setTimeout(() => { const v = new THREE.Vector3(wx, wy, wz).project(camera), r = renderer.domElement.getBoundingClientRect(), el = document.createElement("div");
-  el.className = "heart"; el.style.color = "#fff"; el.style.textShadow = "0 2px 0 #1b1b2f, 0 0 6px rgba(0,0,0,.5)"; el.style.fontFamily = "system-ui, sans-serif"; el.style.fontWeight = "800"; el.style.fontSize = size + "px"; el.style.whiteSpace = "nowrap"; el.style.animationDuration = "1.6s";
+  el.className = "heart"; el.style.color = "#fff"; el.style.textShadow = "0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 0 3px 0 rgba(0,0,0,.45)"; el.style.fontFamily = '"Galmuri11", "Apple SD Gothic Neo", sans-serif'; el.style.fontWeight = "400";      // the same pixel face as every other word in the game el.style.fontSize = size + "px"; el.style.whiteSpace = "nowrap"; el.style.animationDuration = "1.6s";
   el.textContent = text; el.style.left = Math.max(40, Math.min(r.width - 40, (v.x + 1) / 2 * r.width)) + "px"; el.style.top = Math.max(90, (1 - v.y) / 2 * r.height) + "px"; $("app").appendChild(el); setTimeout(() => el.remove(), 1700); }, delay); }
 function yahoo(side) {
   yahooSide = side; walk = null; act = "yahoo"; actT0 = clock.elapsedTime; const p = her.position;
-  shout("야호~!", p.x, 2.15, p.z, 26, 550);
+  shout("야호~!", p.x, 2.15, p.z, 28, 550);
   shout("야호~", p.x + side * 9, 3.2, p.z - 12, 14, 1700); shout("야호…", p.x + side * 14, 5, p.z - 22, 11, 2500);      // the mountains answer
 }
 
