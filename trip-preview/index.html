@@ -27,6 +27,8 @@ const D = {
 "이동하기": ["Move", "Pindah"],
 "다음 여행지": ["Next place", "Tempat selanjutnya"],
 "여행 도감": ["Travel log", "Buku perjalanan"],
+"도감": ["Log", "Buku"],
+"이동": ["Go", "Jalan"],
 "닫기": ["Close", "Tutup"],
 "카드를 누르면 그곳으로 가요 · 가본 곳은 색이 채워져요": ["Tap a card to go there · visited places are in colour", "Ketuk kartunya buat ke sana · yang udah dikunjungi jadi berwarna"],
 "족자": ["Yogya", "Yogya"],
@@ -839,6 +841,10 @@ html, body { background: #1c1410 !important; }
 .spin .sGlobeS { animation: gSpin .8s steps(16) 1; }      /* it turns once, only when pressed */
 @keyframes gSpin { to { background-position: -576px 0; } }
 @media (prefers-reduced-motion: reduce) { .spin .sGlobeS { animation: none; } }
+/* a name under each: the picture's top is level with the chest's, the name sits below */
+.globeBtn, .go { margin-top: 2px; } .globeBtn, #goBtn { position: relative; overflow: visible; }
+.globeBtn { position: absolute; }
+.lbl { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 2px; font: 11px var(--px); line-height: 1.3; white-space: nowrap; color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; pointer-events: none; }
 .globeBtn:active .sGlobeS { transform: translateY(2px) scale(.94); }
 .atlas { place-items: center; padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(14px, env(safe-area-inset-bottom, 0px)); background: rgba(8,8,16,.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: atlasIn .3s var(--ease); }
 @keyframes atlasIn { from { opacity: 0; } }
@@ -896,7 +902,7 @@ html, body { background: #1c1410 !important; }
       <button class="nav-btn px-box" id="prevTrip" type="button" aria-label="이전 여행지">‹</button>
       <div class="place px-box" id="place" aria-live="polite"><b id="placeName"></b><span id="placeDate"></span></div>
       <button class="chest" id="chest" type="button" hidden aria-label="보물상자"><i class="spr sChest" aria-hidden="true"></i><span class="chestTip" id="chestTip"></span></button>
-      <button class="globeBtn" id="globeBtn" type="button" aria-pressed="false" aria-label="여행 도감 열기"><i class="spr sGlobeS" aria-hidden="true"></i></button>
+      <button class="globeBtn" id="globeBtn" type="button" aria-pressed="false" aria-label="여행 도감 열기"><i class="spr sGlobeS" aria-hidden="true"></i><span class="lbl" aria-hidden="true">도감</span></button>
       <div class="go" id="goWrap">
         <div class="fan" id="fan" role="menu" aria-label="어떻게 갈까">
           <button class="opt" type="button" role="menuitem" data-k="dice" aria-label="주사위: 아무 데나"><img src="ui/coin_dice.png" alt=""></button>
@@ -904,7 +910,7 @@ html, body { background: #1c1410 !important; }
           <button class="opt" type="button" role="menuitem" data-k="leap" aria-label="점프해서: 가까운 나라"><img src="ui/coin_leap.png" alt=""></button>
           <button class="opt" type="button" role="menuitem" data-k="float" aria-label="날아서: 먼 나라"><img src="ui/coin_float.png" alt=""></button>
         </div>
-        <button class="goBtn" id="goBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="이동하기"><i class="spr sCompass" aria-hidden="true"></i></button>
+        <button class="goBtn" id="goBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="이동하기"><i class="spr sCompass" aria-hidden="true"></i><span class="lbl" aria-hidden="true">이동</span></button>
       </div>
       <button class="nav-btn px-box" id="nextTrip" type="button" aria-label="다음 여행지">›</button>
     </div>

@@ -25,6 +25,8 @@ const D = {
 "이동하기": ["Move", "Pindah"],
 "다음 여행지": ["Next place", "Tempat selanjutnya"],
 "여행 도감": ["Travel log", "Buku perjalanan"],
+"도감": ["Log", "Buku"],
+"이동": ["Go", "Jalan"],
 "닫기": ["Close", "Tutup"],
 "카드를 누르면 그곳으로 가요 · 가본 곳은 색이 채워져요": ["Tap a card to go there · visited places are in colour", "Ketuk kartunya buat ke sana · yang udah dikunjungi jadi berwarna"],
 "족자": ["Yogya", "Yogya"],
