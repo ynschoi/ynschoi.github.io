@@ -76,6 +76,7 @@ root.innerHTML = `<style>
 #stage canvas { display: block; width: 100%; height: 100%; }
 .back { position: absolute; z-index: 3; left: 12px; top: 10px; width: 44px; height: 44px; padding: 4px; border: 0; cursor: pointer;
   background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box; background-origin: content-box; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+.back .lbl { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: -2px; font: 11px var(--px, "Galmuri11", "Apple SD Gothic Neo", sans-serif); line-height: 1.3; white-space: nowrap; color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; pointer-events: none; }      /* the earth is the way out, and says so */
 .back.spin { animation: gSpin .8s steps(16) 1; }
 @keyframes gSpin { to { background-position: -576px 0; } }
 .title { position: absolute; z-index: 3; left: 50%; top: 20px; transform: translateX(-50%); margin: 0; padding: 6px 12px 5px; white-space: nowrap;
@@ -193,7 +194,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <div id="app">
   <div class="room" id="room"></div>
   <div id="stage" aria-label="케바야를 입은 나. 끌면 돌아가요."></div>
-  <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
+  <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"><span class="lbl" aria-hidden="true">나가기</span></button>
   <div class="curtain l"><img src="dress/curtain_l.webp?v=1" alt=""></div><div class="curtain r"><img src="dress/curtain_r.webp?v=1" alt=""></div>
   <p class="title">KEBAYA 피팅룸</p>
   <p class="wait" id="wait" hidden style="z-index:3">갈아입는 중…</p>

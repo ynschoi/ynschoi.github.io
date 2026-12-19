@@ -25,6 +25,7 @@ root.innerHTML = `<style>
 #stage canvas { display: block; width: 100%; height: 100%; }
 .back { position: absolute; z-index: 4; left: 12px; top: 10px; width: 44px; height: 44px; padding: 4px; border: 0; cursor: pointer;
   background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box; background-origin: content-box; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+.back .lbl { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: -2px; font: 11px var(--px, "Galmuri11", "Apple SD Gothic Neo", sans-serif); line-height: 1.3; white-space: nowrap; color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; pointer-events: none; }      /* the earth is the way out, and says so */
 .back.spin { animation: gSpin .8s steps(16) 1; }
 @keyframes gSpin { to { background-position: -576px 0; } }
 .hud { position: absolute; z-index: 3; left: 64px; right: 12px; top: 14px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
@@ -268,7 +269,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
   <div class="flash" id="flash"></div><div class="dark" id="dark"></div><div class="plate" id="plate"></div>
-  <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
+  <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"><span class="lbl" aria-hidden="true">나가기</span></button>
   <div class="hud"><div class="hearts" id="hearts"><b>나</b></div><div class="combo" id="combo">0</div><div class="hp"><b id="foe">챔피언</b><i id="hpHim" style="width:100%"></i></div></div>
   <div class="fvbar" aria-hidden="true"><i id="fv"></i></div>
   <div class="lane" id="lane" aria-hidden="true"><div class="col l"></div><div class="col r"></div><div class="ring" id="ring"></div><div class="ring f" id="ringF"></div></div>

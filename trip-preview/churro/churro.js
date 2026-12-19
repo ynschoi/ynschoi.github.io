@@ -69,6 +69,7 @@ root.innerHTML = `<style>
 .counter { position: absolute; z-index: 3; left: 0; right: 0; bottom: var(--panel); height: 26px; background: linear-gradient(#8a5a34, #6d4426); border-top: 3px solid #b07a4a; box-shadow: 0 -2px 0 rgba(0,0,0,.2); }
 .back { position: absolute; z-index: 6; left: 12px; top: 10px; width: 44px; height: 44px; padding: 4px; border: 0; cursor: pointer;
   background: url("ui/globe_spin.png?v=1") 0 0 / 576px 36px no-repeat content-box; background-origin: content-box; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+.back .lbl { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: -2px; font: 11px var(--px, "Galmuri11", "Apple SD Gothic Neo", sans-serif); line-height: 1.3; white-space: nowrap; color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; pointer-events: none; }      /* the earth is the way out, and says so */
 .back.spin { animation: gSpin .8s steps(16) 1; }
 @keyframes gSpin { to { background-position: -576px 0; } }
 /* the clerk's line and the choices */
@@ -209,7 +210,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <div id="app">
   <div class="awning"></div><div class="sign">CHURRERÍA</div>
   <div id="stage" aria-hidden="true"></div><div class="counter"></div>
-  <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"></button>
+  <button class="back" id="back" type="button" aria-label="여행 지구로 돌아가기"><span class="lbl" aria-hidden="true">나가기</span></button>
   <p class="wait" id="wait">가게 문 여는 중…</p>
   <div class="panel" id="panel" aria-live="polite"></div>
   <div class="flash" id="flash"></div>

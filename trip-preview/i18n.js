@@ -204,6 +204,7 @@ const D = {
 "오른발": ["Right foot", "Kaki kanan"],
 "박자에 맞춰 눌러요. 긴 노트는 꾹!": ["Tap on the beat. Hold the long notes!", "Ketuk ikutin irama. Not panjang ditahan!"],
 "지구로": ["Globe", "Globe"],
+"나가기": ["Exit", "Keluar"],
 "한 판 더": ["Again", "Lagi"],
 "다시 도전": ["Try again", "Coba lagi"],
 "스파링 상대": ["Sparring partner", "Lawan sparring"],
