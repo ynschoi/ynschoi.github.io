@@ -105,7 +105,7 @@ const D = {
 "다리 건널까?": ["Cross the bridge?", "Nyebrang jembatan?"],
 "응": ["Yes", "Iya"],
 "아니": ["No", "Nggak"],
-"아직 잠겨 있어요 · 어디 갈까?": ["Still locked · where to?", "Masih kekunci · mau ke mana?"],
+"아직 잠겨 있어요": ["Still locked", "Masih kekunci"],
 "어디 갈까?": ["Where to?", "Mau ke mana?"],
 "근처": ["Nearby", "Deket"],
 "멀리": ["Far", "Jauh"],

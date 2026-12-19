@@ -107,7 +107,7 @@ const D = {
 "다리 건널까?": ["Cross the bridge?", "Nyebrang jembatan?"],
 "응": ["Yes", "Iya"],
 "아니": ["No", "Nggak"],
-"아직 잠겨 있어요 · 어디 갈까?": ["Still locked · where to?", "Masih kekunci · mau ke mana?"],
+"아직 잠겨 있어요": ["Still locked", "Masih kekunci"],
 "어디 갈까?": ["Where to?", "Mau ke mana?"],
 "근처": ["Nearby", "Deket"],
 "멀리": ["Far", "Jauh"],
@@ -2529,7 +2529,7 @@ function drawTalk() {
   bub.classList.toggle("enter", mode === "intro" && !!(L && L.go));
   if (mode === "intro") { line.textContent = talk === "chest" ? CHEST_LINE[here.id] : (L && L.line) || "다리를 건너볼까?"; if (L && L.go) opts.append(mk(L.go, () => bub.click())); }      // some places have a door: a button to go in
   else if (mode === "ask") { line.textContent = "다리 건널까?"; opts.append(mk("응", enterBridge, false, "yes"), mk("아니", () => { talk = "where"; drawTalk(); }, false, "no")); }
-  else { line.innerHTML = mode === "locked" ? LOCK + "아직 잠겨 있어요 · 어디 갈까?" : "어디 갈까?";
+  else { line.innerHTML = mode === "locked" ? LOCK + "아직 잠겨 있어요<br>어디 갈까?" : "어디 갈까?";
     opts.append(mk("근처", () => goList(nearList()), !nearList().length, "near"), mk("멀리", () => goList(farList()), !farList().length, "far"), mk("아무데나", () => goList(choices("dice")), !choices("dice").length, "any")); }
   bub.style.animation = "none"; void bub.offsetWidth; bub.style.animation = "";
 }
