@@ -2596,11 +2596,11 @@ async function freshGirl(id = "box") {      // a copy of her in an outfit of her
 }
 /* ---- the churros shop in Barcelona (churro/churro.js) ---- */
 let churro = null, churroJs = null;
-function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=30"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=31"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
 function openChurro() {
   if (entering) return; entering = true; const host = $("churroHost"), outfit = outfitAt(here);
   $("dim").classList.add("on");
-  Promise.all([loadChurro(), new Promise(r => setTimeout(r, reduceMotion ? 0 : 450)), new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = "churro/shop.jpg?v=1"; setTimeout(r, 4000); })]).then(([ok]) => {
+  Promise.all([loadChurro(), new Promise(r => setTimeout(r, reduceMotion ? 0 : 450)), new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = "churro/shop.jpg?v=2"; setTimeout(r, 4000); })]).then(([ok]) => {
     if (!ok || !window.startChurro) { $("dim").classList.remove("on"); entering = false; return; }
     if (!churro) churro = window.startChurro(host, closeChurro, () => freshGirl(outfit));
     host.hidden = false; churro.show(); requestAnimationFrame(() => { host.classList.add("on"); $("dim").classList.remove("on"); });

@@ -56,7 +56,7 @@ function cupModel(k) {      // a cup on its saucer, standing at the origin, abou
 root.innerHTML = `<style>
 :host { --paper: #fbf8f1; --ink: #2b241e; --ink-soft: #74695d; --accent: #e3a535; --red: #c8343a; --px: "Galmuri11", "Apple SD Gothic Neo", sans-serif; --panel: 236px; user-select: none; -webkit-user-select: none; }
 [hidden] { display: none !important; }
-#app { position: absolute; inset: 0; overflow: hidden; font-family: var(--px); color: var(--ink); background: #14100c url("churro/shop.jpg?v=1") center top / cover no-repeat; -webkit-tap-highlight-color: transparent; }
+#app { position: absolute; inset: 0; overflow: hidden; font-family: var(--px); color: var(--ink); background: #14100c url("churro/shop.jpg?v=2") center top / cover no-repeat; -webkit-tap-highlight-color: transparent; }
 #app::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(40,20,10,.25), rgba(40,20,10,.05) 40%, rgba(40,20,10,.35)); }
 /* the churrería: striped awning, sign, counter */
 .awning { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 74px;
@@ -462,7 +462,7 @@ function hearts() { if (reduceMotion) return; for (let i = 0; i < 6; i++) setTim
 
 /* ---------- a photo: the shop, her and the churros, in a polaroid ---------- */
 let bgImg = null;
-const bgReady = new Promise(r => { const im = new Image(); im.onload = () => { bgImg = im; r(); }; im.onerror = r; im.src = "churro/shop.jpg?v=1"; });
+const bgReady = new Promise(r => { const im = new Image(); im.onload = () => { bgImg = im; r(); }; im.onerror = r; im.src = "churro/shop.jpg?v=2"; });
 let photoURL = "";
 async function photo() {
   sfx("tap"); const fl = $("flash"); fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on");
