@@ -280,12 +280,13 @@ const D = {
 "놓침": ["Miss", "Meleset"],
 "아얏!": ["Ouch!", "Aduh!"],
 "K.O… 졌다": ["K.O… you lost", "K.O… kalah"],
-"남은 체력": ["Opponent's health left", "Sisa tenaga lawan"],
+"상대 남은 체력": ["Opponent's health left", "Sisa tenaga lawan"],
+"도전": ["Fight", "Lawan"],
 "· 최고 콤보": ["· best combo", "· kombo terbaik"],
 "노트를 놓치면 한 대 맞아요": ["Miss a note and you take a hit", "Kalau meleset, kamu kena pukul"],
 "· 맞은 횟수": ["· hits taken", "· kena pukul"],
 "· #번째": ["· win no. #", "· menang ke-#"],
-"#번째": ["win no. #", "menang ke-#"],
+"#번째 우승": ["win no. #", "menang ke-#"],
 "챔피언!": ["Champion!", "Juara!"],
 "갈아입었다!": ["Changed!", "Udah ganti!"],
 "챔피언 등극": ["The new champion", "Juara baru"],
@@ -410,7 +411,7 @@ const D = {
 const RULES = [
   [/^(.+) 획득!$/, (m, t) => t(m[1]) + " earned!", (m, t) => "Dapet " + t(m[1]).toLowerCase() + "!"],
   [/^다음 상대 · (.+)$/, (m, t) => "Next opponent · " + t(m[1]), (m, t) => "Lawan selanjutnya · " + t(m[1])],
-  [/^(.+)에서 기다리고 있어요$/, (m) => "Waiting at " + m[1], (m) => "Udah nunggu di " + m[1]],
+  [/^무대 · (.+)$/, (m) => "Stage · " + m[1], (m) => "Arena · " + m[1]],
   [/^보상 · (.+)$/, (m, t) => "Prize · " + t(m[1]), (m, t) => "Hadiah · " + t(m[1])],
   [/^(.+) 통과 · 테스트$/, (m) => m[1] + " passed · test", (m) => m[1] + " lulus · tes"],
   [/^(.+) 클리어 · 최고 콤보$/, (m) => m[1] + " cleared · best combo", (m) => m[1] + " selesai · kombo terbaik"],
@@ -2588,14 +2589,14 @@ function closeDress(wear) {
 
 /* ---- the muay thai bout at Phuket: its own little game (fight/fight.js), fetched the first time ---- */
 let fight = null, fightJs = null;
-function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=43"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadFight() { return fightJs || (fightJs = new Promise((res) => { const s = document.createElement("script"); s.src = "fight/fight.js?v=44"; s.onload = () => res(true); s.onerror = () => { fightJs = null; res(false); }; document.body.appendChild(s); })); }
 async function freshGirl(id = "box") {      // a copy of her in an outfit of her own, not shared with the globe
   try { id = girlOf(id); const cfg = GIRL_OUTFITS[id]; if (!cfg.file) return null; const buf = await glbBuf(cfg.file); if (!buf) return null; const g = await parseGlb(buf.slice(0));
     if (g && id !== "beach" && id !== "kebaya" && id !== "run") await swapBody(g); return g; } catch (e) { return null; }
 }
 /* ---- the churros shop in Barcelona (churro/churro.js) ---- */
 let churro = null, churroJs = null;
-function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=29"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
+function loadChurro() { return churroJs || (churroJs = new Promise((res) => { const s = document.createElement("script"); s.src = "churro/churro.js?v=30"; s.onload = () => res(true); s.onerror = () => { churroJs = null; res(false); }; document.body.appendChild(s); })); }
 function openChurro() {
   if (entering) return; entering = true; const host = $("churroHost"), outfit = outfitAt(here);
   $("dim").classList.add("on");

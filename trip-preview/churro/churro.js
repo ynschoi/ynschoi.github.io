@@ -194,6 +194,17 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #panel, #stage { transition: transform .6s cubic-bezier(.22,1,.36,1), opacity .35s; } #app.enter #panel { transform: translateY(105%); } #app.enter #stage { transform: translateY(45%); opacity: 0; }
 @media (prefers-reduced-motion: reduce) { #panel, #stage { transition: none; } }
 .row.go { margin-bottom: 8px; } .row.go button { max-width: none; }
+/* ---------- one system (shared with the muay thai ring). type: 11 meta / 14 words and buttons / 18 titles / 28 the result. one gold, one ink, one cream; buttons have a black edge and a hard shadow ---------- */
+:host { --t-s: 11px; --t-m: 14px; --t-l: 18px; --t-xl: 28px; --board: #1d1613; --board2: #1d1613; --cream: #f6ecd6; --amber: #f2b632; --amber-d: #8a6420; --ink: #1d1613; }
+.q i, .q .code, .order, .hint, .photo .hint, .opts button small, .opts.pics button span, .opts.pics button small, .opts.pics.kinds .tx span, .opts.pics.kinds .tx small, .match .mt, .match .duo, .field textarea { font-size: var(--t-s); }
+.q, .opts button, .opts.three button, .opts.four button, .opts.pics.kinds .tx b, .match .pct small, .match .say, .match p, .row button, .pair, .wait, .field input { font-size: var(--t-m); }
+.match .twist, .hearts { font-size: var(--t-l); } .match .pct { font-size: var(--t-xl); }
+.q i { border: 0; padding: 0; letter-spacing: 0; } .order, .match .mt { letter-spacing: 0; }
+.panel { border-top: 2px solid #000; box-shadow: inset 0 2px 0 rgba(242,182,50,.55), 0 -4px 0 rgba(0,0,0,.35); padding-top: 16px; }
+.opts button small, .opts.pics button small, .hint { color: rgba(246,236,214,.8); } .opts.pics.kinds .tx span { opacity: .8; }
+.row button { height: 40px; border: 2px solid #000; box-shadow: 0 4px 0 #000; } .row button.alt { background: var(--cream); color: var(--ink); border-color: #000; box-shadow: 0 4px 0 #000; }
+.row button:active, .row button.alt:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+.match { box-shadow: 0 4px 0 #000; padding: 12px 16px; gap: 8px; } .pair { box-shadow: 0 4px 0 #000; padding: 4px 12px; gap: 8px; }
 </style>
 <div id="app">
   <div class="awning"></div><div class="sign">CHURRERÍA</div>

@@ -234,6 +234,36 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .panel button.cue { outline: 3px dashed #fff; outline-offset: -9px; animation: cue .7s ease-in-out infinite alternate; }
 @keyframes cue { to { outline-color: rgba(255,255,255,.25); } }
 #app.entering .lane, #app.entering .hud, #app.entering .judge, #app.entering .move { opacity: 0; } #app.entering .panel { opacity: .35; }
+/* ---------- one system (shared with the churro shop). type: 11 meta / 14 words and buttons / 18 titles / 28 a result; 36 and 44 are shouts over the ring.
+   paper cards with a black edge and a hard shadow are ours; anyone else who talks gets the dark box with their face in a square ---------- */
+:host { --t-s: 11px; --t-m: 14px; --t-l: 18px; --t-xl: 28px; }
+.hud b, .drill small, .drill span, .drill button, .next em, .tname, .lt, .lt em, #loot p, .card p, .stage span, .stage em { font-size: var(--t-s); }
+.combo, .judge, .fx, .next b, .wait, .card button, .drill b, #loot, #loot > b, .hearts { font-size: var(--t-m); }
+.plate, .rush span, .stage b { font-size: var(--t-l); }
+.card h2, #belt h2, .move { font-size: var(--t-xl); }
+.rush b, #app.drilling .move { font-size: 36px; }
+.card p { line-height: 1.6; } #loot > b { letter-spacing: 0; }
+/* the talker's box: sits just over the pads like a dialogue line, solid so the words read on any hall */
+.coach { top: auto; bottom: calc(var(--panel) + 12px); left: 12px; right: 12px; grid-template-columns: 64px 1fr; gap: 0 12px; padding: 8px 12px 8px 8px; background: #1d1613; border: 2px solid #000; border-radius: 0; box-shadow: 0 4px 0 #000, inset 0 0 0 2px rgba(242,182,50,.55); }
+.coach i { width: 64px; height: 64px; border-radius: 0; border: 2px solid var(--gold); box-sizing: border-box; }
+.coach small { font-size: var(--t-s); color: var(--gold); letter-spacing: 0; margin-bottom: 4px; } .coach b { font-size: var(--t-m); line-height: 1.5; color: #fff; }
+/* the test panel is a paper card like the rest */
+.drill { background: var(--paper); border: 2px solid #000; box-shadow: 0 4px 0 #000; padding: 8px 12px; gap: 4px 8px; } .drill span { letter-spacing: 0; } .drill small { color: #5b4f44; }
+/* the stage list: three rows of the same paper. the one to fight next is gold, a won one says so, a shut one is dim */
+#intro h2 { font-size: var(--t-l); margin-bottom: 4px; letter-spacing: 1px; } #intro p { margin: 0; }
+.stages { gap: 8px; margin-top: 12px; }
+.card .stage, .stage:nth-child(2), .stage:nth-child(3) { min-height: 56px; padding: 8px 12px; background: #fff; color: var(--ink); border: 2px solid #000; box-shadow: 0 3px 0 #000; }
+.stage b { margin: 0 0 4px; } .stage span { opacity: 1; color: #5b4f44; }
+.stage em, .stage:nth-child(3) em, .stage.won em { color: #5b4f44; opacity: 1; }
+.card .stage.go { background: var(--gold); } .stage.go em { padding: 4px 8px; background: var(--ink); color: var(--paper); } .stage.go span { color: var(--ink); }
+.card .stage.shut { opacity: .5; box-shadow: none; }
+/* the prizes: one dark band right down to the record line, so that line reads */
+#loot { background: rgba(16,12,10,.88); border-bottom: 2px solid #000; padding-bottom: 12px; } #loot p { opacity: 1; color: var(--paper); margin-top: 12px; } .lt em { padding: 2px 8px; }
+/* the bout is over: the bars, the lanes and what comes next step away */
+#app.done .hud, #app.done .fvbar, #app.done .next, #app.done .lane, #app.done .judge, #app.done .move { visibility: hidden; }
+.card svg { animation: none; }
+.card button { height: 40px; background: var(--gold); color: var(--ink); } .card button.alt { background: var(--paper); }
+#loot { padding-top: 12px; } .card h2 { color: var(--ink); }
 </style>
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
@@ -628,7 +658,7 @@ let G = null;
 const lane = $("lane");
 const timers = new Set();
 const later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
-function stopRound() { timers.forEach(clearTimeout); timers.clear(); if (G) { G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); } $("count").hidden = true; $("drill").hidden = true; $("coach").hidden = true; $("loot").hidden = true; held.clear(); $("app").classList.remove("drilling", "looting"); root.querySelectorAll(".panel button.cue").forEach(b => b.classList.remove("cue")); }
+function stopRound() { timers.forEach(clearTimeout); timers.clear(); if (G) { G.over = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); } $("count").hidden = true; $("drill").hidden = true; $("coach").hidden = true; $("loot").hidden = true; held.clear(); $("app").classList.remove("drilling", "looting", "done"); root.querySelectorAll(".panel button.cue").forEach(b => b.classList.remove("cue")); }
 function hud() {
   $("hpHim").style.width = Math.max(0, G.hp / G.hpMax * 100) + "%"; const cb = $("combo"); if (cb.textContent !== String(G.combo)) { cb.textContent = G.combo; cb.classList.remove("bump"); void cb.offsetWidth; if (G.combo) cb.classList.add("bump"); }
   root.querySelectorAll("#hearts i").forEach((e, i) => e.classList.toggle("off", i >= G.lives));
@@ -837,7 +867,7 @@ function ouch() {
 const knockdown = ouch;
 function lose() {
   G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; me.fall = .001; faceUntil = Infinity; face("calm"); herFace("Determined"); herUntil = Infinity;
-  later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `남은 체력 <b>${Math.round(Math.max(0, G.hp) / G.hpMax * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 한 대 맞아요`; $("result").hidden = false; sfx("tap"); });
+  later(1500, () => { $("resT").textContent = "K.O… 졌다"; $("resP").innerHTML = `상대 남은 체력 <b>${Math.round(Math.max(0, G.hp) / G.hpMax * 100)}%</b> · 최고 콤보 <b>${G.best}</b><br>노트를 놓치면 한 대 맞아요`; $("result").hidden = false; sfx("tap"); });
 }
 /* the bout is won: she turns to face us, drops the guard and stands. me.front is that heading; the prize spin turns round it */
 function standFront() {
@@ -845,13 +875,13 @@ function standFront() {
   const idle = me.A.Idle; if (idle && me.guard !== idle) { me.fightGuard = me.guard; me.guard = idle; idle.reset().play(); idle.crossFadeFrom(me.cur, .35, false); me.cur = idle; }
 }
 function win() {
-  G.over = true; $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; herFace("Happy"); herUntil = Infinity; play("boom");
+  G.over = true; $("app").classList.add("done"); $("app").classList.remove("fever", "rushing"); $("rush").hidden = true; G.bars.forEach(b => b.els.forEach(e => e.remove())); him.fall = .001; face("strain"); faceUntil = Infinity; herFace("Happy"); herUntil = Infinity; play("boom");
   standFront();      // she drops her guard, turns to us and stands: the prizes go on her like that
   const hard = stageKey === "hard", n = WON.set(stageKey), sg = G.sg; if (hard) { try { localStorage.setItem("fightBelts", String(n)); } catch (e) {} }
-  buzz(90); const keys = Object.keys(STAGE), nextK = keys[keys.indexOf(stageKey) + 1], stats = (G.test ? `${sg.name} 통과 · 테스트 <b>${G.test.ok}</b> / ${G.test.n}` : `${sg.name} 클리어 · 최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${G.livesMax - G.lives}</b>`) + (n > 1 ? ` · <span>${n}번째</span>` : "");
+  buzz(90); const keys = Object.keys(STAGE), nextK = keys[keys.indexOf(stageKey) + 1], stats = (G.test ? `${sg.name} 통과 · 테스트 <b>${G.test.ok}</b> / ${G.test.n}` : `${sg.name} 클리어 · 최고 콤보 <b>${G.best}</b> · 맞은 횟수 <b>${G.livesMax - G.lives}</b>`) + (n > 1 ? ` · <span>${n}번째 우승</span>` : "");
   const card = (h, p, belt, btns) => { $("beltSvg").style.display = belt ? "" : "none"; $("beltH").textContent = h; $("beltP").innerHTML = p; const row = $("belt").querySelector(".row"); row.replaceChildren();
     for (const [txt, go, alt] of btns) { const b = document.createElement("button"); b.type = "button"; if (alt) b.className = "alt"; b.textContent = txt; b.addEventListener("click", go); row.append(b); } $("belt").hidden = false; sfx("select"); };
-  const next = () => card(nextK ? `다음 상대 · ${STAGE[nextK].foe}` : "챔피언 등극", nextK ? `${STAGE[nextK].name}에서 기다리고 있어요` : stats, hard, [["지구로", () => { sfx("tap"); exit(); }, true], nextK ? ["다음 단계로", () => { sfx("select"); stageKey = nextK; start(); }] : ["처음으로", () => { sfx("select"); menu(); }]]);
+  const next = () => card(nextK ? `다음 상대 · ${STAGE[nextK].foe}` : "챔피언 등극", nextK ? `무대 · ${STAGE[nextK].name}` : stats, hard, [["지구로", () => { sfx("tap"); exit(); }, true], nextK ? ["다음 단계로", () => { sfx("select"); stageKey = nextK; start(); }] : ["처음으로", () => { sfx("select"); menu(); }]]);
   /* the prizes come up as tiles along the top. a tap puts that one on her: she opens her arms and turns once to show it. the next card comes after the last one */
   const items = LOOT[stageKey].filter(([k]) => k === "belt" ? !!belt.her : k === "medal" ? !!gear.medal : gear[k].length > 0), first = n === 1;
   if (!items.length) return later(1800, next);
@@ -894,7 +924,8 @@ addEventListener("keyup", (e) => { if (!shown) return; const L = KEYS[e.key.toLo
 function menu() {      // pick a stage: each has its own prize
   stopRound(); $("result").hidden = $("belt").hidden = true; const w = WON.get(), box = $("stages"); box.replaceChildren();
   let open = true; for (const k in STAGE) { const sg = STAGE[k], b = document.createElement("button"), can = open; open = !!w[k]; b.type = "button"; b.className = "stage" + (w[k] ? " won" : "") + (can ? "" : " shut"); b.disabled = !can;      // each stage opens once the one before it is won
-    b.innerHTML = `<div><small>STAGE 0${Object.keys(STAGE).indexOf(k) + 1}</small><b>${sg.name}</b><span>보상 · ${sg.prize}</span></div><em>${!can ? "잠김" : w[k] ? "획득" : k === "easy" ? "연습 · 테스트" : "♥ " + sg.lives}</em>`; b.addEventListener("click", () => { sfx("select"); stageKey = k; start(); }); box.append(b); }
+    const go = can && !w[k]; if (go) b.classList.add("go");
+    b.innerHTML = `<div><b>${sg.name}</b><span>${k === "easy" && !w[k] ? "연습 · 테스트" : "보상 · " + sg.prize}</span></div><em>${!can ? "잠김" : w[k] ? "완료" : "도전"}</em>`; b.addEventListener("click", () => { sfx("select"); stageKey = k; start(); }); box.append(b); }
   $("intro").hidden = false; if (me) { beltOn(false); dress(); }
 }
 $("again").addEventListener("click", () => { sfx("select"); start(true); });      // a retry goes straight to the bell
