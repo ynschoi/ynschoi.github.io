@@ -631,7 +631,9 @@ function tick() {
     if (k >= 1) { act = "idle"; k = 0; faceFront = true; }
   }
   /* the bridge swings: the deck layer and everything standing on it sway from the far end, and settle */
-  { const s = time - shakeT0, on = s > 0 && s < 5.5 && !reduceMotion, amp = on ? Math.exp(-s * .65) * Math.min(1, s * 4) : 0, sk = Math.sin(s * 6.5) * 4 * amp, ty = Math.abs(Math.sin(s * 6.5)) * 6 * amp;
+  { const s = time - shakeT0, on = s > 0 && s < 7 && !reduceMotion, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
+      amp = on ? ss(0, .5, s) * Math.exp(-s * .42) * (1 - ss(5.5, 7, s)) : 0,      // eases in, dies away slowly, and lands on exactly still
+      sw = Math.sin(s * 4.4), sk = sw * 3 * amp, ty = (1 - Math.cos(s * 8.8)) * 2.2 * amp;      // a slow side-to-side sway (about 0.7 a second); the deck dips softly at each end of the swing, no hard bounce
     const tf = on ? `skewX(${sk.toFixed(3)}deg) translateY(${ty.toFixed(2)}px)` : ""; shakeAmp = amp;
     if (tf !== lastTf) { lastTf = tf; const p2 = $("pic2"), cv = renderer.domElement; p2.style.transformOrigin = "49.7% 47.8%"; p2.style.transform = tf;
       /* the characters are not squashed with the picture: they just ride the deck sideways, by as much as the planks under her feet move */

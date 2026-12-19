@@ -822,7 +822,7 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .troveX:active, .bubX:active, #bubOpts button:active { transform: scale(.97); }
 button:focus-visible, #bubble:focus-visible, .bubX:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px; }
 .atags button[aria-current] { background: var(--accent) !important; }
-.heart::before { color: var(--accent) !important; }
+.heart::before { color: #e8384f !important; }      /* hearts are red, not the gold accent */
 .heartCount { background: var(--accent) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: none !important; border-radius: 4px; }
 .pin-label .hc { color: var(--accent) !important; }
 .pola .cap, .pola .cap i { letter-spacing: 0 !important; }
@@ -2421,9 +2421,7 @@ function heartsAt(x, y, tripId) {
     myHearts[tripId] = true; heartCounts[tripId] = (heartCounts[tripId] || 0) + 1; store.set("myHearts", myHearts); renderHeartLabels();
     if (heartsDb && heartsUid) heartsDb.doc("hearts/" + heartsUid).set(Object.assign({}, myHearts)).catch(() => {});
   }
-  const c = document.createElement("div"); c.className = "heartCount"; c.textContent = "♥ " + (heartCounts[tripId] || 1);
-  c.style.left = x + "px"; c.style.top = (y - 40) + "px"; $("hearts").appendChild(c); setTimeout(() => c.remove(), 1500);
-}
+}      // just the red hearts rising: no count badge
 
 /* ---------- sky tint per destination (slow cross-fade, banded like the rest) ---------- */
 const SKY = {
@@ -2450,7 +2448,7 @@ const ENTER = { malagahike: { vx: .497, vy: .478, w: 1087, h: 1447 } };
 const DRESS_AT = { borobudur: true }, FIGHT_AT = { phuketmuaythai: true }, CHURRO_AT = { barcelona: true }, RINJANI_AT = {};      // the Rinjani game (rinjani/rinjani.js) is still being made: not offered yet          // places whose bubble opens a little game instead of a picture to walk into          // where on that picture the way in is
 let bridge = null, entering = false, bridgeJs = null, splashing = true;
 const bridgeOff = () => { const h = $("bridgeHost"); return h.hidden || h.style.visibility === "hidden"; };      // being built out of sight still counts as off
-function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js?v=47"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
+function loadBridge() { if (!bridgeJs) { bridgeJs = new Promise((res) => { const s = document.createElement("script"); s.src = "bridge/bridge.js?v=48"; s.onload = () => res(true); s.onerror = () => res(false); document.body.appendChild(s); });
   } return bridgeJs; }
 /* the bridge is built in the background right after start-up, out of sight, so stepping in is instant */
 function warmBridge() { return loadBridge().then(ok => { if (!ok || bridge || !window.startBridge) return; const host = $("bridgeHost");
